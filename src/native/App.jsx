@@ -1136,6 +1136,7 @@ export function PuppyApp({betaMode=false}){
    .finally(()=>setStartupRetryBusy(false));
  };
  const [accountOpen,setAccountOpen]=useState(false);
+ const [profileMenuOpen,setProfileMenuOpen]=useState(false);
  const [accountEntryMode,setAccountEntryMode]=useState('signin');
  const openAccount=mode=>{setAccountEntryMode(mode||'signin');setAccountOpen(true);};
  const registry=useRoster();
@@ -1273,7 +1274,7 @@ export function PuppyApp({betaMode=false}){
    {desktop?<GameProgressHeader game={g}/>:<>{Platform.OS==='web'?
     <View style={{flex:1,justifyContent:'center',alignItems:'flex-start'}}><Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" accessibilityLabel="Puppy Clicker" style={{width:42,height:42}}/></View>:
     <><Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{width:38,height:38}}/><Txt style={[styles.brand,{flex:1,letterSpacing:0}]}>Puppy Clicker</Txt></>}<div className="game-header-actions"><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}><Txt style={{fontSize:23}}>🎒</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}><Txt style={{fontSize:23}}>🔔</Txt>{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable>
-   <Pressable accessibilityRole="button" accessibilityLabel="Open settings" onPress={()=>setSecondary('settings')} style={styles.headerButton}><Txt style={{fontSize:23}}>⚙️</Txt></Pressable></div></>}
+   <Pressable accessibilityRole="button" accessibilityLabel="Account and profile" onPress={()=>setProfileMenuOpen(true)} style={styles.headerButton}><Txt style={{fontSize:20}}>{account?.status==='VERIFIED'?(account?.email?.[0]||account?.handle?.[0]||'?').toUpperCase():'♙'}</Txt>{account?.status!=='VERIFIED'?<View style={styles.unreadDot}/>:null}</Pressable></div></>}
   </View>:null}
 
 {Platform.OS==="web"&&gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
@@ -1298,6 +1299,7 @@ export function PuppyApp({betaMode=false}){
   </View>:null}
     </View>
    </View>
+  <Modal visible={profileMenuOpen} transparent animationType="fade" onRequestClose={()=>setProfileMenuOpen(false)}><Pressable style={{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'flex-start',alignItems:'flex-end',padding:12,paddingTop:insets.top+52}} onPress={()=>setProfileMenuOpen(false)}><Pressable onPress={()=>{}} style={{width:260,maxWidth:'100%',backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:14,padding:14,gap:12}}><Txt style={{fontWeight:'800'}}>{account?.status==='VERIFIED'?(account?.email||account?.handle||'Pup Account'):'Not signed in'}</Txt>{account?.status!=='VERIFIED'?<Txt style={{color:C.warning||C.text,fontSize:12}}>No active save. Sign in with the Pup Account linked to your Android save to enable web gameplay.</Txt>:null}<Pressable accessibilityRole="button" accessibilityLabel={account?.status==='VERIFIED'?'Sign out':'Sign in'} onPress={()=>{setProfileMenuOpen(false);openAccount(account?.status==='VERIFIED'?'signin':'signin');}}><Txt>{account?.status==='VERIFIED'?'Sign out':'Sign in'}</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>{setProfileMenuOpen(false);setSecondary('settings');}}><Txt>Settings</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Backpack" onPress={()=>{setProfileMenuOpen(false);setSecondary('inventory');}}><Txt>Backpack</Txt></Pressable></Pressable></Pressable></Modal>
   <NotificationInbox visible={inboxOpen} g={inboxGame} act={act} onClose={()=>setInboxOpen(false)} onNavigate={openScreen} serverBacked={betaMode} syncStatus={syncStatus} claimNotice={state.notice} onRetrySync={retryPendingActions}/>
   {betaMode?<BetaAccountEntry visible={accountOpen} initialMode={accountEntryMode} onVerified={refreshAccount} onClose={()=>setAccountOpen(false)}/>:null}
  </PuppyPointer>;
@@ -1471,7 +1473,7 @@ const styles=themedStyles(()=>({
  root:{flex:1,backgroundColor:C.bg,paddingTop:StatusBar.currentHeight||0},
  text:{fontSize:14,color:C.text},muted:{color:C.muted},small:{fontSize:12},tiny:{fontSize:10,color:C.muted},tinyCenter:{fontSize:10,color:C.muted,textAlign:'center'},
  center:{textAlign:'center',fontSize:12},heading:{fontSize:17,fontWeight:'800',letterSpacing:0.25},brand:{fontSize:17,fontWeight:'900',letterSpacing:0.8},value:{fontWeight:'800'},itemName:{fontWeight:'700',fontSize:14},
- topBar:{height:48,paddingHorizontal:10,flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:4,backgroundColor:C.surface},
+ topBar:{height:44,paddingHorizontal:8,flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:4,backgroundColor:C.surface},
  topTitles:{flex:1,gap:2},guestTag:{fontSize:10,fontWeight:'800',color:C.gold,backgroundColor:C.dark?'#352B13':'#FFF0C7',paddingVertical:6,paddingHorizontal:8,borderRadius:8,overflow:'hidden'},
  scroll:{flex:1},content:{padding:14,paddingBottom:30,width:'100%',alignSelf:'center',gap:12},
  card:{backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:20,padding:15,gap:10},
