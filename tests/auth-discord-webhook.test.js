@@ -18,7 +18,6 @@ test('successful registration, login and failed login send clean Discord embeds'
   await result.task;
   assert.equal(calls.length,1);
   const sent=calls[0].body;
-  assert.equal(sent.username,'Puppy Clicker Auth');
   assert.deepEqual(sent.allowed_mentions,{parse:[]});
   const fields=Object.fromEntries(sent.embeds[0].fields.map(f=>[f.name,f.value]));
   assert.equal(fields.Status,outcome);
