@@ -201,3 +201,53 @@ html [data-testid="play-viewport"] .mobile-play .switch-puppy-action{
   flex:0 0 auto;
  }
 }
+
+
+/* Keep the complete puppy artwork inside the mobile play card on short and tall phones.
+   Use a fixed, viewport-safe portrait box instead of letting nested RN wrappers
+   or container-query sizing enlarge the artwork beyond its visible stage. */
+@media(max-width:760px){
+ html [data-testid="play-viewport"] .mobile-play .puppy-platform{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  justify-content:center!important;
+  gap:4px!important;
+  padding:4px 0 6px!important;
+ }
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait{
+  flex:0 1 190px!important;
+  width:min(58vw,190px)!important;
+  height:min(58vw,190px)!important;
+  max-width:190px!important;
+  max-height:190px!important;
+  min-width:0!important;
+  min-height:0!important;
+  align-self:center!important;
+  justify-self:center!important;
+  overflow:visible!important;
+ }
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait>button,
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait>button>div,
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait>button>div>div,
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait img,
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait .puppy-artwork{
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+ }
+ html [data-testid="play-viewport"] .mobile-play .platform-name{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:36px!important;
+  align-self:center!important;
+ }
+ html [data-testid="play-viewport"] .mobile-play .platform-orbit{
+  bottom:48px!important;
+ }
+}
