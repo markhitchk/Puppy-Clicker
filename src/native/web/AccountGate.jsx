@@ -196,7 +196,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      {recovery?"← Back to Pup Account sign-in":"Forgot your username or password? Recover account"}
     </a>
     <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Pup Account verification protects your identity and cloud progress on web and Android.</Text>
-   </>:<WebRegister onAuthenticated={(newUser,account)=>{
+   </>:<WebRegister onError={setError} onAuthenticated={(newUser,account)=>{
     setUser(newUser);setPupAccount(account);setError("");
     if(globalThis.location?.pathname==="/register")
      globalThis.history?.replaceState?.(globalThis.history.state,"","/account");
@@ -207,7 +207,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      <div style={{fontSize:30,textAlign:"center"}}>🔐</div>
      <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>Pup Account verification could not complete</Text>
      <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error==="Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."?error:"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}</Text>
-     <button type="button" onClick={()=>setError("")} style={{padding:14,border:0,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,fontSize:15}}>Try again</button>
+     <button type="button" onClick={()=>setError("")} style={{padding:14,border:0,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,fontSize:15}}>Close and retry</button>
      <a href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
      <a href="/account" style={{textAlign:"center",color:"#9fdff5",fontSize:13}}>Contact support / return to account</a>
     </section>
