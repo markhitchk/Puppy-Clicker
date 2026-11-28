@@ -113,12 +113,15 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   }catch(e){setError(puppyAuthMessage(e));}
   finally{setBusy(false);setPassword("");}
  };
- if(callbackFailed)return <View style={{padding:28,backgroundColor:'#19313e',gap:16}}>
-  <Text accessibilityRole="header" style={{...text,fontSize:24}}>{callbackLinkFailed?"Discord linking could not complete":"Pup Account sign-in could not complete"}</Text>
-  <Text accessibilityRole="alert" style={text}>{error}</Text>
-  <a className="pup-link-button" href={callbackLinkFailed?"/account":"/play"}>{callbackLinkFailed?"Return to your Pup Account":"Return to sign-in"}</a>
-  <a className="pup-link-button" href="/recovery">Account recovery</a>
- </View>;
+ if(callbackFailed)return <div role="presentation" style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
+  <section role="alertdialog" aria-modal="true" aria-labelledby="pup-auth-error-title" style={{width:"min(100%,420px)",boxSizing:"border-box",background:"#111827",border:"1px solid #245568",borderRadius:22,padding:22,boxShadow:"0 24px 80px rgba(0,0,0,.55)",display:"grid",gap:14,color:"#f5fcff"}}>
+   <div style={{fontSize:30,textAlign:"center"}}>🔐</div>
+   <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>{callbackLinkFailed?"Discord linking could not complete":"Pup Account verification failed"}</Text>
+   <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}</Text>
+   <a className="pup-link-button" href={callbackLinkFailed?"/account":"/account"} style={{display:"block",textAlign:"center",padding:14,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,textDecoration:"none"}}>Return to sign-in</a>
+   <a className="pup-link-button" href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
+  </section>
+ </div>;
  if(loading)return <WebLoading compact={compact} stage={hasPuppyDiscordCallback()?"callback":"account"}/>;
  // Banned users may inspect their own standing at /pupeye/status. Other
  // protected routes and all gameplay mutations remain server-denied.
@@ -199,6 +202,16 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      globalThis.history?.replaceState?.(globalThis.history.state,"","/account");
    }} onSignIn={()=>chooseMode("signin")}/>}
   </section>
+   {error?<div role="presentation" onClick={()=>setError("")} style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
+    <section role="alertdialog" aria-modal="true" aria-labelledby="pup-auth-error-title" onClick={event=>event.stopPropagation()} style={{width:"min(100%,420px)",boxSizing:"border-box",background:"#111827",border:"1px solid #245568",borderRadius:22,padding:22,boxShadow:"0 24px 80px rgba(0,0,0,.55)",display:"grid",gap:14,color:"#f5fcff"}}>
+     <div style={{fontSize:30,textAlign:"center"}}>🔐</div>
+     <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>Pup Account verification could not complete</Text>
+     <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error==="Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."?error:"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}</Text>
+     <button type="button" onClick={()=>setError("")} style={{padding:14,border:0,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,fontSize:15}}>Try again</button>
+     <a href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
+     <a href="/account" style={{textAlign:"center",color:"#9fdff5",fontSize:13}}>Contact support / return to account</a>
+    </section>
+   </div>:null}
  </div>;
  return <C.Provider value={{user,client,pupAccount,signOut:()=>client.auth.signOut()}}>{children}</C.Provider>;
 }
