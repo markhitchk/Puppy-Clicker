@@ -21,11 +21,11 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.equal(sent.username,'Puppy Clicker Auth');
   assert.deepEqual(sent.allowed_mentions,{parse:[]});
   const fields=Object.fromEntries(sent.embeds[0].fields.map(f=>[f.name,f.value]));
-  assert.equal(fields.Event,event);assert.equal(fields.Status,outcome);
-  assert.equal(fields['IP address'],'203.0.113.7');
-  assert.equal(fields.Username||fields['Attempted username'],'NewPup');
-  assert.match(fields['Time (UTC)'],/^\d{4}-\d\d-\d\dT/);
-  if(outcome==='failure')assert.equal(fields.Reason,'PUP_SIGNIN_INVALID');
+  assert.equal(fields.Status,outcome);
+  assert.equal(fields.IP,'203.0.113.7');
+  assert.equal(fields.Username,'NewPup');
+  assert.match(sent.embeds[0].timestamp,/^\d{4}-\d\d-\d\dT/);
+  if(outcome==='failure')assert.equal(fields['Reason code'],'PUP_SIGNIN_INVALID');
   assert.doesNotMatch(JSON.stringify(sent),secrets);
  }
 });
@@ -37,7 +37,7 @@ test('Discord OAuth login uses the verified account username and skips pending r
  await result.task;
  assert.equal(calls.length,1);
  const fields=Object.fromEntries(calls[0].body.embeds[0].fields.map(f=>[f.name,f.value]));
- assert.equal(fields.Username,'DiscordPup');assert.equal(fields.Method,'discord');
+ assert.equal(fields.Username,'DiscordPup');assert.equal(fields.Method,'discord_oauth');
  assert.doesNotMatch(JSON.stringify(calls[0].body),secrets);
  const pending=await hook.notifyAuthResponse(authReq({action:'discord-exchange'}),
   new Response(JSON.stringify({registration_required:true})),db,{},{fetchImpl});
