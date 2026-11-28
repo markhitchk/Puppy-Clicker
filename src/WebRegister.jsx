@@ -1,4 +1,4 @@
-import React,{useState} from "react";
+import React,{useEffect,useState} from "react";
 import {requestPuppyAuth,puppyAuthMessage,verifyPuppySession,
  beginPuppyDiscord,getPendingDiscordSignup} from "./native/web/puppyOAuth.js";
 import DiscordSignupForm from "./DiscordSignupForm.jsx";
@@ -21,7 +21,7 @@ const passwordRules=value=>[
 
 // Reused inside the same Pup Account sign-in / registration panel on
 // /account, /register (legacy link), and the signed-out /play gate.
-export default function WebRegister({onAuthenticated,onSignIn}){
+export default function WebRegister({onAuthenticated,onSignIn,onError}){
  const [username,setUsername]=useState("");
  const [password,setPassword]=useState("");
  const [confirm,setConfirm]=useState("");
@@ -36,6 +36,7 @@ export default function WebRegister({onAuthenticated,onSignIn}){
  const [message,setMessage]=useState("");
  const [discordSignup]=useState(()=>getPendingDiscordSignup());
  const [discordBusy,setDiscordBusy]=useState(false);
+ useEffect(()=>{if(message&&!registered)onError?.(message);},[message,registered,onError]);
  const registerWithDiscord=async()=>{
   if(discordBusy)return;
   setDiscordBusy(true);setMessage("");
