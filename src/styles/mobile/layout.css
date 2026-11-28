@@ -109,12 +109,26 @@ html [data-testid="play-viewport"] .mobile-play .switch-puppy-action{
  .pup-fairplay-banner p{font-size:10px}
  .pup-fairplay-banner button{max-width:90px;padding:6px 8px;white-space:normal}}
 @media(max-width:760px){
- .site-footer{margin-top:14px;padding:22px 12px 24px}
- .site-footer-brands{flex-wrap:nowrap;gap:10px;padding-bottom:18px}
- .site-footer-brandmark{flex:1 1 0;width:auto;min-width:0}
- .site-footer-brandmark img{width:min(100%,78px);height:58px}
- .site-footer-brandmark span{font-size:11px;overflow-wrap:anywhere}
- .site-footer-bottom{flex-direction:column;align-items:center;gap:12px;text-align:center}}
+ .site-footer{width:calc(100% - 20px);margin:20px auto 14px;padding:23px 14px 16px;border-radius:20px}
+ .site-footer-intro{margin-bottom:17px}
+ .site-footer-brands{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:17px}
+ .site-footer-brandmark{min-height:112px;flex-direction:column;justify-content:center;gap:8px;padding:10px 6px;text-align:center;border-radius:14px}
+ .site-footer-brandmark-art{flex-basis:54px;width:54px;height:54px;padding:5px}
+ .site-footer-brandmark-copy{align-items:center;gap:3px}
+ .site-footer-brandmark-copy strong{font-size:11px}
+ .site-footer-brandmark-copy small{font-size:9px}
+ .site-footer-brandmark-arrow{position:absolute;top:7px;right:8px;font-size:12px}
+ .site-footer-bottom{flex-direction:column;align-items:center;gap:5px;text-align:center}
+ .site-footer-bottom>span{font-size:9px}}
+@media(max-width:420px){
+ .site-footer-brands{grid-template-columns:1fr;gap:7px}
+ .site-footer-brandmark{min-height:70px;flex-direction:row;justify-content:flex-start;gap:11px;padding:9px 12px;text-align:left}
+ .site-footer-brandmark-art{flex-basis:48px;width:48px;height:48px}
+ .site-footer-brandmark-copy{align-items:flex-start}
+ .site-footer-brandmark-copy strong{font-size:12px}
+ .site-footer-brandmark-copy small{font-size:10px}
+ .site-footer-brandmark-arrow{position:static;margin-left:auto;font-size:15px}}
+
 @media(max-width:350px){
  .site-footer-brandmark img{width:min(100%,66px);height:50px}}
 @media(max-width:480px){
