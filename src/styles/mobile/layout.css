@@ -119,3 +119,17 @@ html [data-testid="play-viewport"] .mobile-play .switch-puppy-action{
  .site-footer-brandmark img{width:min(100%,66px);height:50px}}
 @media(max-width:480px){
  .website-privacy-actions{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact mobile Play layout: preserve controls while reducing vertical footprint. */
+@media(max-width:760px){
+ html [data-testid="play-viewport"] .mobile-play{gap:3px}
+ html [data-testid="play-viewport"] .mobile-play .cyber-play-stage{padding:4px 6px 6px}
+ html [data-testid="play-viewport"] .mobile-play .play-energy{padding:5px 7px;gap:5px}
+ html [data-testid="play-viewport"] .mobile-play .cyber-tap{min-height:54px;padding:7px 10px;gap:6px}
+ html [data-testid="play-viewport"] .mobile-play .cyber-tap strong{font-size:18px}
+ html [data-testid="play-viewport"] .mobile-play .cyber-tap small{font-size:12px}
+ html [data-testid="play-viewport"] .mobile-play .next-reward{padding:6px 8px;gap:5px}
+ html [data-testid="play-viewport"] .mobile-play .next-reward p{font-size:11px;line-height:1.25;margin:2px 0}
+ html [data-testid="play-viewport"] .mobile-play .play-heading h1{font-size:20px;line-height:22px}
+ html [data-testid="play-viewport"] .mobile-play .puppy-platform{max-height:350px}
+}
