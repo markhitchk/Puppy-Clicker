@@ -133,3 +133,71 @@ html [data-testid="play-viewport"] .mobile-play .switch-puppy-action{
  html [data-testid="play-viewport"] .mobile-play .play-heading h1{font-size:20px;line-height:22px}
  html [data-testid="play-viewport"] .mobile-play .puppy-platform{max-height:350px}
 }
+
+
+/* Repair the phone gameplay stage: keep the puppy portrait in the visible
+   first row and keep energy/tap controls directly beneath it. Avoid size
+   container-query percentages here; mobile browsers can resolve them to zero
+   when the game viewport is a nested flex/grid child. */
+@media(max-width:760px){
+ html [data-testid="play-viewport"] .mobile-play{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-height:0;
+  gap:6px;
+ }
+ html [data-testid="play-viewport"] .mobile-play .cyber-play-stage{
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-height:0;
+  gap:7px;
+  padding:7px 8px;
+ }
+ html [data-testid="play-viewport"] .mobile-play .puppy-platform{
+  container-type:normal;
+  display:flex;
+  flex:1 1 220px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  width:100%;
+  height:auto;
+  min-height:220px;
+  max-height:380px;
+  padding:4px 0 8px;
+  gap:6px;
+ }
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait{
+  flex:0 1 auto;
+  width:min(68vw,240px);
+  height:min(68vw,240px);
+  max-height:240px;
+  align-self:center;
+  justify-self:center;
+ }
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait>button,
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait>button>div,
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait>button>div>div,
+ html [data-testid="play-viewport"] .mobile-play .platform-portrait img{
+  width:100%!important;
+  height:100%!important;
+ }
+ html [data-testid="play-viewport"] .mobile-play .platform-name{
+  position:relative;
+  flex:0 0 auto;
+  width:100%;
+  height:auto;
+  min-height:38px;
+ }
+ html [data-testid="play-viewport"] .mobile-play .platform-orbit{
+  bottom:52px;
+ }
+ html [data-testid="play-viewport"] .mobile-play .play-energy{
+  flex:0 0 auto;
+ }
+ html [data-testid="play-viewport"] .mobile-play .cyber-tap{
+  flex:0 0 auto;
+ }
+}
