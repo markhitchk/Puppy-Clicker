@@ -1293,7 +1293,7 @@ export function PuppyApp({betaMode=false}){
   </>}
   {!desktop&&state.ready&&g.onboardingComplete&&!secondary?<View testID="game-bottom-bar" style={styles.bottomBar}>
    {TABS.map(([id,icon,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:tab===id&&!secondary}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.tab,Platform.OS==='web'&&{minWidth:0,paddingHorizontal:0},(tab===id&&!secondary)&&styles.tabSelected]}>
-    <Txt style={styles.tabEmoji}>{icon}</Txt><Txt numberOfLines={1} style={[styles.tabLabel,Platform.OS==='web'&&width<420&&{fontSize:9},(tab===id&&!secondary)&&{color:C.accentInk}]}>{label}</Txt>
+    {id==='gacha'?<View style={styles.gachaTabPortrait}><Portrait puppy={registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0]} size={24} accessory="None"/></View>:<Txt style={styles.tabEmoji}>{icon}</Txt>}<Txt numberOfLines={1} style={[styles.tabLabel,Platform.OS==='web'&&width<420&&{fontSize:9},(tab===id&&!secondary)&&{color:C.accentInk}]}>{label}</Txt>
    </Pressable>)}
   </View>:null}
     </View>
@@ -1499,7 +1499,7 @@ const styles=themedStyles(()=>({
  notice:{padding:10,paddingHorizontal:16,backgroundColor:C.accentSoft},
  bottomBar:{flexDirection:'row',paddingTop:8,paddingBottom:8,backgroundColor:C.surface,borderTopWidth:1,borderTopColor:C.line},
  tab:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:6,borderRadius:10,gap:3},
- tabSelected:{backgroundColor:C.accentSoft},tabEmoji:{fontSize:18},tabLabel:{fontSize:10,fontWeight:'800',color:C.muted},
+ tabSelected:{backgroundColor:C.accentSoft},gachaTabPortrait:{width:28,height:28,borderRadius:14,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:C.surface,borderWidth:1,borderColor:C.line},tabEmoji:{fontSize:18},tabLabel:{fontSize:10,fontWeight:'800',color:C.muted},
  input:{borderWidth:1,borderColor:C.line,backgroundColor:C.card,borderRadius:10,padding:10,fontSize:15,color:C.text},
  back:{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'},
  restoredRoster:{gap:12,width:'100%'},
