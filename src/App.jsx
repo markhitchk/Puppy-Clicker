@@ -197,6 +197,9 @@ function BrandFooter(){
   </dialog>:null}
  </footer>;
 }
+function SupportPage(){
+ return <div className="landing"><section className="portal-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h1>Support Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game.</p><p>Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p><a className="cta cta-primary" href="https://ko-fi.com/harleytg_" target="_blank" rel="noopener noreferrer">Support on Ko-fi ↗</a></section></div>;
+}
 function Home(){
  const {t:tr}=useLanguage();
  return <div className="landing">
@@ -705,13 +708,13 @@ export default function App(){
  const errorRoute=path.match(/^\/(?:error\/)?(400|401|403|404|408|409|429|500|502|503|504)\/?$/);
   const page=path==="/creator/submissions"?"creator-submissions":path==="/account/admin/creator"?"admin-creator":/^\/creator(?:\/v[12])?\/?$/.test(path)?"creator":/^\/26xmas\/?$/.test(path)?"xmas26":path==="/"?"home":path==="/pupeye"||path==="/pupeye/"?"pupeye":/^\/pupeye\/status\/?$/.test(path)?"pupeye-status":path==="/chat"?"chat":/^\/account\/admin\/rarity\/?$/.test(path)?"admin-rarity":path==="/account/admin/privacy"?"admin-privacy":path==="/account/admin/chat"?"admin-chat":path==="/leaderboard"?"leaderboard":path==="/account/privacy"?"privacy-center":path==="/privacy"?"privacy":/^\/legal\/(privacy|terms)\/?$/.test(path)?"legal":/^\/(?:pupdex|puppies)\/?$/.test(path)?"pupdex":
   (/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events))?\/?$/.test(path)||/^\/account\/bansys\/user=?\/?$/.test(path))?"admin":
-  path==="/account/inventory"?"account-inventory":path==="/account"||path==="/register"?"account":path==="/recovery"?"recovery":
+  path==="/account/inventory"?"account-inventory":path==="/account"||path==="/register"?"account":path==="/support"?"support":path==="/recovery"?"recovery":
   path==="/settings"||path==="/browser/settings"?"browser-settings":
   callback?"callback":demo?"demo":path==="/play"?"play":"error";
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
   <Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>
   <main className={page==="play"?"game-mount":"page-mount"}>
-   {page==="home"?<Home/>:page==="pupeye"?<PupEyeOverview/>:page==="pupeye-status"?<WebAccountGate><PupEyeAccountStatus/></WebAccountGate>:
+   {page==="home"?<Home/>:page==="support"?<SupportPage/>:page==="pupeye"?<PupEyeOverview/>:page==="pupeye-status"?<WebAccountGate><PupEyeAccountStatus/></WebAccountGate>:
     page==="xmas26"?<>{christmasEnabled(eventSettings)?<Christmas2026 winterEffects={winterEnabled(eventSettings)}/>:<div className="landing"><section className="portal-card" role="status"><h1>Christmas 2026</h1><p><EventAvailabilityMessage settings={eventSettings}/></p></section></div>}<BrandFooter/></>:page==="demo"?<DemoPage/>:page==="pupdex"?<div className="landing"><MeetPuppies/></div>:
     page==="creator-submissions"?<CreatorSubmissions/>:page==="admin-creator"?<WebAccountGate><CreatorSubmissions admin/></WebAccountGate>:page==="creator"?<PupCreator initialGeneration={/^\/creator\/v2\/?$/.test(path)?"v2":"v1"}/>:
     page==="account"?<AccountPortal/>:
