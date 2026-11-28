@@ -177,14 +177,20 @@ function BrandFooter(){
  },[brand]);
  const close=()=>setBrand(null);
  return <footer className="site-footer" aria-label="Website footer">
-  <div className="site-footer-brands" aria-label="Website brands">
+  <div className="site-footer-intro">
+   <p className="site-footer-kicker">THE PACK BEHIND THE GAME</p>
+   <h2>Made with care. Built to play.</h2>
+   <p>Three parts of the Puppy Clicker experience.</p>
+  </div>
+  <div className="site-footer-brands" aria-label="Harley's Studios brands">
    {FOOTER_BRANDS.map(item=><button key={item.asset} type="button" className="site-footer-brandmark"
     aria-label={"About "+item.name} aria-haspopup="dialog" onClick={event=>{trigger.current=event.currentTarget;setBrand(item);}}>
-    <img src={"/assets/logos/"+item.asset} alt={item.alt} loading="lazy" decoding="async"/>
-    <span>{item.name}</span>
+    <span className="site-footer-brandmark-art"><img src={"/assets/logos/"+item.asset} alt={item.alt} loading="lazy" decoding="async"/></span>
+    <span className="site-footer-brandmark-copy"><strong>{item.name}</strong><small>{item.subtitle}</small></span>
+    <span className="site-footer-brandmark-arrow" aria-hidden="true">↗</span>
    </button>)}
   </div>
-  <div className="site-footer-bottom"><p>© {new Date().getFullYear()} Harley's Studios. All rights reserved.</p></div>
+  <div className="site-footer-bottom"><p>© {new Date().getFullYear()} Harley's Studios. All rights reserved.</p><span>Designed for the pack <span aria-hidden="true">·</span> Puppy Clicker</span></div>
   <FooterSystemClock/>
   {brand?<dialog ref={dialog} className="site-footer-logo-dialog" aria-labelledby={title} aria-describedby={description}
    onCancel={event=>{event.preventDefault();close();}}
