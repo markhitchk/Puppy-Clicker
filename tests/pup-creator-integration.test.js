@@ -16,7 +16,7 @@ test("server reconstructs actual 256px PNG and sends Discord attachments without
  assert.equal(project.sourceTemplateId,'creator_v1_clean');assert.equal(project.templateVersion,2);
  const pixels=await sharp(Buffer.from(project.artwork.slice(22),'base64')).ensureAlpha().raw().toBuffer();assert.equal(pixels[(54*256+126)*4+3],0);
  const id="00000000-0000-4000-8000-000000000001";
- const result=await sendCreatorDiscord({id,project,name:"@everyone",username:"@here",generation:"v1"},"https://discord.com/api/webhooks/example",{transport:async(url,request)=>{
+ const result=await sendCreatorDiscord({id,project,name:"@everyone",username:"@here",generation:"v1"},"https://example.invalid/hook",{transport:async(url,request)=>{
   assert.equal(request.method,"POST");assert.equal(request.redirect,"error");
   const payload=JSON.parse(request.body.get("payload_json"));
   assert.deepEqual(payload.allowed_mentions,{parse:[]});
@@ -32,7 +32,7 @@ test("server reconstructs actual 256px PNG and sends Discord attachments without
 test("Discord errors never count as delivered",async()=>{
  const row={id:"test",project:{...fixture,artwork:fixture.layers[0].artwork},name:"Test",username:"Test",generation:"v1"};
  for(const [status,expected] of [[429,"failed"],[401,"failed"],[500,"unknown"]]){
-  const result=await sendCreatorDiscord(row,"https://discord.com/api/webhooks/example",{transport:async()=>new Response("",{status})});
+  const result=await sendCreatorDiscord(row,"https://example.invalid/hook",{transport:async()=>new Response("",{status})});
   assert.equal(result.delivery,expected);assert.equal(result.messageId,null);
  }
 });
