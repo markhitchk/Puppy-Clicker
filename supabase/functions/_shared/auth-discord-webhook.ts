@@ -1,13 +1,10 @@
 import {isIP} from 'node:net';
-// Discord webhook that receives Puppy Clicker authentication notifications.
-// Hardcoded by request. This module only runs inside Supabase Edge Functions,
-// so the URL is never shipped in the website or Android client bundles.
-export const AUTH_DISCORD_WEBHOOK_URL='https://discord.com/api/webhooks/1575733479474335864/AFdzdWEXEyTe2o_vvkTNyOUMnxPU_goPp9B8LQ1n8pOifPwFwK1ZZCVxvar-AmLFwKxW';
+
 export type AuthNotification={
  event:'registration'|'login';
  status:'success'|'failure';
  username:string|null;
- provider:'password'|'discord'|null;
+ provider:'password'|'discord_oauth'|'registration';
  ip:string|null;
  timestamp:string;
  reason?:string|null;
@@ -22,56 +19,58 @@ export function clientIp(req:Request){
  }
  return null;
 }
-// Maps a validated auth request/response pair to a notification, or null for
-// anything that is not a registration, a successful login or a failed login.
 export function authNotificationFor(action:unknown,status:number,payload:any,username:string|null,
  ip:string|null,timestamp=new Date().toISOString()):AuthNotification|null{
  if(typeof action!=='string'||!AUTH_ACTIONS.has(action))return null;
  const failed=status>=400||!!payload?.error;
- const provider=action.startsWith('discord')?'discord':'password';
+ const provider:AuthNotification['provider']=action==='register'||action==='discord-register'
+  ?'registration':action.startsWith('discord')?'discord_oauth':'password';
  const base={username:username&&USERNAME.test(username)?username:null,provider,ip,timestamp} as const;
  if(action==='register'||action==='discord-register')
   return failed?null:{...base,event:'registration',status:'success'};
  if(failed)return {...base,event:'login',status:'failure',
   reason:ERROR_CODE.test(payload?.error||'')?payload.error:'PUP_WEB_AUTH_UNAVAILABLE'};
- // A Discord exchange that still needs a Pup Account is not a login yet.
  if(action==='discord-exchange'&&payload?.registration_required)return null;
  return {...base,event:'login',status:'success'};
 }
 export function discordPayload(n:AuthNotification){
  const title=n.event==='registration'?'New registration':
   n.status==='success'?'Successful login':'Failed login attempt';
+ const description=n.event==='registration'?'A Pup Account registration completed.':
+  n.status==='success'?'A user successfully authenticated.':'An authentication attempt failed.';
  const fields=[
-  {name:'Event',value:n.event,inline:true},
+  {name:'Username',value:n.username||'Unknown',inline:true},
+  {name:'Method',value:n.provider,inline:true},
+  {name:'IP',value:n.ip||'Unknown',inline:true},
   {name:'Status',value:n.status,inline:true},
-  {name:n.status==='failure'?'Attempted username':'Username',value:n.username||'Unknown',inline:true},
-  {name:'Method',value:n.provider||'Unknown',inline:true},
-  {name:'IP address',value:n.ip||'Unknown',inline:true},
-  {name:'Time (UTC)',value:n.timestamp,inline:false}
+  {name:'Reason code',value:n.reason||'—',inline:true}
  ];
- if(n.reason)fields.push({name:'Reason',value:n.reason,inline:false});
- return {
-  username:'Puppy Clicker Auth',
-  allowed_mentions:{parse:[]},
-  embeds:[{title,color:n.status==='success'?0x22C55E:0xEF4444,fields,timestamp:n.timestamp,
-   footer:{text:'Puppy Clicker authentication'}}]
- };
+ return {allowed_mentions:{parse:[]},embeds:[{title,description,color:n.status==='success'?0x22C55E:0xEF4444,
+  timestamp:n.timestamp,fields}]};
 }
-// Posts one notification. Never throws: webhook problems are logged and ignored.
+function readWebhookSecret(){
+ try{return Deno.env.get('AUTH_WEBHOOK')?.trim()||'';}catch{return '';}
+}
 export async function notifyAuthEvent(n:AuthNotification,
- {fetchImpl=fetch,webhookUrl=AUTH_DISCORD_WEBHOOK_URL,timeoutMs=3000}:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number}={}){
+ {fetchImpl=fetch,webhookUrl,timeoutMs=3000}:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number}={}){
+ const target=webhookUrl??readWebhookSecret();
+ if(!target){console.error('discord webhook: AUTH_WEBHOOK not set');return;}
  try{
-  const result=await fetchImpl(webhookUrl,{method:'POST',headers:{'content-type':'application/json'},
-   body:JSON.stringify(discordPayload(n)),signal:AbortSignal.timeout(timeoutMs)});
-  if(!result.ok)console.error('Puppy auth Discord notification failed with status '+result.status);
- }catch(e){console.error('Puppy auth Discord notification unavailable: '+((e as Error)?.name||'error'));}
+  const result=await fetchImpl(target,{method:'POST',headers:{'content-type':'application/json'},
+   body:JSON.stringify(discordPayload(n)),signal:AbortSignal.timeout(timeoutMs),redirect:'error'});
+  if(!result.ok){
+   const body=(await result.text().catch(()=>'' )).slice(0,1500);
+   console.error('discord webhook: HTTP '+result.status+' response: '+(body||'(empty body)'));
+  }
+ }catch(e){console.error('discord webhook: network error: '+(e instanceof Error?e.message:String(e)));}
 }
-// Lets the Edge runtime finish background work after the response is sent.
 function runInBackground(task:Promise<unknown>){
- try{(globalThis as any).EdgeRuntime?.waitUntil?.(task);}catch{/* Unsupported runtime. */}
+ try{
+  const runtime=(globalThis as any).EdgeRuntime;
+  if(typeof runtime?.waitUntil==='function')runtime.waitUntil(task);
+  else void task;
+ }catch{void task;}
 }
-// Reads only the auth action and identifier, then sends the webhook in the
-// background so the auth response is never delayed or changed by Discord.
 export async function notifyAuthResponse(req:Request,response:Response,db:any,context:any={},
  options:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number}={}){
  try{
@@ -83,7 +82,6 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
   const n=authNotificationFor(body.action,response.status,payload,typeof claimed==='string'?claimed:null,clientIp(req));
   if(!n)return null;
   const task=(async()=>{
-   // Discord logins carry no username in the request; use the verified account.
    if(!n.username&&n.status==='success'&&context.accountUuid){
     try{
      const {data}=await db.from('pup_accounts').select('username').eq('id',context.accountUuid).maybeSingle();
@@ -93,10 +91,9 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
    await notifyAuthEvent(n,options);
   })();
   runInBackground(task);
-  // Wrapped so awaiting this function never waits for the webhook itself.
   return {task};
  }catch{
-  console.error('Puppy auth Discord notification skipped');
+  console.error('Pup auth notification preparation failed');
   return null;
  }
 }
