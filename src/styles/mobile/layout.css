@@ -113,6 +113,7 @@ html [data-testid="play-viewport"] .mobile-play .switch-puppy-action{
  .site-footer-intro{margin-bottom:17px}
  .site-footer-brands{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:17px}
  .site-footer-brandmark{min-height:112px;flex-direction:column;justify-content:center;gap:8px;padding:10px 6px;text-align:center;border-radius:14px}
+ button.site-footer-brandmark{padding:10px 6px;background:linear-gradient(145deg,rgba(36,76,94,.48),rgba(16,38,51,.72));}
  .site-footer-brandmark-art{flex-basis:54px;width:54px;height:54px;padding:5px}
  .site-footer-brandmark-copy{align-items:center;gap:3px}
  .site-footer-brandmark-copy strong{font-size:11px}
@@ -123,6 +124,7 @@ html [data-testid="play-viewport"] .mobile-play .switch-puppy-action{
 @media(max-width:420px){
  .site-footer-brands{grid-template-columns:1fr;gap:7px}
  .site-footer-brandmark{min-height:70px;flex-direction:row;justify-content:flex-start;gap:11px;padding:9px 12px;text-align:left}
+ button.site-footer-brandmark{padding:9px 12px;}
  .site-footer-brandmark-art{flex-basis:48px;width:48px;height:48px}
  .site-footer-brandmark-copy{align-items:flex-start}
  .site-footer-brandmark-copy strong{font-size:12px}
