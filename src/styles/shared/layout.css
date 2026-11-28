@@ -146,7 +146,7 @@ html .pup-graphics-layer[data-graphics-backend="css"]{
 .website-privacy-page .pup-admin-panel{max-width:960px;margin:0 auto}
 
 /* Only the three existing logo marks open branded dialogs; keep the footer minimal. */
-button.site-footer-brandmark{appearance:none;background:transparent;border:0;padding:4px;margin:0;color:inherit;font:inherit;cursor:pointer;border-radius:12px}
+button.site-footer-brandmark{appearance:none;background:linear-gradient(145deg,rgba(36,76,94,.48),rgba(16,38,51,.72));border:1px solid rgba(104,177,201,.2);padding:15px;margin:0;color:inherit;font:inherit;cursor:pointer;border-radius:17px}
 button.site-footer-brandmark:hover img{filter:brightness(1.13)}
 button.site-footer-brandmark:focus-visible{outline:2px solid var(--site-accent,#00e5ff);outline-offset:3px}
 .site-footer-logo-dialog{
