@@ -30,17 +30,31 @@ test('successful registration, login and failed login send clean Discord embeds'
 });
 test('Discord OAuth login uses the verified account username and skips pending registrations',async()=>{
  const {calls,fetchImpl}=capture();
- const db={from(table){assert.equal(table,'pup_accounts');return {select(){return this;},eq(_c,v){assert.equal(v,'acct-1');return this;},maybeSingle:async()=>({data:{username:'DiscordPup'}})};}};
+ const rpcCalls=[];
+ const db={from(table){assert.equal(table,'pup_accounts');return {select(){return this;},eq(_c,v){assert.equal(v,'acct-1');return this;},maybeSingle:async()=>({data:{username:'DiscordPup'}})};},
+  rpc:async(fn,args)=>{rpcCalls.push({fn,args});return {data:{queued:true,request_id:1},error:null};}};
  const result=await hook.notifyAuthResponse(authReq({action:'discord-exchange',code:'oauth-code'}),
   new Response(JSON.stringify({token_hash:'hashed-secret',otp_type:'magiclink'})),db,{accountUuid:'acct-1'},{fetchImpl});
  await result.task;
- assert.equal(calls.length,1);
- const fields=Object.fromEntries(calls[0].body.embeds[0].fields.map(f=>[f.name,f.value]));
+ assert.equal(calls.length,0);
+ assert.equal(rpcCalls.length,1);
+ assert.equal(rpcCalls[0].fn,'pup_web_notify_auth_discord');
+ const fields=Object.fromEntries(rpcCalls[0].args.p_payload.embeds[0].fields.map(f=>[f.name,f.value]));
  assert.equal(fields.Username,'DiscordPup');assert.equal(fields.Method,'discord_oauth');
- assert.doesNotMatch(JSON.stringify(calls[0].body),secrets);
+ assert.doesNotMatch(JSON.stringify(rpcCalls[0].args.p_payload),secrets);
  const pending=await hook.notifyAuthResponse(authReq({action:'discord-exchange'}),
   new Response(JSON.stringify({registration_required:true})),db,{},{fetchImpl});
  assert.equal(pending,null);
+ assert.equal(rpcCalls.length,1);
+});
+test('vault webhook failures never throw',async()=>{
+ const errors=console.error;console.error=()=>{};
+ try{
+  const n={event:'login',status:'success',username:'NewPup',provider:'password',ip:null,timestamp:new Date().toISOString()};
+  await assert.doesNotReject(()=>hook.notifyAuthEvent(n,{db:{rpc:async()=>({data:null,error:new Error('down')})}}));
+  await assert.doesNotReject(()=>hook.notifyAuthEvent(n,{db:{rpc:async()=>({data:{queued:false,reason:'AUTH_WEBHOOK_NOT_SET'},error:null})}}));
+  await assert.doesNotReject(()=>hook.notifyAuthEvent(n,{db:{rpc:async()=>{throw new Error('down');}}}));
+ }finally{console.error=errors;}
 });
 test('non-auth actions and failed registrations are not sent or consumed',async()=>{
  const {calls,fetchImpl}=capture();
