@@ -9,7 +9,7 @@ import React, {useEffect, useRef} from "react";
 // Auto Ads can serve per the AdSense dashboard settings. For the manual
 // unit above the footer, also set VITE_ADSENSE_SLOT_FOOTER to the ad
 // unit's slot ID. With no client ID configured this renders nothing.
-const DEFAULT_CLIENT = "";
+const DEFAULT_CLIENT = "ca-pub-9235625210787814";
 const clientId = import.meta.env.VITE_ADSENSE_CLIENT || DEFAULT_CLIENT;
 
 let scriptRequested = false;
