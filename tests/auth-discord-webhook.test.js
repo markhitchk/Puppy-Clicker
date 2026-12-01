@@ -29,7 +29,7 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.equal(embed.author.name,'Puppy Clicker');
   assert.equal(embed.author.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
   assert.match(embed.timestamp,/^\d{4}-\d\d-\d\dT/);
-  if(outcome==='failure')assert.match(embed.description,/\*\*Reason:\*\* PUP_SIGNIN_INVALID/);
+  if(outcome==='failure')assert.match(embed.description,/\*\*Error:\*\* PUP_SIGNIN_INVALID — Wrong username or password/);
   assert.doesNotMatch(JSON.stringify(sent),secrets);
  }
 });
@@ -96,8 +96,7 @@ test('non-auth actions are not sent or consumed; failed registrations post with 
  await failed.task;
  assert.equal(calls.length,1);
  assert.equal(calls[0].body.embeds[0].title,'Failed registration');
- assert.match(calls[0].body.embeds[0].description,/\*\*Reason:\*\* PUP_USERNAME_TAKEN/);
- assert.match(calls[0].body.embeds[0].description,/\*\*Meaning:\*\* That username is already registered/);
+ assert.match(calls[0].body.embeds[0].description,/\*\*Error:\*\* PUP_USERNAME_TAKEN — That username is already registered/);
 });
 test('server errors are flagged orange with a server meaning and session id',async()=>{
  const {calls,fetchImpl}=capture();
@@ -109,7 +108,8 @@ test('server errors are flagged orange with a server meaning and session id',asy
  assert.equal(embed.title,'Server error');
  assert.equal(embed.color,0xF97316);
  assert.match(embed.description,/⚠️ Server error/);
- assert.match(embed.description,/\*\*Meaning:\*\* Server-side failure/);
+ assert.match(embed.description,/\*\*HTTP:\*\* 503/);
+ assert.match(embed.description,/\*\*Error:\*\* PUP_WEB_AUTH_UNAVAILABLE — The auth function itself failed/);
  assert.match(embed.description,/\*\*Session:\*\* 12345678/);
 });
 test('repeat failures are flagged from the audit log count',async()=>{
@@ -123,7 +123,7 @@ test('repeat failures are flagged from the audit log count',async()=>{
   new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
  await result.task;
  assert.match(calls[0].body.embeds[0].description,/⚠️ \*\*Repeat failures:\*\* 4 failures in 15 min/);
- assert.match(calls[0].body.embeds[0].description,/\*\*Meaning:\*\* Wrong username or password/);
+ assert.match(calls[0].body.embeds[0].description,/\*\*Error:\*\* PUP_SIGNIN_INVALID — Wrong username or password/);
 });
 test('webhook failures and stalls never throw or delay the auth response',async()=>{
  const errors=console.error;console.error=()=>{};

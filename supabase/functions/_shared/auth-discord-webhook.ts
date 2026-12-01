@@ -18,6 +18,7 @@ export type AuthNotification={
  serverError?:boolean;
  sessionId?:string|null;
  repeatFailures?:number|null;
+ httpStatus?:number;
 };
 const ERROR_MEANINGS:Record<string,string>={
  PUP_SIGNIN_INVALID:'Wrong username or password. Ask them to check caps and typos, or use account recovery.',
@@ -44,7 +45,24 @@ const ERROR_MEANINGS:Record<string,string>={
  PUP_AUTH_REQUIRED:'Session missing or expired. Ask them to log in again.',
  PUP_ACCOUNT_SESSION_REQUIRED:'Session missing or expired. Ask them to log in again.',
  PUP_REQUEST_INVALID:'The request was malformed. Likely an app bug or tampering, not a user mistake.',
- PUP_ACTION_INVALID:'The request was malformed. Likely an app bug or tampering, not a user mistake.'
+ PUP_ACTION_INVALID:'The request was malformed. Likely an app bug or tampering, not a user mistake.',
+ PUP_WEB_AUTH_UNAVAILABLE:'The auth function itself failed (this is the catch-all code, so the real exception is only in the server logs). Open Supabase, Edge Functions, pup-web-auth, Logs, and look at this exact time.',
+ PUP_WEB_ACCOUNT_SETUP_FAILED:'Server failed while creating or finishing the account. Check the pup-web-auth logs at this time.',
+ PUP_WEB_SESSION_UNAVAILABLE:'Server could not create a login session. Usually a Supabase Auth problem; check the pup-web-auth logs.',
+ PUP_ACCOUNT_LOOKUP_FAILED:'Server failed while looking the account up in the database. Check pup-web-auth logs and database health.',
+ PUP_CREDENTIAL_LOOKUP_FAILED:'Server failed while looking up the login credentials record. Check the pup-web-auth logs.',
+ PUP_CREDENTIAL_LINK_FAILED:'Server failed while linking the credentials to the account. Check the pup-web-auth logs.',
+ PUP_DISCORD_EXCHANGE_FAILED:'Exchanging the Discord login code failed on the server. Check pup-web-auth logs; could be the Discord API or the app credentials.',
+ PUP_DISCORD_PROFILE_FAILED:'Fetching the Discord profile failed on the server (Discord API side).',
+ PUP_DISCORD_PROFILE_SYNC_FAILED:'Saving the Discord profile onto the account failed on the server.',
+ PUP_DISCORD_EMAIL_UNAVAILABLE:'Discord did not give an email for this user, and signup needs one. They may need to add/verify an email on Discord.',
+ PUP_ENFORCEMENT_UNAVAILABLE:'The ban/enforcement check could not run, so the login was refused to be safe. Check the enforcement side and pup-web-auth logs.',
+ PUP_SIGNUP_UNAVAILABLE:'Signup is down on the server side right now. Check the pup-web-auth logs.',
+ PUP_SIGNUP_LIMIT_UNAVAILABLE:'The signup limit check could not run on the server, so signup was refused. Check the pup-web-auth logs.',
+ PUP_RECOVERY_EMAIL_SYNC_UNAVAILABLE:'The recovery email could not be saved on the server. Check the pup-web-auth logs.',
+ PUP_ACCOUNT_DETAILS_UNAVAILABLE:'Account details could not be loaded from the server. Check the pup-web-auth logs.',
+ PUP_ACCOUNT_LINK_UNAVAILABLE:'Account linking is unavailable on the server. Check the pup-web-auth logs.',
+ PUP_ACCOUNT_UPDATE_FAILED:'Saving the account changes failed on the server. Check the pup-web-auth logs.'
 };
 export function isServerError(status:number,code:string|null){
  return status>=500||!!code&&/_UNAVAILABLE$|_FAILED$/.test(code);
@@ -52,7 +70,7 @@ export function isServerError(status:number,code:string|null){
 export function errorMeaning(code:string|null,server:boolean):string|null{
  if(!code)return null;
  if(ERROR_MEANINGS[code])return ERROR_MEANINGS[code];
- if(server)return 'Server-side failure, not the user\u2019s fault. Check the pup-web-auth logs in Supabase.';
+ if(server)return 'Server-side failure, not the user\u2019s fault. Open Supabase, Edge Functions, pup-web-auth, Logs, and search by the Session ID above (or this time if there is none).';
  return 'No plain-English note for this code yet. Check the audit log for details.';
 }
 const SITE_URL='https://puppy-clicker.vercel.app';
@@ -93,9 +111,9 @@ export function authNotificationFor(action:unknown,status:number,payload:any,use
  const base={username:username&&USERNAME.test(username)?username:null,provider,ip,timestamp} as const;
  const reason=ERROR_CODE.test(payload?.error||'')?payload.error:'PUP_WEB_AUTH_UNAVAILABLE';
  if(action==='register'||action==='discord-register')
-  return failed?{...base,event:'registration',status:'failure',reason,serverError:isServerError(status,reason)}
+  return failed?{...base,event:'registration',status:'failure',reason,httpStatus:status,serverError:isServerError(status,reason)}
    :{...base,event:'registration',status:'success'};
- if(failed)return {...base,event:'login',status:'failure',reason,serverError:isServerError(status,reason)};
+ if(failed)return {...base,event:'login',status:'failure',reason,httpStatus:status,serverError:isServerError(status,reason)};
  if(action==='discord-exchange'&&payload?.registration_required)return null;
  return {...base,event:'login',status:'success'};
 }
@@ -107,7 +125,8 @@ export function discordPayload(n:AuthNotification){
  const user='**User:** '+(n.username||'Unknown')+
   (n.displayName&&n.displayName!==n.username?' ('+n.displayName+')':'');
  const main='**Method:** '+n.provider+' • **Status:** '+n.status+
-  (n.reason?' • **Reason:** '+n.reason:'')+(server?' • ⚠️ Server error':'');
+  (server?' • ⚠️ Server error':'')+
+  (n.status==='failure'&&n.httpStatus?' • **HTTP:** '+n.httpStatus:'');
  const client='**IP:** '+(n.ip?spoiler(n.ip):'Unknown')+
   (n.device?' • **Device:** '+n.device:'')+(n.platform?' • **Platform:** '+n.platform:'')+
   (n.sessionId?' • **Session:** '+n.sessionId:'');
@@ -120,7 +139,7 @@ export function discordPayload(n:AuthNotification){
  if(acct.length)lines.push(acct.join(' • '));
  if(n.status==='failure'){
   const meaning=errorMeaning(n.reason||null,server);
-  if(meaning)lines.push('**Meaning:** '+meaning);
+  lines.push('**Error:** '+(n.reason||'UNKNOWN')+(meaning?' — '+meaning:''));
   if(n.repeatFailures&&n.repeatFailures>=3)
    lines.push('⚠️ **Repeat failures:** '+n.repeatFailures+' failures in 15 min for this user/IP');
  }
