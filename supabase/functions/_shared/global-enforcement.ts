@@ -52,7 +52,10 @@ export function selectEffectiveBan(
     .filter((row) => {
       if ((row.status ?? "active") !== "active") return false;
       if (row.kind === "permanent") return true;
-      if (!row.expires_at) return false;
+      // Fail closed, matching the web path: a temporary ban with no expiry
+      // on record stays in force until staff set an expiry or revoke it,
+      // instead of silently not existing.
+      if (!row.expires_at) return true;
       const expires = Date.parse(row.expires_at);
       return Number.isFinite(expires) && expires > nowEpochMs;
     })
@@ -82,7 +85,15 @@ export async function expireDueBans(admin: AdminClient): Promise<Array<{
   public_ban_id: string;
 }>> {
   const { data, error } = await admin.rpc("pupeye_expire_due_bans");
-  if (error) throw error;
+  if (error) {
+    // Enforcement must fail closed, but as a clean, catalogued 503 so the
+    // caller (and support) can tell an enforcement outage from a bad request.
+    throw new HttpError(
+      503,
+      "PUPEYE_ENFORCEMENT_UNAVAILABLE",
+      "Enforcement check is temporarily unavailable.",
+    );
+  }
   return Array.isArray(data) ? data : [];
 }
 
@@ -109,7 +120,13 @@ export async function resolveGlobalEnforcement(
     p_device_reputation_uuid: deviceReputationId,
     p_web_installation_id: context.webInstallationId ?? null,
   });
-  if (error) throw error;
+  if (error) {
+    throw new HttpError(
+      503,
+      "PUPEYE_ENFORCEMENT_UNAVAILABLE",
+      "Enforcement check is temporarily unavailable.",
+    );
+  }
 
   const rawRows = Array.isArray(data) ? data : data ? [data] : [];
   const row = selectEffectiveBan(rawRows as GlobalBanRow[]);
@@ -173,14 +190,24 @@ export async function assertGlobalEnforcementAllowed(
 ): Promise<void> {
   const result = await resolveGlobalEnforcement(admin, context);
   if (result.state === "GLOBAL_BANNED") {
-    await recordGlobalBanHit(admin, context, result.banUuid);
+    // Hit recording and session revocation are bookkeeping: they must never
+    // mask or replace the ban response itself.
+    try {
+      await recordGlobalBanHit(admin, context, result.banUuid);
+    } catch {
+      console.error("[PupEye] ban hit recording failed");
+    }
 
     const sessionId = stringValue(context.session ?? null, "id");
     if (sessionId) {
-      await admin.from("pupeye_sessions")
-        .update({ revoked_at: new Date().toISOString() })
-        .eq("id", sessionId)
-        .is("revoked_at", null);
+      try {
+        await admin.from("pupeye_sessions")
+          .update({ revoked_at: new Date().toISOString() })
+          .eq("id", sessionId)
+          .is("revoked_at", null);
+      } catch {
+        console.error("[PupEye] banned session revocation failed");
+      }
     }
 
     throw new HttpError(

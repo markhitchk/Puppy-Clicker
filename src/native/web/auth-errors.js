@@ -361,6 +361,11 @@ export const AUTH_ERRORS={
   "support": "PupEye fair-play cooldown is active for this account.",
   "user": "Fair-play check is cooling down. Wait a bit and try again."
  },
+ "PUPEYE_ENFORCEMENT_UNAVAILABLE": {
+  "category": "server",
+  "support": "The global ban/enforcement lookup failed on the server, so the request was refused to be safe. Check the enforcement RPC and logs.",
+  "user": "Enforcement check is temporarily unavailable. Try again shortly."
+ },
  "PUPEYE_FAIRPLAY_HOLD": {
   "category": "account",
   "support": "Account has an active PupEye fair-play hold. Check enforcement status.",
@@ -390,6 +395,17 @@ export const AUTH_ERRORS={
   "category": "account",
   "support": "Invalid PupEye fair-play signal received (app bug, tampering, or version mismatch).",
   "user": "Fair-play verification failed. Restart the app and try again."
+ },
+ "PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE": {
+  "category": "server",
+  "support": "The web PupEye gate RPC failed, so the action was refused to be safe. Check pupeye_web_gate and the logs.",
+  "user": "Security check is temporarily unavailable. Try again shortly."
+ },
+ "PUPEYE_WEB_RATE_LIMIT": {
+  "category": "account",
+  "plain": "Too many attempts in a short time",
+  "support": "Web PupEye rate limit hit for this account/action.",
+  "user": "Too many actions right now. Slow down and try again in a bit."
  },
  "PUP_ACCOUNT_AUTH_LINK_CONFLICT": {
   "category": "account",

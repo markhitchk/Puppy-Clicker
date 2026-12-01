@@ -32,6 +32,7 @@ test('every error code thrown by any Edge Function is in the catalog',()=>{
   for(const m of src.matchAll(/(?:Error|PublicError|CrossPlayError|HttpError)\(\s*(?:\d+\s*,\s*)?"([A-Z][A-Z0-9_]{2,})"/g))codes.add(m[1]);
   for(const m of src.matchAll(/reject\(\s*\d+\s*,\s*"([A-Z][A-Z0-9_]{2,})"/g))codes.add(m[1]);
   for(const m of src.matchAll(/"((?:PUP|PUPEYE|DISCORD|EXCHANGE|CLOUD|RECOVERY|RELAY|SUPPORT)_[A-Z0-9_]+)"/g))codes.add(m[1]);
+  for(const m of src.matchAll(/'((?:PUP|PUPEYE|DISCORD|EXCHANGE|CLOUD|RECOVERY|RELAY|SUPPORT)_[A-Z0-9_]+)'/g))codes.add(m[1]);
  }
  for(const c of NOT_ERRORS)codes.delete(c);
  assert.ok(codes.size>120,'expected a broad scan, got '+codes.size);
