@@ -64,6 +64,21 @@ const ERROR_MEANINGS:Record<string,string>={
  PUP_ACCOUNT_LINK_UNAVAILABLE:'Account linking is unavailable on the server. Check the pup-web-auth logs.',
  PUP_ACCOUNT_UPDATE_FAILED:'Saving the account changes failed on the server. Check the pup-web-auth logs.'
 };
+const ERROR_PLAIN:Record<string,string>={
+ PUP_SIGNIN_INVALID:'Wrong username or password',
+ PUP_USERNAME_TAKEN:'That username is already registered',
+ PUP_USERNAME_INVALID:'Username does not meet the rules',
+ PUP_PASSWORD_INVALID:'The password was rejected',
+ PUP_PASSWORD_COMPLEXITY_REQUIRED:'Password is too weak',
+ PUP_CONTACT_EMAIL_INVALID:'The contact email address is not valid',
+ PUP_DISPLAY_NAME_INVALID:'The display name did not pass validation',
+ PUP_ACCOUNT_BLOCKED:'This account is blocked',
+ PUP_SIGNUP_RATE_LIMIT:'Too many signups from this connection',
+ PUP_TAP_RATE_LIMIT:'Too many attempts in a short time',
+ PUP_DISCORD_SIGNUP_EXPIRED:'The Discord signup link expired',
+ PUP_DISCORD_ALREADY_LINKED:'That Discord account is already linked to a Pup account',
+ PUP_ACCOUNT_DISCORD_ALREADY_LINKED:'That Discord account is already linked to a Pup account'
+};
 export function isServerError(status:number,code:string|null){
  return status>=500||!!code&&/_UNAVAILABLE$|_FAILED$/.test(code);
 }
@@ -138,8 +153,13 @@ export function discordPayload(n:AuthNotification){
  if(n.accountCreatedAt)acct.push('**Created:** '+n.accountCreatedAt);
  if(acct.length)lines.push(acct.join(' • '));
  if(n.status==='failure'){
+  const code=n.reason||'UNKNOWN';
   const meaning=errorMeaning(n.reason||null,server);
-  lines.push('**Error:** '+(n.reason||'UNKNOWN')+(meaning?' — '+meaning:''));
+  const plain=ERROR_PLAIN[code]||(server?'Server error':null);
+  let guidance=meaning||'';
+  if(plain&&guidance.toLowerCase().startsWith(plain.toLowerCase()))
+   guidance=guidance.slice(plain.length).replace(/^\.?\s*/,'');
+  lines.push('**Error:** '+(plain?plain+' ('+code+')':code)+(guidance?' — '+guidance:''));
   if(n.repeatFailures&&n.repeatFailures>=3)
    lines.push('⚠️ **Repeat failures:** '+n.repeatFailures+' failures in 15 min for this user/IP');
  }

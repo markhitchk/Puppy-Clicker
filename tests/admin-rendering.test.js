@@ -14,7 +14,7 @@ test('activity display renders friendly accounts, devices, and error explanation
   androidDevices:[{id:'d',device_model:'Samsung A17',accountName:'Test Pup',platform:'Android',active:true}]
  }}));
  assert.match(html,/Website connections/);assert.match(html,/Test Pup/);assert.match(html,/Windows computer/);
- assert.match(html,/Sign-in failed/);assert.match(html,/Username or password was not accepted/);
+ assert.match(html,/Sign-in failed/);assert.match(html,/Wrong username or password/);
  assert.match(html,/Verified by account server/);assert.match(html,/Samsung A17/);assert.doesNotMatch(html,/<code>|\{&quot;/);
 });
 test('suspension dialog has duration controls and no permanent suspension option',()=>{

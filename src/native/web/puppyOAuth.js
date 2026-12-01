@@ -202,7 +202,7 @@ export function puppyAuthMessage(error){
   PUP_LEGAL_ACCEPTANCE_REQUIRED:"Accept both legal documents to register.",
   PUP_PASSWORD_INVALID:"Password must contain 8–128 characters.",
   PUP_USERNAME_INVALID:"Username must contain 3–20 letters, digits, underscores or hyphens.",
-  PUP_SIGNIN_INVALID:"Incorrect Pup username or password.",
+  PUP_SIGNIN_INVALID:"Wrong username or password.",
   PUP_WEB_SESSION_INVALID:"The sign-in session could not be saved. Allow website storage and start sign-in again in the same browser."
  })[code]||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support.";
 }
