@@ -85,15 +85,45 @@ test('vault webhook failures never throw',async()=>{
   await assert.doesNotReject(()=>hook.notifyAuthEvent(n,{db:{rpc:async()=>{throw new Error('down');}}}));
  }finally{console.error=errors;}
 });
-test('non-auth actions and failed registrations are not sent or consumed',async()=>{
+test('non-auth actions are not sent or consumed; failed registrations post with a meaning',async()=>{
  const {calls,fetchImpl}=capture();
  let consumed=false;
  const response=new Response(new ReadableStream({pull(c){consumed=true;c.enqueue(new TextEncoder().encode('{}'));c.close();}},{highWaterMark:0}));
  assert.equal(await hook.notifyAuthResponse(authReq({action:'gameplay'}),response,{},{},{fetchImpl}),null);
  assert.equal(consumed,false);
- assert.equal(await hook.notifyAuthResponse(authReq({action:'register',username:'NewPup'}),
-  new Response(JSON.stringify({error:'PUP_USERNAME_TAKEN'}),{status:409}),{},{},{fetchImpl}),null);
- assert.equal(calls.length,0);
+ const failed=await hook.notifyAuthResponse(authReq({action:'register',username:'NewPup'}),
+  new Response(JSON.stringify({error:'PUP_USERNAME_TAKEN'}),{status:409}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ await failed.task;
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].body.embeds[0].title,'Failed registration');
+ assert.match(calls[0].body.embeds[0].description,/\*\*Reason:\*\* PUP_USERNAME_TAKEN/);
+ assert.match(calls[0].body.embeds[0].description,/\*\*Meaning:\*\* That username is already registered/);
+});
+test('server errors are flagged orange with a server meaning and session id',async()=>{
+ const {calls,fetchImpl}=capture();
+ const req=authReq({action:'password-login',login:'NewPup'},{'x-pup-session-id':'12345678-1234-4234-9234-1234567890ab'});
+ const result=await hook.notifyAuthResponse(req,
+  new Response(JSON.stringify({error:'PUP_WEB_AUTH_UNAVAILABLE'}),{status:503}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ await result.task;
+ const embed=calls[0].body.embeds[0];
+ assert.equal(embed.title,'Server error');
+ assert.equal(embed.color,0xF97316);
+ assert.match(embed.description,/⚠️ Server error/);
+ assert.match(embed.description,/\*\*Meaning:\*\* Server-side failure/);
+ assert.match(embed.description,/\*\*Session:\*\* 12345678/);
+});
+test('repeat failures are flagged from the audit log count',async()=>{
+ const {calls,fetchImpl}=capture();
+ const db={from(table){
+  if(table==='pup_web_activity_events')return {select(){return this;},in(){return this;},gte(){return this;},
+   or:async()=>({count:3})};
+  return {select(){return this;},eq(){return this;},maybeSingle:async()=>({data:null})};
+ }};
+ const result=await hook.notifyAuthResponse(authReq({action:'password-login',login:'NewPup'}),
+  new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ await result.task;
+ assert.match(calls[0].body.embeds[0].description,/⚠️ \*\*Repeat failures:\*\* 4 failures in 15 min/);
+ assert.match(calls[0].body.embeds[0].description,/\*\*Meaning:\*\* Wrong username or password/);
 });
 test('webhook failures and stalls never throw or delay the auth response',async()=>{
  const errors=console.error;console.error=()=>{};

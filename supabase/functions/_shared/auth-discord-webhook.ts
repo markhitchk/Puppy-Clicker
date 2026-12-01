@@ -15,7 +15,46 @@ export type AuthNotification={
  platform?:string|null;
  accountCreatedAt?:string|null;
  device?:string|null;
+ serverError?:boolean;
+ sessionId?:string|null;
+ repeatFailures?:number|null;
 };
+const ERROR_MEANINGS:Record<string,string>={
+ PUP_SIGNIN_INVALID:'Wrong username or password. Ask them to check caps and typos, or use account recovery.',
+ PUP_USERNAME_TAKEN:'That username is already registered. If it is theirs, they should log in instead of signing up.',
+ PUP_USERNAME_INVALID:'Username does not meet the rules (3-20 letters, numbers, _ or -).',
+ PUP_PASSWORD_INVALID:'The password was rejected. Ask them to re-enter it carefully.',
+ PUP_PASSWORD_COMPLEXITY_REQUIRED:'Password is too weak. It needs to meet the strength rules shown on the signup form.',
+ PUP_CONTACT_EMAIL_INVALID:'The contact email address is not valid.',
+ PUP_DISPLAY_NAME_INVALID:'The display name did not pass validation.',
+ PUP_ACCOUNT_BLOCKED:'This account is blocked. Check enforcement/ban status before helping further.',
+ PUP_ACCOUNT_NOT_AVAILABLE:'Account is not available for web login (missing or not set up). Needs a manual look.',
+ PUP_ACCOUNT_LEGAL_REQUIRED:'The user must accept the current terms/privacy policy before continuing.',
+ PUP_LEGAL_ACCEPTANCE_REQUIRED:'The user must accept the current terms/privacy policy before continuing.',
+ PUP_SIGNUP_RATE_LIMIT:'Too many signups from this connection. Ask them to wait a while and try again.',
+ PUP_TAP_RATE_LIMIT:'Too many attempts in a short time. Ask them to wait a bit and retry.',
+ PUP_DISCORD_SIGNUP_EXPIRED:'The Discord signup link expired. Start the Discord signup again.',
+ PUP_DISCORD_ALREADY_LINKED:'That Discord account is already linked to a Pup account.',
+ PUP_ACCOUNT_DISCORD_ALREADY_LINKED:'That Discord account is already linked to a Pup account.',
+ PUP_ACCOUNT_AUTH_LINK_CONFLICT:'Login is tied to a different account. Linking conflict, needs manual review.',
+ PUP_ACCOUNT_IDENTITY_CONFLICT:'Login is tied to a different account. Identity conflict, needs manual review.',
+ PUP_WEB_AUTH_LINK_CONFLICT:'Login is tied to a different account. Linking conflict, needs manual review.',
+ PUP_DISCORD_PROFILE_INVALID:'Discord returned an incomplete profile. Ask them to retry the Discord login.',
+ PUP_CREDENTIAL_EMAIL_MISSING:'No email on file for this account, so recovery/setup cannot proceed.',
+ PUP_AUTH_REQUIRED:'Session missing or expired. Ask them to log in again.',
+ PUP_ACCOUNT_SESSION_REQUIRED:'Session missing or expired. Ask them to log in again.',
+ PUP_REQUEST_INVALID:'The request was malformed. Likely an app bug or tampering, not a user mistake.',
+ PUP_ACTION_INVALID:'The request was malformed. Likely an app bug or tampering, not a user mistake.'
+};
+export function isServerError(status:number,code:string|null){
+ return status>=500||!!code&&/_UNAVAILABLE$|_FAILED$/.test(code);
+}
+export function errorMeaning(code:string|null,server:boolean):string|null{
+ if(!code)return null;
+ if(ERROR_MEANINGS[code])return ERROR_MEANINGS[code];
+ if(server)return 'Server-side failure, not the user\u2019s fault. Check the pup-web-auth logs in Supabase.';
+ return 'No plain-English note for this code yet. Check the audit log for details.';
+}
 const SITE_URL='https://puppy-clicker.vercel.app';
 const SITE_LOGO=SITE_URL+'/assets/logos/puppy_clicker.png';
 const SHORT_TEXT=/^[A-Za-z0-9_ .-]{1,40}$/;
@@ -52,23 +91,26 @@ export function authNotificationFor(action:unknown,status:number,payload:any,use
  const provider:AuthNotification['provider']=action==='register'||action==='discord-register'
   ?'registration':action.startsWith('discord')?'discord_oauth':'password';
  const base={username:username&&USERNAME.test(username)?username:null,provider,ip,timestamp} as const;
+ const reason=ERROR_CODE.test(payload?.error||'')?payload.error:'PUP_WEB_AUTH_UNAVAILABLE';
  if(action==='register'||action==='discord-register')
-  return failed?null:{...base,event:'registration',status:'success'};
- if(failed)return {...base,event:'login',status:'failure',
-  reason:ERROR_CODE.test(payload?.error||'')?payload.error:'PUP_WEB_AUTH_UNAVAILABLE'};
+  return failed?{...base,event:'registration',status:'failure',reason,serverError:isServerError(status,reason)}
+   :{...base,event:'registration',status:'success'};
+ if(failed)return {...base,event:'login',status:'failure',reason,serverError:isServerError(status,reason)};
  if(action==='discord-exchange'&&payload?.registration_required)return null;
  return {...base,event:'login',status:'success'};
 }
 export function discordPayload(n:AuthNotification){
- const title=n.event==='registration'?'New registration':
-  n.status==='success'?'Successful login':'Failed login attempt';
+ const server=n.status==='failure'&&!!n.serverError;
+ const title=n.event==='registration'?(n.status==='success'?'New registration':'Failed registration'):
+  n.status==='success'?'Successful login':server?'Server error':'Failed login attempt';
  const spoiler=(v:string)=>'[||'+v+'||]';
  const user='**User:** '+(n.username||'Unknown')+
   (n.displayName&&n.displayName!==n.username?' ('+n.displayName+')':'');
  const main='**Method:** '+n.provider+' • **Status:** '+n.status+
-  (n.reason?' • **Reason:** '+n.reason:'');
+  (n.reason?' • **Reason:** '+n.reason:'')+(server?' • ⚠️ Server error':'');
  const client='**IP:** '+(n.ip?spoiler(n.ip):'Unknown')+
-  (n.device?' • **Device:** '+n.device:'')+(n.platform?' • **Platform:** '+n.platform:'');
+  (n.device?' • **Device:** '+n.device:'')+(n.platform?' • **Platform:** '+n.platform:'')+
+  (n.sessionId?' • **Session:** '+n.sessionId:'');
  const lines=[user,main,client];
  const acct:string[]=[];
  if(n.accountId)acct.push('**Account:** '+spoiler(n.accountId));
@@ -76,7 +118,13 @@ export function discordPayload(n:AuthNotification){
  if(n.accountStatus)acct.push('**Account status:** '+n.accountStatus);
  if(n.accountCreatedAt)acct.push('**Created:** '+n.accountCreatedAt);
  if(acct.length)lines.push(acct.join(' • '));
- return {allowed_mentions:{parse:[]},embeds:[{title,color:n.status==='success'?0x22C55E:0xEF4444,
+ if(n.status==='failure'){
+  const meaning=errorMeaning(n.reason||null,server);
+  if(meaning)lines.push('**Meaning:** '+meaning);
+  if(n.repeatFailures&&n.repeatFailures>=3)
+   lines.push('⚠️ **Repeat failures:** '+n.repeatFailures+' failures in 15 min for this user/IP');
+ }
+ return {allowed_mentions:{parse:[]},embeds:[{title,color:n.status==='success'?0x22C55E:server?0xF97316:0xEF4444,
   timestamp:n.timestamp,description:lines.join('\n'),
   author:{name:'Puppy Clicker',url:SITE_URL,icon_url:SITE_LOGO}}]};
 }
@@ -137,7 +185,23 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
   const n=authNotificationFor(body.action,response.status,payload,typeof claimed==='string'?claimed:null,clientIp(req));
   if(!n)return null;
   n.device=summarizeUserAgent(req.headers.get('user-agent'));
+  const sid=req.headers.get('x-pup-session-id');
+  n.sessionId=sid&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sid)?sid.slice(0,8):null;
   const task=(async()=>{
+   // Repeat-failure flag: count this user/IP's failures already in the audit
+   // log over the last 15 minutes (the current attempt is written by the
+   // audit pass right after this one, so prior count + 1 is the streak).
+   if(n.status==='failure'&&db&&typeof db.from==='function'&&(n.username||n.ip)){
+    try{
+     const since=new Date(Date.now()-15*60*1000).toISOString();
+     const parts:string[]=[];
+     if(n.username)parts.push('login_hint.eq.'+n.username);
+     if(n.ip)parts.push('ip_address.eq.'+n.ip);
+     const {count}=await db.from('pup_web_activity_events').select('id',{count:'exact',head:true})
+      .in('event_code',['login_failed','register_failed']).gte('created_at',since).or(parts.join(','));
+     if(typeof count==='number'&&count>=2)n.repeatFailures=count+1;
+    }catch{/* Repeat counting is optional. */}
+   }
    // Enrich with the account row when we can identify it: by account id from
    // the auth flow, or by the claimed username for password logins. Every
    // field is optional and sanitized; a failed lookup changes nothing.
