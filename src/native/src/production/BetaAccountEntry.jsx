@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Linking,Modal,NativeModules,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import legal from '../../assets/legal/documents.json';
+import {authErrorUser} from '../../web/auth-errors.js';
 
 // This is the project's public publishable key, not an admin/service-role secret.
 const publishableKey=process.env.EXPO_PUBLIC_PUPPY_SUPABASE_KEY||
@@ -124,7 +125,7 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
     PUP_ACCOUNT_SWITCH_BLOCKED:'This beta installation is already linked to another account.',
     PUP_ACCOUNT_DEVICE_UNAVAILABLE:'The original PupEye installation is unavailable. Contact Support.'
    };
-   setProblem(messages[code]||'Pup Account authentication failed ('+code.slice(0,45)+'). Please retry.');
+   setProblem(messages[code]||authErrorUser(code)||'Pup Account authentication failed ('+code.slice(0,45)+'). Please retry.');
   }finally{setBusy(false);}
  },[busy,mode,username,email,login,password,tos,privacy,onVerified,linkNative]);
  const saveSupportContact=useCallback(async()=>{

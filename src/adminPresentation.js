@@ -1,3 +1,4 @@
+import {AUTH_ERRORS} from './native/web/auth-errors.js';
 export const formatTime=value=>{
  if(!value)return '—';
  const date=new Date(value);
@@ -32,6 +33,7 @@ const titles={
 };
 const humanize=value=>String(value||'Activity').replace(/_/g,' ').toLowerCase().replace(/^./,s=>s.toUpperCase());
 export function friendlyError(code){
+ if(AUTH_ERRORS[code])return AUTH_ERRORS[code].user;
  return ({PUP_SIGNIN_INVALID:'Wrong username or password.',
  PUP_AUTH_REQUIRED:'A valid signed-in Pup Account session was required.',
  CLOUD_SAVE_CONFLICT:'The cloud save revision changed before this request completed. Refresh to obtain the latest save.',

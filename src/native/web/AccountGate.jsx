@@ -7,7 +7,8 @@ import WebRegister from "../../WebRegister.jsx";
 import PasswordField from "../../PasswordField.jsx";
 import {DISCORD_ICON_URL} from "../../discordIcon.js";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
- clearPendingDiscord,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage} from "./puppyOAuth.js";
+ clearPendingDiscord,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp} from "./puppyOAuth.js";
+import {getActivitySessionId} from "../../webActivity.js";
 
 const C=createContext(null);
 export const useWebAccount=()=>useContext(C);
@@ -19,7 +20,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const [user,setUser]=useState(null),[pupAccount,setPupAccount]=useState(null);
  const panelRef=useRef(null);
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
- const [busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [busy,setBusy]=useState(false),[error,setError]=useState(""),[errorCode,setErrorCode]=useState("");
  const [mode,setMode]=useState(()=>(
   globalThis.location?.pathname==="/register"||
   new URLSearchParams(globalThis.location?.search||"").get("mode")==="register"
@@ -84,7 +85,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
 
  const loginDiscord=async()=>{
   if(!client||busy)return;
-  setBusy(true);setError("");
+  setBusy(true);setError("");setErrorCode("");
   try{
    try{globalThis.sessionStorage?.setItem("puppy-web-discord-return-v1",
     recovery?"/recovery":/^\/pupeye\/status\/?$/.test(globalThis.location?.pathname||"")?"/pupeye/status":globalThis.location?.pathname?.startsWith("/account/admin")?"/account/admin":
@@ -95,7 +96,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    // Android, iOS, and desktop, never to the Android app's custom URI.
    window.location.assign(url);
   }catch(e){
-   setError(puppyAuthMessage(e));
+   setError(puppyAuthMessage(e));setErrorCode(typeof e?.message==="string"?e.message:"");
    setBusy(false);
   }
  };
@@ -103,14 +104,14 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   // Password managers sometimes fill native inputs before React updates its state.
   const enteredLogin=String(fields?.get('username')??login).trim();
   const enteredPassword=String(fields?.get('password')??password);
-  if(!enteredLogin||!enteredPassword){setError("Enter your Pup username and password.");return;}
-  setBusy(true);setError("");
+  if(!enteredLogin||!enteredPassword){setError("Enter your Pup username and password.");setErrorCode("");return;}
+  setBusy(true);setError("");setErrorCode("");
   try{
    clearPendingDiscord();
    const account=await signInPupUsername(client,enteredLogin,enteredPassword);
    const {data}=await client.auth.getUser();
    if(data?.user){setUser(data.user);setPupAccount(account);}
-  }catch(e){setError(puppyAuthMessage(e));}
+  }catch(e){setError(puppyAuthMessage(e));setErrorCode(typeof e?.message==="string"?e.message:"");}
   finally{setBusy(false);setPassword("");}
  };
  if(callbackFailed)return <div role="presentation" style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
@@ -189,6 +190,8 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      </Pressable>
     </section>
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
+    {!!error&&!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} →</a>}
+    {!!error&&!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
     {recovery?<Text style={{...text,fontSize:12,color:"#bbccdc",lineHeight:20}}>
      No access to Discord or your password? Use the Android app's Settings → Support or another official Puppy Clicker support channel. Support requires independent proof of ownership.
     </Text>:null}

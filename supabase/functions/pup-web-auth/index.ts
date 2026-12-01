@@ -89,12 +89,12 @@ async function accountForDiscord(discordId){
  await accountAllowed(data,true);
  return data;
 }
-async function accountForCredentials(login){
+async function accountForCredentials(login,detail){
  const {data,error}=await admin.from("pup_accounts").select(
   "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at"
  ).ilike("username",login).maybeSingle();
  if(error)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
- if(!data)throw new PublicError(401,"PUP_SIGNIN_INVALID");
+ if(!data){if(detail)detail.signinDetail="no_such_account";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
  await accountAllowed(data,true);
  return data;
 }
@@ -436,15 +436,15 @@ async function handleAuthRequest(req,auditContext){
   if(body.action==="password-login"){
    const login=required(body.login,/^[A-Za-z0-9_-]{3,20}$/,"PUP_SIGNIN_INVALID");
    const password=required(body.password,/^[\s\S]{1,128}$/,"PUP_SIGNIN_INVALID");
-   const account=await accountForCredentials(login);
+   const account=await accountForCredentials(login,auditContext);
    const {data:link,error:le}=await admin.from("pup_credential_links")
     .select("auth_user_id,email").eq("account_uuid",account.id).maybeSingle();
-   if(le||!link)throw new PublicError(401,"PUP_SIGNIN_INVALID");
+   if(le||!link){auditContext.signinDetail="no_password_login";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
    const {data:signed,error:se}=await auth.auth.signInWithPassword({
     email:link.email,password
    });
    if(se||!signed?.session||signed.user?.id!==link.auth_user_id)
-    throw new PublicError(401,"PUP_SIGNIN_INVALID");
+    {auditContext.signinDetail="wrong_password";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
    const uid=await linkedAuthUser(account);
    if(uid!==signed.user.id)throw new PublicError(403,"PUP_ACCOUNT_AUTH_LINK_CONFLICT");
    auditContext.accountUuid=account.id;auditContext.authUserId=signed.user.id;

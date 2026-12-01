@@ -125,6 +125,45 @@ test('repeat failures are flagged from the audit log count',async()=>{
  assert.match(calls[0].body.embeds[0].description,/⚠️ \*\*Repeat failures:\*\* 4 failures in 15 min/);
  assert.match(calls[0].body.embeds[0].description,/\*\*Error:\*\* Wrong username or password \(PUP_SIGNIN_INVALID\)/);
 });
+test('failed logins carry the support-only detail line',async()=>{
+ const {calls,fetchImpl}=capture();
+ const db={from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})}),
+  rpc:async()=>({data:null,error:{message:'no rpc'}})};
+ await hook.notifyAuthResponse(authReq({action:'password-login',login:'NewPup',password:'never-log'}),
+  new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,
+  {signinDetail:'wrong_password'},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ assert.equal(calls.length,1);
+ assert.match(calls[0].body.embeds[0].description,
+  /\*\*Detail:\*\* Account exists; the password did not match\./);
+ await hook.notifyAuthResponse(authReq({action:'password-login',login:'Ghost',password:'never-log'}),
+  new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,
+  {signinDetail:'no_such_account'},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ assert.match(calls[1].body.embeds[0].description,
+  /\*\*Detail:\*\* No account with that username exists/);
+});
+
+function outageDb(count){
+ const chain={select(){return chain;},eq(){return chain;},gte(){return chain;},
+  in(){return chain;},or(){return chain;},
+  maybeSingle:async()=>({data:null}),
+  then(res){res({count,error:null,data:null});}};
+ return {from:()=>chain,rpc:async()=>({data:null,error:{message:'no rpc'}})};
+}
+test('repeated server errors are grouped instead of posted one by one',async()=>{
+ const calls=[];const fetchImpl=async(u,o)=>{calls.push(JSON.parse(o.body));return new Response('{}',{status:204});};
+ const res=()=>new Response(JSON.stringify({error:'PUP_WEB_AUTH_UNAVAILABLE'}),{status:503});
+ const first=await hook.notifyAuthResponse(authReq({action:'password-login',login:'NewPup',password:'never-log'}),
+  res(),outageDb(5),{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ await first?.task;
+ assert.equal(calls.length,0);
+ const second=await hook.notifyAuthResponse(authReq({action:'password-login',login:'NewPup',password:'never-log'}),
+  res(),outageDb(9),{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ await second?.task;
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].embeds[0].title,'Possible outage');
+ assert.match(calls[0].embeds[0].description,/10 failures with this code/);
+});
+
 test('webhook failures and stalls never throw or delay the auth response',async()=>{
  const errors=console.error;console.error=()=>{};
  try{

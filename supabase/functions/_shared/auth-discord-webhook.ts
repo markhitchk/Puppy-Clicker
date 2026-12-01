@@ -1,4 +1,5 @@
 import {isIP} from 'node:net';
+import {AUTH_ERRORS} from './auth-errors.ts';
 
 export type AuthNotification={
  event:'registration'|'login';
@@ -19,74 +20,26 @@ export type AuthNotification={
  sessionId?:string|null;
  repeatFailures?:number|null;
  httpStatus?:number;
+ supportDetail?:string|null;
 };
-const ERROR_MEANINGS:Record<string,string>={
- PUP_SIGNIN_INVALID:'Wrong username or password. Ask them to check caps and typos, or use account recovery.',
- PUP_USERNAME_TAKEN:'That username is already registered. If it is theirs, they should log in instead of signing up.',
- PUP_USERNAME_INVALID:'Username does not meet the rules (3-20 letters, numbers, _ or -).',
- PUP_PASSWORD_INVALID:'The password was rejected. Ask them to re-enter it carefully.',
- PUP_PASSWORD_COMPLEXITY_REQUIRED:'Password is too weak. It needs to meet the strength rules shown on the signup form.',
- PUP_CONTACT_EMAIL_INVALID:'The contact email address is not valid.',
- PUP_DISPLAY_NAME_INVALID:'The display name did not pass validation.',
- PUP_ACCOUNT_BLOCKED:'This account is blocked. Check enforcement/ban status before helping further.',
- PUP_ACCOUNT_NOT_AVAILABLE:'Account is not available for web login (missing or not set up). Needs a manual look.',
- PUP_ACCOUNT_LEGAL_REQUIRED:'The user must accept the current terms/privacy policy before continuing.',
- PUP_LEGAL_ACCEPTANCE_REQUIRED:'The user must accept the current terms/privacy policy before continuing.',
- PUP_SIGNUP_RATE_LIMIT:'Too many signups from this connection. Ask them to wait a while and try again.',
- PUP_TAP_RATE_LIMIT:'Too many attempts in a short time. Ask them to wait a bit and retry.',
- PUP_DISCORD_SIGNUP_EXPIRED:'The Discord signup link expired. Start the Discord signup again.',
- PUP_DISCORD_ALREADY_LINKED:'That Discord account is already linked to a Pup account.',
- PUP_ACCOUNT_DISCORD_ALREADY_LINKED:'That Discord account is already linked to a Pup account.',
- PUP_ACCOUNT_AUTH_LINK_CONFLICT:'Login is tied to a different account. Linking conflict, needs manual review.',
- PUP_ACCOUNT_IDENTITY_CONFLICT:'Login is tied to a different account. Identity conflict, needs manual review.',
- PUP_WEB_AUTH_LINK_CONFLICT:'Login is tied to a different account. Linking conflict, needs manual review.',
- PUP_DISCORD_PROFILE_INVALID:'Discord returned an incomplete profile. Ask them to retry the Discord login.',
- PUP_CREDENTIAL_EMAIL_MISSING:'No email on file for this account, so recovery/setup cannot proceed.',
- PUP_AUTH_REQUIRED:'Session missing or expired. Ask them to log in again.',
- PUP_ACCOUNT_SESSION_REQUIRED:'Session missing or expired. Ask them to log in again.',
- PUP_REQUEST_INVALID:'The request was malformed. Likely an app bug or tampering, not a user mistake.',
- PUP_ACTION_INVALID:'The request was malformed. Likely an app bug or tampering, not a user mistake.',
- PUP_WEB_AUTH_UNAVAILABLE:'The auth function itself failed (this is the catch-all code, so the real exception is only in the server logs). Open Supabase, Edge Functions, pup-web-auth, Logs, and look at this exact time.',
- PUP_WEB_ACCOUNT_SETUP_FAILED:'Server failed while creating or finishing the account. Check the pup-web-auth logs at this time.',
- PUP_WEB_SESSION_UNAVAILABLE:'Server could not create a login session. Usually a Supabase Auth problem; check the pup-web-auth logs.',
- PUP_ACCOUNT_LOOKUP_FAILED:'Server failed while looking the account up in the database. Check pup-web-auth logs and database health.',
- PUP_CREDENTIAL_LOOKUP_FAILED:'Server failed while looking up the login credentials record. Check the pup-web-auth logs.',
- PUP_CREDENTIAL_LINK_FAILED:'Server failed while linking the credentials to the account. Check the pup-web-auth logs.',
- PUP_DISCORD_EXCHANGE_FAILED:'Exchanging the Discord login code failed on the server. Check pup-web-auth logs; could be the Discord API or the app credentials.',
- PUP_DISCORD_PROFILE_FAILED:'Fetching the Discord profile failed on the server (Discord API side).',
- PUP_DISCORD_PROFILE_SYNC_FAILED:'Saving the Discord profile onto the account failed on the server.',
- PUP_DISCORD_EMAIL_UNAVAILABLE:'Discord did not give an email for this user, and signup needs one. They may need to add/verify an email on Discord.',
- PUP_ENFORCEMENT_UNAVAILABLE:'The ban/enforcement check could not run, so the login was refused to be safe. Check the enforcement side and pup-web-auth logs.',
- PUP_SIGNUP_UNAVAILABLE:'Signup is down on the server side right now. Check the pup-web-auth logs.',
- PUP_SIGNUP_LIMIT_UNAVAILABLE:'The signup limit check could not run on the server, so signup was refused. Check the pup-web-auth logs.',
- PUP_RECOVERY_EMAIL_SYNC_UNAVAILABLE:'The recovery email could not be saved on the server. Check the pup-web-auth logs.',
- PUP_ACCOUNT_DETAILS_UNAVAILABLE:'Account details could not be loaded from the server. Check the pup-web-auth logs.',
- PUP_ACCOUNT_LINK_UNAVAILABLE:'Account linking is unavailable on the server. Check the pup-web-auth logs.',
- PUP_ACCOUNT_UPDATE_FAILED:'Saving the account changes failed on the server. Check the pup-web-auth logs.'
-};
-const ERROR_PLAIN:Record<string,string>={
- PUP_SIGNIN_INVALID:'Wrong username or password',
- PUP_USERNAME_TAKEN:'That username is already registered',
- PUP_USERNAME_INVALID:'Username does not meet the rules',
- PUP_PASSWORD_INVALID:'The password was rejected',
- PUP_PASSWORD_COMPLEXITY_REQUIRED:'Password is too weak',
- PUP_CONTACT_EMAIL_INVALID:'The contact email address is not valid',
- PUP_DISPLAY_NAME_INVALID:'The display name did not pass validation',
- PUP_ACCOUNT_BLOCKED:'This account is blocked',
- PUP_SIGNUP_RATE_LIMIT:'Too many signups from this connection',
- PUP_TAP_RATE_LIMIT:'Too many attempts in a short time',
- PUP_DISCORD_SIGNUP_EXPIRED:'The Discord signup link expired',
- PUP_DISCORD_ALREADY_LINKED:'That Discord account is already linked to a Pup account',
- PUP_ACCOUNT_DISCORD_ALREADY_LINKED:'That Discord account is already linked to a Pup account'
+const SIGNIN_DETAIL_TEXT:Record<string,string>={
+ no_such_account:'No account with that username exists. (Support only: the player still just sees Wrong username or password.)',
+ wrong_password:'Account exists; the password did not match.',
+ no_password_login:'Account exists but has no password login (Discord/Android account). Offer Discord sign-in or password setup via recovery.'
 };
 export function isServerError(status:number,code:string|null){
- return status>=500||!!code&&/_UNAVAILABLE$|_FAILED$/.test(code);
+ return status>=500||!!code&&/_UNAVAILABLE$|_FAILED$/.test(code)||
+  !!(code&&AUTH_ERRORS[code]&&AUTH_ERRORS[code].category==='server'&&status>=400);
 }
 export function errorMeaning(code:string|null,server:boolean):string|null{
  if(!code)return null;
- if(ERROR_MEANINGS[code])return ERROR_MEANINGS[code];
+ if(AUTH_ERRORS[code])return AUTH_ERRORS[code].support;
  if(server)return 'Server-side failure, not the user\u2019s fault. Open Supabase, Edge Functions, pup-web-auth, Logs, and search by the Session ID above (or this time if there is none).';
  return 'No plain-English note for this code yet. Check the audit log for details.';
+}
+export function errorPlain(code:string|null,server:boolean):string|null{
+ if(code&&AUTH_ERRORS[code]&&AUTH_ERRORS[code].plain)return AUTH_ERRORS[code].plain;
+ return server?'Server error':null;
 }
 const SITE_URL='https://puppy-clicker.vercel.app';
 const SITE_LOGO=SITE_URL+'/assets/logos/puppy_clicker.png';
@@ -155,11 +108,12 @@ export function discordPayload(n:AuthNotification){
  if(n.status==='failure'){
   const code=n.reason||'UNKNOWN';
   const meaning=errorMeaning(n.reason||null,server);
-  const plain=ERROR_PLAIN[code]||(server?'Server error':null);
+  const plain=errorPlain(code,server);
   let guidance=meaning||'';
   if(plain&&guidance.toLowerCase().startsWith(plain.toLowerCase()))
    guidance=guidance.slice(plain.length).replace(/^\.?\s*/,'');
   lines.push('**Error:** '+(plain?plain+' ('+code+')':code)+(guidance?' — '+guidance:''));
+  if(n.supportDetail)lines.push('**Detail:** '+n.supportDetail);
   if(n.repeatFailures&&n.repeatFailures>=3)
    lines.push('⚠️ **Repeat failures:** '+n.repeatFailures+' failures in 15 min for this user/IP');
  }
@@ -197,14 +151,23 @@ async function postViaVault(db:any,payload:unknown):Promise<boolean>{
   return false;
  }
 }
-export async function notifyAuthEvent(n:AuthNotification,
+export async function deliverDiscordPayload(payload:unknown,
  {fetchImpl=fetch,webhookUrl,timeoutMs=3000,db}:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number,db?:any}={}){
- const payload=discordPayload(n);
  if(webhookUrl){await postViaFetch(webhookUrl,payload,fetchImpl,timeoutMs);return;}
  if(db&&typeof db.rpc==='function'&&await postViaVault(db,payload))return;
  const target=readWebhookSecret();
  if(!target){console.error('discord webhook: AUTH_WEBHOOK not set');return;}
  await postViaFetch(target,payload,fetchImpl,timeoutMs);
+}
+export async function notifyAuthEvent(n:AuthNotification,opts:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number,db?:any}={}){
+ await deliverDiscordPayload(discordPayload(n),opts);
+}
+export function discordOutagePayload(code:string,count:number){
+ const info=AUTH_ERRORS[code];
+ const lines=['**Error:** Server error ('+code+') — '+(info?info.support:'Server-side failure.'),
+  '⚠️ **Possible outage:** '+count+' failures with this code in the last 10 minutes. Individual posts are paused; this summary replaces them.'];
+ return {embeds:[{title:'Possible outage',color:0xDC2626,description:lines.join('\n'),
+  author:{name:'Puppy Clicker Auth',icon_url:SITE_LOGO,url:SITE_URL}}]};
 }
 function runInBackground(task:Promise<unknown>){
  try{
@@ -224,6 +187,8 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
   const n=authNotificationFor(body.action,response.status,payload,typeof claimed==='string'?claimed:null,clientIp(req));
   if(!n)return null;
   n.device=summarizeUserAgent(req.headers.get('user-agent'));
+  if(typeof context.signinDetail==='string'&&SIGNIN_DETAIL_TEXT[context.signinDetail])
+   n.supportDetail=SIGNIN_DETAIL_TEXT[context.signinDetail];
   const sid=req.headers.get('x-pup-session-id');
   n.sessionId=sid&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sid)?sid.slice(0,8):null;
   const task=(async()=>{
@@ -260,7 +225,26 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
      }
     }
    }catch{/* Account enrichment is optional. */}
-   await notifyAuthEvent(n,{...options,db:options.db??db});
+   // Outage grouping: the same server error firing repeatedly posts a
+   // summary at milestones instead of one post per failure.
+   let outageCount=0;
+   const effDb=options.db??db;
+   if(n.status==='failure'&&n.serverError&&n.reason&&effDb&&typeof effDb.from==='function'){
+    try{
+     const since10=new Date(Date.now()-10*60*1000).toISOString();
+     const {count,error}=await effDb.from('pup_web_activity_events')
+      .select('id',{count:'exact',head:true})
+      .eq('outcome','failure').eq('error_code',n.reason).gte('created_at',since10);
+     if(!error&&typeof count==='number')outageCount=count;
+    }catch{/* Outage grouping is optional. */}
+   }
+   if(outageCount>=3){
+    if([9,24,49,99].includes(outageCount))
+     await deliverDiscordPayload(discordOutagePayload(n.reason,outageCount+1),
+      {...options,db:effDb});
+    return;
+   }
+   await notifyAuthEvent(n,{...options,db:effDb});
   })();
   runInBackground(task);
   return {task};

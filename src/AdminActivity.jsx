@@ -35,7 +35,7 @@ export default function AdminActivity({activity,filter,onFilter,loading=false}){
     <thead><tr><th>When</th><th>Activity</th><th>Account</th><th>Details</th><th>Device</th></tr></thead>
     <tbody>{events.map(e=>{const view=presentActivityEvent(e),device=describeDevice(e.user_agent);return <tr key={e.id}>
      <td>{formatTime(e.created_at)}</td><td><strong>{view.title}</strong><small><span className={'pup-admin-status '+(e.outcome==='failure'?'danger':e.outcome==='info'?'neutral':'')}>{e.outcome==='failure'?'Failed':e.outcome==='success'?'Succeeded':'Info'}</span></small></td>
-     <td>{view.account}</td><td><p className="pup-admin-detail">{view.description}</p><small>{e.source==='server'?'Verified by account server':'Reported by browser'}{e.error_code?' · '+e.error_code:''}</small></td>
+     <td>{view.account}</td><td><p className="pup-admin-detail">{view.description}</p><small>{e.source==='server'?'Verified by account server':'Reported by browser'}{e.error_code?' · '+e.error_code:''}{e.browser_session_id?' · Ref '+String(e.browser_session_id).slice(0,8):''}</small></td>
      <td><strong>{device.device}</strong><small>{device.browser} · {e.ip_address||'IP unavailable'}</small></td>
     </tr>;})}</tbody></table></div>
    {!events.length&&!loading?<p className="pup-admin-empty">{filter==='errors'?'No matching errors recorded in the last 24 hours.':'No matching activity recorded in the last 24 hours.'}</p>:null}

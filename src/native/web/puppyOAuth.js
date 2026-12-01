@@ -2,6 +2,7 @@
 import {puppyService} from '../../supabaseConfig.js';
 import {getActivitySessionId,reportWebActivity} from '../../webActivity.js';
 import {readInviteCode} from '../../friendInvite.js';
+import {AUTH_ERRORS,authErrorHelp} from './auth-errors.js';
 // Android retains its own app-only redirect; never use it for browser login.
 export const PUPPY_DISCORD_CLIENT_ID="1547982688898777118";
 export const PUPPY_DISCORD_REDIRECT_URI="https://puppy-clicker.vercel.app/auth/discord/callback";
@@ -174,8 +175,13 @@ export async function puppyFunctionError(error,fallback="PUP_CLOUD_UNAVAILABLE")
  }catch{}
  return fallback;
 }
+export function puppyAuthHelp(error){
+ const code=error?.message||error;
+ return authErrorHelp(typeof code==='string'?code:'');
+}
 export function puppyAuthMessage(error){
  const code=error?.message||error;
+ if(typeof code==='string'&&AUTH_ERRORS[code])return AUTH_ERRORS[code].user;
  return ({
   DISCORD_LOGIN_CANCELLED:"Discord sign-in was cancelled. Choose Continue with Puppy Clicker Discord to try again.",
   DISCORD_LOGIN_STATE_INVALID:"This sign-in link does not match this browser. Start Discord sign-in again here; keep the same browser open.",
