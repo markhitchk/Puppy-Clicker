@@ -5,8 +5,11 @@ const allowedOperations=new Set([
  "profile","lookup","request","respond","remove","offer","counter",
  "confirm","decline","cancel"
 ]);
+import {authErrorUser} from "./auth-errors.js";
 function failure(code){
- const error=new Error(code);error.code=code;return error;
+ const error=new Error(code);error.code=code;
+ error.userMessage=authErrorUser(code)||"Puppy Exchange could not complete that. Try again.";
+ return error;
 }
 export async function requestWebPuppyExchange(client,operation,fields={}){
  if(!client?.functions?.invoke)throw failure("EXCHANGE_WEB_SESSION_REQUIRED");

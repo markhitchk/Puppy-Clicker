@@ -1,3 +1,4 @@
+import {authErrorUser} from '../../web/auth-errors.js';
 // UI-only interpretation of signed gameplay responses. Never changes
 // balances, inventory or cloud revisions, and never retries economy writes.
 const noChangeReasons=new Map([
@@ -25,6 +26,9 @@ export function classifyBetaSaveFailure(error){
  if(/BETA_GAMEPLAY_REJECTED|GAMEPLAY_NOT_PORTED|PUP_LEGAL_ACCEPTANCE_REQUIRED/.test(raw))
   return {state:'REJECTED',errorCode:'ACTION_NOT_ACCEPTED',
    notice:'That action was not accepted. Existing cloud progress remains intact.'};
+ const knownCode=raw.match(/(PUP|PUPEYE|CLOUD|EXCHANGE|DISCORD)_[A-Z0-9_]+/)?.[0];
+ const knownText=knownCode?authErrorUser(knownCode):null;
+ if(knownText)return {state:'REJECTED',errorCode:knownCode,notice:knownText};
  return {state:'VERIFYING_SAVE',errorCode:'SAVE_RECEIPT_UNCONFIRMED',
   notice:'The result of your last action needs verification. Check Cloud Backup before trying again.'};
 }

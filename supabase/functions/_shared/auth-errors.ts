@@ -1,9 +1,85 @@
-// Shared Pup Account auth error catalog. GENERATED from one definition with
-// src/native/web/auth-errors.js - tests/auth-error-catalog.test.js keeps both
-// copies and every thrown code in sync. Do not edit one copy alone.
+// Shared Puppy Clicker error catalog for the whole site (auth, gameplay,
+// cloud save, exchange, recovery, PupEye). GENERATED from one definition
+// with src/native/web/auth-errors.js - tests/auth-error-catalog.test.js
+// keeps both copies and every thrown code in sync. Do not edit one copy alone.
 export type AuthErrorInfo={user:string;support:string;plain?:string;
  category:'user'|'account'|'server';help?:{label:string;href:string}};
 export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
+ "ACTION_INVALID": {
+  "category": "user",
+  "support": "Unknown or malformed action sent by the client.",
+  "user": "That action is not valid. Refresh and try again."
+ },
+ "ADVENT_DAY_INVALID": {
+  "category": "user",
+  "support": "Advent calendar day out of range or locked.",
+  "user": "That Advent day is not available."
+ },
+ "ADVENT_DISABLED": {
+  "category": "account",
+  "support": "Advent feature is disabled server-side.",
+  "user": "The Advent calendar is not open right now."
+ },
+ "ADVENT_NOTIFICATION_REQUIRED": {
+  "category": "account",
+  "support": "Advent reward requires a notification subscription.",
+  "user": "Turn on notifications to open this Advent reward."
+ },
+ "BAD_SLOT_WEIGHTS": {
+  "category": "server",
+  "support": "Server configuration error in slot weights. Needs a developer fix, not support.",
+  "user": "That game is temporarily unavailable."
+ },
+ "BETA_ACTION_NOT_PORTED": {
+  "category": "account",
+  "support": "Action not ported to this client yet.",
+  "user": "That feature is not available here yet."
+ },
+ "BETA_GAMEPLAY_NOT_PORTED": {
+  "category": "account",
+  "support": "Gameplay action not ported to this client yet.",
+  "user": "That feature is not available here yet."
+ },
+ "BETA_GAMEPLAY_REJECTED": {
+  "category": "account",
+  "support": "Gameplay action rejected by the beta rules.",
+  "user": "That action was not accepted. Existing cloud progress remains intact."
+ },
+ "BLACKJACK_UNKNOWN_ACTION": {
+  "category": "user",
+  "support": "Unknown blackjack action sent by the client.",
+  "user": "That blackjack action is not valid."
+ },
+ "CARE_ACTION_UNAVAILABLE": {
+  "category": "account",
+  "support": "Puppy care action unavailable (cooldown or state).",
+  "user": "That care action is not available right now."
+ },
+ "CLOUD_REVISION_REQUIRED": {
+  "category": "account",
+  "support": "Save attempted without the current revision. Ask them to reload.",
+  "user": "Your cloud progress needs to reload before saving. Reload and try again."
+ },
+ "CLOUD_SAVE_CONFLICT": {
+  "category": "account",
+  "support": "Cloud save revision conflict: the save was updated elsewhere. The user must reload; do not merge saves manually.",
+  "user": "Your cloud progress changed on another device. Reload before playing so nothing is overwritten."
+ },
+ "CLOUD_SAVE_OWNER_MISMATCH": {
+  "category": "account",
+  "support": "Save ownership does not match the signed-in account. Possible account mix-up; verify identity before helping.",
+  "user": "That cloud save belongs to a different account. Sign in with the original account."
+ },
+ "CLOUD_SAVE_REQUIRED": {
+  "category": "account",
+  "support": "Action needs an existing cloud save and none was found.",
+  "user": "No cloud save exists yet. Start playing signed in so one is created."
+ },
+ "CLOUD_SAVE_UNSUPPORTED": {
+  "category": "account",
+  "support": "Unsupported save format/version sent by the client.",
+  "user": "That save format is not supported. Update the app and try again."
+ },
  "DISCORD_CODE_INVALID": {
   "category": "account",
   "support": "The Discord authorization code did not validate (expired or reused). Ask them to restart Discord sign-in.",
@@ -24,6 +100,256 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "The Discord OAuth redirect did not validate. Ask them to start Discord sign-in again from the site.",
   "user": "Discord sign-in link was invalid. Start sign-in again."
  },
+ "EVENT_SETTINGS_UNAVAILABLE": {
+  "category": "server",
+  "support": "Event settings could not be loaded from the server.",
+  "user": "Event settings are temporarily unavailable."
+ },
+ "EXCHANGE_ACCOUNT_UNAVAILABLE": {
+  "category": "server",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Pup Account link mismatch."
+ },
+ "EXCHANGE_ACTION_INVALID": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Invalid exchange action."
+ },
+ "EXCHANGE_BLOCKED": {
+  "category": "account",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Connection unavailable."
+ },
+ "EXCHANGE_CATALOG_UNAVAILABLE": {
+  "category": "server",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Invalid official puppy catalog."
+ },
+ "EXCHANGE_CONNECTION_INVALID": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Invalid connection."
+ },
+ "EXCHANGE_CONNECTION_NOT_FOUND": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Connection unavailable."
+ },
+ "EXCHANGE_FRIENDSHIP_REQUIRED": {
+  "category": "account",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Add this player as a friend first."
+ },
+ "EXCHANGE_FRIEND_CODE_INVALID": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Enter a valid Friend Code."
+ },
+ "EXCHANGE_FRIEND_NOT_FOUND": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Friend Code not found."
+ },
+ "EXCHANGE_INVENTORY_CHANGED": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Refresh your puppy roster."
+ },
+ "EXCHANGE_LOGIN_REQUIRED": {
+  "category": "account",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Sign in to your Pup Account."
+ },
+ "EXCHANGE_METHOD_INVALID": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "POST required."
+ },
+ "EXCHANGE_NOTIFICATION_REQUIRED": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Claim the gift in game notifications."
+ },
+ "EXCHANGE_NOT_AFFORDABLE": {
+  "category": "account",
+  "support": "Exchange affordability check failed.",
+  "user": "You do not have enough to cover that exchange. Your items are unchanged."
+ },
+ "EXCHANGE_NOT_AUTHORIZED": {
+  "category": "account",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Confirmation required from other player."
+ },
+ "EXCHANGE_NOT_PENDING": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Cannot counter this trade."
+ },
+ "EXCHANGE_NOT_RECIPIENT": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Only recipient can decline."
+ },
+ "EXCHANGE_NOT_SENDER": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Only sender can cancel."
+ },
+ "EXCHANGE_NOT_TRANSFERABLE": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "These puppies cannot be transferred."
+ },
+ "EXCHANGE_OFFER_CLOSED": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Offer is closed."
+ },
+ "EXCHANGE_OFFER_INVALID": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Invalid offer type."
+ },
+ "EXCHANGE_OFFER_NOT_FOUND": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Offer unavailable."
+ },
+ "EXCHANGE_OWNER_UNAVAILABLE": {
+  "category": "server",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "The original PupEye installation is unavailable."
+ },
+ "EXCHANGE_REQUEST_PENDING": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Friend request already pending."
+ },
+ "EXCHANGE_RESPONSE_INVALID": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Request is not awaiting your response."
+ },
+ "EXCHANGE_SELF": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "You cannot add yourself."
+ },
+ "EXCHANGE_SERVICE_UNAVAILABLE": {
+  "category": "server",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Puppy Exchange is temporarily unavailable. Try again shortly."
+ },
+ "EXCHANGE_TRANSFER_REJECTED": {
+  "category": "account",
+  "support": "Exchange transfer rejected by server rules.",
+  "user": "That transfer was rejected. Your puppies are unchanged."
+ },
+ "EXCHANGE_UNKNOWN_PUPPY": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "This puppy is not in the published official roster."
+ },
+ "EXCHANGE_WEB_ORIGIN_INVALID": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Unrecognized website origin."
+ },
+ "EXCHANGE_WEB_SESSION_REQUIRED": {
+  "category": "user",
+  "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
+  "user": "Sign in to your Pup Account."
+ },
+ "INSTALLATION_MISMATCH": {
+  "category": "account",
+  "support": "Installation id does not match the account link. Possible device/account mix-up.",
+  "user": "This app installation does not match the account. Sign in again on this device."
+ },
+ "INSTALLATION_REVOKED": {
+  "category": "account",
+  "support": "Installation link was revoked (user or enforcement).",
+  "user": "This app installation was unlinked. Sign in again to relink it."
+ },
+ "INVALID_AFK_HISTORY": {
+  "category": "account",
+  "support": "AFK history failed validation on the server.",
+  "user": "Away earnings could not be calculated. Reopen the app to resync."
+ },
+ "INVALID_CARE_ACTION": {
+  "category": "user",
+  "support": "Unknown puppy care action sent by the client.",
+  "user": "That care action is not valid."
+ },
+ "INVALID_CASINO_BONUS_ROUND": {
+  "category": "account",
+  "support": "Casino bonus round failed validation.",
+  "user": "That bonus round is not valid. Your chips are unchanged."
+ },
+ "INVALID_GOAL_DEFINITION": {
+  "category": "account",
+  "support": "Goal definition failed validation on the server.",
+  "user": "That goal is not available right now."
+ },
+ "INVALID_KOTLIN_SAVE": {
+  "category": "account",
+  "support": "Android (Kotlin) save failed validation on the server.",
+  "user": "That save data could not be read. Reload from cloud backup."
+ },
+ "INVALID_PUPPY_STYLE": {
+  "category": "user",
+  "support": "Puppy style value failed validation.",
+  "user": "That puppy style is not valid."
+ },
+ "INVALID_SAVE": {
+  "category": "account",
+  "support": "Save data failed validation on the server.",
+  "user": "That save data could not be read. Reload from cloud backup."
+ },
+ "INVALID_TAP_REWARD": {
+  "category": "account",
+  "support": "Tap reward failed validation on the server.",
+  "user": "That tap reward could not be applied. Your progress is unchanged."
+ },
+ "METHOD_NOT_ALLOWED": {
+  "category": "user",
+  "support": "Wrong HTTP method used (client bug).",
+  "user": "That request was not allowed. Refresh and try again."
+ },
+ "NO_SCHEDULE": {
+  "category": "account",
+  "support": "No active schedule found for the requested item.",
+  "user": "No schedule is set for this yet."
+ },
+ "ORIGIN_NOT_ALLOWED": {
+  "category": "user",
+  "support": "Request came from an unapproved origin.",
+  "user": "Open Puppy Clicker from the official site or app and try again."
+ },
+ "PLAYER_NOT_FOUND": {
+  "category": "account",
+  "support": "Player lookup found no matching account.",
+  "user": "That player could not be found."
+ },
+ "POLL_DIGEST_INVALID": {
+  "category": "account",
+  "support": "Poll digest failed validation.",
+  "user": "That poll is not available."
+ },
+ "POLL_SECRET_INVALID": {
+  "category": "server",
+  "support": "Poll secret did not validate (internal).",
+  "user": "That poll action was not authorized."
+ },
+ "PUBLISHABLE_KEY_INVALID": {
+  "category": "server",
+  "support": "Publishable key rejected (app configuration/version).",
+  "user": "The app could not verify itself. Update the app and try again."
+ },
+ "PUBLISHABLE_KEY_REQUIRED": {
+  "category": "server",
+  "support": "Publishable key missing from the request (app configuration).",
+  "user": "The app could not verify itself. Update the app and try again."
+ },
  "PUPEYE_COOLDOWN": {
   "category": "account",
   "support": "PupEye fair-play cooldown is active for this account.",
@@ -38,6 +364,21 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "server",
   "support": "PupEye fair-play service is unavailable on the server side. Check PupEye/pup-web-auth logs.",
   "user": "Fair-play verification is temporarily unavailable. Try again shortly."
+ },
+ "PUPEYE_REQUEST_INVALID": {
+  "category": "user",
+  "support": "Malformed PupEye request (app bug or tampering).",
+  "user": "That PupEye request was not valid. Try again."
+ },
+ "PUPEYE_SESSION_INVALID": {
+  "category": "account",
+  "support": "PupEye session token invalid or expired.",
+  "user": "Your PupEye session expired. Sign in again."
+ },
+ "PUPEYE_SESSION_REQUIRED": {
+  "category": "account",
+  "support": "PupEye action attempted without a session.",
+  "user": "PupEye sign-in is required. Sign in and try again."
  },
  "PUPEYE_SIGNAL_INVALID": {
   "category": "account",
@@ -441,5 +782,125 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "server",
   "support": "Server could not create a login session. Usually a Supabase Auth problem; check the pup-web-auth logs.",
   "user": "Sign-in could not finish. Try again shortly."
+ },
+ "RECOVERY_DETAILS_INVALID": {
+  "category": "user",
+  "support": "Recovery request details failed validation.",
+  "user": "Those recovery details were not accepted. Check them and try again."
+ },
+ "RECOVERY_RATE_LIMITED": {
+  "category": "account",
+  "support": "Recovery rate limit hit for this user/IP.",
+  "user": "Too many recovery requests. Wait a while and try again."
+ },
+ "RECOVERY_REFERENCE_INVALID": {
+  "category": "account",
+  "support": "Recovery reference does not match a request.",
+  "user": "That recovery reference was not found. Check it and try again."
+ },
+ "RECOVERY_UNAVAILABLE": {
+  "category": "server",
+  "support": "Recovery service failed on the server. Check the pup-recovery logs.",
+  "user": "Account recovery is temporarily unavailable. Try again shortly."
+ },
+ "RELAY_CONSUMED": {
+  "category": "account",
+  "support": "Discord relay link was already consumed.",
+  "user": "That sign-in link was already used. Start sign-in again."
+ },
+ "RELAY_EXPIRED_OR_UNAUTHORIZED": {
+  "category": "account",
+  "support": "Discord relay link expired or not authorized.",
+  "user": "That sign-in link expired. Start sign-in again."
+ },
+ "RELAY_NOT_AVAILABLE": {
+  "category": "account",
+  "support": "Discord relay session not found (expired or already used).",
+  "user": "That sign-in link is no longer available. Start sign-in again."
+ },
+ "RELAY_START_CONFLICT": {
+  "category": "account",
+  "support": "A Discord relay session is already active for this user.",
+  "user": "Sign-in is already in progress. Finish that one or wait a moment."
+ },
+ "RELAY_UNAVAILABLE": {
+  "category": "server",
+  "support": "Discord relay failed on the server. Check the pup-web-discord-relay logs.",
+  "user": "Discord sign-in is temporarily unavailable. Try again shortly."
+ },
+ "REQUEST_INVALID": {
+  "category": "user",
+  "support": "Malformed request (app bug or tampering).",
+  "user": "That request was not valid. Refresh and try again."
+ },
+ "REWARD_NOT_FOUND": {
+  "category": "account",
+  "support": "Reward id does not exist (expired event?).",
+  "user": "That reward was not found. It may have ended."
+ },
+ "RNG_RANGE": {
+  "category": "server",
+  "support": "Internal RNG range error. Needs a developer look if it repeats.",
+  "user": "That game round could not be completed. Your balance is unchanged."
+ },
+ "SCHEDULE_FORMAT": {
+  "category": "server",
+  "support": "Stored schedule format is invalid (internal data problem).",
+  "user": "Schedule data could not be read."
+ },
+ "SCHEDULE_TOO_BIG": {
+  "category": "user",
+  "support": "Schedule payload exceeded the server limit.",
+  "user": "That schedule is too large to save."
+ },
+ "SCHEDULE_UNAVAILABLE": {
+  "category": "server",
+  "support": "Schedule service failed on the server.",
+  "user": "Schedules are temporarily unavailable."
+ },
+ "STATE_INVALID": {
+  "category": "account",
+  "support": "Server state did not match the action (stale client state).",
+  "user": "That action is out of date. Refresh and try again."
+ },
+ "SUPPORT_QUEUE_UNAVAILABLE": {
+  "category": "server",
+  "support": "The support queue could not be written on the server. Check the pup-recovery logs.",
+  "user": "Support requests are temporarily unavailable. Try again shortly."
+ },
+ "SUPPORT_STATUS_UNAVAILABLE": {
+  "category": "server",
+  "support": "Support status lookup failed on the server. Check the pup-recovery logs.",
+  "user": "Support request status is temporarily unavailable. Try again shortly."
+ },
+ "UNSAFE_KOTLIN_NUMBER": {
+  "category": "account",
+  "support": "Android save contains an unsafe number value (validation).",
+  "user": "That save data could not be accepted. Reload from cloud backup."
+ },
+ "UNSAFE_SAVE_NUMBER": {
+  "category": "account",
+  "support": "Save contains an unsafe number value (validation).",
+  "user": "That save data could not be accepted. Reload from cloud backup."
+ },
+ "UNSUPPORTED_CASINO_GAME": {
+  "category": "user",
+  "support": "Unsupported casino game requested.",
+  "user": "That casino game is not available."
+ },
+ "UNSUPPORTED_KOTLIN_SAVE": {
+  "category": "account",
+  "support": "Unsupported Android save version.",
+  "user": "That Android save format is not supported. Update the app and try again."
+ },
+ "WEB_CROSSPLAY_GAMEPLAY": {
+  "category": "account",
+  "support": "Web cross-play gameplay wrapper error.",
+  "user": "That gameplay action could not be completed. Try again."
+ },
+ "WEB_SAVE_CONFLICT": {
+  "category": "account",
+  "support": "Web cloud save revision conflict (RPC). Same handling as CLOUD_SAVE_CONFLICT.",
+  "user": "Your cloud progress changed on another device. Reload before playing so nothing is overwritten."
  }
 };

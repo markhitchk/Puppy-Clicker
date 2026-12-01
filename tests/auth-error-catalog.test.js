@@ -1,27 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
 import {AUTH_ERRORS as FRONTEND} from '../src/native/web/auth-errors.js';
 import {AUTH_ERRORS as FUNCTION} from '../supabase/functions/_shared/auth-errors.ts';
 
-// Literals that look like error codes but are not errors.
-const NOT_ERRORS=new Set(['PUP_DISCORD_SIGNUP_SECRET']);
+// Literals that look like error codes but are not errors: secret names, a
+// dynamically-suffixed code prefix, and enforcement states (the ban UI
+// handles those, not the error catalog).
+const NOT_ERRORS=new Set(['PUP_DISCORD_SIGNUP_SECRET','PUPEYE_CASINO_SEED',
+ 'UNSAFE_SAVED_COUNTER_','GLOBAL_BANNED','REVIEW_REQUIRED']);
+
+function tsFiles(dir){
+ const out=[];
+ for(const e of readdirSync(dir,{withFileTypes:true})){
+  const p=join(dir,e.name);
+  if(e.isDirectory())out.push(...tsFiles(p));
+  else if(e.name.endsWith('.ts'))out.push(p);
+ }
+ return out;
+}
 
 test('frontend and function catalogs are identical',()=>{
  assert.deepEqual(FRONTEND,FUNCTION);
 });
 
-test('every error code literal in pup-web-auth is in the catalog',()=>{
- const dir='supabase/functions/pup-web-auth';
+test('every error code thrown by any Edge Function is in the catalog',()=>{
  const codes=new Set();
- for(const f of readdirSync(dir)){
-  if(!f.endsWith('.ts'))continue;
-  const src=readFileSync(dir+'/'+f,'utf8');
-  for(const m of src.matchAll(/"((?:PUP|PUPEYE|DISCORD)_[A-Z0-9_]+)"/g)){
-   if(!NOT_ERRORS.has(m[1]))codes.add(m[1]);
-  }
+ for(const f of tsFiles('supabase/functions')){
+  const src=readFileSync(f,'utf8');
+  for(const m of src.matchAll(/(?:error|code):\s*"([A-Z][A-Z0-9_]{2,})"/g))codes.add(m[1]);
+  for(const m of src.matchAll(/(?:Error|PublicError|CrossPlayError|HttpError)\(\s*(?:\d+\s*,\s*)?"([A-Z][A-Z0-9_]{2,})"/g))codes.add(m[1]);
+  for(const m of src.matchAll(/reject\(\s*\d+\s*,\s*"([A-Z][A-Z0-9_]{2,})"/g))codes.add(m[1]);
+  for(const m of src.matchAll(/"((?:PUP|PUPEYE|DISCORD|EXCHANGE|CLOUD|RECOVERY|RELAY|SUPPORT)_[A-Z0-9_]+)"/g))codes.add(m[1]);
  }
- assert.ok(codes.size>50,'expected a broad scan, got '+codes.size);
+ for(const c of NOT_ERRORS)codes.delete(c);
+ assert.ok(codes.size>120,'expected a broad scan, got '+codes.size);
  for(const c of codes)assert.ok(FRONTEND[c],'missing from catalog: '+c);
 });
 

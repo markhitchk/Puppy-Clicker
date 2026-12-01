@@ -5,6 +5,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { freshGame, sanitizeGame } from "../game.js";
 import { advanceCare, rollDay, settleAchievements } from "../parity.js";
+import { authErrorUser } from "../native/web/auth-errors.js";
+// Turn a thrown error into player-friendly text: if it carries a known
+// error code anywhere in its message, use the shared catalog wording;
+// plain sentences pass through; raw codes never reach the player.
+const friendlyErrorText = (error, fallback) => {
+  const raw = String(error?.message || error || "");
+  const code = raw.match(/[A-Z][A-Z0-9_]{2,}/)?.[0];
+  const known = code ? authErrorUser(code) : null;
+  if (known) return known;
+  return /^[A-Z0-9_ :.-]+$/.test(raw) || !raw ? fallback : raw;
+};
 const copy = (x) => JSON.parse(JSON.stringify(x));
 export function useAccount(platform) {
   const client = platform.client;
@@ -78,7 +89,7 @@ export function useAccount(platform) {
       )
         return false;
       setMessage(
-        "Cloud load failed: " + error.message + " · retry before playing",
+        "Cloud load failed: " + friendlyErrorText(error, "try again") + " · retry before playing",
       );
       return false;
     }
@@ -118,7 +129,7 @@ export function useAccount(platform) {
         r.conflict = true;
         setConflict(true);
       }
-      setMessage("Save failed: " + error.message);
+      setMessage("Save failed: " + friendlyErrorText(error, "try again in a moment"));
       return false;
     } finally {
       r.saving = false;
@@ -240,7 +251,7 @@ export function useAccount(platform) {
   useEffect(
     () =>
       platform.onAuthError?.((error) =>
-        setMessage("Discord sign-in failed: " + error),
+        setMessage("Discord sign-in failed: " + friendlyErrorText(error, "try again")),
       ),
     [platform],
   );
@@ -248,7 +259,7 @@ export function useAccount(platform) {
     try {
       await platform.login();
     } catch (error) {
-      setMessage("Discord sign-in failed: " + error.message);
+      setMessage("Discord sign-in failed: " + friendlyErrorText(error, "try again"));
     }
   };
   const logout = async () => {
