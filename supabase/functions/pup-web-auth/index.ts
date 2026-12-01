@@ -48,7 +48,7 @@ const auth=createClient(url,publicKey,{auth:{persistSession:false,autoRefreshTok
 // Banned users may authenticate to view a restricted standing notice;
 // all gameplay and account mutations still fail closed on the server.
 async function accountAllowed(account,allowSanctioned=false){
- if(!account || !["active","blocked"].includes(account.status))
+ if(!account || !["active","blocked","review"].includes(account.status))
   throw new PublicError(403,"PUP_ACCOUNT_NOT_AVAILABLE");
  if(Number(account.terms_version)<1||Number(account.privacy_version)<1
    ||!account.terms_accepted_at||!account.privacy_accepted_at)
@@ -69,11 +69,29 @@ async function accountAllowed(account,allowSanctioned=false){
   if(be)throw new PublicError(503,"PUP_ENFORCEMENT_UNAVAILABLE");
   active=(bans||[]).filter(b=>!b.revoked_at&&(!b.expires_at||Date.parse(b.expires_at)>Date.now()));
  }
- if(account.status!=="blocked"&&!active.length)return null;
- const ban=active.sort((a,b)=>Date.parse(b.issued_at||0)-Date.parse(a.issued_at||0))[0];
+ if(account.status!=="blocked"&&!active.length){
+  // Under-review accounts are a distinct standing, not "unavailable":
+  // sanctioned-tolerant callers (login, status) get the review state so the
+  // client can show the review notice; everything else fails closed.
+  if(account.status==="review"){
+   if(!allowSanctioned)throw new PublicError(403,"PUP_ACCOUNT_REVIEW_REQUIRED");
+   return {review:true,
+    reason:"PupEye requires Support review before Puppy Clicker can continue.",
+    since:account.updated_at||null};
+  }
+  return null;
+ }
+ // Match the PupEye path (selectEffectiveBan): a permanent ban outranks a
+ // temporary one; within a kind, the most recently issued wins.
+ const ban=active.sort((a,b)=>{
+  const ap=a.kind==="permanent"||!a.expires_at?0:1;
+  const bp=b.kind==="permanent"||!b.expires_at?0:1;
+  return ap-bp||Date.parse(b.issued_at||0)-Date.parse(a.issued_at||0);
+ })[0];
  if(!allowSanctioned)throw new PublicError(403,"PUP_ACCOUNT_BLOCKED");
  return {
   id:ban?.public_ban_id||null,
+  kind:ban?.kind||(ban?.expires_at?"temporary":"permanent"),
   reason:ban?.public_reason||"Your Pup Account has been restricted.",
   issuedAt:ban?.issued_at||null,
   expiresAt:ban?.expires_at||null,
@@ -82,7 +100,7 @@ async function accountAllowed(account,allowSanctioned=false){
 }
 async function accountForDiscord(discordId){
  const {data,error}=await admin.from("pup_accounts").select(
-   "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at"
+   "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,updated_at"
  ).eq("discord_user_id",discordId).maybeSingle();
  if(error)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!data)throw new PublicError(403,"PUP_ACCOUNT_LINK_REQUIRED");
@@ -91,7 +109,7 @@ async function accountForDiscord(discordId){
 }
 async function accountForCredentials(login,detail){
  const {data,error}=await admin.from("pup_accounts").select(
-  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at"
+  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,updated_at"
  ).ilike("username",login).maybeSingle();
  if(error)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!data){if(detail)detail.signinDetail="no_such_account";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
@@ -152,7 +170,7 @@ async function currentSession(req,allowSanctioned=false){
  if(le)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!link)throw new PublicError(403,"PUP_ACCOUNT_SESSION_REQUIRED");
  const {data:account,error:ae}=await admin.from("pup_accounts").select(
-  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,contact_email,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,origin_platform"
+  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,contact_email,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,origin_platform,updated_at"
  ).eq("id",link.account_uuid).maybeSingle();
  if(ae)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  const sanction=await accountAllowed(account,allowSanctioned);
@@ -290,6 +308,10 @@ async function handleAuthRequest(req,auditContext){
    }
    if(body.action==="status"){
     const {account,user,sanction}=await currentSession(req,true);
+    if(sanction&&sanction.review)return json(200,{verified:true,account:{
+      id:account.id,username:account.username,displayName:account.display_name||account.username,
+      status:"REVIEW",review:sanction,gameplayWritable:false
+    }},origin);
     if(sanction)return json(200,{verified:true,account:{
       id:account.id,username:account.username,displayName:account.display_name||account.username,
       status:"BANNED",ban:sanction,gameplayWritable:false

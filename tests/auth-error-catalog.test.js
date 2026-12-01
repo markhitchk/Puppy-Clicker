@@ -5,11 +5,10 @@ import {join} from 'node:path';
 import {AUTH_ERRORS as FRONTEND} from '../src/native/web/auth-errors.js';
 import {AUTH_ERRORS as FUNCTION} from '../supabase/functions/_shared/auth-errors.ts';
 
-// Literals that look like error codes but are not errors: secret names, a
-// dynamically-suffixed code prefix, and enforcement states (the ban UI
-// handles those, not the error catalog).
+// Literals that look like error codes but are not errors: secret names and
+// a dynamically-suffixed code prefix.
 const NOT_ERRORS=new Set(['PUP_DISCORD_SIGNUP_SECRET','PUPEYE_CASINO_SEED',
- 'UNSAFE_SAVED_COUNTER_','GLOBAL_BANNED','REVIEW_REQUIRED']);
+ 'UNSAFE_SAVED_COUNTER_']);
 
 function tsFiles(dir){
  const out=[];

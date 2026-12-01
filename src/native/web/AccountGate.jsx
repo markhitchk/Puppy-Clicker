@@ -2,6 +2,7 @@ import React,{createContext,useContext,useEffect,useRef,useState} from "react";
 import {View,Text,Pressable,Image} from "react-native";
 import WebLoading from "../../WebLoading.jsx";
 import PupAccountBanned from "../../PupAccountBanned.jsx";
+import PupAccountReview from "../../PupAccountReview.jsx";
 import {client} from "../../supabase.js";
 import WebRegister from "../../WebRegister.jsx";
 import PasswordField from "../../PasswordField.jsx";
@@ -124,10 +125,14 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   </section>
  </div>;
  if(loading)return <WebLoading compact={compact} stage={hasPuppyDiscordCallback()?"callback":"account"}/>;
- // Banned users may inspect their own standing at /pupeye/status. Other
- // protected routes and all gameplay mutations remain server-denied.
+ // Banned and under-review users may inspect their own standing at
+ // /pupeye/status. Other protected routes and all gameplay mutations
+ // remain server-denied.
  if(user&&pupAccount?.status==="BANNED"&&!/^\/pupeye\/status\/?$/.test(globalThis.location?.pathname||""))
   return <PupAccountBanned account={pupAccount} onRefresh={()=>setStandingRefresh(n=>n+1)}
+   onSignOut={()=>client.auth.signOut()}/>;
+ if(user&&pupAccount?.status==="REVIEW"&&!/^\/pupeye\/status\/?$/.test(globalThis.location?.pathname||""))
+  return <PupAccountReview account={pupAccount} onRefresh={()=>setStandingRefresh(n=>n+1)}
    onSignOut={()=>client.auth.signOut()}/>;
  // Public seasonal pages may show a read-only guest preview after verification.
  if((!user||!pupAccount)&&guestFallback!==null)return guestFallback;

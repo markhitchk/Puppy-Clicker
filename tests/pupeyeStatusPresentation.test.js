@@ -12,6 +12,9 @@ test("warning and temporary tap holds are distinct from permanent bans",()=>{
  assert.equal(fairplayPresentation({status:"warning"}).status,"warning");
  assert.match(fairplayPresentation({status:"restricted"}).detail,/limited time/);
  assert.equal(accountStandingPresentation({status:"BANNED"}).tone,"danger");
+ assert.equal(accountStandingPresentation({status:"REVIEW"}).tone,"warning");
+ assert.match(accountStandingPresentation({status:"REVIEW"}).detail,/Support review/);
+ assert.equal(gameplayPresentation({status:"REVIEW"}).tone,"warning");
 });
 test("unknown data never appears as a verified clear result",()=>{
  assert.equal(fairplayPresentation(undefined).status,"unavailable");

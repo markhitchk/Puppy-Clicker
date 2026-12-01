@@ -261,6 +261,11 @@ export const AUTH_ERRORS={
   "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
   "user": "Sign in to your Pup Account."
  },
+ "GLOBAL_BANNED": {
+  "category": "account",
+  "support": "A global PupEye ban is active on this account. The ban details (public reason, expiry) travel with the error; check pupeye_global_bans for the record.",
+  "user": "This account is banned. Open your account standing page for the reason, dates and appeal options."
+ },
  "INSTALLATION_MISMATCH": {
   "category": "account",
   "support": "Installation id does not match the account link. Possible device/account mix-up.",
@@ -441,6 +446,11 @@ export const AUTH_ERRORS={
   "category": "account",
   "support": "Account is not available for web login (missing or not set up). Needs a manual look.",
   "user": "Your Pup Account is unavailable. Contact Puppy Clicker support."
+ },
+ "PUP_ACCOUNT_REVIEW_REQUIRED": {
+  "category": "account",
+  "support": "Account status is review. The user sees the review notice when they sign in; clear or escalate from the admin review queue.",
+  "user": "Your Pup Account is under review. PupEye needs Support to review it before you can play. If it has been more than a day, contact support."
  },
  "PUP_ACCOUNT_SESSION_REQUIRED": {
   "category": "account",
@@ -833,6 +843,11 @@ export const AUTH_ERRORS={
   "category": "user",
   "support": "Malformed request (app bug or tampering).",
   "user": "That request was not valid. Refresh and try again."
+ },
+ "REVIEW_REQUIRED": {
+  "category": "account",
+  "support": "Account or installation is flagged review/blocked in PupEye. Work the review queue, then clear the status.",
+  "user": "Your account needs a Support review before you can continue. Contact Puppy Clicker support."
  },
  "REWARD_NOT_FOUND": {
   "category": "account",
