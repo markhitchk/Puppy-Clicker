@@ -5,10 +5,46 @@
 export type AuthErrorInfo={user:string;support:string;plain?:string;
  category:'user'|'account'|'server';help?:{label:string;href:string}};
 export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
+ "ACCOUNT_BANNED": {
+  "category": "account",
+  "plain": "Account banned",
+  "support": "The account has an active ban. Check the ban record in the admin portal.",
+  "user": "This account is banned from Puppy Clicker."
+ },
+ "ACCOUNT_INELIGIBLE": {
+  "category": "account",
+  "plain": "Not leaderboard eligible",
+  "support": "The account is excluded from leaderboard ranking (standing or integrity).",
+  "user": "This account is not eligible for the leaderboard."
+ },
+ "ACCOUNT_NOT_ACTIVE": {
+  "category": "account",
+  "plain": "Account not active",
+  "support": "The Pup Account or player record is not in active status (blocked, under review, or otherwise inactive). Check pup_accounts status.",
+  "user": "This account is not active."
+ },
  "ACTION_INVALID": {
   "category": "user",
   "support": "Unknown or malformed action sent by the client.",
   "user": "That action is not valid. Refresh and try again."
+ },
+ "ADMIN_BACKEND_NOT_CONFIGURED": {
+  "category": "server",
+  "plain": "Admin server not configured",
+  "support": "Vercel is missing the admin backend configuration (service credentials). Check the deployment env.",
+  "user": "The administration server is not configured."
+ },
+ "ADMIN_DATA_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Admin data unavailable",
+  "support": "An admin data read failed. Check Supabase status and the admin API logs.",
+  "user": "The administration service could not load its data."
+ },
+ "ADMIN_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Admin unavailable",
+  "support": "An admin backend call failed. Check the API logs.",
+  "user": "The admin service is temporarily unavailable."
  },
  "ADVENT_DAY_INVALID": {
   "category": "user",
@@ -25,10 +61,40 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Advent reward requires a notification subscription.",
   "user": "Turn on notifications to open this Advent reward."
  },
+ "AVATAR_NOT_FOUND": {
+  "category": "user",
+  "plain": "Avatar not found",
+  "support": "The requested avatar path does not exist in storage.",
+  "user": "That avatar could not be found."
+ },
+ "AVATAR_PATH_INVALID": {
+  "category": "user",
+  "plain": "Invalid avatar location",
+  "support": "The avatar path failed validation (outside the allowed storage area).",
+  "user": "That avatar location is not allowed."
+ },
+ "AVATAR_TOO_LARGE": {
+  "category": "user",
+  "plain": "Avatar too large",
+  "support": "The uploaded avatar exceeds the size limit.",
+  "user": "That image is too large."
+ },
+ "AVATAR_URL_INVALID": {
+  "category": "user",
+  "plain": "Invalid avatar link",
+  "support": "The external avatar URL failed the allowlist/format checks.",
+  "user": "That avatar link is not allowed."
+ },
  "BAD_SLOT_WEIGHTS": {
   "category": "server",
   "support": "Server configuration error in slot weights. Needs a developer fix, not support.",
   "user": "That game is temporarily unavailable."
+ },
+ "BAN_NOT_FOUND": {
+  "category": "user",
+  "plain": "Ban not found",
+  "support": "No ban record matches the supplied ID. It may already have been removed.",
+  "user": "That ban could not be found."
  },
  "BETA_ACTION_NOT_PORTED": {
   "category": "account",
@@ -50,10 +116,202 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Unknown blackjack action sent by the client.",
   "user": "That blackjack action is not valid."
  },
+ "CANNOT_SANCTION_STAFF": {
+  "category": "user",
+  "plain": "Cannot restrict staff",
+  "support": "Staff-on-staff and self sanctions are blocked. A Developer must handle staff sanctions.",
+  "user": "You cannot restrict this staff account or your own account."
+ },
+ "CANNOT_UNBAN_STAFF": {
+  "category": "user",
+  "plain": "Developer required to unban staff",
+  "support": "Ask a Developer to lift this staff restriction.",
+  "user": "Only a Developer can lift restrictions on staff."
+ },
  "CARE_ACTION_UNAVAILABLE": {
   "category": "account",
   "support": "Puppy care action unavailable (cooldown or state).",
   "user": "That care action is not available right now."
+ },
+ "CHANNEL_UNAVAILABLE": {
+  "category": "user",
+  "plain": "Channel unavailable",
+  "support": "The requested channel is closed or missing.",
+  "user": "That channel is unavailable."
+ },
+ "CHAT_ACCOUNT_INACTIVE": {
+  "category": "account",
+  "plain": "Chat account not active",
+  "support": "Chat requires an active account standing.",
+  "user": "Your account is not active, so you cannot use chat."
+ },
+ "CHAT_BACKEND_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Chat backend unavailable",
+  "support": "The chat backend failed. Check Supabase status and the chat API logs.",
+  "user": "Chat is temporarily unavailable."
+ },
+ "CHAT_BLOCK_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Block unavailable",
+  "support": "The chat block store failed. Check the chat API logs.",
+  "user": "Blocking is temporarily unavailable."
+ },
+ "CHAT_CHANNEL_UNAVAILABLE": {
+  "category": "user",
+  "plain": "Channel unavailable",
+  "support": "The channel is closed, missing, or not launched for this account.",
+  "user": "That chat channel is unavailable."
+ },
+ "CHAT_DATA_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Chat unavailable",
+  "support": "A chat data read/write failed. Check Supabase status and the chat API logs.",
+  "user": "Chat is temporarily unavailable."
+ },
+ "CHAT_EMPTY_MESSAGE": {
+  "category": "user",
+  "plain": "Empty message",
+  "support": "Empty chat messages are rejected.",
+  "user": "Write a message first."
+ },
+ "CHAT_IDEMPOTENCY_MISMATCH": {
+  "category": "user",
+  "plain": "Duplicate send mismatch",
+  "support": "The idempotency key was reused with a different payload.",
+  "user": "That message was already sent with different content."
+ },
+ "CHAT_INVALID_CHARACTERS": {
+  "category": "user",
+  "plain": "Invalid characters",
+  "support": "The message failed the chat character screen.",
+  "user": "Your message contains characters that are not allowed."
+ },
+ "CHAT_INVALID_INPUT": {
+  "category": "user",
+  "plain": "Invalid chat input",
+  "support": "The chat payload failed validation or screening.",
+  "user": "That chat message is not valid."
+ },
+ "CHAT_INVALID_MODERATION": {
+  "category": "user",
+  "plain": "Invalid moderation",
+  "support": "The chat moderation payload failed validation.",
+  "user": "That moderation action is not valid."
+ },
+ "CHAT_INVALID_REPORT": {
+  "category": "user",
+  "plain": "Invalid report",
+  "support": "The chat report payload failed validation.",
+  "user": "That report is not valid."
+ },
+ "CHAT_JOIN_REQUIRED": {
+  "category": "user",
+  "plain": "Join required",
+  "support": "The account has not joined this chat channel.",
+  "user": "Join the channel before posting."
+ },
+ "CHAT_MESSAGE_NOT_FOUND": {
+  "category": "user",
+  "plain": "Message not found",
+  "support": "The referenced chat message is missing or deleted.",
+  "user": "That message could not be found."
+ },
+ "CHAT_MESSAGE_TOO_LONG": {
+  "category": "user",
+  "plain": "Message too long",
+  "support": "Shorten the chat message to the allowed length.",
+  "user": "That message is too long."
+ },
+ "CHAT_MUTED": {
+  "category": "account",
+  "plain": "Muted in chat",
+  "support": "A chat mute is active on this account. Check the mute record for expiry.",
+  "user": "You are muted in chat right now."
+ },
+ "CHAT_MUTE_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Mute unavailable",
+  "support": "The chat mute store failed. Check the chat API logs.",
+  "user": "Mute controls are temporarily unavailable."
+ },
+ "CHAT_NOT_LAUNCHED": {
+  "category": "user",
+  "plain": "Chat not launched",
+  "support": "The chat feature is gated off for now.",
+  "user": "Chat has not launched yet."
+ },
+ "CHAT_RATE_LIMIT": {
+  "category": "user",
+  "plain": "Chat rate limit",
+  "support": "Chat send rate limit tripped for this account.",
+  "user": "You are sending messages too fast. Slow down."
+ },
+ "CHAT_REPORT_RATE_LIMIT": {
+  "category": "user",
+  "plain": "Report rate limit",
+  "support": "Chat report rate limit tripped.",
+  "user": "You have reported a lot recently. Try again later."
+ },
+ "CHAT_REPORT_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Report unavailable",
+  "support": "The chat report store failed. Check the chat API logs.",
+  "user": "Reporting is temporarily unavailable."
+ },
+ "CHAT_REVIEW_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Chat review unavailable",
+  "support": "The chat review queue failed to load. Check the chat API logs.",
+  "user": "Chat review is temporarily unavailable."
+ },
+ "CHAT_RULES_OR_MEMBERSHIP_REQUIRED": {
+  "category": "user",
+  "plain": "Chat rules or membership required",
+  "support": "The account must accept chat rules / hold membership to post.",
+  "user": "Accept the chat rules and join before posting."
+ },
+ "CHAT_RULES_REQUIRED": {
+  "category": "user",
+  "plain": "Chat rules required",
+  "support": "The account has not accepted the current chat rules.",
+  "user": "Accept the chat rules before posting."
+ },
+ "CHAT_STAFF_REQUIRED": {
+  "category": "account",
+  "plain": "Chat staff required",
+  "support": "The account lacks a staff role for chat moderation.",
+  "user": "That chat action is for staff only."
+ },
+ "CHAT_STATE_CONFLICT": {
+  "category": "user",
+  "plain": "Chat conflict",
+  "support": "Concurrent chat state modification.",
+  "user": "Chat changed while you were doing that. Refresh and try again."
+ },
+ "CHAT_SUBMISSION_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Submission unavailable",
+  "support": "The chat submit path failed. Check the chat API logs.",
+  "user": "Message submission is temporarily unavailable."
+ },
+ "CHAT_TOO_MANY_MENTIONS": {
+  "category": "user",
+  "plain": "Too many mentions",
+  "support": "Reduce the number of @mentions.",
+  "user": "Too many mentions in one message."
+ },
+ "CHAT_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Chat unavailable",
+  "support": "The chat service failed. Check Supabase status and the chat API logs.",
+  "user": "Chat is temporarily unavailable."
+ },
+ "CHAT_UNKNOWN_MENTION": {
+  "category": "user",
+  "plain": "Unknown mention",
+  "support": "A mentioned username did not resolve.",
+  "user": "One of those mentions is not a known player."
  },
  "CLOUD_REVISION_REQUIRED": {
   "category": "account",
@@ -79,6 +337,60 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "account",
   "support": "Unsupported save format/version sent by the client.",
   "user": "That save format is not supported. Update the app and try again."
+ },
+ "CREATOR_DAILY_LIMIT": {
+  "category": "user",
+  "plain": "Daily creator limit reached",
+  "support": "The creator action hit its daily cap for this account.",
+  "user": "You have reached today's creator limit."
+ },
+ "CREATOR_DELIVERY_NOT_RETRYABLE": {
+  "category": "user",
+  "plain": "Delivery cannot be retried",
+  "support": "The creator delivery is in a state that does not allow a retry.",
+  "user": "This delivery cannot be retried."
+ },
+ "CREATOR_DISCORD_NOT_CONFIGURED": {
+  "category": "server",
+  "plain": "Creator Discord not configured",
+  "support": "The creator Discord webhook/integration is missing on the server. Check the deployment env.",
+  "user": "Creator Discord delivery is not configured."
+ },
+ "CREATOR_PACKAGE_MISMATCH": {
+  "category": "user",
+  "plain": "Package mismatch",
+  "support": "The package contents differ from what the submission recorded.",
+  "user": "This package does not match the submission."
+ },
+ "CREATOR_PUBLICATION_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Publishing unavailable",
+  "support": "The creator publish RPC failed. Check the API logs.",
+  "user": "Publishing is temporarily unavailable."
+ },
+ "CREATOR_STORAGE_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Creator storage unavailable",
+  "support": "The storage backend for creator packages failed. Check Supabase storage status.",
+  "user": "Creator storage is temporarily unavailable."
+ },
+ "CREATOR_TERMS_REQUIRED": {
+  "category": "user",
+  "plain": "Creator terms not accepted",
+  "support": "The account has not accepted the current creator terms.",
+  "user": "You must accept the creator terms first."
+ },
+ "DEVELOPER_ROLE_PROTECTED": {
+  "category": "user",
+  "plain": "Developer role protected",
+  "support": "Direct demotion of a Developer is blocked by policy.",
+  "user": "Developer accounts must be demoted through a separate owner-reviewed workflow."
+ },
+ "DEVELOPER_ROLE_REQUIRED": {
+  "category": "user",
+  "plain": "Developer role required",
+  "support": "The acting staff member lacks the Developer role.",
+  "user": "Only Developers can change staff roles."
  },
  "DISCORD_CODE_INVALID": {
   "category": "account",
@@ -260,6 +572,30 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
   "user": "Sign in to your Pup Account."
  },
+ "FAIRPLAY_CASE_INVALID": {
+  "category": "user",
+  "plain": "Invalid fair-play case",
+  "support": "The case ID failed validation.",
+  "user": "That fair-play case reference is not valid."
+ },
+ "FAIRPLAY_CASE_NOT_OPEN": {
+  "category": "user",
+  "plain": "Case not open",
+  "support": "The case was already resolved or closed.",
+  "user": "That fair-play case is no longer open."
+ },
+ "FAIRPLAY_REVIEW_INVALID": {
+  "category": "user",
+  "plain": "Invalid review",
+  "support": "The review payload failed validation (decision or fields).",
+  "user": "That review decision is not valid."
+ },
+ "FAIRPLAY_REVIEW_NOTE_REQUIRED": {
+  "category": "user",
+  "plain": "Review note required",
+  "support": "Fair-play reviews require a reviewer note.",
+  "user": "Add a note explaining the review decision."
+ },
  "GLOBAL_BANNED": {
   "category": "account",
   "support": "A global PupEye ban is active on this account. The ban details (public reason, expiry) travel with the error; check pupeye_global_bans for the record.",
@@ -275,10 +611,58 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Installation link was revoked (user or enforcement).",
   "user": "This app installation was unlinked. Sign in again to relink it."
  },
+ "INVALID_ACTION": {
+  "category": "user",
+  "plain": "Unknown action",
+  "support": "The API received an unknown action name.",
+  "user": "That action is not recognized."
+ },
+ "INVALID_ACTIVITY_EVENT": {
+  "category": "user",
+  "plain": "Invalid activity event",
+  "support": "The web activity payload failed validation.",
+  "user": "That activity event is not valid."
+ },
+ "INVALID_ACTIVITY_SESSION": {
+  "category": "user",
+  "plain": "Invalid activity session",
+  "support": "The web activity session reference failed validation.",
+  "user": "That activity session is not valid."
+ },
+ "INVALID_ADMIN_ACTION": {
+  "category": "user",
+  "plain": "Unknown admin action",
+  "support": "The admin API received an unknown action name.",
+  "user": "That admin action is not recognized."
+ },
  "INVALID_AFK_HISTORY": {
   "category": "account",
   "support": "AFK history failed validation on the server.",
   "user": "Away earnings could not be calculated. Reopen the app to resync."
+ },
+ "INVALID_AVATAR_ACTION": {
+  "category": "user",
+  "plain": "Unknown avatar action",
+  "support": "The avatar API received an unknown action name.",
+  "user": "That avatar action is not recognized."
+ },
+ "INVALID_BAN_EXPIRY": {
+  "category": "user",
+  "plain": "Invalid suspension end time",
+  "support": "The suspension end time failed validation.",
+  "user": "Choose an end time in the future, within five years."
+ },
+ "INVALID_BAN_REASON": {
+  "category": "user",
+  "plain": "Invalid ban reason",
+  "support": "The ban reason failed length/content validation.",
+  "user": "Enter a public reason between 3 and 300 characters."
+ },
+ "INVALID_BLOCK": {
+  "category": "user",
+  "plain": "Invalid block",
+  "support": "The block payload failed validation.",
+  "user": "That block is not valid."
  },
  "INVALID_CARE_ACTION": {
   "category": "user",
@@ -290,35 +674,191 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Casino bonus round failed validation.",
   "user": "That bonus round is not valid. Your chips are unchanged."
  },
+ "INVALID_CATALOG_ENTRY": {
+  "category": "user",
+  "plain": "Invalid catalog entry",
+  "support": "A catalog payload failed validation in the admin API.",
+  "user": "That catalog entry is not valid."
+ },
+ "INVALID_CHANNEL": {
+  "category": "user",
+  "plain": "Invalid channel",
+  "support": "The channel reference failed validation.",
+  "user": "That channel is not valid."
+ },
+ "INVALID_CREATOR_ACTION": {
+  "category": "user",
+  "plain": "Unknown creator action",
+  "support": "The creator API received an unknown action name.",
+  "user": "That creator action is not recognized."
+ },
+ "INVALID_CREATOR_PACKAGE": {
+  "category": "user",
+  "plain": "Invalid creator package",
+  "support": "The package failed format/content validation.",
+  "user": "That creator package is not valid."
+ },
+ "INVALID_CREATOR_PUBLICATION": {
+  "category": "user",
+  "plain": "Invalid publication",
+  "support": "The creator publication failed validation in the publish RPC.",
+  "user": "That publication is not valid."
+ },
+ "INVALID_DIMENSIONS": {
+  "category": "user",
+  "plain": "Invalid dimensions",
+  "support": "The image size failed validation.",
+  "user": "Those image dimensions are not allowed."
+ },
+ "INVALID_EVENT_SETTING": {
+  "category": "user",
+  "plain": "Invalid event setting",
+  "support": "An event settings payload failed validation.",
+  "user": "That event setting is not valid."
+ },
+ "INVALID_GIFT": {
+  "category": "user",
+  "plain": "Invalid gift",
+  "support": "The gift payload failed validation.",
+  "user": "That gift is not valid."
+ },
+ "INVALID_GIFT_ACTION": {
+  "category": "user",
+  "plain": "Unknown gift action",
+  "support": "The gifts API received an unknown action name.",
+  "user": "That gift action is not recognized."
+ },
  "INVALID_GOAL_DEFINITION": {
   "category": "account",
   "support": "Goal definition failed validation on the server.",
   "user": "That goal is not available right now."
+ },
+ "INVALID_IP_ADDRESS": {
+  "category": "user",
+  "plain": "Invalid IP address",
+  "support": "The IP ban payload failed address validation.",
+  "user": "That IP address is not valid."
  },
  "INVALID_KOTLIN_SAVE": {
   "category": "account",
   "support": "Android (Kotlin) save failed validation on the server.",
   "user": "That save data could not be read. Reload from cloud backup."
  },
+ "INVALID_LAYER": {
+  "category": "user",
+  "plain": "Invalid layer",
+  "support": "An avatar layer payload failed validation.",
+  "user": "That layer is not valid."
+ },
+ "INVALID_METRIC": {
+  "category": "user",
+  "plain": "Invalid metric",
+  "support": "The metric reference failed validation.",
+  "user": "That metric is not valid."
+ },
+ "INVALID_PACKAGE": {
+  "category": "user",
+  "plain": "Invalid package",
+  "support": "The package failed format validation.",
+  "user": "That package is not valid."
+ },
+ "INVALID_PIXELS": {
+  "category": "user",
+  "plain": "Invalid image data",
+  "support": "The pixel data failed validation.",
+  "user": "That image data is not valid."
+ },
+ "INVALID_PNG": {
+  "category": "user",
+  "plain": "Invalid PNG",
+  "support": "The upload failed PNG validation.",
+  "user": "That file is not a valid PNG."
+ },
+ "INVALID_PUPPY": {
+  "category": "user",
+  "plain": "Invalid puppy",
+  "support": "The puppy reference failed validation.",
+  "user": "That puppy is not valid."
+ },
  "INVALID_PUPPY_STYLE": {
   "category": "user",
   "support": "Puppy style value failed validation.",
   "user": "That puppy style is not valid."
+ },
+ "INVALID_REQUEST": {
+  "category": "user",
+  "plain": "Invalid request",
+  "support": "The request body failed validation.",
+  "user": "That request is not valid."
+ },
+ "INVALID_REVIEW": {
+  "category": "user",
+  "plain": "Invalid review",
+  "support": "The review payload failed validation.",
+  "user": "That review is not valid."
  },
  "INVALID_SAVE": {
   "category": "account",
   "support": "Save data failed validation on the server.",
   "user": "That save data could not be read. Reload from cloud backup."
  },
+ "INVALID_SERVER": {
+  "category": "user",
+  "plain": "Invalid server",
+  "support": "The server reference failed validation.",
+  "user": "That server is not valid."
+ },
+ "INVALID_SUBMISSION_ID": {
+  "category": "user",
+  "plain": "Invalid submission",
+  "support": "The submission ID failed validation.",
+  "user": "That submission reference is not valid."
+ },
  "INVALID_TAP_REWARD": {
   "category": "account",
   "support": "Tap reward failed validation on the server.",
   "user": "That tap reward could not be applied. Your progress is unchanged."
  },
+ "INVALID_TARGET": {
+  "category": "user",
+  "plain": "Invalid target",
+  "support": "The target reference failed validation.",
+  "user": "That target account is not valid."
+ },
+ "INVALID_TEXT": {
+  "category": "user",
+  "plain": "Invalid text",
+  "support": "The text payload failed validation or screening.",
+  "user": "That text is not valid."
+ },
+ "LEADERBOARD_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Leaderboard unavailable",
+  "support": "A leaderboard read failed. Check the API logs.",
+  "user": "The leaderboard is temporarily unavailable."
+ },
+ "MANAGE_FROM_ORIGINAL_SYSTEM": {
+  "category": "user",
+  "plain": "Manage in original system",
+  "support": "The ban originated outside the web admin; manage it where it was issued.",
+  "user": "This ban must be managed in the original PupEye support system."
+ },
+ "MESSAGE_UNAVAILABLE": {
+  "category": "user",
+  "plain": "Message unavailable",
+  "support": "The message could not be loaded.",
+  "user": "That message is unavailable."
+ },
  "METHOD_NOT_ALLOWED": {
   "category": "user",
   "support": "Wrong HTTP method used (client bug).",
   "user": "That request was not allowed. Refresh and try again."
+ },
+ "NOTE_TOO_LONG": {
+  "category": "user",
+  "plain": "Note too long",
+  "support": "Shorten the note to the allowed length.",
+  "user": "That note is too long."
  },
  "NO_SCHEDULE": {
   "category": "account",
@@ -329,6 +869,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "user",
   "support": "Request came from an unapproved origin.",
   "user": "Open Puppy Clicker from the official site or app and try again."
+ },
+ "OWNER_REQUIRED": {
+  "category": "user",
+  "plain": "Owner required",
+  "support": "The publication action requires the submission owner.",
+  "user": "Only the owner can do that."
  },
  "PLAYER_NOT_FOUND": {
   "category": "account",
@@ -344,6 +890,78 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "server",
   "support": "Poll secret did not validate (internal).",
   "user": "That poll action was not authorized."
+ },
+ "PRESENCE_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Presence unavailable",
+  "support": "The presence store failed. Check the API logs.",
+  "user": "Presence is temporarily unavailable."
+ },
+ "PRIVACY_ACCOUNT_REQUIRED": {
+  "category": "account",
+  "plain": "Account required",
+  "support": "The privacy action needs a linked Pup Account.",
+  "user": "A Pup Account is required for privacy requests."
+ },
+ "PRIVACY_AUTH_REQUIRED": {
+  "category": "account",
+  "plain": "Sign-in required",
+  "support": "The privacy endpoint requires an authenticated session.",
+  "user": "Sign in to manage privacy requests."
+ },
+ "PRIVACY_ERASURE_VERIFICATION_REQUIRED": {
+  "category": "account",
+  "plain": "Verification required",
+  "support": "Erasure requires a completed verification step.",
+  "user": "Verify your identity before erasure can proceed."
+ },
+ "PRIVACY_INVALID_REQUEST": {
+  "category": "user",
+  "plain": "Invalid privacy request",
+  "support": "The privacy payload failed validation.",
+  "user": "That privacy request is not valid."
+ },
+ "PRIVACY_RATE_LIMITED": {
+  "category": "user",
+  "plain": "Privacy rate limit",
+  "support": "The privacy endpoint rate limit tripped for this account/IP.",
+  "user": "Too many privacy requests. Try again later."
+ },
+ "PRIVACY_REQUEST_CLOSED": {
+  "category": "user",
+  "plain": "Privacy request closed",
+  "support": "The request was completed or withdrawn.",
+  "user": "That privacy request is already closed."
+ },
+ "PRIVACY_REQUEST_CONFLICT": {
+  "category": "user",
+  "plain": "Privacy request already open",
+  "support": "Duplicate privacy request while one is open.",
+  "user": "A privacy request is already in progress for this account."
+ },
+ "PRIVACY_REQUEST_NOT_FOUND": {
+  "category": "user",
+  "plain": "Privacy request not found",
+  "support": "No privacy request matches the reference.",
+  "user": "That privacy request could not be found."
+ },
+ "PRIVACY_REVIEW_ATTEMPT": {
+  "category": "user",
+  "plain": "Review step not allowed",
+  "support": "The privacy review sequence was attempted out of order.",
+  "user": "That review step is not allowed yet."
+ },
+ "PRIVACY_REVIEW_INVALID": {
+  "category": "user",
+  "plain": "Invalid privacy review",
+  "support": "The privacy review payload failed validation.",
+  "user": "That privacy review is not valid."
+ },
+ "PRIVACY_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Privacy unavailable",
+  "support": "The privacy backend failed. Check Supabase status and the API logs.",
+  "user": "Privacy requests are temporarily unavailable."
  },
  "PUBLISHABLE_KEY_INVALID": {
   "category": "server",
@@ -395,16 +1013,40 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Invalid PupEye fair-play signal received (app bug, tampering, or version mismatch).",
   "user": "Fair-play verification failed. Restart the app and try again."
  },
+ "PUPEYE_WEB_ACTION_INVALID": {
+  "category": "user",
+  "plain": "Unknown PupEye web action",
+  "support": "checkWebPupEye received an unknown action name.",
+  "user": "That PupEye web action is not recognized."
+ },
  "PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE": {
   "category": "server",
   "support": "The web PupEye gate RPC failed, so the action was refused to be safe. Check pupeye_web_gate and the logs.",
   "user": "Security check is temporarily unavailable. Try again shortly."
+ },
+ "PUPEYE_WEB_IP_BANNED": {
+  "category": "account",
+  "plain": "IP address banned",
+  "support": "The request IP matches an active pup_web_ip_bans row. Check the IP ban list in the admin portal.",
+  "user": "This network address is blocked from Puppy Clicker."
  },
  "PUPEYE_WEB_RATE_LIMIT": {
   "category": "account",
   "plain": "Too many attempts in a short time",
   "support": "Web PupEye rate limit hit for this account/action.",
   "user": "Too many actions right now. Slow down and try again in a bit."
+ },
+ "PUPPY_NOT_REQUESTABLE": {
+  "category": "user",
+  "plain": "Puppy not requestable",
+  "support": "The puppy is not in a requestable state.",
+  "user": "That puppy cannot be requested."
+ },
+ "PUPPY_UNKNOWN": {
+  "category": "user",
+  "plain": "Puppy not found",
+  "support": "No puppy matches the reference.",
+  "user": "That puppy could not be found."
  },
  "PUP_ACCOUNT_AUTH_LINK_CONFLICT": {
   "category": "account",
@@ -462,6 +1104,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Account is not available for web login (missing or not set up). Needs a manual look.",
   "user": "Your Pup Account is unavailable. Contact Puppy Clicker support."
  },
+ "PUP_ACCOUNT_REQUIRED": {
+  "category": "account",
+  "plain": "Pup Account required",
+  "support": "The web session has no pup_web_auth_links row. Have them sign in again.",
+  "user": "Your session is not linked to a verified Pup Account."
+ },
  "PUP_ACCOUNT_REVIEW_REQUIRED": {
   "category": "account",
   "support": "Account status is review. The user sees the review notice when they sign in; clear or escalate from the admin review queue.",
@@ -494,6 +1142,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   },
   "support": "Session missing or expired. Ask them to log in again.",
   "user": "Sign in to your Pup Account to continue."
+ },
+ "PUP_BACKEND_NOT_CONFIGURED": {
+  "category": "server",
+  "plain": "Server not configured",
+  "support": "Vercel is missing backend configuration. Check the deployment env.",
+  "user": "The server is not configured."
  },
  "PUP_CASINO_ANDROID_ROUND_PENDING": {
   "category": "account",
@@ -555,6 +1209,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "server",
   "support": "Server failed while looking up the login credentials record. Check the pup-web-auth logs.",
   "user": "Sign-in is temporarily unavailable. Try again shortly."
+ },
+ "PUP_DATA_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Data unavailable",
+  "support": "A data read failed. Check Supabase status and the API logs.",
+  "user": "The service could not load its data."
  },
  "PUP_DISCORD_ALREADY_LINKED": {
   "category": "account",
@@ -726,6 +1386,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Reward claim failed on the server or the reward is not active.",
   "user": "That reward is not available right now."
  },
+ "PUP_SERVICE_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Service unavailable",
+  "support": "A backend call failed. Check Supabase status and the API logs.",
+  "user": "The service is temporarily unavailable."
+ },
  "PUP_SIGNIN_INVALID": {
   "category": "account",
   "help": {
@@ -829,6 +1495,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Recovery service failed on the server. Check the pup-recovery logs.",
   "user": "Account recovery is temporarily unavailable. Try again shortly."
  },
+ "REGISTERED_PUP_ACCOUNT_REQUIRED": {
+  "category": "user",
+  "plain": "No registered account",
+  "support": "The target player never registered a web account.",
+  "user": "This player does not have a registered Pup Account."
+ },
  "RELAY_CONSUMED": {
   "category": "account",
   "support": "Discord relay link was already consumed.",
@@ -854,10 +1526,46 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Discord relay failed on the server. Check the pup-web-discord-relay logs.",
   "user": "Discord sign-in is temporarily unavailable. Try again shortly."
  },
+ "REQUEST_ALREADY_PENDING": {
+  "category": "user",
+  "plain": "Request already pending",
+  "support": "A duplicate request exists and is awaiting review.",
+  "user": "A request is already pending."
+ },
+ "REQUEST_COOLDOWN": {
+  "category": "user",
+  "plain": "Request cooldown",
+  "support": "A cooldown is active for this request type.",
+  "user": "Please wait before sending another request."
+ },
+ "REQUEST_FAILED": {
+  "category": "server",
+  "plain": "Request failed",
+  "support": "The request write failed. Check the API logs if it persists.",
+  "user": "That request could not be completed."
+ },
  "REQUEST_INVALID": {
   "category": "user",
   "support": "Malformed request (app bug or tampering).",
   "user": "That request was not valid. Refresh and try again."
+ },
+ "REQUEST_NOT_PENDING": {
+  "category": "user",
+  "plain": "Request not pending",
+  "support": "The request was already accepted, declined, or expired.",
+  "user": "That request is no longer pending."
+ },
+ "REQUEST_TOO_LARGE": {
+  "category": "user",
+  "plain": "Request too large",
+  "support": "The request body exceeds the size limit.",
+  "user": "That request is too large."
+ },
+ "REVIEW_CONFLICT": {
+  "category": "user",
+  "plain": "Review conflict",
+  "support": "Concurrent modification of the review record.",
+  "user": "This review state changed. Refresh and try again."
  },
  "REVIEW_REQUIRED": {
   "category": "account",
@@ -874,6 +1582,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Internal RNG range error. Needs a developer look if it repeats.",
   "user": "That game round could not be completed. Your balance is unchanged."
  },
+ "ROLE_CHANGED_CONCURRENTLY": {
+  "category": "user",
+  "plain": "Role changed concurrently",
+  "support": "Concurrent role change detected during the update.",
+  "user": "This account's role was changed. Refresh and try again."
+ },
  "SCHEDULE_FORMAT": {
   "category": "server",
   "support": "Stored schedule format is invalid (internal data problem).",
@@ -889,10 +1603,40 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Schedule service failed on the server.",
   "user": "Schedules are temporarily unavailable."
  },
+ "SERVER_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Server unavailable",
+  "support": "A backend call failed. Check Supabase status and the API logs.",
+  "user": "The server is temporarily unavailable."
+ },
+ "SESSION_ID_INVALID": {
+  "category": "user",
+  "plain": "Invalid session",
+  "support": "The session ID failed validation.",
+  "user": "That session reference is not valid."
+ },
+ "SIGN_IN_REQUIRED": {
+  "category": "account",
+  "plain": "Sign-in required",
+  "support": "The API request had no valid session token.",
+  "user": "Sign in to your Pup Account to continue."
+ },
+ "STAFF_ACCESS_REQUIRED": {
+  "category": "account",
+  "plain": "Staff access required",
+  "support": "The account lacks a staff role.",
+  "user": "You do not have access to the Puppy Clicker administration dashboard."
+ },
  "STATE_INVALID": {
   "category": "account",
   "support": "Server state did not match the action (stale client state).",
   "user": "That action is out of date. Refresh and try again."
+ },
+ "SUBMISSION_NOT_FOUND": {
+  "category": "user",
+  "plain": "Submission not found",
+  "support": "No creator submission matches the reference.",
+  "user": "That submission could not be found."
  },
  "SUPPORT_QUEUE_UNAVAILABLE": {
   "category": "server",
@@ -903,6 +1647,24 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "server",
   "support": "Support status lookup failed on the server. Check the pup-recovery logs.",
   "user": "Support request status is temporarily unavailable. Try again shortly."
+ },
+ "SUSPENSION_EXPIRY_REQUIRED": {
+  "category": "user",
+  "plain": "Suspension end required",
+  "support": "Temporary restrictions require an end time.",
+  "user": "Choose when this suspension should end."
+ },
+ "TARGET_NOT_ACTIVE": {
+  "category": "user",
+  "plain": "Target not active",
+  "support": "The target account is not in active status.",
+  "user": "That account is not active."
+ },
+ "TARGET_NOT_FOUND": {
+  "category": "user",
+  "plain": "Target not found",
+  "support": "No account matches the target reference.",
+  "user": "That account could not be found."
  },
  "UNSAFE_KOTLIN_NUMBER": {
   "category": "account",

@@ -41,10 +41,12 @@ export async function getPupIdentity(req,db){
  const account=ensure(await read("pup_accounts")
   .select("id,player_uuid,username,status,profile_avatar_path,profile_avatar_url,updated_at,discord_user_id")
   .eq("id",link.account_uuid).maybeSingle());
- if(!account||account.status!=="active")throw new PupError(403,"ACCOUNT_NOT_ACTIVE");
+ if(!account)throw new PupError(403,"ACCOUNT_NOT_ACTIVE");
+ if(account.status!=="active")throw standingError(account.status);
  const player=ensure(await read("pupeye_players")
   .select("id,guild_role,status").eq("id",account.player_uuid).maybeSingle());
- if(!player||player.status!=="active")throw new PupError(403,"ACCOUNT_NOT_ACTIVE");
+ if(!player)throw new PupError(403,"ACCOUNT_NOT_ACTIVE");
+ if(player.status!=="active")throw standingError(player.status);
  // Player or Discord bans also block staff actions and gifts.
  const predicates=["player_uuid.eq."+player.id];
  if(account.discord_user_id&&/^\d{15,22}$/.test(account.discord_user_id))
@@ -59,6 +61,11 @@ export async function getPupIdentity(req,db){
    throw new PupError(403,"ACCOUNT_BANNED");
  }
  return {uid,account,player,role:player.guild_role};
+}
+export function standingError(status,make=(status,code)=>new PupError(status,code)){
+ if(status==="blocked")return make(403,"PUP_ACCOUNT_BLOCKED");
+ if(status==="review")return make(403,"PUP_ACCOUNT_REVIEW_REQUIRED");
+ return make(403,"ACCOUNT_NOT_ACTIVE");
 }
 export function isStaff(actor){return ["ADMIN","DEVELOPER"].includes(actor.role);}
 export function fail(res,error){

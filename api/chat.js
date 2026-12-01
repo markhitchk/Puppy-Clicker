@@ -29,10 +29,16 @@ async function authenticate(db,req){
  const account=need(await db.from("pup_accounts")
   .select("id,player_uuid,discord_user_id,username,display_name,status")
   .eq("id",link.account_uuid).maybeSingle());
- if(!account||account.status!=="active")throw new ChatError(403,"ACCOUNT_NOT_ACTIVE");
+ if(!account)throw new ChatError(403,"ACCOUNT_NOT_ACTIVE");
+ if(account.status==="blocked")throw new ChatError(403,"PUP_ACCOUNT_BLOCKED");
+ if(account.status==="review")throw new ChatError(403,"PUP_ACCOUNT_REVIEW_REQUIRED");
+ if(account.status!=="active")throw new ChatError(403,"ACCOUNT_NOT_ACTIVE");
  const player=need(await db.from("pupeye_players").select("guild_role,status")
   .eq("id",account.player_uuid).maybeSingle());
- if(!player||player.status!=="active")throw new ChatError(403,"ACCOUNT_NOT_ACTIVE");
+ if(!player)throw new ChatError(403,"ACCOUNT_NOT_ACTIVE");
+ if(player.status==="blocked")throw new ChatError(403,"PUP_ACCOUNT_BLOCKED");
+ if(player.status==="review")throw new ChatError(403,"PUP_ACCOUNT_REVIEW_REQUIRED");
+ if(player.status!=="active")throw new ChatError(403,"ACCOUNT_NOT_ACTIVE");
  const predicates=["player_uuid.eq."+account.player_uuid];
  if(/^\d{15,22}$/.test(account.discord_user_id||""))
   predicates.push("discord_user_id.eq."+account.discord_user_id);
