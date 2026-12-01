@@ -19,16 +19,17 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.equal(calls.length,1);
   const sent=calls[0].body;
   assert.deepEqual(sent.allowed_mentions,{parse:[]});
-  const fields=Object.fromEntries(sent.embeds[0].fields.map(f=>[f.name,f.value]));
-  assert.equal(fields.Status,outcome);
-  assert.equal(fields.IP,'[||203.0.113.7||]');
-  assert.equal(fields.Username,'NewPup');
-  assert.equal(sent.embeds[0].author.name,'Puppy Clicker');
-  assert.equal(sent.embeds[0].author.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
-  assert.equal(sent.embeds[0].thumbnail.url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
-  assert.equal(sent.embeds[0].footer.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
-  assert.match(sent.embeds[0].timestamp,/^\d{4}-\d\d-\d\dT/);
-  if(outcome==='failure')assert.equal(fields['Reason code'],'PUP_SIGNIN_INVALID');
+  const embed=sent.embeds[0];
+  assert.equal(embed.fields,undefined);
+  assert.equal(embed.thumbnail,undefined);
+  assert.equal(embed.footer,undefined);
+  assert.match(embed.description,/\*\*User:\*\* NewPup/);
+  assert.match(embed.description,new RegExp('\\*\\*Status:\\*\\* '+outcome));
+  assert.match(embed.description,/\*\*IP:\*\* \[\|\|203\.0\.113\.7\|\|\]/);
+  assert.equal(embed.author.name,'Puppy Clicker');
+  assert.equal(embed.author.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
+  assert.match(embed.timestamp,/^\d{4}-\d\d-\d\dT/);
+  if(outcome==='failure')assert.match(embed.description,/\*\*Reason:\*\* PUP_SIGNIN_INVALID/);
   assert.doesNotMatch(JSON.stringify(sent),secrets);
  }
 });
@@ -43,8 +44,8 @@ test('Discord OAuth login uses the verified account username and skips pending r
  assert.equal(calls.length,0);
  assert.equal(rpcCalls.length,1);
  assert.equal(rpcCalls[0].fn,'pup_web_notify_auth_discord');
- const fields=Object.fromEntries(rpcCalls[0].args.p_payload.embeds[0].fields.map(f=>[f.name,f.value]));
- assert.equal(fields.Username,'DiscordPup');assert.equal(fields.Method,'discord_oauth');
+ const desc=rpcCalls[0].args.p_payload.embeds[0].description;
+ assert.match(desc,/\*\*User:\*\* DiscordPup/);assert.match(desc,/\*\*Method:\*\* discord_oauth/);
  assert.doesNotMatch(JSON.stringify(rpcCalls[0].args.p_payload),secrets);
  const pending=await hook.notifyAuthResponse(authReq({action:'discord-exchange'}),
   new Response(JSON.stringify({registration_required:true})),db,{},{fetchImpl});
@@ -66,15 +67,13 @@ test('password login embeds carry support fields from the account row',async()=>
  await result.task;
  assert.equal(calls.length,1);
  const embed=calls[0].body.embeds[0];
- const fields=Object.fromEntries(embed.fields.map(f=>[f.name,f.value]));
- assert.equal(fields['Display name'],'Max Puppy');
- assert.equal(fields['Account ID'],'[||player-uuid-1||]');
- assert.equal(fields['Discord ID'],'[||123456789012345678||]');
- assert.equal(fields['Account status'],'active');
- assert.equal(fields.Platform,'web');
- assert.equal(fields.Device,'Chrome on Android');
- assert.equal(fields['Account created'],'2026-10-02');
- assert.equal(embed.thumbnail.url,'https://cdn.example.com/avatar.png');
+ assert.match(embed.description,/\*\*User:\*\* max_puppy4 \(Max Puppy\)/);
+ assert.match(embed.description,/\*\*Account:\*\* \[\|\|player-uuid-1\|\|\]/);
+ assert.match(embed.description,/\*\*Discord:\*\* \[\|\|123456789012345678\|\|\]/);
+ assert.match(embed.description,/\*\*Account status:\*\* active/);
+ assert.match(embed.description,/\*\*Platform:\*\* web/);
+ assert.match(embed.description,/\*\*Device:\*\* Chrome on Android/);
+ assert.match(embed.description,/\*\*Created:\*\* 2026-10-02/);
  assert.doesNotMatch(JSON.stringify(calls[0].body),secrets);
 });
 test('vault webhook failures never throw',async()=>{

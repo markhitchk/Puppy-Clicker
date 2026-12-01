@@ -14,7 +14,6 @@ export type AuthNotification={
  accountStatus?:string|null;
  platform?:string|null;
  accountCreatedAt?:string|null;
- avatarUrl?:string|null;
  device?:string|null;
 };
 const SITE_URL='https://puppy-clicker.vercel.app';
@@ -25,10 +24,6 @@ function cleanText(value:unknown,max=40):string|null{
  if(typeof value!=='string')return null;
  const v=value.replace(/[\r\n]+/g,' ').trim().slice(0,max);
  return v&&SHORT_TEXT.test(v)?v:null;
-}
-function cleanUrl(value:unknown):string|null{
- if(typeof value!=='string'||value.length>500)return null;
- try{const u=new URL(value);return u.protocol==='https:'?value:null;}catch{return null;}
 }
 export function summarizeUserAgent(ua:string|null):string|null{
  if(!ua||typeof ua!=='string')return null;
@@ -67,29 +62,23 @@ export function authNotificationFor(action:unknown,status:number,payload:any,use
 export function discordPayload(n:AuthNotification){
  const title=n.event==='registration'?'New registration':
   n.status==='success'?'Successful login':'Failed login attempt';
- const description=n.event==='registration'?'A Pup Account registration completed.':
-  n.status==='success'?'A user successfully authenticated.':'An authentication attempt failed.';
  const spoiler=(v:string)=>'[||'+v+'||]';
- const fields=[
-  {name:'Username',value:n.username||'Unknown',inline:true},
-  {name:'Method',value:n.provider,inline:true},
-  {name:'IP',value:n.ip?spoiler(n.ip):'Unknown',inline:true},
-  {name:'Status',value:n.status,inline:true},
-  {name:'Reason code',value:n.reason||'—',inline:true}
- ];
- if(n.displayName&&n.displayName!==n.username)
-  fields.push({name:'Display name',value:n.displayName,inline:true});
- if(n.accountId)fields.push({name:'Account ID',value:spoiler(n.accountId),inline:true});
- if(n.discordUserId)fields.push({name:'Discord ID',value:spoiler(n.discordUserId),inline:true});
- if(n.accountStatus)fields.push({name:'Account status',value:n.accountStatus,inline:true});
- if(n.platform)fields.push({name:'Platform',value:n.platform,inline:true});
- if(n.device)fields.push({name:'Device',value:n.device,inline:true});
- if(n.accountCreatedAt)fields.push({name:'Account created',value:n.accountCreatedAt,inline:true});
- return {allowed_mentions:{parse:[]},embeds:[{title,description,color:n.status==='success'?0x22C55E:0xEF4444,
-  timestamp:n.timestamp,fields,
-  author:{name:'Puppy Clicker',url:SITE_URL,icon_url:SITE_LOGO},
-  thumbnail:{url:n.avatarUrl||SITE_LOGO},
-  footer:{text:'Puppy Clicker Auth • pup-web-auth',icon_url:SITE_LOGO}}]};
+ const user='**User:** '+(n.username||'Unknown')+
+  (n.displayName&&n.displayName!==n.username?' ('+n.displayName+')':'');
+ const main='**Method:** '+n.provider+' • **Status:** '+n.status+
+  (n.reason?' • **Reason:** '+n.reason:'');
+ const client='**IP:** '+(n.ip?spoiler(n.ip):'Unknown')+
+  (n.device?' • **Device:** '+n.device:'')+(n.platform?' • **Platform:** '+n.platform:'');
+ const lines=[user,main,client];
+ const acct:string[]=[];
+ if(n.accountId)acct.push('**Account:** '+spoiler(n.accountId));
+ if(n.discordUserId)acct.push('**Discord:** '+spoiler(n.discordUserId));
+ if(n.accountStatus)acct.push('**Account status:** '+n.accountStatus);
+ if(n.accountCreatedAt)acct.push('**Created:** '+n.accountCreatedAt);
+ if(acct.length)lines.push(acct.join(' • '));
+ return {allowed_mentions:{parse:[]},embeds:[{title,color:n.status==='success'?0x22C55E:0xEF4444,
+  timestamp:n.timestamp,description:lines.join('\n'),
+  author:{name:'Puppy Clicker',url:SITE_URL,icon_url:SITE_LOGO}}]};
 }
 function readWebhookSecret(){
  try{return Deno.env.get('AUTH_WEBHOOK')?.trim()||'';}catch{return '';}
@@ -154,7 +143,7 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
    // field is optional and sanitized; a failed lookup changes nothing.
    try{
     if(db&&typeof db.from==='function'&&(context.accountUuid||n.username)){
-     const cols='username,display_name,discord_user_id,status,origin_platform,player_uuid,created_at,profile_avatar_url';
+     const cols='username,display_name,discord_user_id,status,origin_platform,player_uuid,created_at';
      const query=db.from('pup_accounts').select(cols);
      const {data}=await (context.accountUuid?query.eq('id',context.accountUuid):query.eq('username',n.username)).maybeSingle();
      if(data){
@@ -165,7 +154,6 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
       n.platform=cleanText(data.origin_platform,30);
       n.accountId=typeof data.player_uuid==='string'&&data.player_uuid?data.player_uuid:null;
       n.accountCreatedAt=typeof data.created_at==='string'?data.created_at.slice(0,10):null;
-      n.avatarUrl=cleanUrl(data.profile_avatar_url);
      }
     }
    }catch{/* Account enrichment is optional. */}
