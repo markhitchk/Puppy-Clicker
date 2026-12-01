@@ -51,18 +51,41 @@ export function discordPayload(n:AuthNotification){
 function readWebhookSecret(){
  try{return Deno.env.get('AUTH_WEBHOOK')?.trim()||'';}catch{return '';}
 }
-export async function notifyAuthEvent(n:AuthNotification,
- {fetchImpl=fetch,webhookUrl,timeoutMs=3000}:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number}={}){
- const target=webhookUrl??readWebhookSecret();
- if(!target){console.error('discord webhook: AUTH_WEBHOOK not set');return;}
+async function postViaFetch(target:string,payload:unknown,fetchImpl:typeof fetch,timeoutMs:number){
  try{
   const result=await fetchImpl(target,{method:'POST',headers:{'content-type':'application/json'},
-   body:JSON.stringify(discordPayload(n)),signal:AbortSignal.timeout(timeoutMs),redirect:'error'});
+   body:JSON.stringify(payload),signal:AbortSignal.timeout(timeoutMs),redirect:'error'});
   if(!result.ok){
    const body=(await result.text().catch(()=>'' )).slice(0,1500);
    console.error('discord webhook: HTTP '+result.status+' response: '+(body||'(empty body)'));
   }
  }catch(e){console.error('discord webhook: network error: '+(e instanceof Error?e.message:String(e)));}
+}
+// The webhook URL lives in Supabase Vault as AUTH_WEBHOOK. The service-role
+// client calls public.pup_web_notify_auth_discord, a SECURITY DEFINER
+// function that reads Vault and posts with pg_net, so the URL never leaves
+// the database. Returns false only when the RPC itself is unavailable, so
+// the caller can fall back to the AUTH_WEBHOOK env var for local dev.
+async function postViaVault(db:any,payload:unknown):Promise<boolean>{
+ try{
+  const {data,error}=await db.rpc('pup_web_notify_auth_discord',{p_payload:payload});
+  if(error){console.error('discord webhook: vault notify error: '+error.message);return false;}
+  if(data&&data.queued===false)
+   console.error('discord webhook: vault notify not queued: '+(data.reason||'unknown'));
+  return true;
+ }catch(e){
+  console.error('discord webhook: vault notify error: '+(e instanceof Error?e.message:String(e)));
+  return false;
+ }
+}
+export async function notifyAuthEvent(n:AuthNotification,
+ {fetchImpl=fetch,webhookUrl,timeoutMs=3000,db}:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number,db?:any}={}){
+ const payload=discordPayload(n);
+ if(webhookUrl){await postViaFetch(webhookUrl,payload,fetchImpl,timeoutMs);return;}
+ if(db&&typeof db.rpc==='function'&&await postViaVault(db,payload))return;
+ const target=readWebhookSecret();
+ if(!target){console.error('discord webhook: AUTH_WEBHOOK not set');return;}
+ await postViaFetch(target,payload,fetchImpl,timeoutMs);
 }
 function runInBackground(task:Promise<unknown>){
  try{
@@ -72,7 +95,7 @@ function runInBackground(task:Promise<unknown>){
  }catch{void task;}
 }
 export async function notifyAuthResponse(req:Request,response:Response,db:any,context:any={},
- options:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number}={}){
+ options:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number,db?:any}={}){
  try{
   const body=await req.json();
   if(!AUTH_ACTIONS.has(body?.action))return null;
@@ -88,7 +111,7 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
      if(typeof data?.username==='string'&&USERNAME.test(data.username))n.username=data.username;
     }catch{/* Username lookup is optional. */}
    }
-   await notifyAuthEvent(n,options);
+   await notifyAuthEvent(n,{...options,db:options.db??db});
   })();
   runInBackground(task);
   return {task};
