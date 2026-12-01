@@ -18,6 +18,7 @@ import {loadWebPreferences,pointerThemeFor,effectivePointerSize,effectivePointer
 import {beginPuppyDiscord,verifyPuppySession,puppyAuthMessage} from "./native/web/puppyOAuth.js";
 import {DISCORD_ICON_URL} from "./discordIcon.js";
 import AndroidAppBanner from "./AndroidAppBanner.jsx";
+import AdSlot from "./ads/AdSlot.jsx";
 import HomePlayDemo from "./HomePlayDemo.jsx";
 import {useDemoAccess} from "./useDemoAccess.js";
 import {isPlayDemoRoute} from "./playDemoRoute.js";
@@ -254,6 +255,7 @@ function Home(){
    </div>
    <div className="account-preview"><span>🐾</span><strong>Pup Account</strong><p>Verified login · Linked progress · Account settings</p></div>
   </section>
+  <AdSlot/>
   <BrandFooter/>
  </div>;
 }
