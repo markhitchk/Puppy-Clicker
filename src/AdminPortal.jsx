@@ -33,6 +33,8 @@ const normalizeError=(code)=>{
   LAST_DEVELOPER_PROTECTED:"The final active Developer cannot be demoted.",
   DEVELOPER_ROLE_PROTECTED:"Developer accounts must be demoted through a separate owner-reviewed workflow.",
   ACCOUNT_BANNED:"This account is banned from Puppy Clicker.",
+  INVALID_IP_ADDRESS:"Enter a valid IP address.",
+  BAN_NOT_FOUND:"That ban could not be found.",
   CANNOT_SANCTION_STAFF:"You cannot restrict this staff account or your own account.",
   SUSPENSION_EXPIRY_REQUIRED:"Choose when this suspension should end.",
   INVALID_BAN_EXPIRY:"Choose an end time in the future, within five years.",
@@ -65,6 +67,8 @@ export default function AdminPortal(){
  const [eventSettings,setEventSettings]=useState(null);
  const [ipLocations,setIpLocations]=useState({});
  const [bans,setBans] = useState([]);
+ const [ipBans,setIpBans]=useState([]);
+ const [ipForm,setIpForm]=useState({address:"",reason:"",duration:""});
  const [events,setEvents] = useState([]);
  const [webPupEyeEvents,setWebPupEyeEvents] = useState([]);
  const [fairplayCases,setFairplayCases]=useState([]);
@@ -107,6 +111,28 @@ export default function AdminPortal(){
    setIpLocations(old=>({...old,[key]:result.ip===ip?{location:result.location||null}:{error:true}}));
   }catch{setIpLocations(old=>({...old,[key]:{error:true}}));}
  }
+ async function banIp(event){
+  event.preventDefault();
+  setBusy(true);setError("");setMessage("");
+  try{
+   const expiresAt=ipForm.duration?new Date(Date.now()+Number(ipForm.duration)*86400000).toISOString():"";
+   const result=await request({action:"ban-ip",ipAddress:ipForm.address.trim(),reason:ipForm.reason.trim(),expiresAt});
+   setMessage(result.unchanged?"That IP address is already banned.":"IP address banned.");
+   setIpForm({address:"",reason:"",duration:""});
+   await refresh("bans",true);
+  }catch(e){setError(normalizeError(e.message));}
+  finally{setBusy(false);}
+ }
+ async function unbanIp(row){
+  setBusy(true);setError("");setMessage("");
+  try{
+   await request({action:"unban-ip",banId:row.id});
+   setMessage("IP ban lifted for "+row.ip_address+".");
+   await refresh("bans",true);
+  }catch(e){setError(normalizeError(e.message));}
+  finally{setBusy(false);}
+ }
+ const ipBanStatus=(row)=>row.revoked_at?"Revoked":(row.expires_at&&Date.parse(row.expires_at)<=Date.now()?"Expired":"Active");
  const refresh=useCallback(async(tab,silent=false)=>{
   if(!['users','bans','audit','activity','pupeye-web','events'].includes(tab))return;
   if(!silent){setTabLoading(true);setError("");}
@@ -114,7 +140,7 @@ export default function AdminPortal(){
    const result=await request({action:tab==="events"?"event-settings":tab,filter:activityFilter});
    if(tab==="events")setEventSettings(result.settings);
    if(tab==="users")setUsers(result.users||[]);
-   if(tab==="bans")setBans(result.bans||[]);
+   if(tab==="bans"){setBans(result.bans||[]);const ipResult=await request({action:"ip-bans"});setIpBans(ipResult.ipBans||[]);}
    if(tab==="audit")setEvents(result.events||[]);
    if(tab==="activity")setActivity(result);
    if(tab==="pupeye-web"){
@@ -436,6 +462,30 @@ export default function AdminPortal(){
       {noticeFromHistory(b,users)?<button type="button" onClick={()=>setEmailNotice(noticeFromHistory(b,users))}>Generate email notice</button>:null}</div></td>
     </tr>)}</tbody></table></div>
    {!bans.length?<p className="pup-admin-empty">No restrictions found.</p>:null}
+   <h3 style={{marginTop:28}}>IP address bans</h3>
+   <p className="pup-admin-note">IP bans are enforced by web PupEye on sign-in actions, gifts, avatars, chat and this panel. They do not block anonymous page views. Permanent bans stay until lifted.</p>
+   <form onSubmit={banIp} className="pup-admin-ip-form" style={{display:"flex",gap:8,flexWrap:"wrap",margin:"12px 0"}}>
+    <input type="text" required placeholder="IP address (e.g. 203.0.113.7)" value={ipForm.address}
+     onChange={e=>setIpForm(f=>({...f,address:e.target.value}))} style={{flex:"1 1 180px"}}/>
+    <input type="text" required placeholder="Reason (3-300 characters)" value={ipForm.reason}
+     onChange={e=>setIpForm(f=>({...f,reason:e.target.value}))} style={{flex:"2 1 240px"}}/>
+    <select value={ipForm.duration} onChange={e=>setIpForm(f=>({...f,duration:e.target.value}))} aria-label="Ban duration">
+     <option value="">Permanent</option><option value="1">1 day</option>
+     <option value="7">7 days</option><option value="30">30 days</option>
+    </select>
+    <button type="submit" disabled={busy}>Ban IP</button>
+   </form>
+   <div className="pup-admin-table-wrap"><table className="pup-admin-table">
+    <thead><tr><th>IP address</th><th>Reason</th><th>Banned</th><th>Ends</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>{ipBans.map(b=><tr key={b.id}>
+     <td><strong>{b.ip_address}</strong></td>
+     <td>{b.reason||"Not provided"}<small>{b.actorName?"by "+b.actorName:""}</small></td>
+     <td>{formatTime(b.created_at)}</td>
+     <td>{b.expires_at?formatTime(b.expires_at):"Permanent"}</td>
+     <td><span className={ipBanStatus(b)==="Active"?"pup-admin-status danger":"pup-admin-status"}>{ipBanStatus(b)}</span></td>
+     <td>{ipBanStatus(b)==="Active"?<button type="button" disabled={busy} onClick={()=>unbanIp(b)}>Lift ban</button>:<small>—</small>}</td>
+    </tr>)}</tbody></table></div>
+   {!ipBans.length?<p className="pup-admin-empty">No IP bans yet.</p>:null}
   </section>:null}
   {section==="audit"?<section className="pup-admin-panel">
    <h2>Staff audit log</h2><p className="pup-admin-note">Readable records of account and moderation changes. Sign-ins, registrations, and errors appear in Activity & Devices.</p>

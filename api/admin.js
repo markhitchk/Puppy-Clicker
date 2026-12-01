@@ -7,7 +7,7 @@ import {checkWebPupEye,WebPupEyeError} from './_lib/webPupEye.js';
 import {createClient} from "@supabase/supabase-js";
 import {
   AdminError, UUID_PATTERN, isStaff, canModifyRole,
-  canSanction, validateRestrictionInput, restrictionStanding, safeSearch, filterRegisteredAccountDirectory, noStore
+  canSanction, validateRestrictionInput, validateBanInput, restrictionStanding, safeSearch, filterRegisteredAccountDirectory, noStore
 } from "./_lib/adminPolicy.js";
 
 const requireId = (value) => {
@@ -354,6 +354,41 @@ export async function action(db,actor,body) {
     }
     await moderate(db,{p_actor_player_uuid:actor.player.id,p_target_player_uuid:null,p_action:type,
       p_reason:null,p_expires_at:null,p_ban_uuid:id});
+    return {revoked:true};
+  }
+  if (type==="ip-bans") {
+    const rows=ensure(await db.from("pup_web_ip_bans")
+      .select("id,ip_address,reason,expires_at,revoked_at,actor_player_uuid,created_at")
+      .order("created_at",{ascending:false}).limit(200)) || [];
+    const names=await playerNames(db,rows.map(r=>r.actor_player_uuid));
+    return {ipBans:rows.map(r=>({...r,actorName:names.get(r.actor_player_uuid)||null}))};
+  }
+  if (type==="ban-ip") {
+    const ip=typeof body.ipAddress==="string"?body.ipAddress.trim():"";
+    const ipv4=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(ip)&&
+      ip.split(".").every(part=>Number(part)<=255);
+    const ipv6=ip.length<=45&&/^[0-9a-fA-F:]+$/.test(ip)&&ip.includes(":");
+    if (!ipv4&&!ipv6) throw new AdminError(400,"INVALID_IP_ADDRESS");
+    const {reason,expiresAt}=validateBanInput(body);
+    const existing=ensure(await db.from("pup_web_ip_bans").select("id")
+      .eq("ip_address",ip).is("revoked_at",null)
+      .or("expires_at.is.null,expires_at.gt."+new Date().toISOString()).limit(1));
+    if (existing?.length) return {created:true,unchanged:true};
+    const saved=ensure(await db.from("pup_web_ip_bans").insert({
+      ip_address:ip,reason,expires_at:expiresAt,actor_player_uuid:actor.player.id
+    }).select("id").maybeSingle());
+    await audit(db,actor,null,"WEB_IP_BANNED",{ipAddress:ip,expiresAt});
+    return {created:true,banId:saved?.id||null};
+  }
+  if (type==="unban-ip") {
+    const id=requireId(body.banId);
+    const row=ensure(await db.from("pup_web_ip_bans")
+      .select("id,ip_address,revoked_at").eq("id",id).maybeSingle());
+    if (!row) throw new AdminError(404,"BAN_NOT_FOUND");
+    if (row.revoked_at) return {revoked:true,unchanged:true};
+    ensure(await db.from("pup_web_ip_bans")
+      .update({revoked_at:new Date().toISOString()}).eq("id",id).is("revoked_at",null));
+    await audit(db,actor,null,"WEB_IP_UNBANNED",{ipAddress:row.ip_address});
     return {revoked:true};
   }
   throw new AdminError(400,"INVALID_ADMIN_ACTION");
