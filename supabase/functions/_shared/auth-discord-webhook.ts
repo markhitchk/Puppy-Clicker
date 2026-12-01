@@ -69,17 +69,18 @@ export function discordPayload(n:AuthNotification){
   n.status==='success'?'Successful login':'Failed login attempt';
  const description=n.event==='registration'?'A Pup Account registration completed.':
   n.status==='success'?'A user successfully authenticated.':'An authentication attempt failed.';
+ const spoiler=(v:string)=>'[||'+v+'||]';
  const fields=[
   {name:'Username',value:n.username||'Unknown',inline:true},
   {name:'Method',value:n.provider,inline:true},
-  {name:'IP',value:n.ip||'Unknown',inline:true},
+  {name:'IP',value:n.ip?spoiler(n.ip):'Unknown',inline:true},
   {name:'Status',value:n.status,inline:true},
   {name:'Reason code',value:n.reason||'—',inline:true}
  ];
  if(n.displayName&&n.displayName!==n.username)
   fields.push({name:'Display name',value:n.displayName,inline:true});
- if(n.accountId)fields.push({name:'Account ID',value:n.accountId,inline:true});
- if(n.discordUserId)fields.push({name:'Discord ID',value:n.discordUserId,inline:true});
+ if(n.accountId)fields.push({name:'Account ID',value:spoiler(n.accountId),inline:true});
+ if(n.discordUserId)fields.push({name:'Discord ID',value:spoiler(n.discordUserId),inline:true});
  if(n.accountStatus)fields.push({name:'Account status',value:n.accountStatus,inline:true});
  if(n.platform)fields.push({name:'Platform',value:n.platform,inline:true});
  if(n.device)fields.push({name:'Device',value:n.device,inline:true});

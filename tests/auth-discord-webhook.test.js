@@ -21,7 +21,7 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.deepEqual(sent.allowed_mentions,{parse:[]});
   const fields=Object.fromEntries(sent.embeds[0].fields.map(f=>[f.name,f.value]));
   assert.equal(fields.Status,outcome);
-  assert.equal(fields.IP,'203.0.113.7');
+  assert.equal(fields.IP,'[||203.0.113.7||]');
   assert.equal(fields.Username,'NewPup');
   assert.equal(sent.embeds[0].author.name,'Puppy Clicker');
   assert.equal(sent.embeds[0].author.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
@@ -68,8 +68,8 @@ test('password login embeds carry support fields from the account row',async()=>
  const embed=calls[0].body.embeds[0];
  const fields=Object.fromEntries(embed.fields.map(f=>[f.name,f.value]));
  assert.equal(fields['Display name'],'Max Puppy');
- assert.equal(fields['Account ID'],'player-uuid-1');
- assert.equal(fields['Discord ID'],'123456789012345678');
+ assert.equal(fields['Account ID'],'[||player-uuid-1||]');
+ assert.equal(fields['Discord ID'],'[||123456789012345678||]');
  assert.equal(fields['Account status'],'active');
  assert.equal(fields.Platform,'web');
  assert.equal(fields.Device,'Chrome on Android');
