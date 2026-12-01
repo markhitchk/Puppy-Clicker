@@ -8,7 +8,38 @@ export type AuthNotification={
  ip:string|null;
  timestamp:string;
  reason?:string|null;
+ accountId?:string|null;
+ displayName?:string|null;
+ discordUserId?:string|null;
+ accountStatus?:string|null;
+ platform?:string|null;
+ accountCreatedAt?:string|null;
+ avatarUrl?:string|null;
+ device?:string|null;
 };
+const SITE_URL='https://puppy-clicker.vercel.app';
+const SITE_LOGO=SITE_URL+'/assets/logos/puppy_clicker.png';
+const SHORT_TEXT=/^[A-Za-z0-9_ .-]{1,40}$/;
+const DISCORD_ID=/^\d{5,25}$/;
+function cleanText(value:unknown,max=40):string|null{
+ if(typeof value!=='string')return null;
+ const v=value.replace(/[\r\n]+/g,' ').trim().slice(0,max);
+ return v&&SHORT_TEXT.test(v)?v:null;
+}
+function cleanUrl(value:unknown):string|null{
+ if(typeof value!=='string'||value.length>500)return null;
+ try{const u=new URL(value);return u.protocol==='https:'?value:null;}catch{return null;}
+}
+export function summarizeUserAgent(ua:string|null):string|null{
+ if(!ua||typeof ua!=='string')return null;
+ const browser=/Edg\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':
+  /Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':
+  /Safari\//.test(ua)?'Safari':'Browser';
+ const os=/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS':
+  /Windows/.test(ua)?'Windows':/Mac OS X|Macintosh/.test(ua)?'macOS':
+  /Linux/.test(ua)?'Linux':null;
+ return os?browser+' on '+os:browser;
+}
 const AUTH_ACTIONS=new Set(['register','discord-register','password-login','discord-exchange']);
 const USERNAME=/^[A-Za-z0-9_-]{3,20}$/;
 const ERROR_CODE=/^[A-Z][A-Z0-9_]{2,79}$/;
@@ -45,8 +76,19 @@ export function discordPayload(n:AuthNotification){
   {name:'Status',value:n.status,inline:true},
   {name:'Reason code',value:n.reason||'—',inline:true}
  ];
+ if(n.displayName&&n.displayName!==n.username)
+  fields.push({name:'Display name',value:n.displayName,inline:true});
+ if(n.accountId)fields.push({name:'Account ID',value:n.accountId,inline:true});
+ if(n.discordUserId)fields.push({name:'Discord ID',value:n.discordUserId,inline:true});
+ if(n.accountStatus)fields.push({name:'Account status',value:n.accountStatus,inline:true});
+ if(n.platform)fields.push({name:'Platform',value:n.platform,inline:true});
+ if(n.device)fields.push({name:'Device',value:n.device,inline:true});
+ if(n.accountCreatedAt)fields.push({name:'Account created',value:n.accountCreatedAt,inline:true});
  return {allowed_mentions:{parse:[]},embeds:[{title,description,color:n.status==='success'?0x22C55E:0xEF4444,
-  timestamp:n.timestamp,fields}]};
+  timestamp:n.timestamp,fields,
+  author:{name:'Puppy Clicker',url:SITE_URL,icon_url:SITE_LOGO},
+  thumbnail:{url:n.avatarUrl||SITE_LOGO},
+  footer:{text:'Puppy Clicker Auth • pup-web-auth',icon_url:SITE_LOGO}}]};
 }
 function readWebhookSecret(){
  try{return Deno.env.get('AUTH_WEBHOOK')?.trim()||'';}catch{return '';}
@@ -104,13 +146,28 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
    ['register','discord-register'].includes(body.action)?body.username:null;
   const n=authNotificationFor(body.action,response.status,payload,typeof claimed==='string'?claimed:null,clientIp(req));
   if(!n)return null;
+  n.device=summarizeUserAgent(req.headers.get('user-agent'));
   const task=(async()=>{
-   if(!n.username&&n.status==='success'&&context.accountUuid){
-    try{
-     const {data}=await db.from('pup_accounts').select('username').eq('id',context.accountUuid).maybeSingle();
-     if(typeof data?.username==='string'&&USERNAME.test(data.username))n.username=data.username;
-    }catch{/* Username lookup is optional. */}
-   }
+   // Enrich with the account row when we can identify it: by account id from
+   // the auth flow, or by the claimed username for password logins. Every
+   // field is optional and sanitized; a failed lookup changes nothing.
+   try{
+    if(db&&typeof db.from==='function'&&(context.accountUuid||n.username)){
+     const cols='username,display_name,discord_user_id,status,origin_platform,player_uuid,created_at,profile_avatar_url';
+     const query=db.from('pup_accounts').select(cols);
+     const {data}=await (context.accountUuid?query.eq('id',context.accountUuid):query.eq('username',n.username)).maybeSingle();
+     if(data){
+      if(!n.username&&typeof data.username==='string'&&USERNAME.test(data.username))n.username=data.username;
+      n.displayName=cleanText(data.display_name);
+      n.discordUserId=typeof data.discord_user_id==='string'&&DISCORD_ID.test(data.discord_user_id)?data.discord_user_id:null;
+      n.accountStatus=cleanText(data.status,30);
+      n.platform=cleanText(data.origin_platform,30);
+      n.accountId=typeof data.player_uuid==='string'&&data.player_uuid?data.player_uuid:null;
+      n.accountCreatedAt=typeof data.created_at==='string'?data.created_at.slice(0,10):null;
+      n.avatarUrl=cleanUrl(data.profile_avatar_url);
+     }
+    }
+   }catch{/* Account enrichment is optional. */}
    await notifyAuthEvent(n,{...options,db:options.db??db});
   })();
   runInBackground(task);

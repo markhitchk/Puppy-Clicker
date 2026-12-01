@@ -23,6 +23,10 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.equal(fields.Status,outcome);
   assert.equal(fields.IP,'203.0.113.7');
   assert.equal(fields.Username,'NewPup');
+  assert.equal(sent.embeds[0].author.name,'Puppy Clicker');
+  assert.equal(sent.embeds[0].author.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
+  assert.equal(sent.embeds[0].thumbnail.url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
+  assert.equal(sent.embeds[0].footer.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
   assert.match(sent.embeds[0].timestamp,/^\d{4}-\d\d-\d\dT/);
   if(outcome==='failure')assert.equal(fields['Reason code'],'PUP_SIGNIN_INVALID');
   assert.doesNotMatch(JSON.stringify(sent),secrets);
@@ -46,6 +50,32 @@ test('Discord OAuth login uses the verified account username and skips pending r
   new Response(JSON.stringify({registration_required:true})),db,{},{fetchImpl});
  assert.equal(pending,null);
  assert.equal(rpcCalls.length,1);
+});
+test('password login embeds carry support fields from the account row',async()=>{
+ const {calls,fetchImpl}=capture();
+ const row={username:'max_puppy4',display_name:'Max Puppy',discord_user_id:'123456789012345678',
+  status:'active',origin_platform:'web',player_uuid:'player-uuid-1',created_at:'2026-10-02T10:00:00Z',
+  profile_avatar_url:'https://cdn.example.com/avatar.png'};
+ const db={from(table){assert.equal(table,'pup_accounts');return {select(){return this;},
+  eq(col,v){assert.equal(col,'username');assert.equal(v,'max_puppy4');return this;},
+  maybeSingle:async()=>({data:row})};}};
+ const req=authReq({action:'password-login',login:'max_puppy4',password:'never-log'},
+  {'user-agent':'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36'});
+ const result=await hook.notifyAuthResponse(req,new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),
+  db,{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ await result.task;
+ assert.equal(calls.length,1);
+ const embed=calls[0].body.embeds[0];
+ const fields=Object.fromEntries(embed.fields.map(f=>[f.name,f.value]));
+ assert.equal(fields['Display name'],'Max Puppy');
+ assert.equal(fields['Account ID'],'player-uuid-1');
+ assert.equal(fields['Discord ID'],'123456789012345678');
+ assert.equal(fields['Account status'],'active');
+ assert.equal(fields.Platform,'web');
+ assert.equal(fields.Device,'Chrome on Android');
+ assert.equal(fields['Account created'],'2026-10-02');
+ assert.equal(embed.thumbnail.url,'https://cdn.example.com/avatar.png');
+ assert.doesNotMatch(JSON.stringify(calls[0].body),secrets);
 });
 test('vault webhook failures never throw',async()=>{
  const errors=console.error;console.error=()=>{};
