@@ -1,6 +1,7 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import LanguagePicker from './LanguagePicker.jsx';
 import {CookiePrivacySettings} from './privacy/CookieConsent.jsx';
+import {canPersistCustomization} from './privacy/cookiePreferences.js';
 import {ACCENT_PRESETS} from './native/src/engine/settings.js';
 import {
  WEB_PREFERENCES_CHANGED,WEB_PREFERENCE_DEFAULTS,pointerThemeFor,effectivePointerSize,pointerSizeLimit,systemLikePointerSize,usesNativePointer,
@@ -52,6 +53,10 @@ export default function BrowserSettings(){
  const [permission,setPermission]=useState(()=>typeof Notification==='undefined'?'unsupported':Notification.permission);
  const [fullscreen,setFullscreen]=useState(()=>Boolean(document.fullscreenElement));
  const [storage,setStorage]=useState(null);
+ const [saveBlocked,setSaveBlocked]=useState(false);
+ const [persisted,setPersisted]=useState(null);
+ const [activeSection,setActiveSection]=useState('');
+ const importRef=useRef(null);
  const [renderer,setRenderer]=useState('Automatic detection on Play');
  const [supports]=useState(graphicsSupport);
  useEffect(()=>{
@@ -59,6 +64,18 @@ export default function BrowserSettings(){
   window.addEventListener(WEB_PREFERENCES_CHANGED,sync);
   window.addEventListener('storage',sync);
   return()=>{window.removeEventListener(WEB_PREFERENCES_CHANGED,sync);window.removeEventListener('storage',sync);};
+ },[]);
+ useEffect(()=>{
+  try{const probe='puppy-clicker:storage-probe';window.localStorage.setItem(probe,'1');window.localStorage.removeItem(probe);}catch{setSaveBlocked(true);}
+  navigator.storage?.persisted?.().then(value=>setPersisted(Boolean(value))).catch(()=>{});
+  if(typeof IntersectionObserver==='undefined')return;
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting)setActiveSection(entry.target.id);
+  },{rootMargin:'-25% 0px -65% 0px'});
+  for(const id of ['browser-appearance','puppy-pointer-settings','browser-performance','browser-notifications','browser-storage']){
+   const el=document.getElementById(id);if(el)observer.observe(el);
+  }
+  return()=>observer.disconnect();
  },[]);
  useEffect(()=>{
   const media=window.matchMedia('(prefers-color-scheme: dark)');
@@ -84,7 +101,8 @@ export default function BrowserSettings(){
  const change=(name,value)=>{
   const updated=updateWebPreference(prefs,name,value);
   if(updated===prefs)return;
-  if(!saveWebPreferences(updated)){setMessage('This browser could not save preferences. Check its storage permissions.');return;}
+  if(!saveWebPreferences(updated)){setSaveBlocked(true);setMessage('This browser could not save preferences. Check its storage permissions.');return;}
+  setSaveBlocked(false);
   setUndoPrefs(prefs);
   setPrefs(updated);
   setMessage('Saved on this browser. Your Pup Account progress is unchanged.');
@@ -104,21 +122,82 @@ export default function BrowserSettings(){
   setUndoPrefs(null);
   setMessage('Previous browser preferences restored.');
  };
+ const applyPrefs=(next,msg)=>{
+  if(!saveWebPreferences(next)){setSaveBlocked(true);setMessage('This browser could not save preferences. Check its storage permissions.');return;}
+  setSaveBlocked(false);
+  setUndoPrefs(prefs);
+  setPrefs(loadWebPreferences());
+  setMessage(msg);
+ };
+ const resetSection=(keys,msg)=>{
+  const next={...prefs};
+  for(const key of keys)next[key]=WEB_PREFERENCE_DEFAULTS[key];
+  applyPrefs(next,msg);
+ };
+ const sectionReset=(keys,msg)=><button type="button" className="browser-settings-action secondary" onClick={()=>resetSection(keys,msg)}>Reset this section</button>;
+ const applyPreset=name=>{
+  const patch=name==='battery'?{performancePreset:'battery_saver',animatedUi:false,animationsEnabled:false,buttonAnimations:false}
+   :name==='visuals'?{performancePreset:'quality',animatedUi:true,animationsEnabled:true,buttonAnimations:true}
+   :{uiScale:'large',highContrast:true,compactNumbers:false,reducedMotion:true};
+  let next=prefs;
+  for(const [key,value] of Object.entries(patch))next=updateWebPreference(next,key,value);
+  applyPrefs(next,name==='battery'?'Battery saver preset applied.':name==='visuals'?'Best visuals preset applied.':'Easy reading preset applied.');
+ };
+ const diagnosticsText=()=>[
+  'Puppy Clicker browser diagnostics',
+  'User agent: '+navigator.userAgent,
+  'Language: '+navigator.language,
+  'Pointer: '+(nativePointer?'Android system pointer':effectivePointerSize(prefs)+' px Puppy pointer')+' / theme '+pointerThemeFor(prefs,systemDark),
+  'Theme: '+prefs.themeMode+' / Accent: '+prefs.accentHex+' / Interface size: '+prefs.uiScale,
+  'Graphics support: '+supports.join(', '),
+  'Renderer: '+renderer+' / Effects quality: '+prefs.performancePreset,
+  'Notifications: '+permission,
+  'Storage: '+(storage?size(storage.usage)+' used of '+size(storage.quota)+' quota':'unknown')+' / Persistent: '+(persisted==null?'unknown':persisted?'yes':'no'),
+  'Settings storage: '+(saveBlocked?'blocked by browser':canPersistCustomization()?'saved on this browser':'session only (customization storage off)'),
+ ].join('\n');
+ const copyDiagnostics=async()=>{
+  try{await navigator.clipboard.writeText(diagnosticsText());setMessage('Diagnostics copied. Paste them into your support message.');}
+  catch{setMessage('Copy is unavailable in this browser.');}
+ };
+ const exportPrefs=()=>{
+  const blob=new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement('a');
+  anchor.href=url;anchor.download='puppy-clicker-browser-settings.json';anchor.click();
+  URL.revokeObjectURL(url);
+  setMessage('Settings file downloaded.');
+ };
+ const importPrefs=async event=>{
+  const file=event.target.files?.[0];
+  event.target.value='';
+  if(!file)return;
+  try{
+   const data=JSON.parse(await file.text());
+   if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('bad settings file');
+   let next=prefs,applied=0;
+   for(const [key,value] of Object.entries(data)){
+    const updated=updateWebPreference(next,key,value);
+    if(updated!==next){next=updated;applied++;}
+   }
+   if(!applied){setMessage('That file has no recognizable Puppy Clicker settings.');return;}
+   applyPrefs(next,'Settings imported from file.');
+  }catch{setMessage('Could not read that settings file.');}
+ };
  const search=searchTerm.trim().toLocaleLowerCase();
  const matches=terms=>!search||terms.toLocaleLowerCase().includes(search);
  const categories=[
-  ['browser-appearance','🎨 Appearance'],
-  ['puppy-pointer-settings','🖱️ Pointer'],
-  ['browser-performance','🎮 Graphics'],
-  ['browser-notifications','🔔 Notifications'],
-  ['browser-storage','💾 Storage']
+  ['browser-appearance','fa-palette','Appearance'],
+  ['puppy-pointer-settings','fa-computer-mouse','Pointer'],
+  ['browser-performance','fa-gamepad','Graphics'],
+  ['browser-notifications','fa-bell','Notifications'],
+  ['browser-storage','fa-floppy-disk','Storage']
  ];
  const categoryKeywords=[
   'appearance accessibility theme dark light device accent color cyan purple interface size compact large contrast reduced motion',
   'puppy pointer mouse cursor trackpad system theme light dark size custom highlight clicks preview',
   'graphics performance webgpu webgl canvas backend renderer effects quality battery saver automatic animation tap button compact numbers',
   'notifications display permissions reminders daily rewards events fullscreen',
-  'storage privacy browser preferences reset data progress account clear sync usage quota'
+  'storage privacy browser preferences reset data progress account clear sync usage quota persistent export import download diagnostics support device copy'
  ];
  const anyMatch=categoryKeywords.some(matches);
  const size=bytes=>{
@@ -126,7 +205,7 @@ export default function BrowserSettings(){
   return (Math.round(bytes/1024/1024*10)/10).toLocaleString()+' MB';
  };
  return <div className="browser-settings-page">
-  <header className="browser-settings-intro"><div><p className="eyebrow">🐾 PUPPY CLICKER · WEB</p><h1>Browser Settings</h1>
+  <header className="browser-settings-intro"><div><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · WEB</p><h1>Browser Settings</h1>
    <p>Customize this browser without changing your Pup Account, balances, or cloud saves.</p></div>
    <LanguagePicker/></header>
   <div className="browser-settings-toolbar" role="search" aria-label="Find browser settings">
@@ -136,14 +215,21 @@ export default function BrowserSettings(){
      placeholder="Theme, cursor, notifications…" autoComplete="off"/>
    </label>
    {searchTerm?<button type="button" className="browser-settings-action secondary" onClick={()=>setSearchTerm('')}>Clear search</button>:null}
-   {undoPrefs?<button type="button" className="browser-settings-action secondary" onClick={undoLastChange}>↶ Undo last change</button>:null}
+   {undoPrefs?<button type="button" className="browser-settings-action secondary" onClick={undoLastChange}><i className="fas fa-rotate-left" aria-hidden="true"/> Undo last change</button>:null}
   </div>
+  {saveBlocked||!canPersistCustomization()?<p className="browser-settings-save-warning" role="alert"><i className="fas fa-triangle-exclamation" aria-hidden="true"/> {saveBlocked?'This browser is blocking site storage, so your settings cannot be saved. Check the site permissions in your browser.':'Customization storage is off, so these settings only last for this tab and reset when you close it. You can change that under Browser storage & privacy below.'}</p>:null}
   {!search?<nav className="browser-settings-shortcuts" aria-label="Jump to settings">
-   {categories.map(([id,label])=><a className="pup-link-button" key={id} href={'#'+id}>{label}</a>)}
+   {categories.map(([id,icon,label])=><a className={"pup-link-button"+(activeSection===id?" is-active":"")} key={id} href={'#'+id} aria-current={activeSection===id?"true":undefined}><i className={"fas "+icon} aria-hidden="true"/>{label}</a>)}
   </nav>:null}
+  {!search?<div className="browser-settings-presets" role="group" aria-label="Quick presets">
+   <span className="browser-settings-presets-label"><i className="fas fa-wand-magic-sparkles" aria-hidden="true"/> Quick presets</span>
+   <button type="button" className="browser-settings-action secondary" onClick={()=>applyPreset('battery')}>Battery saver</button>
+   <button type="button" className="browser-settings-action secondary" onClick={()=>applyPreset('visuals')}>Best visuals</button>
+   <button type="button" className="browser-settings-action secondary" onClick={()=>applyPreset('reading')}>Easy reading</button>
+  </div>:null}
   {search&&!anyMatch?<p className="browser-settings-no-results" role="status">No settings match “{searchTerm}”. Try another term or clear your search.</p>:null}
   <div className="browser-settings-grid">
-   <section className="browser-settings-panel" aria-labelledby="browser-appearance" hidden={!matches(categoryKeywords[0])}><h2 id="browser-appearance">🎨 Appearance & accessibility</h2>
+   <section className="browser-settings-panel" aria-labelledby="browser-appearance" hidden={!matches(categoryKeywords[0])}><h2 id="browser-appearance"><i className="fas fa-palette" aria-hidden="true"/> Appearance & accessibility</h2>
     <BrowserChoices label="Theme" value={prefs.themeMode} choices={themeOptions} onChange={value=>change('themeMode',value)}/>
     <fieldset className="browser-settings-choices"><legend>Accent color</legend><div className="browser-settings-colors">
      {ACCENT_PRESETS.map(([name,color])=><label key={color} title={name}>
@@ -153,9 +239,10 @@ export default function BrowserSettings(){
     <BrowserChoices label="Interface size" value={prefs.uiScale} choices={[["compact","Compact"],["default","Default"],["large","Large"]]} onChange={value=>change('uiScale',value)}/>
     <BrowserOption label="High contrast" checked={prefs.highContrast} onChange={value=>change('highContrast',value)}/>
     <BrowserOption label="Reduced motion" detail="Disable animated GPU effects and reduce other game movement." checked={prefs.reducedMotion} onChange={value=>change('reducedMotion',value)}/>
+    {sectionReset(['themeMode','accentHex','uiScale','highContrast','reducedMotion'],'Appearance preferences reset.')}
    </section>
    <section className="browser-settings-panel browser-pointer-panel" id="puppy-pointer-settings" aria-labelledby="browser-pointer-heading" hidden={!matches(categoryKeywords[1])}>
-    <h2 id="browser-pointer-heading">🖱️ Puppy mouse pointer</h2>
+    <h2 id="browser-pointer-heading"><i className="fas fa-computer-mouse" aria-hidden="true"/> Puppy mouse pointer</h2>
     <p className="browser-settings-detail">Customize the actual mouse or trackpad cursor. Changes apply across Puppy Clicker immediately and remain on this browser.</p>
     <BrowserChoices label="Mouse pointer" value={prefs.puppyPointerEnabled?'puppy':'system'} choices={[["system","System pointer"],["puppy","Original Puppy pointer"]]} onChange={value=>change('puppyPointerEnabled',value==='puppy')}/>
     <details className="browser-settings-help"><summary>How pointers work</summary><p>System pointer uses your operating system's cursor, including its exact size and color. Match system size keeps the Puppy pointer and detects the right size for your device — on Android it converts the native pointer size using your display density, so the Puppy pointer appears the same size as the system pointer. Touch input is unchanged.</p></details>
@@ -192,7 +279,7 @@ export default function BrowserSettings(){
     </div>:<p className="browser-settings-detail" role="status">System pointer active. Custom Puppy theme, size and preview controls are hidden until you select Original Puppy pointer.</p>}
     <BrowserOption label="Highlight mouse clicks" detail="Show a brief accent-color ring at each mouse click (on by default). Disabled with Reduced motion." checked={prefs.puppyPointerClickHighlight} onChange={value=>change('puppyPointerClickHighlight',value)}/>
    </section>
-   <section className="browser-settings-panel" aria-labelledby="browser-performance" hidden={!matches(categoryKeywords[2])}><h2 id="browser-performance">🎮 Graphics & performance</h2>
+   <section className="browser-settings-panel" aria-labelledby="browser-performance" hidden={!matches(categoryKeywords[2])}><h2 id="browser-performance"><i className="fas fa-gamepad" aria-hidden="true"/> Graphics & performance</h2>
     <p className="browser-settings-detail"><strong>Automatic graphics:</strong> WebGPU → WebGL 2 → WebGL 1 → Canvas 2D → CSS. The browser chooses Vulkan, Metal, or Direct3D when supported.</p>
     <p className="browser-settings-detail">Supported on this browser: {supports.join(' · ')}</p>
     <p className="browser-settings-detail" role="status">Play screen renderer: {renderer}</p>
@@ -201,8 +288,9 @@ export default function BrowserSettings(){
     <BrowserOption label="Tap animations" checked={prefs.animationsEnabled} onChange={value=>change('animationsEnabled',value)}/>
     <BrowserOption label="Button animations" checked={prefs.buttonAnimations} onChange={value=>change('buttonAnimations',value)}/>
     <BrowserOption label="Compact numbers" checked={prefs.compactNumbers} onChange={value=>change('compactNumbers',value)}/>
+    {sectionReset(['performancePreset','animatedUi','animationsEnabled','buttonAnimations','compactNumbers'],'Graphics preferences reset.')}
    </section>
-   <section className="browser-settings-panel" aria-labelledby="browser-notifications" hidden={!matches(categoryKeywords[3])}><h2 id="browser-notifications">🔔 Notifications & display</h2>
+   <section className="browser-settings-panel" aria-labelledby="browser-notifications" hidden={!matches(categoryKeywords[3])}><h2 id="browser-notifications"><i className="fas fa-bell" aria-hidden="true"/> Notifications & display</h2>
     <p>Browser notification permission: <strong>{permission==='granted'?'Allowed':permission==='denied'?'Blocked':permission==='unsupported'?'Unavailable':'Not requested'}</strong></p>
     {permission==='default'?<button type="button" className="browser-settings-action" onClick={askNotifications}>Request notification permission</button>:null}
     {permission==='denied'?<p className="browser-settings-detail">Use your browser's website permissions to unblock notifications.</p>:null}
@@ -212,12 +300,26 @@ export default function BrowserSettings(){
      try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
      catch{setMessage('Fullscreen is unavailable in this browser.');}
     }}>{fullscreen?'Exit fullscreen':'Enter fullscreen'}</button>:<p className="browser-settings-detail">Fullscreen is controlled by your browser.</p>}
+    {sectionReset(['dailyRewardNotifications','gameEventNotifications'],'Notification preferences reset.')}
    </section>
-   <section className="browser-settings-panel" aria-labelledby="browser-storage" hidden={!matches(categoryKeywords[4])}><h2 id="browser-storage">💾 Browser storage & privacy</h2>
+   <section className="browser-settings-panel" aria-labelledby="browser-storage" hidden={!matches(categoryKeywords[4])}><h2 id="browser-storage"><i className="fas fa-floppy-disk" aria-hidden="true"/> Browser storage & privacy</h2>
     <p>Local preferences are separate from your Pup Account cloud save. Saved login sessions use AES-GCM encryption in supported browsers, with a non-exportable key in IndexedDB. This reduces exposure from local-storage copies but does not prevent malicious website scripts from accessing active sessions.</p>
      <p className="browser-settings-detail">If encrypted storage is blocked, login sessions are memory-only and may expire when you close or reload this tab. Pending gameplay actions may also be stored in IndexedDB until Supabase confirms them.</p>
     {storage?<p className="browser-settings-detail">Estimated site storage used: {size(storage.usage)}. Browser-reported origin quota: {size(storage.quota)} (this is a limit, not free device space).</p>:null}
     <p className="browser-settings-detail">Never clear website data while gameplay is still syncing. This page does not delete your queued actions.</p>
+    {persisted!==null?<p className="browser-settings-detail">Persistent storage: <strong>{persisted?'On — the browser keeps this site’s data':'Off — the browser may clear this site’s data automatically'}</strong></p>:null}
+    {persisted===false?<button className="browser-settings-action secondary" type="button" onClick={async()=>{try{const granted=await navigator.storage.persist();setPersisted(granted);setMessage(granted?'Persistent storage is on.':'The browser did not grant persistent storage.');}catch{setMessage('Persistent storage is unavailable in this browser.');}}}>Keep site data persistent</button>:null}
+    <div className="browser-settings-diagnostics">
+     <h3><i className="fas fa-life-ring" aria-hidden="true"/> This device &amp; support</h3>
+     <p className="browser-settings-detail">Pointer: <strong>{nativePointer?'Android system pointer':effectivePointerSize(prefs)+' px Puppy pointer'}</strong> · Renderer: <strong>{renderer}</strong> · Notifications: <strong>{permission}</strong> · Settings storage: <strong>{saveBlocked?'Blocked by browser':canPersistCustomization()?'Saved on this browser':'Session only'}</strong></p>
+     <button className="browser-settings-action secondary" type="button" onClick={copyDiagnostics}><i className="fas fa-copy" aria-hidden="true"/> Copy diagnostics</button>
+     <p className="browser-settings-detail">Sharing these details with support shows your whole browser setup at once — no account or progress data is included.</p>
+    </div>
+    <div className="browser-settings-transfer">
+     <button className="browser-settings-action secondary" type="button" onClick={exportPrefs}><i className="fas fa-download" aria-hidden="true"/> Download settings file</button>
+     <button className="browser-settings-action secondary" type="button" onClick={()=>importRef.current?.click()}><i className="fas fa-upload" aria-hidden="true"/> Import settings file</button>
+     <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importPrefs}/>
+    </div>
     {!confirmReset?<button className="browser-settings-action" type="button" onClick={()=>setConfirmReset(true)}>Reset browser preferences</button>:<div className="browser-settings-reset">
      <p>Reset appearance and performance preferences? Game progress is not changed.</p>
      <button className="browser-settings-action" onClick={()=>{
@@ -227,7 +329,7 @@ export default function BrowserSettings(){
      }}>Confirm reset</button><button className="browser-settings-action secondary" onClick={()=>setConfirmReset(false)}>Cancel</button>
     </div>}
     <CookiePrivacySettings/>
-    <nav className="browser-settings-links" aria-label="Related pages"><a className="pup-link-button" href="/play">🐾 Play</a><a className="pup-link-button" href="/play?demo=1">🎮 Guest demo</a><a className="pup-link-button" href="/account">👤 Pup Account</a><a className="pup-link-button" href="/legal/privacy">Privacy policy</a></nav>
+    <nav className="browser-settings-links" aria-label="Related pages"><a className="pup-link-button" href="/play"><i className="fas fa-paw" aria-hidden="true"/> Play</a><a className="pup-link-button" href="/play?demo=1"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a><a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> Pup Account</a><a className="pup-link-button" href="/legal/privacy">Privacy policy</a></nav>
    </section>
   </div>
   {message?<p className="browser-settings-feedback" role="status">{message}</p>:null}

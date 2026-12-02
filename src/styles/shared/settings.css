@@ -285,3 +285,21 @@ html[data-puppy-theme="light"] .browser-pointer-size-limits{color:var(--site-mut
 /* Keep the page language picker under the intro text, out of the path of the
    header "More" dropdown, which opens over the top-right of the page. */
 .browser-settings-page .browser-settings-intro{flex-direction:column;align-items:flex-start}
+
+/* Robust settings: sticky section nav, presets, save-health warning, diagnostics. */
+.browser-settings-page .browser-settings-shortcuts{position:sticky;top:8px;z-index:30;padding:8px;border:1px solid #235265;border-radius:16px;background:rgba(15,23,34,.92);backdrop-filter:blur(10px)}
+.browser-settings-shortcuts .pup-link-button{display:inline-flex;align-items:center;gap:7px}
+.browser-settings-shortcuts .pup-link-button i{color:var(--site-accent-ink,#83eaff);font-size:14px}
+.browser-settings-shortcuts .pup-link-button.is-active{border-color:var(--site-accent,#00e5ff);color:var(--site-accent-ink,#83eaff)}
+.browser-settings-panel h2 i{color:var(--site-accent-ink,#83eaff);font-size:1.02em;margin-right:3px}
+.browser-settings-save-warning{display:flex;gap:9px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border:1px solid #a16207;border-radius:14px;background:rgba(161,98,7,.16);color:#fde68a;line-height:1.5;font-size:14px}
+.browser-settings-save-warning i{margin-top:2px}
+.browser-settings-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.browser-settings-presets-label{font-weight:850;font-size:13.5px;color:#d9f7ff;margin-right:2px}
+.browser-settings-presets-label i{color:var(--site-accent-ink,#83eaff)}
+.browser-settings-diagnostics{border-top:1px solid #235265;padding-top:12px;display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.browser-settings-diagnostics h3{margin:0;font-size:1rem;font-weight:850}
+.browser-settings-diagnostics h3 i{color:var(--site-accent-ink,#83eaff)}
+.browser-settings-transfer{display:flex;flex-wrap:wrap;gap:8px}
+html[data-puppy-theme="light"] .browser-settings-page .browser-settings-shortcuts{background:rgba(255,255,255,.94);border-color:var(--site-border)}
+html[data-puppy-theme="light"] .browser-settings-save-warning{background:#fef3c7;color:#92400e;border-color:#f59e0b}
