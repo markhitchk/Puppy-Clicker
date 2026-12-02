@@ -17,6 +17,6 @@ export default defineConfig(({command})=>({
    ]:[])
   ]
  },
- build:{sourcemap:false,minify:true,rollupOptions:{input:{main:fromHere("./index.html"),creator:fromHere("./creator.html")}}},
+ build:{sourcemap:false,minify:true,rollupOptions:{input:{main:fromHere("./index.html"),creator:fromHere("./creator.html"),pupdex:fromHere("./pupdex.html")}}},
  server:{host:true}
 }));

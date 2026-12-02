@@ -57,6 +57,7 @@ function PublicPuppyDetails({puppy,onDismiss}){
 }
 
 export default function MeetPuppies({preview=false}){
+ useEffect(()=>{if(preview)return;const old=document.title;document.title="PupDex 🐾 | Puppy Clicker";return()=>{document.title=old;};},[preview]);
  const catalogState=usePuppyRarity();
  const {items}=useRoster();
  const [owned,setOwned]=useState(null);

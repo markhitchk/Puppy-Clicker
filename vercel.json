@@ -122,6 +122,10 @@
       "destination": "/creator.html"
     },
     {
+      "source": "/pupdex",
+      "destination": "/pupdex.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
