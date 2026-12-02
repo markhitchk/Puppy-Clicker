@@ -98,8 +98,8 @@
         auto-rotate-delay="600"
         rotation-per-second="16deg"
         min-camera-orbit="auto auto 1.6m"
-        max-camera-orbit="auto auto 9m"
-        camera-orbit="0deg 72deg 5m"
+        max-camera-orbit="auto auto 14m"
+        camera-orbit="0deg 72deg 8m"
         field-of-view="38deg"
         shadow-intensity="0.55"
         shadow-softness="0.8"
@@ -144,7 +144,7 @@
           spinBtn.textContent = mv.autoRotate ? '⏸ Pause spin' : '▶ Auto-spin';
         });
         document.getElementById('resetBtn').addEventListener('click', function () {
-          mv.cameraOrbit = '0deg 72deg 5m';
+          mv.cameraOrbit = '0deg 72deg 8m';
           mv.cameraTarget = 'auto auto auto';
           if (mv.jumpCameraToGoal) mv.jumpCameraToGoal();
         });
