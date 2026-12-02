@@ -586,8 +586,12 @@ function GachaScreen({g,act,state,registry,onBack}){
  const opening=useRef(new Animated.Value(0)).current;
  const revealTimer=useRef(null);
  const result=state.gachaResult;
- const {width}=useWindowDimensions();
- const frame=gachaMachineFrame(Math.max(0,Math.min(width-44,560)));
+ const {width,height}=useWindowDimensions();
+ // The machine art is 1.5x taller than wide, so on phones a width-only
+ // size pushes the knob, capsule and pull buttons out of frame. Cap the
+ // width by the space left after the headers, wallet and pull buttons.
+ const fitWidth=width<900?Math.max(140,(height-(Platform.OS==='web'?430:340))*GACHA_MACHINE.ratio):Infinity;
+ const frame=gachaMachineFrame(Math.max(0,Math.min(width-44,560,fitWidth)));
  const selected=registry.items.find(p=>p.id===result?.puppyId)
   ||ROSTER.find(p=>p.id===result?.puppyId);
  const {rows}=usePuppyRarity();
