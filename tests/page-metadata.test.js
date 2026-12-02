@@ -14,8 +14,8 @@ test('every content route has its own metadata, home page has none',()=>{
   assert.equal(preview.url,'https://puppy-clicker.vercel.app'+path);
   titles.add(preview.title);
  }
- // Routes may share a title only for true aliases (account/register, settings pair).
- assert.ok(titles.size>=METADATA_PATHS.length-3);
+ // Routes may share a title only for true aliases (account/register, settings pair, admin/bansys, press/presskit).
+ assert.ok(titles.size>=METADATA_PATHS.length-4);
 });
 
 test('key routes carry their expected titles',()=>{

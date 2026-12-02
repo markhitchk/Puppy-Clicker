@@ -25,6 +25,8 @@ const PAGES={
  "/recovery":{title:"Account Recovery | Puppy Clicker",description:"Recover access to your Pup Account and get back to your puppies."},
  "/settings":{title:"Browser Settings ⚙ | Puppy Clicker",description:"Customize Puppy Clicker in this browser: theme, Puppy pointer, graphics, and notifications."},
  "/browser/settings":{title:"Browser Settings ⚙ | Puppy Clicker",description:"Customize Puppy Clicker in this browser: theme, Puppy pointer, graphics, and notifications."},
+ "/press":{title:"Press Kit | Puppy Clicker",description:"Official Puppy Clicker press kit from Harley's Studios: game facts, descriptions, logos, and character artwork for journalists, creators, and community coverage."},
+ "/presskit":{title:"Press Kit | Puppy Clicker",description:"Official Puppy Clicker press kit from Harley's Studios: game facts, descriptions, logos, and character artwork for journalists, creators, and community coverage."},
  "/creator/submissions":{title:"Creator Submissions | Puppy Clicker",description:"Track your Pup Creator Studio design submissions and their review status.",noindex:true},
 };
 const ADMIN_META={title:"Admin Portal | Puppy Clicker",description:"Puppy Clicker staff administration.",noindex:true};
