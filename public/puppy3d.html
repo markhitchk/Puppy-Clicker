@@ -86,7 +86,7 @@
     <div class="stage" id="stage">
       <model-viewer
         id="pup"
-        src="/models/hoodie-puppy-fig2.gltf"
+        src="/models/hoodie-puppy-full.gltf"
         alt="The Puppy Clicker hoodie puppy in 3D"
         camera-controls
         enable-pan
@@ -99,7 +99,7 @@
         rotation-per-second="16deg"
         min-camera-orbit="auto auto 1.6m"
         max-camera-orbit="auto auto 9m"
-        camera-orbit="0deg 72deg 4.6m"
+        camera-orbit="0deg 72deg 5m"
         field-of-view="38deg"
         shadow-intensity="0.55"
         shadow-softness="0.8"
@@ -123,7 +123,7 @@
       <button id="spinBtn" type="button">⏸ Pause spin</button>
       <button id="resetBtn" type="button" class="secondary">Reset view</button>
       <button id="bgBtn" type="button" class="secondary">Transparent background</button>
-      <a href="/models/hoodie-puppy-fig2.gltf" download style="align-self:center;color:#19E3FF;font-size:14px;font-weight:600;">Download the 3D model (.gltf)</a>
+      <a href="/models/hoodie-puppy-full.gltf" download style="align-self:center;color:#19E3FF;font-size:14px;font-weight:600;">Download the 3D model (.gltf)</a>
     </div>
 
     <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
@@ -144,7 +144,7 @@
           spinBtn.textContent = mv.autoRotate ? '⏸ Pause spin' : '▶ Auto-spin';
         });
         document.getElementById('resetBtn').addEventListener('click', function () {
-          mv.cameraOrbit = '0deg 72deg 3.4m';
+          mv.cameraOrbit = '0deg 72deg 5m';
           mv.cameraTarget = 'auto auto auto';
           if (mv.jumpCameraToGoal) mv.jumpCameraToGoal();
         });
