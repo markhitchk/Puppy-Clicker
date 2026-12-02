@@ -101,10 +101,10 @@ export default function SlotsV6({game,pending,lastResult,onAction,onBack}){
     if(next>0&&Math.abs(next-sceneWidth)>1)setSceneWidth(next);
    }}>
     <View style={{height:frame.height,width:frame.width}}>
-     <Animated.Image accessibilityLabel="Puppy Slots mascot" source={art.mascot} resizeMode="contain"
-      style={[s.absolute,frame.mascot,{transform:[{translateY:bob}]}]}/>
      <Image accessibilityLabel="Puppy Slots machine" source={art.machine} resizeMode="contain"
       style={[s.absolute,frame.machine]}/>
+     <Animated.Image accessibilityLabel="Puppy Slots mascot" source={art.mascot} resizeMode="contain"
+      style={[s.absolute,frame.mascot,{transform:[{translateY:bob}]}]}/>
      {symbols.map((symbol,i)=><View key={i} testID={'slot_reel_'+i}
       accessibilityLabel={'Reel '+(i+1)+': '+(SLOT_SYMBOLS.find(x=>x.emoji===symbol)?.name||'Unknown')}
       style={[s.absolute,frame.reels[i],{alignItems:'center',justifyContent:'center'}]}>

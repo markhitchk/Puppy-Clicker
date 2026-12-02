@@ -4,10 +4,10 @@ import {SLOTS,slotsOutcome} from './casinoV7.js';
 export const SLOTS_V6=Object.freeze({
  presets:[20,100,500,2500],minWager:20,maxWager:100000,increment:10,
  publishedRtp:'92.66%',reelCount:3,
- cardAspect:0.86,machineWidth:0.80,machineLeft:0.045,machineTop:0.17,
+ cardAspect:0.86,machineWidth:0.80,machineLeft:0.045,machineTop:0.22,
  originalWidth:440,originalHeight:483,reelTop:180/483,reelHeight:182/483,
  reelLeft:[57/440,170/440,285/440],reelWidth:[97/440,98/440,98/440],
- mascotWidth:0.48,mascotX:0.26,mascotYOffset:-0.16,
+ mascotWidth:0.48,mascotX:0.26,mascotYOffset:-0.286,
  leverX:0.91,leverBaseY:0.49,leverY:0.16,
  reelTicks:[16,23,30],tickMs:70,revealMs:2350,reducedMotionRevealMs:250,
  pairReturn:'0.5×'
@@ -37,7 +37,7 @@ export function slotsFrame(width){
  const at=(x,y,width,height)=>({left:x,top:y,width,height});
  return {width:w,height:h,
   machine:at(left,top,mw,mh),
-  mascot:at(left+mw*SLOTS_V6.mascotX,top-mh*0.16,mascotWidth,mascotWidth*131/180),
+  mascot:at(left+mw*SLOTS_V6.mascotX,top+mh*SLOTS_V6.mascotYOffset,mascotWidth,mascotWidth*131/180),
   reels:SLOTS_V6.reelLeft.map((v,i)=>at(left+mw*v,top+mh*SLOTS_V6.reelTop,
    mw*SLOTS_V6.reelWidth[i],mh*SLOTS_V6.reelHeight)),
   leverBase:at(left+mw*SLOTS_V6.leverX,top+mh*SLOTS_V6.leverBaseY,mw*0.17,mw*0.17*120/81),
