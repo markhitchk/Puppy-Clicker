@@ -65,6 +65,9 @@ import {GACHA_MACHINE,gachaMachineFrame} from './src/engine/gachaV6.js';
 import {PUPPY_IMAGES} from './src/assets/puppies.js';
 const webExchangeRequest=(operation,fields)=>requestWebPuppyExchange(webClient,operation,fields);
 const TABS=Platform.OS==='web'?[...MAIN_TABS,['gacha','🎲','Gacha'],['casino','🎰','Casino']]:MAIN_TABS;
+const TAB_GROUPS=[{id:'play',label:'Play',icon:'fa-paw',tabs:['play','care']},{id:'puppies',label:'Puppies',icon:'fa-dog',tabs:['roster','gacha']},{id:'shop',label:'Shop',icon:'fa-store',tabs:['shop','casino']},{id:'rewards',label:'Rewards',icon:'fa-gift',tabs:['rewards']}];
+const SCREEN_FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice'};
+const tabGroupOf=id=>TAB_GROUPS.find(group=>group.tabs.includes(id));
 const skillNames={TAP_TRAINING:'Tap Training',AUTO_TRAINING:'Bonus Training',SMART_SHOPPER:'Smart Shopper',TICKET_SENSE:'Ticket Sense'};
 function Txt({children,muted=false,style={},numberOfLines,...textProps}){return <Text {...textProps} numberOfLines={numberOfLines} style={[styles.text,muted&&styles.muted,style]}>{children}</Text>;}
 function Card({title,children,subtitle}){return <View style={styles.card}><View style={styles.cardTitle}><Txt style={styles.heading}>{title}</Txt>{subtitle?<Txt muted style={styles.tiny}>{subtitle}</Txt>:null}</View>{children}</View>;}
@@ -105,13 +108,13 @@ function Portrait({puppy,size=228,unlocked=true,accessory='None',lazy=false}){
  </View>;
 }
 // Visual structure follows V6Play/V6Wallet/V6NeedPill in the Kotlin launcher.
-function PageHeader({title,subtitle,action,withLogo=false}){
+function PageHeader({subtitle,action}){
+ // Screen titles live in the shared game header now, styled like the Play
+ // tab. PageHeader only carries the screen's caption line and any action.
+ if(!subtitle&&!action)return null;
  return <View style={styles.pageHeader}>
-  {withLogo?<Image source={({uri:"/assets/logos/puppy_clicker.png"})}
-    accessibilityLabel="Puppy Clicker logo" resizeMode="contain"
-    style={{width:V6_PLAY_LAYOUT.headerLogo,height:V6_PLAY_LAYOUT.headerLogo}}/>:null}
   <View style={{flex:1}}>
-   <Txt style={styles.pageTitle}>{title}</Txt><Txt muted style={styles.pageSubtitle}>{subtitle}</Txt>
+   {subtitle?<Txt muted style={styles.pageSubtitle}>{subtitle}</Txt>:null}
   </View>{action||null}</View>;
 }
 function Wallet({game}){
@@ -1211,6 +1214,12 @@ export function PuppyApp({betaMode=false}){
  },[inboxOpen]);
  const notifications=useNotifications({game:inboxGame,ready:betaMode?(onboarding.ready&&onboarding.setup.setupComplete&&account?.status==='VERIFIED'&&account?.legalAccepted===true):(state.ready&&saved.onboardingComplete),act,onOpen:()=>setInboxOpen(true)});
  const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else setSecondary(id);};
+ const SECONDARY_TITLES={inventory:'Backpack',settings:'Settings',help:'Help',exchange:'Puppy Exchange','account-details':'Account Details'};
+ const headerTitle=secondary?(SECONDARY_TITLES[secondary]||secondary.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):(TABS.find(item=>item[0]===tab)?.[2]||'Play');
+ const activeGroup=tabGroupOf(tab);
+ const [groupMemory,setGroupMemory]=useState({});
+ useEffect(()=>{if(activeGroup)setGroupMemory(memory=>memory[activeGroup.id]===tab?memory:{...memory,[activeGroup.id]:tab});},[tab]);
+ const openGroup=group=>{const target=group.tabs.includes(groupMemory[group.id])?groupMemory[group.id]:group.tabs.find(id=>TABS.some(item=>item[0]===id));if(target){setTab(target);setSecondary(null);}};
  const usePuppy=id=>{if(!saved.unlockedPuppies.includes(id))return;act({type:'switch',id,now:Date.now()});setTab('play');setSecondary(null);};
  const main=()=>{
   if(secondary==='help')return <DesktopHelp onOpen={openScreen}/>;
@@ -1270,7 +1279,10 @@ export function PuppyApp({betaMode=false}){
    {desktop?<DesktopNavigation tabs={TABS} route={secondary||tab} onOpen={openScreen}/>:null}
     <View style={{flex:1,minWidth:0,minHeight:0}}>
   {state.ready&&saved.onboardingComplete?<View testID="game-top-bar" style={[styles.topBar,Platform.OS==='web'&&!desktop&&{height:50,minHeight:50,maxHeight:50,paddingHorizontal:12,paddingVertical:3}]}>
-   {desktop?<GameProgressHeader game={g}/>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>Play</Txt></View></View></View><div className="game-header-actions"><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}><Txt style={{fontSize:23}}>🎒</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}><Txt style={{fontSize:23}}>🔔</Txt>{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={()=>setSecondary('help')} style={styles.headerButton}><Txt style={{fontSize:23,fontWeight:'800'}}>?</Txt></Pressable></div></>}
+   {desktop?<GameProgressHeader game={g}/>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>{headerTitle}</Txt></View></View></View><div className="game-header-actions"><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}><Txt style={{fontSize:23}}>🎒</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}><Txt style={{fontSize:23}}>🔔</Txt>{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={()=>setSecondary('help')} style={styles.headerButton}><Txt style={{fontSize:23,fontWeight:'800'}}>?</Txt></Pressable></div></>}
+  </View>:null}
+  {Platform.OS==='web'&&!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
+   {activeGroup.tabs.map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><i className={"fas "+(SCREEN_FA_ICONS[id]||'fa-paw')} aria-hidden="true" style={{fontSize:13,color:selected?C.accentInk:C.muted}}/><Txt style={[styles.groupSwitchLabel,selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
   </View>:null}
 
 {Platform.OS==="web"&&gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
@@ -1289,7 +1301,7 @@ export function PuppyApp({betaMode=false}){
   </ScrollView>
   </>}
   {!desktop&&state.ready&&g.onboardingComplete&&!secondary?<View testID="game-bottom-bar" style={styles.bottomBar}>
-   {TABS.map(([id,icon,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:tab===id&&!secondary}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.tab,Platform.OS==='web'&&{minWidth:0,paddingHorizontal:0},(tab===id&&!secondary)&&styles.tabSelected]}>
+   {Platform.OS==='web'?TAB_GROUPS.map(group=>{const selected=!secondary&&activeGroup?.id===group.id;return <Pressable key={group.id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>openGroup(group)} style={[styles.tab,{minWidth:0,paddingHorizontal:0},selected&&styles.tabSelected]}><i className={"fas "+group.icon} aria-hidden="true" style={{fontSize:19,color:selected?C.accentInk:C.muted}}/><Txt numberOfLines={1} style={[styles.tabLabel,width<420&&{fontSize:9},selected&&{color:C.accentInk}]}>{group.label}</Txt></Pressable>;}):TABS.map(([id,icon,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:tab===id&&!secondary}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.tab,Platform.OS==='web'&&{minWidth:0,paddingHorizontal:0},(tab===id&&!secondary)&&styles.tabSelected]}>
     {id==='gacha'?<View style={styles.gachaTabPortrait}><Image source={GACHA_ART.machine} resizeMode="contain" accessibilityLabel="Puppy Gacha machine" style={styles.gachaTabMachine}/></View>:<Txt style={styles.tabEmoji}>{icon}</Txt>}<Txt numberOfLines={1} style={[styles.tabLabel,Platform.OS==='web'&&width<420&&{fontSize:9},(tab===id&&!secondary)&&{color:C.accentInk}]}>{label}</Txt>
    </Pressable>)}
   </View>:null}
@@ -1517,6 +1529,10 @@ const styles=themedStyles(()=>({
  button:{backgroundColor:C.accent,borderRadius:999,minHeight:46,paddingHorizontal:18,paddingVertical:12,alignItems:'center',justifyContent:'center',flexGrow:1},
  buttonSecondary:{backgroundColor:C.surface,borderWidth:1,borderColor:C.line},buttonCompact:{minHeight:40,paddingHorizontal:14,paddingVertical:9,flexGrow:0},buttonText:{fontWeight:'600',fontSize:15,textAlign:'center',color:C.onAccent},
  bottomBar:{flexDirection:'row',flexShrink:0,minHeight:58,paddingTop:3,paddingBottom:4,paddingHorizontal:3,backgroundColor:C.surface,borderTopWidth:1,borderTopColor:C.line,gap:1,alignItems:'stretch',overflow:'visible'},tab:{flex:1,minWidth:0,flexShrink:1,alignItems:'center',justifyContent:'center',paddingHorizontal:0,paddingVertical:2,borderRadius:14,gap:1,overflow:'visible'},tabEmoji:{fontSize:19,lineHeight:23},tabLabel:{fontSize:9,lineHeight:12,fontWeight:'700',color:C.muted,textAlign:'center',includeFontPadding:false},
+ groupSwitch:{flexDirection:'row',gap:6,paddingHorizontal:12,paddingTop:8,paddingBottom:2},
+ groupSwitchChip:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:13,paddingVertical:6,borderRadius:999,borderWidth:1,borderColor:C.line,backgroundColor:C.surface},
+ groupSwitchChipSelected:{borderColor:C.accent,backgroundColor:C.accentSoft},
+ groupSwitchLabel:{fontSize:12,fontWeight:'800',color:C.muted},
  wallet:{flexDirection:'row',backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:22,paddingHorizontal:8,paddingVertical:16,alignItems:'center'},walletEmoji:{fontSize:25},walletNumber:{fontSize:20,fontWeight:'700',color:C.text,textAlign:'center'},walletLabel:{fontSize:12,color:C.muted,textAlign:'center'},
  shopUpgradeCard:{backgroundColor:C.surface,borderRadius:22,padding:16,gap:10,borderWidth:1,borderColor:C.line},gamePage:{gap:16},dailyGoalCard:{flexDirection:'row',gap:10,padding:14,borderRadius:18,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'flex-start'},
  shopDiscountLabel:{color:C.green,fontWeight:'600',fontSize:13,backgroundColor:'rgba(52,211,153,0.1)',padding:10,borderRadius:12},careMeter:{paddingVertical:5,gap:5},
