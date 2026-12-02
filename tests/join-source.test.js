@@ -63,13 +63,25 @@ test("verified invite takes priority over manual discovery for both providers",a
   }
  }
 });
+test("verified username (v2) invite takes priority over manual discovery",async()=>{
+ let inserted,liked;
+ const rows={pup_web_auth_links:{account_uuid:"new-account"},pup_accounts:{id:"inviter-account"}};
+ const admin={from(table){
+  if(table==="pup_registration_sources")return {async insert(row){inserted=row;return {error:null}}};
+  assert.ok(table in rows);
+  return {select(){return this},eq(key,value){if(key==="status")assert.equal(value,"active");return this},ilike(key,value){liked=[key,value];return this},async maybeSingle(){return {data:rows[table]}}};
+ }};
+ await recordJoinSource(admin,"new-auth-user",{source:"tiktok",details:"manual"},"password","SomeUser_1");
+ assert.deepEqual(liked,["username","SomeUser\\_1"]);
+ assert.deepEqual(inserted,{account_uuid:"new-account",source:"friend",details:null,registration_method:"password",inviter_account_uuid:"inviter-account"});
+});
 test("unverified or self invites retain the optional manual answer",async()=>{
  for(const [code,player,inviter] of [["invalid",null,null],["PUP-1234-ABCD-5678",null,null],["PUP-HARLEYTG-DEV",{id:"p"},{id:"new-account"}],["PUP-HARLEYTG-DEV",{id:"p"},null]]){
   let inserted;
   const rows={pup_web_auth_links:{account_uuid:"new-account"},pupeye_players:player,pup_accounts:inviter};
   const admin={from(table){
    if(table==="pup_registration_sources")return {async insert(row){inserted=row;return {error:null}}};
-   return {select(){return this},eq(){return this},async maybeSingle(){return {data:rows[table]}}};
+   return {select(){return this},eq(){return this},ilike(){return this},async maybeSingle(){return {data:rows[table]}}};
   }};
   await recordJoinSource(admin,"new-auth-user",{source:"tiktok",details:"manual"},"password",code);
   assert.deepEqual(inserted,{account_uuid:"new-account",source:"tiktok",details:"manual",registration_method:"password",inviter_account_uuid:null});

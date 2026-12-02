@@ -1,4 +1,5 @@
 import {friendInviteUrl,readInviteCode} from "./friendInvite.js";
+import {isValidPupFriendCode} from "./native/src/components/pupFriendCode.js";
 const SITE="https://puppy-clicker.vercel.app";
 const usernamePattern=/^[A-Za-z0-9_-]{3,20}$/;
 export function invitePreview(search,username){
@@ -30,6 +31,10 @@ export async function lookupInviteUsername(search,{url,key,fetcher=fetch}={}){
   return Array.isArray(rows)&&rows.length===1?rows[0]:null;
  };
  try{
+  if(!isValidPupFriendCode(code)&&usernamePattern.test(code)){
+   const byName=await query("pup_accounts",{select:"username",username:"ilike."+code.replace(/[%_\\]/g,"\\$&"),status:"eq.active"});
+   if(byName?.username)return byName.username;
+  }
   const player=await query("pupeye_players",{select:"id",friend_code:"eq."+code,status:"eq.active"});
   if(!player?.id||!/^[0-9a-f-]{36}$/i.test(player.id))return null;
   const account=await query("pup_accounts",{select:"username",player_uuid:"eq."+player.id,status:"eq.active"});

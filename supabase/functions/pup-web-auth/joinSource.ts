@@ -20,13 +20,20 @@ export async function recordJoinSource(admin:any,authUserId:string,answer:{sourc
    .select("account_uuid").eq("auth_user_id",authUserId).maybeSingle();
   if(lookupError||!link?.account_uuid)throw Error("lookup");
   let inviterAccountId:string|null=null;
-  const code=typeof inviteCode==="string"?inviteCode.trim().toUpperCase():"";
+  const rawCode=typeof inviteCode==="string"?inviteCode.trim():"";
+  const code=rawCode.toUpperCase();
   if(/^(?:PUP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|PUP-HARLEYTG-DEV)$/.test(code)){
+   // v1 invite link: the inviter's friend code.
    const {data:inviterPlayer}=await admin.from("pupeye_players").select("id").eq("friend_code",code).eq("status","active").maybeSingle();
    if(inviterPlayer?.id){
     const {data:inviter}=await admin.from("pup_accounts").select("id").eq("player_uuid",inviterPlayer.id).eq("status","active").maybeSingle();
     if(inviter?.id&&inviter.id!==link.account_uuid)inviterAccountId=inviter.id;
    }
+  }else if(/^[A-Za-z0-9_-]{3,20}$/.test(rawCode)){
+   // v2 invite link: the inviter's public username (verified against an active account).
+   const escaped=rawCode.replace(/[%_\\]/g,"\\$&");
+   const {data:inviter}=await admin.from("pup_accounts").select("id").ilike("username",escaped).eq("status","active").maybeSingle();
+   if(inviter?.id&&inviter.id!==link.account_uuid)inviterAccountId=inviter.id;
   }
   // Only a server-verified, active, non-self inviter overrides the manual answer.
   const base={account_uuid:link.account_uuid,source:inviterAccountId?"friend":answer.source,details:inviterAccountId?null:answer.details};

@@ -270,6 +270,7 @@ function AccountDashboard(){
  const [profile,setProfile]=useState(pupAccount);
  const [displayName,setDisplayName]=useState(pupAccount.displayName||pupAccount.username||"");
  const [editing,setEditing]=useState(false);
+ const [inviteStyle,setInviteStyle]=useState(()=>{try{return localStorage.getItem("pup-invite-link-style")==="v1"?"v1":"v2";}catch{return "v2";}});
  const [saving,setSaving]=useState(false);
  const [status,setStatus]=useState("");
  const [cloud,setCloud]=useState({loading:true,exists:null,updatedAt:null});
@@ -397,7 +398,8 @@ function AccountDashboard(){
    setCredentialPassword("");setCredentialConfirmation("");setCredentialBusy(false);
   }
  };
- const inviteUrl=friendInviteUrl(profile.friendCode);
+ const inviteUrl=friendInviteUrl(inviteStyle==="v1"?profile.friendCode:profile.username);
+ const chooseInviteStyle=style=>{setInviteStyle(style);try{localStorage.setItem("pup-invite-link-style",style);}catch{}};
  const shareFriendCode=async(value=inviteUrl,label="Invite link")=>{
   if(!value)return;
   try{
@@ -464,6 +466,11 @@ function AccountDashboard(){
     {inviteUrl&&<section className="profile-form" aria-label="Share Friend Code">
      <label htmlFor="pup-friend-invite">🐾 Invite friends to Puppy Clicker</label>
      <input id="pup-friend-invite" type="url" readOnly value={inviteUrl} onFocus={e=>e.currentTarget.select()} aria-label="Friend invite link"/>
+     <div className="account-shortcut-grid" role="group" aria-label="Invite link style">
+      <button type="button" className={"cta "+(inviteStyle==="v2"?"cta-primary":"cta-secondary")} aria-pressed={inviteStyle==="v2"} onClick={()=>chooseInviteStyle("v2")}>v2 · Username link</button>
+      <button type="button" className={"cta "+(inviteStyle==="v1"?"cta-primary":"cta-secondary")} aria-pressed={inviteStyle==="v1"} onClick={()=>chooseInviteStyle("v1")} disabled={!profile.friendCode}>v1 · Friend code link</button>
+     </div>
+     <small>{inviteStyle==="v2"?"Your link uses your username (@"+profile.username+").":"Your link uses your friend code ("+profile.friendCode+")."} Both styles work — existing links keep counting.</small>
      <div className="account-shortcut-grid">
       <button type="button" className="cta cta-primary" onClick={()=>void shareInvite()}>Share invite</button>
       <button type="button" className="cta cta-secondary" onClick={()=>void shareFriendCode()}>Copy invite link</button>

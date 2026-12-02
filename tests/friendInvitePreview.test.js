@@ -11,7 +11,9 @@ test("invite metadata is personalized only with validated username; normal accou
  assert.equal(p.title,"🐾 @HarleyTG’s Invite to Puppy Clicker");
  assert.equal(p.url,"https://puppy-clicker.vercel.app/account"+search);
  assert.equal(invitePreview("?mode=login&invite=PUP-HARLEYTG-DEV"),null);
- assert.equal(invitePreview("?mode=register&invite=invalid"),null);
+ assert.equal(invitePreview("?mode=register&invite=ab"),null);
+ // A username-shaped invite (v2) yields the generic preview until the server verifies it.
+ assert.equal(invitePreview("?mode=register&invite=someuser").title,"🐾 You’re invited to Puppy Clicker!");
  assert.doesNotMatch(invitePreview(search,"<script>").title,/script/);
  assert.doesNotMatch(invitePreview(search+"&username=imposter").title,/imposter/);
  const rendered=applyPuppySharePreview(html,p);
