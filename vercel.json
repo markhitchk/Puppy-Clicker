@@ -5,6 +5,15 @@
   "outputDirectory": "dist",
   "headers": [
     {
+      "source": "/models/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/assets/share/:path*",
       "headers": [
         {
@@ -124,6 +133,10 @@
     {
       "source": "/pupdex",
       "destination": "/pupdex.html"
+    },
+    {
+      "source": "/puppy3d",
+      "destination": "/puppy3d.html"
     },
     {
       "source": "/(.*)",
