@@ -51,7 +51,17 @@
 .pup-advent-theme[aria-pressed=true]{background:#97e7f0;color:#173340}
 @container(min-width:490px){.pup-advent-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.pup-advent-door.finale{grid-column:auto}.pup-advent-door.finale .pup-advent-door-art{min-height:105px}.pup-advent-door.finale .pup-advent-gift{max-width:98px}}
 @container(max-width:290px){.pup-advent-grid{gap:5px}.pup-advent-door{border-radius:12px}.pup-advent-door-pill{top:4px;right:4px;font-size:9px;padding:3px 5px}.pup-advent-door-body{padding:7px 4px}.pup-advent-door-body strong{font-size:11px}.pup-advent-door-tag{font-size:9px;padding:3px 4px}.pup-advent-door-art{min-height:88px}}
-@media(prefers-reduced-motion:reduce){.pup-advent-door,.pup-advent-door::after{animation:none!important;transition:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.pup-advent-door,.pup-advent-door::after,.pup-advent-detail-art,.pup-advent-detail-art .pup-advent-gift,.pup-advent-burst i{animation:none!important;transition:none!important;transform:none!important}.pup-advent-burst{display:none}}
 html[data-puppy-reduced-motion="true"] .pup-advent-door,html[data-puppy-reduced-motion="true"] .pup-advent-door::after{animation:none!important;transition:none!important;transform:none!important}
 
 .pup-advent-unlock-times{display:grid;gap:5px;margin:0;padding:9px;border:1px solid #759cb255;border-radius:10px;background:#101c2c}.pup-advent-unlock-times>div{display:grid;gap:2px}.pup-advent-unlock-times dt{font-size:11px;color:#a9c7d9;font-weight:800}.pup-advent-unlock-times dd{margin:0;font-size:13px;color:#f0f9ff;overflow-wrap:anywhere}
+.pup-advent-detail-art{position:relative}
+.pup-advent-detail-art.is-opening .pup-advent-gift{animation:pupAdventShake .85s ease-in-out infinite}
+.pup-advent-detail-art.is-revealed .pup-advent-gift{animation:pupAdventPop .55s cubic-bezier(.2,2.2,.4,1) both}
+.pup-advent-detail-art.is-revealed{animation:pupAdventGlow 1.3s ease-out both}
+.pup-advent-burst{position:absolute;inset:0;pointer-events:none}
+.pup-advent-burst i{position:absolute;left:50%;top:44%;font-style:normal;line-height:1;color:#ffe9a8;text-shadow:0 0 9px #ffd76a;opacity:0;animation:pupAdventSpark 1.05s ease-out both}
+@keyframes pupAdventShake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-4deg) scale(1.03)}45%{transform:rotate(4deg)}70%{transform:rotate(-3deg) scale(1.05)}}
+@keyframes pupAdventPop{0%{transform:scale(.84)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes pupAdventSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1.15)}}
+@keyframes pupAdventGlow{0%{box-shadow:0 0 0 0 rgb(255 215 106 / .5)}100%{box-shadow:0 0 46px 8px rgb(255 215 106 / 0)}}
