@@ -1024,7 +1024,7 @@ function CasinoScreen({g,act,state,bet,setBet,onBack}){
    {g.nativeCasinoRefund?<Button disabled={g.gameplayBusy} onPress={()=>act({type:'casinoRecoverLegacy'})}>{g.gameplayBusy?'Recovering old round…':'Recover old round · Return '+g.nativeCasinoRefund+' Chips'}</Button>:null}
   </View>:null}
   {page!=='blackjack'&&page!=='slots'&&page!=='roulette'&&page!=='plinko'&&page!=='scratchers'&&page!=='wheel'?<><View style={styles.pair}>
-   <Button compact secondary onPress={()=>page==='hub'?onBack():setPage('hub')}>{page==='hub'?'‹ Rewards':'‹ Casino'}</Button>
+   <Button compact secondary onPress={()=>page==='hub'?onBack():setPage('hub')}>{page==='hub'?'‹ More menu':'‹ Casino'}</Button>
    <Txt style={{fontSize:16,fontWeight:'900',color:C.text}}>{visiblePage?.[2]||'Puppy Casino'}</Txt>
   </View>
   <Txt muted style={styles.small}>{Platform.OS==='web'?<><i className="fas fa-paw" aria-hidden="true" style={{fontSize:11}}/> </>:'🐾 '}Casino Chip Wallet · {format(g.casinoChips)} Chips · Simulated, no real-money prizes</Txt></>:null}
@@ -1252,6 +1252,7 @@ export function PuppyApp({betaMode=false}){
   if(group.id==='more'){if(target&&target!==tab)setTab(target);setSecondary(null);setMoreMenuOpen(true);return;}
   if(target){setTab(target);setSecondary(null);}setMoreMenuOpen(false);};
  const openMoreItem=id=>{setMoreMenuOpen(false);setTab(id);setSecondary(null);};
+ const backToMoreMenu=()=>{if(secondary==='gacha'||secondary==='casino')setTab(secondary);else if(tabGroupOf(tab)?.id!=='more')setTab('care');setSecondary(null);setMoreMenuOpen(true);};
  const MORE_MENU_ITEMS=[['care','fa-heart','💖','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','🎲','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','🎰','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.']];
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
@@ -1277,8 +1278,8 @@ export function PuppyApp({betaMode=false}){
    return roster;
   }
   if(secondary==='rewards'||tab==='rewards'&&!secondary)return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
-  if(secondary==='gacha'||tab==='gacha'&&!secondary)return <GachaScreen g={{...g,gameplayBusy}} act={act} state={state} registry={registry} onBack={()=>openScreen('rewards')}/>;
-  if(secondary==='casino'||tab==='casino'&&!secondary)return <CasinoScreen g={{...g,gameplayBusy}} act={act} bet={bet} setBet={setBet} state={state} onBack={()=>openScreen('rewards')}/>;
+  if(secondary==='gacha'||tab==='gacha'&&!secondary)return <GachaScreen g={{...g,gameplayBusy}} act={act} state={state} registry={registry} onBack={()=>backToMoreMenu()}/>;
+  if(secondary==='casino'||tab==='casino'&&!secondary)return <CasinoScreen g={{...g,gameplayBusy}} act={act} bet={bet} setBet={setBet} state={state} onBack={()=>backToMoreMenu()}/>;
   if(tab==='play')return desktop?<DesktopPlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps}/>:<PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps}/>
   if(tab==='care')return <CareScreen registry={registry} g={g} act={act} viewportHeight={contentHeight-6} careBusy={careBusy}/>;
   if(tab==='shop')return <ShopScreen g={g} act={act} onOpen={openScreen}/>;
