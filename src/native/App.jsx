@@ -68,6 +68,16 @@ const TABS=Platform.OS==='web'?[...MAIN_TABS,['gacha','🎲','Gacha'],['casino',
 const TAB_GROUPS=[{id:'play',label:'Play',icon:'fa-paw',tabs:['play','care']},{id:'puppies',label:'Puppies',icon:'fa-dog',tabs:['roster','gacha']},{id:'shop',label:'Shop',icon:'fa-store',tabs:['shop','casino']},{id:'rewards',label:'Rewards',icon:'fa-gift',tabs:['rewards']}];
 const SCREEN_FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice'};
 const tabGroupOf=id=>TAB_GROUPS.find(group=>group.tabs.includes(id));
+const CARE_FA_ICONS={feed:'fa-drumstick-bite',play:'fa-baseball',wash:'fa-soap',rest:'fa-moon',cuddle:'fa-heart'};
+const CASINO_FA_ICONS={slots:'fa-clover',roulette:'fa-life-ring',blackjack:'fa-diamond',plinko:'fa-bullseye',scratchers:'fa-ticket',wheel:'fa-compact-disc'};
+const BURST_SPOTS=[[-72,-58,0,17],[70,-64,.06,14],[-90,4,.1,15],[88,-4,.04,18],[-38,-86,.13,14],[46,-88,.09,16]];
+// Web-only celebration burst (same motion as the Advent gift reveal).
+// Renders nothing on Android, where the screens keep their own feedback.
+function CelebrationBurst({icon=null,glyphs=null}){
+ if(Platform.OS!=='web')return null;
+ const items=glyphs||['✦','✧','✦','✧','✦','✧'];
+ return <div className="pup-burst" aria-hidden="true">{BURST_SPOTS.map(([x,y,d,size],i)=>icon?<i key={i} className={"fas "+icon} style={{'--tx':x+'px','--ty':y+'px',animationDelay:d+'s',fontSize:size}}/>:<i key={i} style={{'--tx':x+'px','--ty':y+'px',animationDelay:d+'s',fontSize:size}}>{items[i%items.length]}</i>)}</div>;
+}
 const skillNames={TAP_TRAINING:'Tap Training',AUTO_TRAINING:'Bonus Training',SMART_SHOPPER:'Smart Shopper',TICKET_SENSE:'Ticket Sense'};
 function Txt({children,muted=false,style={},numberOfLines,...textProps}){return <Text {...textProps} numberOfLines={numberOfLines} style={[styles.text,muted&&styles.muted,style]}>{children}</Text>;}
 function Card({title,children,subtitle}){return <View style={styles.card}><View style={styles.cardTitle}><Txt style={styles.heading}>{title}</Txt>{subtitle?<Txt muted style={styles.tiny}>{subtitle}</Txt>:null}</View>{children}</View>;}
@@ -241,37 +251,39 @@ function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTa
 }
 // Shipped PuppyRevampedCareScreen, preserving the existing care reducer effects.
 function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
+ const [careBurst,setCareBurst]=useState(null);
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  const tiny=viewportHeight<590,compact=viewportHeight<700;
  const portraitSize=tiny?66:compact?78:92;
  const bonus=careTapBonus(g);
  const note=g.energy<=10?'😴 Too tired to earn Treats on Play. Rest above 10% energy.':bonus===2?'✨ Thriving care bonus: +2 Treats on every normal puppy tap.':bonus===1?'✨ Healthy care bonus: +1 Treat on every normal puppy tap.':'Keep wellness at 70%+ to unlock a Treat bonus on Play.';
- const meter=(label,icon,value)=><View key={label} style={styles.compactCareMeter}>
-  <Txt style={styles.compactCareLabel}>{icon} {label}</Txt>
+ const meter=(label,fa,icon,value)=><View key={label} style={styles.compactCareMeter}>
+  <Txt style={styles.compactCareLabel}>{Platform.OS==='web'?<><i className={"fas "+fa} aria-hidden="true" style={{fontSize:12}}/> </>:icon+' '}{label}</Txt>
   <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{min:0,max:100,now:value}} style={styles.compactCareTrack}><View style={[styles.compactCareFill,{width:Math.max(0,Math.min(100,value))+'%'}]}/></View>
   <Txt style={styles.compactCareValue}>{value}%</Txt>
  </View>;
- const action=(kind,icon,title,detail,label)=><Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:careBusy||!canPerformCare(g,kind)}} disabled={careBusy||!canPerformCare(g,kind)} onPress={()=>act({type:'care',kind,now:Date.now()})} style={[styles.restoredCareAction,(careBusy||!canPerformCare(g,kind))&&{opacity:.45}]}>
-  <Txt style={{fontSize:22}}>{icon}</Txt><Txt style={styles.restoredCareActionTitle}>{title}</Txt><Txt muted style={styles.restoredCareActionDetail}>{detail}</Txt>
+ const action=(kind,icon,title,detail,label)=><Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:careBusy||!canPerformCare(g,kind)}} disabled={careBusy||!canPerformCare(g,kind)} onPress={()=>{act({type:'care',kind,now:Date.now()});if(Platform.OS==='web')setCareBurst({key:Date.now(),kind});}} style={[styles.restoredCareAction,(careBusy||!canPerformCare(g,kind))&&{opacity:.45}]}>
+  {Platform.OS==='web'?<i className={"fas "+(CARE_FA_ICONS[kind]||'fa-heart')} aria-hidden="true" style={{fontSize:21,color:C.accentInk}}/>:<Txt style={{fontSize:22}}>{icon}</Txt>}<Txt style={styles.restoredCareActionTitle}>{title}</Txt><Txt muted style={styles.restoredCareActionDetail}>{detail}</Txt>
  </Pressable>;
  return <View style={[styles.restoredCare,{gap:tiny?5:8}]}>
   <PageHeader title="Pup Care" subtitle={compact?'Care is separate for each puppy.':'Care for your active puppy. Every puppy keeps its own needs and bond.'}/>
-  <View style={[styles.restoredCareIdentity,{paddingVertical:tiny?7:9}]}>
+  <View style={[styles.restoredCareIdentity,{paddingVertical:tiny?7:9,position:'relative'}]}>
    <Portrait puppy={pup} size={portraitSize} accessory={g.accessory}/>
    <View style={{flex:1,gap:4}}><Txt style={{fontSize:16,fontWeight:'900'}}>{g.puppyName}</Txt><Txt muted style={{fontSize:12}}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt></View>
+   {careBurst?<CelebrationBurst key={careBurst.key} icon={CARE_FA_ICONS[careBurst.kind]}/>:null}
   </View>
   <View style={[styles.restoredCarePanel,{paddingVertical:tiny?6:8}]}>
-   {[['Happiness','💖',g.happiness],['Fullness','🍖',g.fullness],['Energy','⚡',g.energy],['Cleanliness','🫧',g.cleanliness],['Bond','🤝',g.bond]].map(([label,icon,value])=>meter(label,icon,value))}
+   {[['Happiness','fa-heart','💖',g.happiness],['Fullness','fa-drumstick-bite','🍖',g.fullness],['Energy','fa-bolt','⚡',g.energy],['Cleanliness','fa-soap','🫧',g.cleanliness],['Bond','fa-handshake','🤝',g.bond]].map(([label,fa,icon,value])=>meter(label,fa,icon,value))}
    <View style={styles.restoredCareDivider}/><Txt muted style={{fontSize:12,fontWeight:'700',color:g.energy<=10?C.danger:C.muted}}>{note}</Txt>
   </View>
   <Txt style={{fontSize:14,fontWeight:'900'}}>{careBusy?"Synchronizing care…":"Care actions"}</Txt>
   <View style={styles.restoredCareRow}>
-   {action('feed','🍖','Feed','-20 🍪','Feed, costs 20 Treats')}
-   {action('play','🎾','Play','-1 🦴 · -12 ⚡','Play, costs 1 Bone and 12 energy')}
-   {action('wash','🫧','Clean','-10 🍪','Clean, costs 10 Treats')}
+   {action('feed','🍖','Feed',Platform.OS==='web'?<>-20 <i className="fas fa-cookie" aria-hidden="true" style={{fontSize:11}}/></>:'-20 🍪','Feed, costs 20 Treats')}
+   {action('play','🎾','Play',Platform.OS==='web'?<>-1 <i className="fas fa-bone" aria-hidden="true" style={{fontSize:11}}/> · -12 <i className="fas fa-bolt" aria-hidden="true" style={{fontSize:11}}/></>:'-1 🦴 · -12 ⚡','Play, costs 1 Bone and 12 energy')}
+   {action('wash','🫧','Clean',Platform.OS==='web'?<>-10 <i className="fas fa-cookie" aria-hidden="true" style={{fontSize:11}}/></>:'-10 🍪','Clean, costs 10 Treats')}
   </View>
   <View style={styles.restoredCareRow}>
-   {action('rest','🌙','Rest','Free · +30 ⚡','Rest, free, restores 30 energy')}
+   {action('rest','🌙','Rest',Platform.OS==='web'?<>Free · +30 <i className="fas fa-bolt" aria-hidden="true" style={{fontSize:11}}/></>:'Free · +30 ⚡','Rest, free, restores 30 energy')}
    {action('cuddle','🤗','Cuddle','Free · +Happy / Bond','Cuddle, free, improves happiness and bond')}
   </View>
  </View>;
@@ -628,16 +640,16 @@ function GachaScreen({g,act,state,registry,onBack}){
     <Txt style={styles.heading}>Puppy Gacha</Txt>
     <Txt muted style={styles.small}>Turn · Drop · Open · Reveal!</Txt>
    </View>
-   <Button compact secondary onPress={()=>setShowInfo(true)}>ⓘ Info</Button>
+   <Button compact secondary onPress={()=>setShowInfo(true)}>{Platform.OS==='web'?<><i className="fas fa-circle-info" aria-hidden="true" style={{fontSize:12}}/> Info</>:'ⓘ Info'}</Button>
   </View>
   <View style={styles.gachaWallet}>
    <View style={styles.gachaWalletCell}>
-    <Txt style={styles.gachaWalletLabel}>🍪 Treats</Txt>
+    <Txt style={styles.gachaWalletLabel}>{Platform.OS==='web'?<><i className="fas fa-cookie" aria-hidden="true" style={{fontSize:11}}/> </>:'🍪 '}{"Treats"}</Txt>
     <Txt style={styles.gachaWalletValue}>{v6Format(g.treats,g.compactNumbers!==false)}</Txt>
    </View>
    <View style={styles.gachaWalletDivider}/>
    <View style={styles.gachaWalletCell}>
-    <Txt style={styles.gachaWalletLabel}>🎟️ Common Tickets</Txt>
+    <Txt style={styles.gachaWalletLabel}>{Platform.OS==='web'?<><i className="fas fa-ticket" aria-hidden="true" style={{fontSize:11}}/> </>:'🎟️ '}{"Common Tickets"}</Txt>
     <Txt style={styles.gachaWalletValue}>{g.ticketInventory.COMMON||0}</Txt>
    </View>
   </View>
@@ -667,7 +679,7 @@ function GachaScreen({g,act,state,registry,onBack}){
     onPress={()=>pull('TREATS')}
     style={[styles.gachaPurchaseButton,{backgroundColor:'#FFB51B',borderColor:'#D89500'},
      (!purchasesAllowed||g.treats<GACHA_TREAT_COST)&&styles.buttonDisabled]}>
-    <Txt style={styles.gachaPurchaseTitle}>🍪 Pull with Treats</Txt>
+    <Txt style={styles.gachaPurchaseTitle}>{Platform.OS==='web'?<><i className="fas fa-cookie" aria-hidden="true" style={{fontSize:13}}/> </>:'🍪 '}{"Pull with Treats"}</Txt>
     <Txt style={styles.gachaPurchaseSubtitle}>2,500 Treats</Txt>
    </Pressable>
    <Pressable accessibilityRole="button"
@@ -675,7 +687,7 @@ function GachaScreen({g,act,state,registry,onBack}){
     onPress={()=>pull('COMMON_TICKET')}
     style={[styles.gachaPurchaseButton,{backgroundColor:'#7C3AED',borderColor:'#5B21B6'},
      (!purchasesAllowed||(g.ticketInventory.COMMON||0)<1)&&styles.buttonDisabled]}>
-    <Txt style={styles.gachaPurchaseTitle}>🎟️ Use Common Ticket</Txt>
+    <Txt style={styles.gachaPurchaseTitle}>{Platform.OS==='web'?<><i className="fas fa-ticket" aria-hidden="true" style={{fontSize:13}}/> </>:'🎟️ '}{"Use Common Ticket"}</Txt>
     <Txt style={styles.gachaPurchaseSubtitle}>1 Ticket</Txt>
    </Pressable>
   </View>
@@ -695,8 +707,9 @@ function GachaScreen({g,act,state,registry,onBack}){
   <Modal visible={stage===4&&Boolean(result?.success)} transparent
    animationType={g.reducedMotion||!g.animatedUi?'none':'fade'} onRequestClose={reset}>
    <PuppyPointer enabled={g.puppyPointerEnabled} style={styles.gachaModalScreen}>
-    <View style={styles.gachaRevealCard}>
-     <Txt style={styles.gachaRevealHeading}>✨ CAPSULE OPENED! ✨</Txt>
+    <View style={[styles.gachaRevealCard,{position:'relative'}]}>
+     <CelebrationBurst/>
+     <Txt style={styles.gachaRevealHeading}>{Platform.OS==='web'?<><i className="fas fa-star" aria-hidden="true" style={{fontSize:13}}/> CAPSULE OPENED! <i className="fas fa-star" aria-hidden="true" style={{fontSize:13}}/></>:'✨ CAPSULE OPENED! ✨'}</Txt>
      <Txt style={[styles.itemName,{color:C.accentInk}]}>{result?.isNewUnlock?'NEW PUPPY!':'PUPPY REVEALED!'}</Txt>
      <View style={styles.gachaRevealPortrait}>
       {selected?<Portrait puppy={selected} size={188} unlocked/>:null}
@@ -990,38 +1003,48 @@ function CasinoScreen({g,act,state,bet,setBet,onBack}){
  const choices=[20,50,100,500,1000];
  const inBlackjack=Boolean(g.nativeCasinoPending||state.blackjack||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingScratch||g.pendingWheel);
  const visiblePage=CASINO_PAGES.find(p=>p[0]===page);
+ const [winBurst,setWinBurst]=useState(0);
+ const seenCasinoResults=useRef({});
+ useEffect(()=>{
+  const displays={slots:state.slotsDisplay,roulette:state.rouletteDisplay,plinko:state.plinkoDisplay,scratchers:state.scratchDisplay,wheel:state.wheelDisplay};
+  const d=displays[page];if(!d)return;
+  const key=String(d.roundId||d.id||((d.payout??'')+':'+(d.wager??'')+':'+(d.prize||d.type||'')));
+  const prev=seenCasinoResults.current[page];seenCasinoResults.current[page]=key;
+  if(prev&&prev!==key&&(Number(d.payout)>0||d.prize==='PUPPY_UNLOCK'))setWinBurst(b=>b+1);
+ },[page,state.slotsDisplay,state.rouletteDisplay,state.plinkoDisplay,state.scratchDisplay,state.wheelDisplay]);
  if(!accepted)return <CasinoIntroDialog onBack={onBack} onContinue={()=>setAccepted(true)}/>;
- return <View style={styles.gamePage}>
+ return <View style={[styles.gamePage,{position:'relative'}]}>
+  {winBurst>0?<CelebrationBurst key={winBurst} glyphs={['✦','●','✧','●','✦','✧']}/>:null}
   {g.nativeCasinoPending?<View accessibilityRole="alert" style={styles.notice}>
    <Txt>{g.nativeCasinoRefund?'An unfinished round from the old app is blocking the Casino. Recover it to return the reserved Chips and start playing.':'Finish your saved Casino round in the registered Android app, let it sync, then refresh here. Your wager is preserved.'}</Txt>
    {g.nativeCasinoRefund?<Button disabled={g.gameplayBusy} onPress={()=>act({type:'casinoRecoverLegacy'})}>{g.gameplayBusy?'Recovering old round…':'Recover old round · Return '+g.nativeCasinoRefund+' Chips'}</Button>:null}
   </View>:null}
   {page!=='blackjack'&&page!=='slots'&&page!=='roulette'&&page!=='plinko'&&page!=='scratchers'&&page!=='wheel'?<><View style={styles.pair}>
    <Button compact secondary onPress={()=>page==='hub'?onBack():setPage('hub')}>{page==='hub'?'‹ Rewards':'‹ Casino'}</Button>
-   <Txt style={styles.pageTitle}>{visiblePage?.[2]||'Puppy Casino'}</Txt>
+   <Txt style={{fontSize:16,fontWeight:'900',color:C.text}}>{visiblePage?.[2]||'Puppy Casino'}</Txt>
   </View>
-  <Txt muted style={styles.small}>🐾 Casino Chip Wallet · {format(g.casinoChips)} Chips · Simulated, no real-money prizes</Txt></>:null}
+  <Txt muted style={styles.small}>{Platform.OS==='web'?<><i className="fas fa-paw" aria-hidden="true" style={{fontSize:11}}/> </>:'🐾 '}Casino Chip Wallet · {format(g.casinoChips)} Chips · Simulated, no real-money prizes</Txt></>:null}
   {page==='hub'?<>
    {g.pendingWheel?<View style={styles.dailyGiftCard}>
-    <Txt style={{fontSize:26}}>🎡</Txt>
+    <Txt style={{fontSize:26}}>{Platform.OS==='web'?<i className="fas fa-compact-disc" aria-hidden="true" style={{fontSize:23,color:C.accentInk}}/>:'🎡'}</Txt>
     <View style={{flex:1}}><Txt style={styles.itemName}>Unfinished Lucky Pup Wheel Spin</Txt>
      <Txt muted style={styles.small}>Your result is committed. Resume the wheel to reveal and settle once.</Txt></View>
     <Button compact onPress={()=>setPage('wheel')}>Resume</Button>
    </View>:null}
    {g.pendingPlinko?<View style={styles.dailyGiftCard}>
-    <Txt style={{fontSize:26}}>🔵</Txt>
+    <Txt style={{fontSize:26}}>{Platform.OS==='web'?<i className="fas fa-bullseye" aria-hidden="true" style={{fontSize:23,color:C.accentInk}}/>:'🔵'}</Txt>
     <View style={{flex:1}}><Txt style={styles.itemName}>Unfinished Plinko Drop</Txt>
      <Txt muted style={styles.small}>Your path, nine-bin landing and payout are saved. Resume the ball drop to settle once.</Txt></View>
     <Button compact onPress={()=>setPage('plinko')}>Resume</Button>
    </View>:null}
    {g.pendingRoulette?<View style={styles.dailyGiftCard}>
-    <Txt style={{fontSize:26}}>🎡</Txt><View style={{flex:1}}>
+    <Txt style={{fontSize:26}}>{Platform.OS==='web'?<i className="fas fa-life-ring" aria-hidden="true" style={{fontSize:23,color:C.accentInk}}/>:'🎡'}</Txt><View style={{flex:1}}>
      <Txt style={styles.itemName}>Unfinished Roulette Spin</Txt>
      <Txt muted style={styles.small}>Your accepted bet and winning pocket are saved. Resume the wheel to reveal and settle.</Txt>
     </View><Button compact onPress={()=>setPage('roulette')}>Resume</Button>
    </View>:null}
    {g.pendingSlots?<View style={styles.dailyGiftCard}>
-    <Txt style={{fontSize:26}}>🎰</Txt>
+    <Txt style={{fontSize:26}}>{Platform.OS==='web'?<i className="fas fa-clover" aria-hidden="true" style={{fontSize:23,color:C.accentInk}}/>:'🎰'}</Txt>
     <View style={{flex:1}}>
      <Txt style={styles.itemName}>Unfinished Slots Spin</Txt>
      <Txt muted style={styles.small}>Your original wager and outcome are saved. Resume to reveal and settle once.</Txt>
@@ -1029,21 +1052,21 @@ function CasinoScreen({g,act,state,bet,setBet,onBack}){
     <Button compact onPress={()=>setPage('slots')}>Resume</Button>
    </View>:null}
    {state.blackjack?<View style={styles.dailyGiftCard}>
-    <Txt style={{fontSize:26}}>🃏</Txt>
+    <Txt style={{fontSize:26}}>{Platform.OS==='web'?<i className="fas fa-diamond" aria-hidden="true" style={{fontSize:23,color:C.accentInk}}/>:'🃏'}</Txt>
     <View style={{flex:1}}><Txt style={styles.itemName}>Unfinished Blackjack Hand</Txt>
      <Txt muted style={styles.small}>Your original cards and wager are saved. Resume before opening another casino game.</Txt></View>
     <Button compact onPress={()=>setPage('blackjack')}>Resume</Button>
    </View>:null}
    {g.pendingScratch?<View style={styles.dailyGiftCard}>
-    <Txt style={{fontSize:26}}>🎟️</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Unfinished Scratchers Card</Txt><Txt muted style={styles.small}>Your saved result is ready. Scratch 68% to claim it; no other wagers can start.</Txt></View>
+    <Txt style={{fontSize:26}}>{Platform.OS==='web'?<i className="fas fa-ticket" aria-hidden="true" style={{fontSize:23,color:C.accentInk}}/>:'🎟️'}</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Unfinished Scratchers Card</Txt><Txt muted style={styles.small}>Your saved result is ready. Scratch 68% to claim it; no other wagers can start.</Txt></View>
     <Button compact onPress={()=>setPage('scratchers')}>Resume</Button>
    </View>:null}
    <View style={styles.dailyGiftCard}>
-    <Txt style={{fontSize:28}}>🐾</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Treats → Casino Chips</Txt><Txt muted style={styles.small}>10 🍪 = 1 🐾 · One-way conversion</Txt></View>
+    <Txt style={{fontSize:28}}>{Platform.OS==='web'?<i className="fas fa-paw" aria-hidden="true" style={{fontSize:25,color:C.accentInk}}/>:'🐾'}</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Treats → Casino Chips</Txt><Txt muted style={styles.small}>{Platform.OS==='web'?<>10 <i className="fas fa-cookie" aria-hidden="true" style={{fontSize:11}}/> = 1 <i className="fas fa-paw" aria-hidden="true" style={{fontSize:11}}/> · One-way conversion</>:'10 🍪 = 1 🐾 · One-way conversion'}</Txt></View>
    </View>
-   <View style={styles.actions}><Button compact secondary disabled={g.treats<100} onPress={()=>act({type:'exchange',amount:100})}>100 🍪 → 10 🐾</Button><Button compact secondary disabled={g.treats<1000} onPress={()=>act({type:'exchange',amount:1000})}>1,000 🍪 → 100 🐾</Button></View>
+   <View style={styles.actions}><Button compact secondary disabled={g.treats<100} onPress={()=>act({type:'exchange',amount:100})}>{Platform.OS==='web'?<>100 <i className="fas fa-cookie" aria-hidden="true" style={{fontSize:11}}/> → 10 <i className="fas fa-paw" aria-hidden="true" style={{fontSize:11}}/></>:'100 🍪 → 10 🐾'}</Button><Button compact secondary disabled={g.treats<1000} onPress={()=>act({type:'exchange',amount:1000})}>{Platform.OS==='web'?<>1,000 <i className="fas fa-cookie" aria-hidden="true" style={{fontSize:11}}/> → 100 <i className="fas fa-paw" aria-hidden="true" style={{fontSize:11}}/></>:'1,000 🍪 → 100 🐾'}</Button></View>
    {CASINO_PAGES.map(([id,emoji,title,description,art])=><Pressable accessibilityRole="button" key={id} onPress={()=>setPage(id)} style={styles.casinoGameTile}>
-    <Image source={art} resizeMode="contain" style={styles.casinoTileArt}/><View style={{flex:1,gap:5}}><Txt style={styles.itemName}>{emoji} {title}</Txt><Txt muted style={styles.small}>{description}</Txt></View><Txt style={styles.casinoTileArrow}>›</Txt>
+    <Image source={art} resizeMode="contain" style={styles.casinoTileArt}/><View style={{flex:1,gap:5}}><Txt style={styles.itemName}>{Platform.OS==='web'?<><i className={"fas "+(CASINO_FA_ICONS[id]||'fa-dice')} aria-hidden="true" style={{fontSize:14,color:C.accentInk}}/> </>:emoji+' '}{title}</Txt><Txt muted style={styles.small}>{description}</Txt></View><Txt style={styles.casinoTileArrow}>›</Txt>
    </Pressable>)}
   </>:<>
    {page!=='blackjack'&&page!=='slots'&&page!=='roulette'&&page!=='plinko'&&page!=='scratchers'&&page!=='wheel'?<View style={styles.filterRow}>{choices.map(w=><Pressable key={w} accessibilityRole="button" accessibilityState={{selected:bet===w}} style={[styles.filterChip,bet===w&&styles.filterChipSelected]} onPress={()=>setBet(w)}><Txt numberOfLines={1} style={[styles.filterText,bet===w&&styles.filterTextSelected]}>{w}</Txt></Pressable>)}</View>:null}

@@ -165,3 +165,7 @@ button.site-footer-brandmark:focus-visible{outline:2px solid var(--site-accent,#
 .site-footer-logo-close{width:100%;min-height:44px;border:1px solid #70d5e9;border-radius:11px;background:#00cce5;color:#071b25;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .site-footer-logo-close:hover{background:#76eafa}
 .site-footer-logo-close:focus-visible{outline:2px solid var(--site-accent-ink,#a5f4ff);outline-offset:3px}
+.pup-burst{position:absolute;inset:0;pointer-events:none;z-index:5}
+.pup-burst i{position:absolute;left:50%;top:44%;font-style:normal;line-height:1;color:#ffe9a8;text-shadow:0 0 9px #ffd76a;opacity:0;animation:pupBurstSpark 1.05s ease-out both}
+@keyframes pupBurstSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.pup-burst{display:none}}
