@@ -17,21 +17,31 @@ export function isMobilePointerEnvironment(environment=globalThis){
   || /Android|iPhone|iPad|iPod|Mobile/i.test(agent)
   || Boolean(environment?.matchMedia?.('(pointer: coarse)')?.matches);
 }
-// Use the original native Android Puppy pointer canvas (64×64, hotspot 16×16).
-// Do not divide its bitmap size by devicePixelRatio. Native OS cursor sizes
-// are not exposed to websites; users who need an exact system cursor can
-// choose System pointer instead of the custom Puppy artwork.
+// The original native Android Puppy pointer canvas is 64x64 DEVICE pixels
+// (hotspot 16x16). On the web, sizes are CSS pixels, so the same physical
+// pointer is 64 / devicePixelRatio CSS px. Detect it from the display
+// density and snap to the nearest generated artwork size, so Match system
+// size on Android renders the Puppy pointer at the size the device's own
+// pointer appears. (The OS cursor size itself is not exposed to websites;
+// devicePixelRatio is the signal that converts the native canvas size.)
 export const ANDROID_NORMAL_POINTER_SIZE=64;
+export function detectedAndroidPointerSize(environment=globalThis){
+ const ratio=Number(environment?.devicePixelRatio);
+ const dpr=Number.isFinite(ratio)&&ratio>0?ratio:1;
+ const physical=ANDROID_NORMAL_POINTER_SIZE/dpr;
+ let best=POINTER_SIZE_STEPS[0];
+ for(const step of POINTER_SIZE_STEPS){
+  if(Math.abs(step-physical)<Math.abs(best-physical))best=step;
+ }
+ return Math.min(best,ANDROID_NORMAL_POINTER_SIZE);
+}
 export function isAndroidPointerEnvironment(environment=globalThis){
  const nav=environment?.navigator;
  return /Android/i.test(nav?.userAgentData?.platform??'')||/Android/i.test(nav?.userAgent??'');
 }
-// Only the Mouse pointer setting itself chooses the native cursor. Pointer
-// size mode never changes the artwork: on Android, Match system size renders
-// the Puppy pointer at the canonical Android size (see systemLikePointerSize),
-// exactly as it renders at the system-like size on desktop. Tying this to
-// size mode made the Puppy pointer silently vanish on Android, whose default
-// size mode is Match system size.
+// Only the explicit System pointer choice uses the native cursor. Match
+// system size keeps the Puppy artwork, sized by detectedAndroidPointerSize
+// on Android and by the conventional 32px on other platforms.
 export function usesNativePointer(preferences,environment=globalThis){
  return preferences?.puppyPointerEnabled===false;
 }
@@ -39,7 +49,7 @@ export function pointerSizeLimit(environment=globalThis){
  return isAndroidPointerEnvironment(environment)?64:96;
 }
 export function systemLikePointerSize(environment=globalThis){
- return isAndroidPointerEnvironment(environment)?ANDROID_NORMAL_POINTER_SIZE:SYSTEM_LIKE_POINTER_SIZE;
+ return isAndroidPointerEnvironment(environment)?detectedAndroidPointerSize(environment):SYSTEM_LIKE_POINTER_SIZE;
 }
 export function effectivePointerSize(preferences,environment=globalThis){
  const requested=preferences?.puppyPointerSizeMode==='custom'&&POINTER_SIZE_STEPS.includes(preferences?.puppyPointerCustomSize)

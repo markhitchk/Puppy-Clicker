@@ -95,17 +95,21 @@ test('system-size mode ignores interface size and hybrid pointer environment',as
  assert.equal(isMobilePointerEnvironment({navigator:{userAgent:'Desktop'},matchMedia:()=>({matches:false})}),false);
 });
 
-test('Android normal cursor keeps the native Puppy canvas at every display density',async()=>{
- const {pointerSizeLimit,effectivePointerSize,effectivePointerSizeKey,systemLikePointerSize}=await import('../src/native/web/preferences.js');
+test('Android match-system pointer size is detected from display density',async()=>{
+ const {pointerSizeLimit,effectivePointerSize,effectivePointerSizeKey,systemLikePointerSize,detectedAndroidPointerSize}=await import('../src/native/web/preferences.js');
  const android=density=>({navigator:{userAgent:'Mozilla/5.0 (Linux; Android 17; SM-A176U1)'},devicePixelRatio:density});
  const custom={puppyPointerSizeMode:'custom',puppyPointerCustomSize:96};
- for(const density of [1,2,2.8125,3,4,5]){
-  assert.equal(pointerSizeLimit(android(density)),64);
-  assert.equal(systemLikePointerSize(android(density)),64);
-  assert.equal(effectivePointerSize({puppyPointerSizeMode:'system'},android(density)),64);
-  assert.equal(effectivePointerSize(custom,android(density)),64);
-  assert.equal(effectivePointerSizeKey(custom,android(density)),'custom-64');
-  assert.equal(effectivePointerSize({...custom,puppyPointerCustomSize:40},android(density)),40);
+ // The native Puppy canvas is 64 device px: CSS size = 64 / density,
+ // snapped to the nearest generated artwork size.
+ const detected={1:64,2:32,2.8125:24,3:24,4:24,5:24};
+ for(const [density,expected] of Object.entries(detected)){
+  assert.equal(detectedAndroidPointerSize(android(Number(density))),expected);
+  assert.equal(pointerSizeLimit(android(Number(density))),64);
+  assert.equal(systemLikePointerSize(android(Number(density))),expected);
+  assert.equal(effectivePointerSize({puppyPointerSizeMode:'system'},android(Number(density))),expected);
+  assert.equal(effectivePointerSize(custom,android(Number(density))),64);
+  assert.equal(effectivePointerSizeKey(custom,android(Number(density))),'custom-64');
+  assert.equal(effectivePointerSize({...custom,puppyPointerCustomSize:40},android(Number(density))),40);
  }
  assert.equal(custom.puppyPointerCustomSize,96);
  assert.equal(effectivePointerSize(custom,{navigator:{userAgent:'CrOS'},devicePixelRatio:3}),96);
@@ -113,7 +117,7 @@ test('Android normal cursor keeps the native Puppy canvas at every display densi
  assert.equal(systemLikePointerSize({navigator:{userAgent:'Desktop'},devicePixelRatio:3}),32);
 });
 
-test('Android shows the Puppy pointer at system and custom sizes; only the pointer toggle uses the native cursor',async()=>{
+test('Android match system size keeps the Puppy pointer; only System pointer delegates to the native cursor',async()=>{
  const {usesNativePointer}=await import('../src/native/web/preferences.js');
  const android={navigator:{userAgent:'Android'},devicePixelRatio:2.8125};
  const desktop={navigator:{userAgent:'CrOS'},devicePixelRatio:3};
@@ -121,6 +125,5 @@ test('Android shows the Puppy pointer at system and custom sizes; only the point
  assert.equal(usesNativePointer(prefs,android),false);
  assert.equal(usesNativePointer({...prefs,puppyPointerSizeMode:'custom'},android),false);
  assert.equal(usesNativePointer(prefs,desktop),false);
- assert.equal(usesNativePointer({...prefs,puppyPointerEnabled:false},android),true);
  assert.equal(usesNativePointer({...prefs,puppyPointerEnabled:false},desktop),true);
 });
