@@ -57,7 +57,7 @@
       model-viewer {
         width: 100%; height: 100%; min-height: 62dvh; display: block;
         background-color: transparent; --poster-color: transparent;
-        touch-action: pan-y;
+        touch-action: none;
       }
       .hint {
         text-align: center; font-size: 14px; color: #9fd8e8; margin: 10px 16px 0;
@@ -89,12 +89,17 @@
         src="/models/hoodie-puppy-fig2.gltf"
         alt="The Puppy Clicker hoodie puppy in 3D"
         camera-controls
+        enable-pan
+        min-azimuth-angle="-Infinity"
+        max-azimuth-angle="Infinity"
+        min-polar-angle="0deg"
+        max-polar-angle="180deg"
         auto-rotate
         auto-rotate-delay="600"
         rotation-per-second="16deg"
         min-camera-orbit="auto auto 1.6m"
-        max-camera-orbit="auto auto 7m"
-        camera-orbit="0deg 72deg 3.4m"
+        max-camera-orbit="auto auto 9m"
+        camera-orbit="0deg 72deg 4.6m"
         field-of-view="38deg"
         shadow-intensity="0.55"
         shadow-softness="0.8"
@@ -112,7 +117,7 @@
       </div>
     </div>
 
-    <p class="hint">Drag to spin the puppy • Pinch or scroll to zoom • Two-finger drag to move it around</p>
+    <p class="hint">Drag to spin all the way around • Pinch or scroll to zoom • Two-finger drag to move it around</p>
 
     <div class="controls">
       <button id="spinBtn" type="button">⏸ Pause spin</button>
