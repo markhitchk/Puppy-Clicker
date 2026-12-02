@@ -210,3 +210,11 @@ html[data-puppy-theme="light"] .site-account-preview-info>span{color:#526775}
 html[data-puppy-theme="light"] .site-account .site-account-dropdown-links>a.pup-link-button{background:#edf5fa;color:#1e4054;border-color:#a8c3d1}
 html[data-puppy-theme="light"] .site-account .site-account-dropdown-links>a.pup-link-button[aria-current="page"]{background:#d7f1fa;color:#204658;border-color:#4b9db6}
 html[data-puppy-theme="light"] .site-account .site-account-dropdown-footer>button{background:#fff0f2;color:#8b283b;border-color:#c88390}
+
+/* Organized menu: Font Awesome icon slots + labeled link groups. */
+.site-header .site-nav a.nav-link{display:inline-flex;align-items:center;gap:8px}
+.site-header .nav-ico{width:20px;text-align:center;font-size:15px;color:var(--site-accent-ink,#83eaff);flex-shrink:0}
+.site-nav-group{display:flex;flex-direction:column;gap:3px;min-width:0}
+.site-nav-group+.site-nav-group{margin-top:7px}
+.site-nav-group-label{margin:2px 11px 3px;font-size:10.5px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--site-muted,#9cbccf)}
+.site-header .site-nav-more-list .site-nav-group>a{display:flex;align-items:center;justify-content:flex-start;width:100%;box-sizing:border-box;padding:10px 11px;min-height:40px;font-size:13px;border-radius:10px;white-space:nowrap}

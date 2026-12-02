@@ -40,7 +40,7 @@
 .site-header .site-header-tools{z-index:6}
 .site-header .site-nav-more{display:none}
 .site-header .site-nav-mobile-extras{display:contents}
-.site-header .site-nav .site-nav-mobile-extras>a{
+.site-header .site-nav .site-nav-mobile-extras a{
     display:flex;justify-content:flex-start;width:100%;min-height:46px;
     padding:12px 14px;font-size:15px;white-space:normal;
   }

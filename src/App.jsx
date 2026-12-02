@@ -100,6 +100,26 @@ function Header({page,eventSettings}){
   if(window.matchMedia("(hover: hover) and (pointer: fine)").matches)navRef.current?.querySelector('a[href]')?.focus({preventScroll:true});
   return()=>{document.body.style.overflow=originalOverflow;};
  },[menuOpen]);
+ const navLink=([href,icon,label,current])=><a key={href} className="nav-link" href={href} aria-current={current?"page":undefined}><i className={"nav-ico fas "+icon} aria-hidden="true"/>{label}</a>;
+ const mainLinks=[
+  ["/","fa-house",tr("home"),page==="home"],
+  ["/play","fa-paw",tr("play"),page==="play"],
+  ["/pupdex","fa-dog",tr("puppies"),page==="pupdex"],
+  ["/creator","fa-palette","Pup Creator",page==="creator"],
+  ...(christmasEnabled(eventSettings)?[["/26xmas","fa-gift","Christmas 2026",page==="xmas26"]]:[]),
+ ];
+ const menuGroups=[
+  {label:"Community",links:[
+   ["/leaderboard","fa-trophy",tr("leaderboard"),page==="leaderboard"],
+   ["/chat","fa-comments",tr("chat"),page==="chat"]]},
+  {label:"Studio",links:[
+   ["/pupeye","fa-eye","PupEye",page==="pupeye"||page==="pupeye-status"],
+   ["/press","fa-newspaper","Press Kit",page==="press"]]},
+  {label:"Help & settings",links:[
+   ["/legal/privacy","fa-file-contract",tr("policies"),page==="legal"],
+   ["/settings","fa-gear","Browser Settings",page==="browser-settings"]]},
+ ];
+ const renderMenuGroups=()=>menuGroups.map(group=><div className="site-nav-group" key={group.label}><p className="site-nav-group-label">{group.label}</p>{group.links.map(navLink)}</div>);
  return <header className="site-header">
   <a className="site-brand" href="/" aria-label="Puppy Clicker home">
    <img src={logo} alt="" /><span><strong>Puppy Clicker</strong><small>Harley's Studios</small></span>
@@ -107,28 +127,12 @@ function Header({page,eventSettings}){
   {menuOpen?<div className="site-nav-scrim" aria-hidden="true" onClick={()=>setMenuOpen(false)}/>:null}
   <nav ref={navRef} id={navId} className={"site-nav"+(menuOpen?" is-open":"")} aria-label="Website"
    onClick={event=>{if(event.target.closest("a[href]"))setMenuOpen(false);}}>
-   <a href="/" aria-current={page==="home"?"page":undefined}>{tr("home")}</a>
-   <a href="/play" aria-current={page==="play"?"page":undefined}>🐾 {tr("play")}</a>
-   <a href="/pupdex" aria-current={page==="pupdex"?"page":undefined}>{tr("puppies")}</a>
-   <a href="/creator" aria-current={page==="creator"?"page":undefined}>🎨 Pup Creator</a>
-   {christmasEnabled(eventSettings)&&<a href="/26xmas" aria-current={page==="xmas26"?"page":undefined}>🎄 Christmas 2026</a>}
+   {mainLinks.map(navLink)}
    <details className="site-nav-more" ref={moreRef}>
     <summary>More <span aria-hidden="true">▾</span></summary>
-    <div className="site-nav-more-list">   <a href="/pupeye" aria-current={page==="pupeye"||page==="pupeye-status"?"page":undefined}><PupEyeBrand compact label="PupEye"/></a>
-   <a href="/legal/privacy" aria-current={page==="legal"?"page":undefined}>{tr("policies")}</a>
-   <a href="/leaderboard" aria-current={page==="leaderboard"?"page":undefined}>🏆 {tr("leaderboard")}</a>
-   <a href="/chat" aria-current={page==="chat"?"page":undefined}>💬 {tr("chat")}</a>
-   <a href="/press" aria-current={page==="press"?"page":undefined}>Press Kit</a>
-   <a href="/settings" aria-current={page==="browser-settings"?"page":undefined}>⚙ Browser Settings</a>
-    </div>
+    <div className="site-nav-more-list">{renderMenuGroups()}</div>
    </details>
-   <div className="site-nav-mobile-extras">   <a href="/pupeye" aria-current={page==="pupeye"||page==="pupeye-status"?"page":undefined}><PupEyeBrand compact label="PupEye"/></a>
-   <a href="/legal/privacy" aria-current={page==="legal"?"page":undefined}>{tr("policies")}</a>
-   <a href="/leaderboard" aria-current={page==="leaderboard"?"page":undefined}>🏆 {tr("leaderboard")}</a>
-   <a href="/chat" aria-current={page==="chat"?"page":undefined}>💬 {tr("chat")}</a>
-   <a href="/press" aria-current={page==="press"?"page":undefined}>Press Kit</a>
-   <a href="/settings" aria-current={page==="browser-settings"?"page":undefined}>⚙ Browser Settings</a>
-   </div>
+   <div className="site-nav-mobile-extras">{renderMenuGroups()}</div>
    <LanguagePicker compact/>
   </nav>
   <div className="site-header-tools">
