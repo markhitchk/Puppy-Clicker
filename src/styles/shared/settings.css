@@ -303,3 +303,10 @@ html[data-puppy-theme="light"] .browser-pointer-size-limits{color:var(--site-mut
 .browser-settings-transfer{display:flex;flex-wrap:wrap;gap:8px}
 html[data-puppy-theme="light"] .browser-settings-page .browser-settings-shortcuts{background:rgba(255,255,255,.94);border-color:var(--site-border)}
 html[data-puppy-theme="light"] .browser-settings-save-warning{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+.browser-settings-audience{margin:0 0 14px;padding:14px 16px;border:1px solid #235265;border-radius:18px;background:#121925;display:flex;flex-direction:column;gap:9px}
+.browser-settings-audience p{margin:0;line-height:1.5;color:#d0e0ec}
+.browser-settings-audience p i{color:var(--site-accent-ink,#83eaff);margin-right:3px}
+.browser-settings-audience .pup-link-button{display:inline-flex;align-items:center;gap:7px}
+.browser-settings-audience .pup-link-button i{color:var(--site-accent-ink,#83eaff);font-size:14px}
+html[data-puppy-theme="light"] .browser-settings-audience{background:#fff;border-color:var(--site-border)}
+html[data-puppy-theme="light"] .browser-settings-audience p{color:var(--site-text)}

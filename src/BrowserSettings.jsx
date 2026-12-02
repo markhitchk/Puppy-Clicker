@@ -2,6 +2,9 @@ import React,{useEffect,useRef,useState} from 'react';
 import LanguagePicker from './LanguagePicker.jsx';
 import {CookiePrivacySettings} from './privacy/CookieConsent.jsx';
 import {canPersistCustomization} from './privacy/cookiePreferences.js';
+import {client} from './supabase.js';
+import {verifyPuppySession} from './native/web/puppyOAuth.js';
+import {PUP_ACCOUNT_CHANGED} from './SiteAccountMenu.jsx';
 import {ACCENT_PRESETS} from './native/src/engine/settings.js';
 import {
  WEB_PREFERENCES_CHANGED,WEB_PREFERENCE_DEFAULTS,pointerThemeFor,effectivePointerSize,pointerSizeLimit,systemLikePointerSize,usesNativePointer,
@@ -57,6 +60,7 @@ export default function BrowserSettings(){
  const [persisted,setPersisted]=useState(null);
  const [activeSection,setActiveSection]=useState('');
  const importRef=useRef(null);
+ const [account,setAccount]=useState(undefined);
  const [renderer,setRenderer]=useState('Automatic detection on Play');
  const [supports]=useState(graphicsSupport);
  useEffect(()=>{
@@ -76,6 +80,27 @@ export default function BrowserSettings(){
    const el=document.getElementById(id);if(el)observer.observe(el);
   }
   return()=>observer.disconnect();
+ },[]);
+ useEffect(()=>{
+  if(!client){setAccount(null);return;}
+  let live=true,request=0;
+  const refresh=async()=>{
+   const version=++request;
+   try{
+    const {data,error}=await client.auth.getSession();
+    if(error||!data?.session){if(live&&request===version)setAccount(null);return;}
+    const verified=await verifyPuppySession(client);
+    if(live&&request===version)setAccount(verified);
+   }catch{if(live&&request===version)setAccount(null);}
+  };
+  const onUpdated=()=>{void refresh();};
+  const {data}=client.auth.onAuthStateChange(event=>{
+   if(event==='SIGNED_OUT'){++request;if(live)setAccount(null);}
+   else if(event!=='INITIAL_SESSION')setTimeout(()=>{if(live)void refresh();},0);
+  });
+  window.addEventListener(PUP_ACCOUNT_CHANGED,onUpdated);
+  void refresh();
+  return()=>{live=false;++request;data?.subscription?.unsubscribe();window.removeEventListener(PUP_ACCOUNT_CHANGED,onUpdated);};
  },[]);
  useEffect(()=>{
   const media=window.matchMedia('(prefers-color-scheme: dark)');
@@ -152,6 +177,7 @@ export default function BrowserSettings(){
   'Graphics support: '+supports.join(', '),
   'Renderer: '+renderer+' / Effects quality: '+prefs.performancePreset,
   'Notifications: '+permission,
+  'Sign-in state: '+(account===undefined?'checking':account?'Signed in':'Guest'),
   'Storage: '+(storage?size(storage.usage)+' used of '+size(storage.quota)+' quota':'unknown')+' / Persistent: '+(persisted==null?'unknown':persisted?'yes':'no'),
   'Settings storage: '+(saveBlocked?'blocked by browser':canPersistCustomization()?'saved on this browser':'session only (customization storage off)'),
  ].join('\n');
@@ -196,7 +222,7 @@ export default function BrowserSettings(){
   'appearance accessibility theme dark light device accent color cyan purple interface size compact large contrast reduced motion',
   'puppy pointer mouse cursor trackpad system theme light dark size custom highlight clicks preview',
   'graphics performance webgpu webgl canvas backend renderer effects quality battery saver automatic animation tap button compact numbers',
-  'notifications display permissions reminders daily rewards events fullscreen',
+  'notifications display permissions reminders daily rewards events fullscreen account signed in guest',
   'storage privacy browser preferences reset data progress account clear sync usage quota persistent export import download diagnostics support device copy'
  ];
  const anyMatch=categoryKeywords.some(matches);
@@ -228,6 +254,22 @@ export default function BrowserSettings(){
    <button type="button" className="browser-settings-action secondary" onClick={()=>applyPreset('reading')}>Easy reading</button>
   </div>:null}
   {search&&!anyMatch?<p className="browser-settings-no-results" role="status">No settings match “{searchTerm}”. Try another term or clear your search.</p>:null}
+  {account===null?<div className="browser-settings-audience">
+    <p><i className="fas fa-user-lock" aria-hidden="true"/> <strong>You're browsing as a guest.</strong> These settings live only in this browser, and reward &amp; event reminders stay locked until you sign in.</p>
+    <div className="browser-settings-transfer">
+     <a className="pup-link-button" href="/account?mode=register"><i className="fas fa-user-plus" aria-hidden="true"/> Create a Pup Account</a>
+     <a className="pup-link-button" href="/account"><i className="fas fa-right-to-bracket" aria-hidden="true"/> Sign in</a>
+     <a className="pup-link-button" href="/play?demo=1"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a>
+    </div>
+   </div>:null}
+  {account?<div className="browser-settings-audience">
+    <p><i className="fas fa-circle-user" aria-hidden="true"/> <strong>Signed in as {account.displayName?.trim()||account.username||'Pup Member'}</strong> <span>@{account.username} · {({DEVELOPER:'Developer',ADMIN:'Administrator',PUP_MEMBER:'Pup Member',GUEST:'Guest'})[account.guildRole]||'Player'}</span></p>
+    <p className="browser-settings-detail">Account-only settings are unlocked below — reward and event reminders apply to your Pup Account.</p>
+    <div className="browser-settings-transfer">
+     <a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> View Pup Account</a>
+     {["ADMIN","DEVELOPER"].includes(account.guildRole)?<a className="pup-link-button" href="/account/admin"><i className="fas fa-shield-halved" aria-hidden="true"/> Administration</a>:null}
+    </div>
+   </div>:null}
   <div className="browser-settings-grid">
    <section className="browser-settings-panel" aria-labelledby="browser-appearance" hidden={!matches(categoryKeywords[0])}><h2 id="browser-appearance"><i className="fas fa-palette" aria-hidden="true"/> Appearance & accessibility</h2>
     <BrowserChoices label="Theme" value={prefs.themeMode} choices={themeOptions} onChange={value=>change('themeMode',value)}/>
@@ -294,8 +336,10 @@ export default function BrowserSettings(){
     <p>Browser notification permission: <strong>{permission==='granted'?'Allowed':permission==='denied'?'Blocked':permission==='unsupported'?'Unavailable':'Not requested'}</strong></p>
     {permission==='default'?<button type="button" className="browser-settings-action" onClick={askNotifications}>Request notification permission</button>:null}
     {permission==='denied'?<p className="browser-settings-detail">Use your browser's website permissions to unblock notifications.</p>:null}
+    {account===null?<p className="browser-settings-detail"><i className="fas fa-lock" aria-hidden="true"/> Reward and event reminders are for signed-in players — sign in to your Pup Account to use them. Your saved choices are kept for when you sign in.</p>:<>
     <BrowserOption label="Daily reward reminders" checked={prefs.dailyRewardNotifications} onChange={value=>change('dailyRewardNotifications',value)}/>
     <BrowserOption label="Game event reminders" checked={prefs.gameEventNotifications} onChange={value=>change('gameEventNotifications',value)}/>
+    </>}
     {document.fullscreenEnabled?<button className="browser-settings-action" type="button" onClick={async()=>{
      try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
      catch{setMessage('Fullscreen is unavailable in this browser.');}
@@ -311,7 +355,7 @@ export default function BrowserSettings(){
     {persisted===false?<button className="browser-settings-action secondary" type="button" onClick={async()=>{try{const granted=await navigator.storage.persist();setPersisted(granted);setMessage(granted?'Persistent storage is on.':'The browser did not grant persistent storage.');}catch{setMessage('Persistent storage is unavailable in this browser.');}}}>Keep site data persistent</button>:null}
     <div className="browser-settings-diagnostics">
      <h3><i className="fas fa-life-ring" aria-hidden="true"/> This device &amp; support</h3>
-     <p className="browser-settings-detail">Pointer: <strong>{nativePointer?'Android system pointer':effectivePointerSize(prefs)+' px Puppy pointer'}</strong> · Renderer: <strong>{renderer}</strong> · Notifications: <strong>{permission}</strong> · Settings storage: <strong>{saveBlocked?'Blocked by browser':canPersistCustomization()?'Saved on this browser':'Session only'}</strong></p>
+     <p className="browser-settings-detail">Pointer: <strong>{nativePointer?'Android system pointer':effectivePointerSize(prefs)+' px Puppy pointer'}</strong> · Renderer: <strong>{renderer}</strong> · Notifications: <strong>{permission}</strong> · Settings storage: <strong>{saveBlocked?'Blocked by browser':canPersistCustomization()?'Saved on this browser':'Session only'}</strong> · Sign-in: <strong>{account===undefined?'Checking…':account?('@'+(account.username||'player')):'Guest'}</strong></p>
      <button className="browser-settings-action secondary" type="button" onClick={copyDiagnostics}><i className="fas fa-copy" aria-hidden="true"/> Copy diagnostics</button>
      <p className="browser-settings-detail">Sharing these details with support shows your whole browser setup at once — no account or progress data is included.</p>
     </div>
