@@ -177,7 +177,7 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
   const {data:queued,error:qe}=await admin.rpc("pup_advent_queue",{p_account:account.id,p_day:intent.id,p_revision:body.expectedRevision});
   if(qe||!queued)reject(503,"PUP_REWARD_UNAVAILABLE");
   if(!["saved","duplicate"].includes(queued.status))reject(409,queued.status);
-  return {saved:true,duplicate:queued.status==="duplicate",operationId,cloud:publicCloudSnapshot(await authoritativeSave(admin,account))};
+  return {saved:true,duplicate:queued.status==="duplicate",operationId,rewardLabel:typeof queued.label==="string"?queued.label:null,cloud:publicCloudSnapshot(await authoritativeSave(admin,account))};
  }
  if(Number(current.revision)!==body.expectedRevision)reject(409,"CLOUD_SAVE_CONFLICT");
  if(intent.type==="tap"){

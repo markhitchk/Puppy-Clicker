@@ -250,6 +250,7 @@ export function useGame(){
       }
       if(op.intent.type==="claimAdvent"||op.intent.type==="claimInboxReward")void notificationSyncRef.current?.();
       if(op.intent.type==="claimInboxReward")dispatch({type:"webActionNotice",message:"Reward claimed: "+(data.rewardLabel||"Gift")});
+      if(op.intent.type==="claimAdvent"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"Advent gift opened: "+data.rewardLabel+" \u2014 claim it in Notifications."});
       setCloudState("LIVE_SYNCED");
      }catch{
       setSyncStatus({state:"SAVED_DISPLAY_ERROR",revision:revision.current,

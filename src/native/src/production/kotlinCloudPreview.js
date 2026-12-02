@@ -123,6 +123,8 @@ export function projectKotlinCloudSave(raw,username=''){
  g.lastActiveAt=Date.now();
  const projected=sanitizeGame(g);
  projected.adventClaims=set('web_advent_2026_claimed_v1').filter(id=>/^2026-12-(0[1-9]|1[0-9]|2[0-5])$/.test(id));
+ const adventRewardsRecord=parseRecord(string('web_advent_2026_rewards_v1'));
+ projected.adventRewards=adventRewardsRecord?Object.fromEntries(Object.entries(adventRewardsRecord).filter(([k,v])=>/^2026-12-(0[1-9]|1[0-9]|2[0-5])$/.test(k)&&typeof v==='string'&&v.length>0&&v.length<=80).slice(0,25)):{};
  projected.adventClockOffset=Number.isSafeInteger(document.webCompanion?.adventServerTime)?document.webCompanion.adventServerTime-Date.now():null;
  // Server-redacted metadata only; the native shoe never enters browser state.
  projected.nativeCasinoPending=document.webCompanion?.nativeCasinoPending===true;
