@@ -218,3 +218,5 @@ html[data-puppy-theme="light"] .site-account .site-account-dropdown-footer>butto
 .site-nav-group+.site-nav-group{margin-top:7px}
 .site-nav-group-label{margin:2px 11px 3px;font-size:10.5px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--site-muted,#9cbccf)}
 .site-header .site-nav-more-list .site-nav-group>a{display:flex;align-items:center;justify-content:flex-start;width:100%;box-sizing:border-box;padding:10px 11px;min-height:40px;font-size:13px;border-radius:10px;white-space:nowrap}
+.site-account-dropdown-links a>span i{font-size:16px;color:var(--site-accent-ink,#83eaff)}
+.site-account-dropdown-footer button>span i{font-size:15px}

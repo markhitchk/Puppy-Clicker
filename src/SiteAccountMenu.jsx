@@ -144,18 +144,18 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
    </div>
    {account.friendCode?<div className="site-account-friend-code"><span>Friend Code</span><strong>{account.friendCode}</strong></div>:null}
    <nav className="site-account-dropdown-links" aria-label="Account actions">
-    <a className="pup-link-button" href="/account" aria-current={active?"page":undefined}><span aria-hidden="true">👤</span>View full profile</a>
-    <a className="pup-link-button" href="/account#profile-settings"><span aria-hidden="true">📷</span>Edit name &amp; avatar</a>
-    <a className="pup-link-button" href="/account#puppy-requests"><span aria-hidden="true">🎁</span>Request a puppy</a>
-    <a className="pup-link-button" href="/account#account-security"><span aria-hidden="true">🔒</span>Login &amp; security</a>
-    <a className="pup-link-button" href="/account/privacy"><span aria-hidden="true">🔒</span>Privacy & Data</a>
-    <a className="pup-link-button" href="/pupeye/status"><span aria-hidden="true">👁️</span>My PupEye status</a>
-    <a className="pup-link-button" href="/account#account-management"><span aria-hidden="true">⚙️</span>Account settings</a>
-    {staff?<a className="pup-link-button" href="/account/admin"><span aria-hidden="true">🛡️</span>Administration</a>:null}
+    <a className="pup-link-button" href="/account" aria-current={active?"page":undefined}><span aria-hidden="true"><i className="fas fa-user"/></span>View full profile</a>
+    <a className="pup-link-button" href="/account#profile-settings"><span aria-hidden="true"><i className="fas fa-user-pen"/></span>Edit name &amp; avatar</a>
+    <a className="pup-link-button" href="/account#puppy-requests"><span aria-hidden="true"><i className="fas fa-gift"/></span>Request a puppy</a>
+    <a className="pup-link-button" href="/account#account-security"><span aria-hidden="true"><i className="fas fa-lock"/></span>Login &amp; security</a>
+    <a className="pup-link-button" href="/account/privacy"><span aria-hidden="true"><i className="fas fa-user-shield"/></span>Privacy & Data</a>
+    <a className="pup-link-button" href="/pupeye/status"><span aria-hidden="true"><i className="fas fa-eye"/></span>My PupEye status</a>
+    <a className="pup-link-button" href="/account#account-management"><span aria-hidden="true"><i className="fas fa-gear"/></span>Account settings</a>
+    {staff?<a className="pup-link-button" href="/account/admin"><span aria-hidden="true"><i className="fas fa-shield-halved"/></span>Administration</a>:null}
    </nav>
    <div className="site-account-dropdown-footer">
     <button type="button" onClick={()=>{setSignOutError("");setConfirmSignOut(true);}} disabled={signingOut}>
-     <span aria-hidden="true">↪</span>{signingOut?"Signing out…":"Sign out"}
+     <span aria-hidden="true"><i className="fas fa-right-from-bracket"/></span>{signingOut?"Signing out…":"Sign out"}
     </button>
     {signOutError?<p role="alert">{signOutError}</p>:null}
    </div>
