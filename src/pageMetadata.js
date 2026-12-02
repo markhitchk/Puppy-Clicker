@@ -1,0 +1,57 @@
+// Per-page share/SEO metadata for every public route except the home page.
+// The edge middleware injects these into the initial HTML (social scrapers
+// do not run JS), using the same preview shape as puppySharePreview.js.
+// Puppy share previews (/pupdex?pup=...) and invite previews
+// (/account?invite=...) are more specific and take precedence over these.
+const SITE_URL="https://puppy-clicker.vercel.app";
+const LOGO=SITE_URL+"/assets/logos/puppy_clicker.png";
+
+const PAGES={
+ "/play":{title:"Play Puppy Clicker 🐾 | Puppy Clicker",description:"Tap for Treats, earn Pup Coins, collect and care for V1 and V2 puppies, and grow your collection in the free Puppy Clicker web game."},
+ "/pupdex":{title:"PupDex 🐾 | Puppy Clicker",description:"Browse the PupDex — the complete Puppy Clicker roster of V1 and V2 puppies. Check rarities and stats, track which puppies you own, and find the next pup to collect and care for."},
+ "/26xmas":{title:"Christmas 2026 🎄 | Puppy Clicker",description:"Celebrate Christmas 2026 in Puppy Clicker with the Santa Paws Advent Calendar: 25 festive gifts and a special Christmas Day jackpot."},
+ "/pupeye":{title:"PupEye Anticheat | Puppy Clicker",description:"PupEye keeps Puppy Clicker fair. Learn how the anticheat protects the game, what it checks, and what it means for your account."},
+ "/pupeye/status":{title:"My PupEye Status | Puppy Clicker",description:"Check your PupEye standing, restrictions, and account status in Puppy Clicker.",noindex:true},
+ "/chat":{title:"Community Chat 💬 | Puppy Clicker",description:"Chat with other Puppy Clicker players in the community chat."},
+ "/leaderboard":{title:"Leaderboard 🏆 | Puppy Clicker",description:"See the top Puppy Clicker players and how your Treats, clicks, and puppy collection stack up."},
+ "/account":{title:"Pup Account | Puppy Clicker",description:"Sign in or create your free Pup Account to save your progress, sync across devices, and trade in Puppy Exchange."},
+ "/register":{title:"Pup Account | Puppy Clicker",description:"Sign in or create your free Pup Account to save your progress, sync across devices, and trade in Puppy Exchange."},
+ "/account/inventory":{title:"My Inventory | Puppy Clicker",description:"View the puppies and items in your Puppy Clicker inventory.",noindex:true},
+ "/account/privacy":{title:"Privacy Center | Puppy Clicker",description:"Manage your Puppy Clicker privacy choices and account data.",noindex:true},
+ "/privacy":{title:"Privacy Controls | Puppy Clicker",description:"Control cookies and privacy settings for Puppy Clicker in your browser."},
+ "/legal/privacy":{title:"Privacy Policy | Puppy Clicker",description:"How Puppy Clicker collects, uses, and protects your information."},
+ "/legal/terms":{title:"Terms of Use | Puppy Clicker",description:"The terms that govern playing Puppy Clicker and using your Pup Account."},
+ "/support":{title:"Support | Puppy Clicker",description:"Get help with your Pup Account, cloud saves, and Puppy Clicker gameplay."},
+ "/recovery":{title:"Account Recovery | Puppy Clicker",description:"Recover access to your Pup Account and get back to your puppies."},
+ "/settings":{title:"Browser Settings ⚙ | Puppy Clicker",description:"Customize Puppy Clicker in this browser: theme, Puppy pointer, graphics, and notifications."},
+ "/browser/settings":{title:"Browser Settings ⚙ | Puppy Clicker",description:"Customize Puppy Clicker in this browser: theme, Puppy pointer, graphics, and notifications."},
+ "/creator/submissions":{title:"Creator Submissions | Puppy Clicker",description:"Track your Pup Creator Studio design submissions and their review status.",noindex:true},
+};
+const ADMIN_META={title:"Admin Portal | Puppy Clicker",description:"Puppy Clicker staff administration.",noindex:true};
+
+export function pageMetadataFor(pathname){
+ const path=String(pathname??"").replace(/\/+$/,"")||"/";
+ if(PAGES[path])return PAGES[path];
+ if(path==="/account/admin"||path.startsWith("/account/admin/")||path==="/account/bansys/user")return ADMIN_META;
+ return null;
+}
+
+// Returns a puppySharePreview-shaped object, or null for the home page and
+// unknown routes (they keep the site-wide default metadata).
+export function pagePreviewFor(pathname){
+ const meta=pageMetadataFor(pathname);
+ if(!meta)return null;
+ const path=String(pathname??"").replace(/\/+$/,"")||"/";
+ return {
+  title:meta.title,
+  description:meta.description,
+  image:LOGO,
+  imageAlt:"Puppy Clicker game logo",
+  url:SITE_URL+path,
+  card:"summary",
+  imageWidth:null,
+  imageHeight:null,
+  noindex:Boolean(meta.noindex)
+ };
+}
+export const METADATA_PATHS=Object.freeze([...Object.keys(PAGES),"/account/admin","/account/bansys/user"]);

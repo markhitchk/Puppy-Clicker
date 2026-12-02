@@ -4,9 +4,10 @@
 import {applyPuppySharePreview,getPuppySharePreview} from "./src/puppySharePreview.js";
 
 import {invitePreview,lookupInviteUsername} from "./src/friendInvitePreview.js";
+import {pagePreviewFor} from "./src/pageMetadata.js";
 import {puppyService} from "./src/supabaseConfig.js";
 
-export const config={matcher:["/pupdex","/puppies","/account"]};
+export const config={matcher:["/pupdex","/puppies","/account","/register","/play","/26xmas","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/support","/recovery","/settings","/browser/settings","/creator/submissions","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/bansys/user"]};
 
 export default async function middleware(request){
  const url=new URL(request.url);
@@ -37,13 +38,14 @@ export default async function middleware(request){
  const response=await fetch(documentUrl,{headers,redirect:"follow"});
  if(!response.ok)return response;
  const html=await response.text();
- const output=applyPuppySharePreview(html,preview);
+ const pagePreview=preview?null:pagePreviewFor(url.pathname);
+ const output=applyPuppySharePreview(html,preview||pagePreview);
  const resultHeaders=new Headers({
   "Content-Type":"text/html; charset=utf-8",
   "Cache-Control":"private, no-store",
   "X-Content-Type-Options":"nosniff"
  });
- if(isAccount&&preview)resultHeaders.set("X-Robots-Tag","noindex, follow");
+ if((isAccount&&preview)||pagePreview?.noindex)resultHeaders.set("X-Robots-Tag","noindex, follow");
  for(const key of ["content-security-policy","referrer-policy","x-frame-options"]){
   const value=response.headers.get(key);
   if(value)resultHeaders.set(key,value);

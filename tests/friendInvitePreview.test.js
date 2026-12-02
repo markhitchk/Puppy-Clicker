@@ -50,7 +50,14 @@ test("middleware returns personalized invite HTML and preserves signup applicati
   assert.equal(response.headers.get("X-Robots-Tag"),"noindex, follow");
   assert.match(await response.text(),/@HarleyTG’s Invite to Puppy Clicker/);
   const normal=await middleware(new Request("https://puppy-clicker.vercel.app/account"));
-  assert.equal(await normal.text(),html);
+  const normalHtml=await normal.text();
+  // Plain /account visits get the page's own metadata (not the generic
+  // homepage tags), with the signup application markup intact.
+  assert.match(normalHtml,/<title>Pup Account \| Puppy Clicker<\/title>/);
+  assert.match(normalHtml,/og:title" content="Pup Account \| Puppy Clicker"/);
+  assert.match(normalHtml,/rel="canonical" href="https:\/\/puppy-clicker\.vercel\.app\/account"/);
+  assert.match(normalHtml,/script type="module"/);
+  assert.equal(normal.headers.get("X-Robots-Tag"),null);
  }finally{
   globalThis.fetch=original;
   if(oldKey===undefined)delete process.env.SUPABASE_SECRET_KEY;else process.env.SUPABASE_SECRET_KEY=oldKey;

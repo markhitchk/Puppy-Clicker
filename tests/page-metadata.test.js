@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {pageMetadataFor,pagePreviewFor,METADATA_PATHS} from '../src/pageMetadata.js';
+
+test('every content route has its own metadata, home page has none',()=>{
+ assert.equal(pagePreviewFor('/'),null);
+ assert.equal(pagePreviewFor('/does-not-exist'),null);
+ const titles=new Set();
+ for(const path of METADATA_PATHS){
+  const preview=pagePreviewFor(path);
+  assert.ok(preview,`missing metadata for ${path}`);
+  assert.ok(preview.title.includes('Puppy Clicker'),path);
+  assert.ok(preview.description.length>=30,path);
+  assert.equal(preview.url,'https://puppy-clicker.vercel.app'+path);
+  titles.add(preview.title);
+ }
+ // Routes may share a title only for true aliases (account/register, settings pair).
+ assert.ok(titles.size>=METADATA_PATHS.length-3);
+});
+
+test('key routes carry their expected titles',()=>{
+ assert.match(pagePreviewFor('/pupdex').title,/PupDex/);
+ assert.match(pagePreviewFor('/play').title,/Play Puppy Clicker/);
+ assert.match(pagePreviewFor('/leaderboard').title,/Leaderboard/);
+ assert.match(pagePreviewFor('/legal/terms').title,/Terms of Use/);
+ assert.match(pagePreviewFor('/pupeye').title,/PupEye Anticheat/);
+});
+
+test('admin and personal pages are noindex; trailing slashes normalize',()=>{
+ assert.equal(pagePreviewFor('/account/admin').noindex,true);
+ assert.equal(pagePreviewFor('/account/admin/users').noindex,true);
+ assert.equal(pagePreviewFor('/account/admin/pupeye-web').title,'Admin Portal | Puppy Clicker');
+ assert.equal(pagePreviewFor('/account/bansys/user').noindex,true);
+ assert.equal(pagePreviewFor('/pupeye/status').noindex,true);
+ assert.equal(pagePreviewFor('/play').noindex,false);
+ assert.equal(pagePreviewFor('/play/').title,pagePreviewFor('/play').title);
+ assert.equal(pageMetadataFor('/account/admin/gifts').title,'Admin Portal | Puppy Clicker');
+});
