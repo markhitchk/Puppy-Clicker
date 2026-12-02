@@ -18,7 +18,7 @@ export default function ReferralRewards({client,accountId}){
   <h3>🎁 Invite rewards</h3>
   <p>Earn one gift per eligible new Pup Account created through your invite link: treats, tickets, bones, Pup Coins, casino chips or a puppy. Rewards arrive one at a time in game notifications. Your friend must have an active account for at least 24 hours and record 100 legitimate website taps.</p>
   {summary&&<>
-   <dl className="account-shortcut-grid">
+   <dl className="referral-stats">
     <div><dt>Total signups</dt><dd>{summary.total}</dd></div>
     <div><dt>Pending</dt><dd>{summary.pending}</dd></div>
     <div><dt>Eligible · waiting</dt><dd>{summary.ready}</dd></div>
@@ -27,8 +27,8 @@ export default function ReferralRewards({client,accountId}){
    </dl>
    <button type="button" className="cta cta-primary" onClick={()=>window.location.assign("/play?notifications=1")}>Open game notifications</button>
    <h4>Invited players</h4>
-   {!summary.history.length?<p>No verified invite signups yet. Share your personal link to get started!</p>:<ul className="profile-form" style={{listStyle:"none",padding:0}}>
-    {summary.history.map((row,i)=><li key={row.username+row.joinedAt+i} style={{padding:"8px 0",borderBottom:"1px solid currentColor"}}>
+   {!summary.history.length?<p>No verified invite signups yet. Share your personal link to get started!</p>:<ul className="referral-history">
+    {summary.history.map((row,i)=><li key={row.username+row.joinedAt+i} >
      <strong>@{row.username}</strong><div><small>{new Date(row.joinedAt).toLocaleDateString()} · {labels[row.status]||"Unknown"}{row.reward?" · "+row.reward:""}</small></div>
     </li>)}
    </ul>}

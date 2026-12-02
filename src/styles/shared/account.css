@@ -284,6 +284,45 @@ html[data-puppy-theme="light"] .pup-password-field>.pup-password-visibility{back
  margin:14px 0 2px;
  min-width:0;
 }
+.referral-stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));
+ gap:9px;
+ margin:14px 0;
+ min-width:0;
+}
+.referral-stats>div{
+ border:1px solid var(--site-border,#315466);
+ border-radius:13px;
+ background:var(--site-page,#0b1a24);
+ padding:10px 12px;
+ min-width:0;
+}
+.referral-stats dt{
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:.06em;
+ text-transform:uppercase;
+ color:var(--site-muted,#b5d0df);
+}
+.referral-stats dd{
+ margin:3px 0 0;
+ font-size:22px;
+ font-weight:900;
+ line-height:1.1;
+ color:var(--site-text,#effbff);
+}
+.referral-history{
+ list-style:none;
+ padding:0;
+ margin:10px 0;
+ display:grid;
+}
+.referral-history>li{
+ padding:8px 0;
+ border-bottom:1px solid var(--site-border,#315466);
+}
+.referral-history>li:last-child{border-bottom:0}
 .account-shortcut-grid>.cta{
  display:inline-flex;
  width:100%;
