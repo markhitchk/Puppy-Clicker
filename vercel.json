@@ -122,6 +122,10 @@
       "destination": "/creator.html"
     },
     {
+      "source": "/meta-test-pupdex",
+      "destination": "/pupdex.html"
+    },
+    {
       "source": "/pupdex",
       "destination": "/pupdex.html"
     },
