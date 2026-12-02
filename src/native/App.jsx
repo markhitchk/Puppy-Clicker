@@ -1238,11 +1238,26 @@ export function PuppyApp({betaMode=false}){
  const notifications=useNotifications({game:inboxGame,ready:betaMode?(onboarding.ready&&onboarding.setup.setupComplete&&account?.status==='VERIFIED'&&account?.legalAccepted===true):(state.ready&&saved.onboardingComplete),act,onOpen:()=>setInboxOpen(true)});
  const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else setSecondary(id);};
  const SECONDARY_TITLES={inventory:'Backpack',settings:'Settings',help:'Help',exchange:'Puppy Exchange','account-details':'Account Details'};
- const headerTitle=secondary?(SECONDARY_TITLES[secondary]||secondary.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):(TABS.find(item=>item[0]===tab)?.[2]||'Play');
  const activeGroup=tabGroupOf(tab);
  const [groupMemory,setGroupMemory]=useState({});
+ const [moreMenuOpen,setMoreMenuOpen]=useState(false);
  useEffect(()=>{if(activeGroup)setGroupMemory(memory=>memory[activeGroup.id]===tab?memory:{...memory,[activeGroup.id]:tab});},[tab]);
- const openGroup=group=>{const target=group.tabs.includes(groupMemory[group.id])?groupMemory[group.id]:group.tabs.find(id=>TABS.some(item=>item[0]===id));if(target){setTab(target);setSecondary(null);}};
+ useEffect(()=>{if(activeGroup?.id!=='more')setMoreMenuOpen(false);},[tab]);
+ const openGroup=group=>{
+  const target=group.tabs.includes(groupMemory[group.id])?groupMemory[group.id]:group.tabs.find(id=>TABS.some(item=>item[0]===id));
+  if(group.id==='more'){if(target&&target!==tab)setTab(target);setSecondary(null);setMoreMenuOpen(true);return;}
+  if(target){setTab(target);setSecondary(null);}setMoreMenuOpen(false);};
+ const openMoreItem=id=>{setMoreMenuOpen(false);setTab(id);setSecondary(null);};
+ const MORE_MENU_ITEMS=[['care','fa-heart','💖','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','🎲','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','🎰','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.']];
+ const moreMenuView=<View style={styles.moreMenu}>
+  <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
+  {MORE_MENU_ITEMS.map(([id,fa,emoji,title,detail])=><Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>openMoreItem(id)} style={styles.moreMenuItem}>
+   {Platform.OS==='web'?<View style={styles.moreMenuIcon}><i className={"fas "+fa} aria-hidden="true" style={{fontSize:20,color:C.accentInk}}/></View>:<Txt style={{fontSize:24}}>{emoji}</Txt>}
+   <View style={{flex:1,gap:2}}><Txt style={styles.moreMenuTitle}>{title}</Txt><Txt muted style={styles.small}>{detail}</Txt></View>
+   <Txt style={{fontSize:22,color:C.muted}}>›</Txt>
+  </Pressable>)}
+ </View>;
+ const headerTitle=moreMenuOpen&&activeGroup?.id==='more'?'More':secondary?(SECONDARY_TITLES[secondary]||secondary.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):(TABS.find(item=>item[0]===tab)?.[2]||'Play');
  const usePuppy=id=>{if(!saved.unlockedPuppies.includes(id))return;act({type:'switch',id,now:Date.now()});setTab('play');setSecondary(null);};
  const main=()=>{
   if(secondary==='help')return <DesktopHelp onOpen={openScreen}/>;
@@ -1304,7 +1319,7 @@ export function PuppyApp({betaMode=false}){
   {state.ready&&saved.onboardingComplete?<View testID="game-top-bar" style={[styles.topBar,Platform.OS==='web'&&!desktop&&{height:50,minHeight:50,maxHeight:50,paddingHorizontal:12,paddingVertical:3}]}>
    {desktop?<GameProgressHeader game={g}/>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>{headerTitle}</Txt></View></View></View><div className="game-header-actions"><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-suitcase" aria-hidden="true" style={{fontSize:19,color:C.text}}/>:<Txt style={{fontSize:23}}>🎒</Txt>}</Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-bell" aria-hidden="true" style={{fontSize:19,color:C.text}}/>:<Txt style={{fontSize:23}}>🔔</Txt>}{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={()=>setSecondary('help')} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-circle-question" aria-hidden="true" style={{fontSize:19,color:C.text}}/>:<Txt style={{fontSize:23,fontWeight:'800'}}>?</Txt>}</Pressable></div></>}
   </View>:null}
-  {Platform.OS==='web'&&!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
+  {Platform.OS==='web'&&!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&!moreMenuOpen&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
    {activeGroup.tabs.map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><i className={"fas "+(SCREEN_FA_ICONS[id]||'fa-paw')} aria-hidden="true" style={{fontSize:13,color:selected?C.accentInk:C.muted}}/><Txt style={[styles.groupSwitchLabel,selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
   </View>:null}
 
@@ -1320,7 +1335,7 @@ export function PuppyApp({betaMode=false}){
   {state.ready&&g.onboardingComplete&&!secondary&&tab==='play'?<View testID="play-viewport" onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={{flex:1,minHeight:0,minWidth:0,padding:8}}>{main()}</View>:<>
   <ScrollView key={secondary||tab} onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={styles.scroll} contentContainerStyle={[styles.content,(secondary==='settings'||['play','care','roster'].includes(tab)&&!secondary)&&{paddingTop:2,paddingBottom:0,paddingHorizontal:secondary==='settings'?16:tab==='roster'?12:14,gap:0},{maxWidth:desktop?1800:width>650?700:undefined,paddingHorizontal:desktop?24:14,paddingVertical:desktop?18:12}]} keyboardShouldPersistTaps="handled">
    {secondary&&secondary!=='exchange'&&secondary!=='account-details'?<View style={styles.back}><Button compact secondary onPress={()=>setSecondary(null)}>← Back to {TABS.find(x=>x[0]===tab)?.[2]}</Button><Txt style={styles.heading}>{secondary.toUpperCase()}</Txt></View>:null}
-   {!state.ready?<WebLoading stage="startup" compact/>:!g.onboardingComplete?<OnboardingScreen g={saved} act={act} notifications={notifications}/>:<>{(secondary==='casino'||tab==='casino'&&!secondary)?<Wallet game={g}/>:null}{main()}</>}
+   {!state.ready?<WebLoading stage="startup" compact/>:!g.onboardingComplete?<OnboardingScreen g={saved} act={act} notifications={notifications}/>:<>{(secondary==='casino'||tab==='casino'&&!secondary)&&!moreMenuOpen?<Wallet game={g}/>:null}{moreMenuOpen&&activeGroup?.id==='more'&&!secondary?moreMenuView:main()}</>}
   </ScrollView>
   </>}
   {!desktop&&state.ready&&g.onboardingComplete&&!secondary?<View testID="game-bottom-bar" style={styles.bottomBar}>
@@ -1556,6 +1571,10 @@ const styles=themedStyles(()=>({
  groupSwitchChip:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:13,paddingVertical:6,borderRadius:999,borderWidth:1,borderColor:C.line,backgroundColor:C.surface},
  groupSwitchChipSelected:{borderColor:C.accent,backgroundColor:C.accentSoft},
  groupSwitchLabel:{fontSize:12,fontWeight:'800',color:C.muted},
+ moreMenu:{gap:10,paddingTop:4},
+ moreMenuItem:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:16,padding:14},
+ moreMenuIcon:{width:44,height:44,borderRadius:22,backgroundColor:C.accentSoft,alignItems:'center',justifyContent:'center'},
+ moreMenuTitle:{fontSize:16,fontWeight:'900',color:C.text},
  wallet:{flexDirection:'row',backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:22,paddingHorizontal:8,paddingVertical:16,alignItems:'center'},walletEmoji:{fontSize:25},walletNumber:{fontSize:20,fontWeight:'700',color:C.text,textAlign:'center'},walletLabel:{fontSize:12,color:C.muted,textAlign:'center'},
  shopUpgradeCard:{backgroundColor:C.surface,borderRadius:22,padding:16,gap:10,borderWidth:1,borderColor:C.line},gamePage:{gap:16},dailyGoalCard:{flexDirection:'row',gap:10,padding:14,borderRadius:18,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'flex-start'},
  shopDiscountLabel:{color:C.green,fontWeight:'600',fontSize:13,backgroundColor:'rgba(52,211,153,0.1)',padding:10,borderRadius:12},careMeter:{paddingVertical:5,gap:5},
