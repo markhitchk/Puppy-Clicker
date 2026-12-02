@@ -134,14 +134,7 @@
       "source": "/pupdex",
       "destination": "/pupdex.html"
     },
-    {
-      "source": "/puppy3d",
-      "destination": "/puppy3d.html"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+{"destination":"/index.html","source":"/(.*)"}
   ],
   "redirects": [
     {
