@@ -1,7 +1,7 @@
 import React from 'react';
 import SiteAccountMenu from '../../SiteAccountMenu.jsx';
 
-const NAV_GROUPS=[['Play',['play','care']],['Puppies',['roster','gacha']],['Shop',['shop','casino']],['Rewards',['rewards']]];
+const NAV_GROUPS=[['Play',['play']],['Puppies',['roster']],['Shop',['shop']],['Rewards',['rewards']],['More',['care','gacha','casino']]];
 const FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice'};
 
 export default function DesktopNavigation({tabs,route,onOpen}){

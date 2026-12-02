@@ -65,7 +65,7 @@ import {GACHA_MACHINE,gachaMachineFrame} from './src/engine/gachaV6.js';
 import {PUPPY_IMAGES} from './src/assets/puppies.js';
 const webExchangeRequest=(operation,fields)=>requestWebPuppyExchange(webClient,operation,fields);
 const TABS=Platform.OS==='web'?[...MAIN_TABS,['gacha','🎲','Gacha'],['casino','🎰','Casino']]:MAIN_TABS;
-const TAB_GROUPS=[{id:'play',label:'Play',icon:'fa-paw',tabs:['play','care']},{id:'puppies',label:'Puppies',icon:'fa-dog',tabs:['roster','gacha']},{id:'shop',label:'Shop',icon:'fa-store',tabs:['shop','casino']},{id:'rewards',label:'Rewards',icon:'fa-gift',tabs:['rewards']}];
+const TAB_GROUPS=[{id:'play',label:'Play',icon:'fa-paw',tabs:['play']},{id:'puppies',label:'Puppies',icon:'fa-dog',tabs:['roster']},{id:'shop',label:'Shop',icon:'fa-store',tabs:['shop']},{id:'rewards',label:'Rewards',icon:'fa-gift',tabs:['rewards']},{id:'more',label:'More',icon:'fa-ellipsis',tabs:['care','gacha','casino']}];
 const SCREEN_FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice'};
 const tabGroupOf=id=>TAB_GROUPS.find(group=>group.tabs.includes(id));
 const CARE_FA_ICONS={feed:'fa-drumstick-bite',play:'fa-baseball',wash:'fa-soap',rest:'fa-moon',cuddle:'fa-heart'};
