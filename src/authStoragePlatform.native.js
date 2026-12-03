@@ -9,15 +9,14 @@
 // the same factory (same AES-GCM scheme, same "puppy-auth-aesgcm-v1:"
 // ciphertext format, same fail-closed rule) with native pieces injected:
 //
-// - storage: AsyncStorage (the app's established persistence package —
-//   mobile/platform.js uses it for the legacy client's session too). The
-//   factory awaits storage calls, so its async interface fits directly.
+// - storage: AsyncStorage (the app's established persistence package).
+//   The factory awaits storage calls, so its async interface fits directly.
 // - keyProvider: a raw 32-byte vault key generated once with expo-crypto
 //   randomness and kept in AsyncStorage under its own key — the native
 //   analogue of the web vault's IndexedDB-held key. (AsyncStorage is
 //   app-sandboxed on Android; the key never leaves the device.)
 // - cryptoApi: WebCrypto-shaped shim. getRandomValues comes from
-//   expo-crypto (the same source mobile/platform.js shims in for PKCE);
+//   expo-crypto (the same randomness source the app uses for PKCE);
 //   subtle.encrypt/decrypt come from the pure-JS AES-256-GCM in
 //   authAesGcm.js, cross-checked byte for byte against WebCrypto in
 //   tests/authStorage-native-crypto.test.js.
