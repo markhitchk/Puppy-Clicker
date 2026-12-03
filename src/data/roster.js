@@ -1,4 +1,4 @@
-// Generated from the Kotlin roster manifests. Run scripts/sync-assets.mjs to update.
+// Generated from the asset manifests in /assets. Run scripts/gen-roster.mjs to update (runs automatically on build).
 export default [
   {
     id: "classic",
