@@ -1371,6 +1371,30 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "The recovery email could not be saved on the server. Check the pup-web-auth logs.",
   "user": "Account recovery is temporarily unavailable. Try again shortly."
  },
+ "PUP_REDEEM_ALREADY": {
+  "category": "user",
+  "plain": "Puppy Code already redeemed",
+  "support": "Each Puppy Code can be redeemed once per account. The earlier redemption is in their Rewards HQ history.",
+  "user": "You already redeemed this Puppy Code."
+ },
+ "PUP_REDEEM_INVALID": {
+  "category": "user",
+  "plain": "Puppy Code not found",
+  "support": "No code with that hash exists in the registry. The player may have mistyped it; codes match exactly, including capitalization.",
+  "user": "That Puppy Code doesn't exist. Check the code and try again."
+ },
+ "PUP_REDEEM_RESTRICTED": {
+  "category": "account",
+  "plain": "Puppy Code restricted",
+  "support": "The code carries a restriction (for example DEV_ONLY) that this account does not satisfy, or an unknown registry flag.",
+  "user": "This Puppy Code can't be redeemed on this account."
+ },
+ "PUP_REDEEM_UNAVAILABLE": {
+  "category": "user",
+  "plain": "Puppy Code not active",
+  "support": "The code is disabled, not started yet, or expired in the registry.",
+  "user": "This Puppy Code isn't active right now."
+ },
  "PUP_REFERRALS_UNAVAILABLE": {
   "category": "server",
   "support": "Referrals service failed on the server. Check the pup-web-auth logs.",

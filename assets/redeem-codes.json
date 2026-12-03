@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "revision": "2026-09-24.1",
+  "revision": "2026-12-02.1",
   "rewards": [
     {
       "id": "buddy_hello_2026",
@@ -549,6 +549,1206 @@
         }
       ],
       "message": "V2 Flurry unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_ember_code",
+      "hash": "7a2def331d2603a958b16d4d02a2f8aac79a14ff50d477645e926ceb02ce690a",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_ember"
+        }
+      ],
+      "message": "V2 Ember unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_nova_code",
+      "hash": "35a06b2fec7595c9607ff00d870737158e0d448308efa893450b568dbc4ddc46",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 1000
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_nova"
+        }
+      ],
+      "message": "V2 Nova unlocked +1000 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_rosie_code",
+      "hash": "1c4aebceed4a9224077c489d03d0f18c2e36a574605e3f8bc6338d1ea985fa01",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_rosie"
+        }
+      ],
+      "message": "V2 Rosie unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_clover_code",
+      "hash": "b0b648f21dc2a2a010acd6f22b45fade0be669bdc541d241b461469a11b92636",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_clover"
+        }
+      ],
+      "message": "V2 Clover unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_bee_code",
+      "hash": "9eb5fc3c3bd102d19ae466d9a01a7e36716ea41fe56c91774743b2ae26c4719d",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_bee"
+        }
+      ],
+      "message": "V2 Bee unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_ladybug_code",
+      "hash": "3c0f56993ea60507a65aa3d631e5d90b5224981befadf7ba55fb1d918ddc8072",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_ladybug"
+        }
+      ],
+      "message": "V2 Ladybug unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_panda_code",
+      "hash": "ddac2eaf3b777bc3095f4f1c83eac893ece56999532cf60016d0f9ee601ae9b6",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_panda"
+        }
+      ],
+      "message": "V2 Panda unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_shark_code",
+      "hash": "51f963faa62d4046b9c33e6475cc5e03a95fe0c2e9549309006bd67cf5e32ed0",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_shark"
+        }
+      ],
+      "message": "V2 Shark unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_dragon_code",
+      "hash": "30eee979cc7aea82805f6c7d40b2c079e5bff86b5bfeb56c95698052e2f04a6d",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 1000
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_dragon"
+        }
+      ],
+      "message": "V2 Dragon unlocked +1000 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_unicorn_code",
+      "hash": "cd7152ef9a23cad5a0aa02b7d8a68372d07fa6ee37443ec332313c02f44fc5d1",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 1000
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_unicorn"
+        }
+      ],
+      "message": "V2 Unicorn unlocked +1000 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_robot_code",
+      "hash": "c2ebe2d76fe5c5d36893f9062c51142d13a3408e654f31cbc909d6ed82cfc75a",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_robot"
+        }
+      ],
+      "message": "V2 Robot unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_pirate_code",
+      "hash": "29d2414fe674f7d7b0551396df74b42a7aed2f1df139e0f713ec24497e076ef0",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_pirate"
+        }
+      ],
+      "message": "V2 Pirate unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_firefighter_code",
+      "hash": "8425053bb96b441d6eeb3b8ea2bcdae4963bf3ef4a471f4b7f0014087188fcad",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_firefighter"
+        }
+      ],
+      "message": "V2 Firefighter unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_chef_code",
+      "hash": "8ea5e2b2fa900adfa72361dc977bc501687ce882af209ef6656b3f40ba746eb2",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_chef"
+        }
+      ],
+      "message": "V2 Chef unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_wizard_code",
+      "hash": "3f19cd48d4a3c73510415534a82611bf95e5010de6fd6659d2f07c840430e5c9",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_wizard"
+        }
+      ],
+      "message": "V2 Wizard unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_knight_code",
+      "hash": "b0bd0837cb7a8159dde60334276c8e69a29f975dc9a4debe8b19162b4c08082a",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_knight"
+        }
+      ],
+      "message": "V2 Knight unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_gamer_code",
+      "hash": "e178b2c967fc120d882321bed72780cb6b5f876facc409be794099a7d51b72ef",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_gamer"
+        }
+      ],
+      "message": "V2 Gamer unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_donut_code",
+      "hash": "55414ccadf8a5302c1477cee0af6683d3d073cd87f29b7cbc93320a1a9325f89",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_donut"
+        }
+      ],
+      "message": "V2 Donut unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_boba_code",
+      "hash": "a5d6c8387c60d48c420efb3c56a868cdb764e9adbb97f397dde61ecb73386a44",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_boba"
+        }
+      ],
+      "message": "V2 Boba unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_sushi_code",
+      "hash": "abb728b1789f34c3197b3ea2d18bd326cd7ed5b5169530ea6828e0b2a69bab43",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_sushi"
+        }
+      ],
+      "message": "V2 Sushi unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_waffles_code",
+      "hash": "5de9323594e549a40cfcfae90b844eb1eadabef3740f1675feb307bbf61b3800",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_waffles"
+        }
+      ],
+      "message": "V2 Waffles unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_avocado_code",
+      "hash": "52856fee7a7871523a02612dcb3fb3ac24c550ca868d200b0f7cc1da3d1cf401",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_avocado"
+        }
+      ],
+      "message": "V2 Avocado unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_sakura_code",
+      "hash": "18dc5264708ce1b31eb38aadc7f808e052c24889eba6e1c2b3a27884449979bc",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_sakura"
+        }
+      ],
+      "message": "V2 Sakura unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_maple_code",
+      "hash": "2c2801dbcccb3e7e2f77af1b1133b664937bc1831b28eaf6ba3d60118ce268b5",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_maple"
+        }
+      ],
+      "message": "V2 Maple unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_storm_code",
+      "hash": "9648dd06a0e8c6b98badf94f3d0bbb8451dbacaa429915c28bec9db07d74d0a4",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_storm"
+        }
+      ],
+      "message": "V2 Storm unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_mushroom_code",
+      "hash": "2520355d0be5820054182a997a1b308eb86d68105a8cb482e70dff341cabd289",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_mushroom"
+        }
+      ],
+      "message": "V2 Mushroom unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_cactus_code",
+      "hash": "e945a1b97a34c8d037a6c00e2d5456731fbdec52d25ec230bfe8fe165274a152",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_cactus"
+        }
+      ],
+      "message": "V2 Cactus unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_graduate_code",
+      "hash": "e1c2e19ea1be9560dff3b64b13857b7b69e5b4d5dd70c8a636731c9401e35868",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_graduate"
+        }
+      ],
+      "message": "V2 Graduate unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_tiger_code",
+      "hash": "92eac0e2846b9ad3e0ead1790e9684f15303320cff7c8e7a6625584299169e4b",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_tiger"
+        }
+      ],
+      "message": "V2 Tiger unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_penguin_code",
+      "hash": "b980c2a80a6f3bf51ecf44c2ede837fabe8e45c6eaae33d9683fe4c3bb07e78a",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_penguin"
+        }
+      ],
+      "message": "V2 Penguin unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_frog_code",
+      "hash": "8c9c5c428235c99e7f72e6cc9e12366549c30ed56f54b12cd1966288bdd404f3",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_frog"
+        }
+      ],
+      "message": "V2 Frog unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_fox_code",
+      "hash": "f4463a21d1b500c9217b69845d932484e6a298966ef09fddab8efc1f7826cc60",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_fox"
+        }
+      ],
+      "message": "V2 Fox unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_owl_code",
+      "hash": "5cfe6b9f266254f2e7352d5ffad4f0e83b0f6596bd0802fa9037e91b6edac656",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_owl"
+        }
+      ],
+      "message": "V2 Owl unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_deer_code",
+      "hash": "0ca9568481902bd4d039ad2ed4e61e2deb0e04d4965bc4e5c0a5777b80d8d9e7",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_deer"
+        }
+      ],
+      "message": "V2 Deer unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_hedgehog_code",
+      "hash": "557efc0784f5e67c7ce7200378aa583ba77264e39cf97160c8bc7ed00c77157d",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_hedgehog"
+        }
+      ],
+      "message": "V2 Hedgehog unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_turtle_code",
+      "hash": "75fb92d3fd39aab487a6af6a7467db34c3f48667ff1c8c16b4098d4f889239f8",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_turtle"
+        }
+      ],
+      "message": "V2 Turtle unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_butterfly_code",
+      "hash": "58bc9350cb7393ed60f15005b3cc7bc1d1ed593984148d0c4bb05fe28fb4bbfb",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_butterfly"
+        }
+      ],
+      "message": "V2 Butterfly unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_octopus_code",
+      "hash": "e3fad1f707fd47bf223f5fc15e0da2805645e40aee93d027652f97badb6d986b",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_octopus"
+        }
+      ],
+      "message": "V2 Octopus unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_koala_code",
+      "hash": "b9eb77b9b99060640a7b3eba5e0f2f792ba15550553b1076d3de56e8d3e99556",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_koala"
+        }
+      ],
+      "message": "V2 Koala unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_bat_code",
+      "hash": "1bba417860ad5addfab32021065a0eb7e0c817699a47804a16b27784fb89d25c",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_bat"
+        }
+      ],
+      "message": "V2 Bat unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_popcorn_code",
+      "hash": "ffe48d10b54547c30841360bbaf8df10a60faf39d2a92eb69b1d0fe8784c3f29",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_popcorn"
+        }
+      ],
+      "message": "V2 Popcorn unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_cupcake_code",
+      "hash": "af09c3fd9e9324469fb6633714ea440a947b66d6643c36dd37f053a0c5e5039e",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_cupcake"
+        }
+      ],
+      "message": "V2 Cupcake unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_ice_cream_code",
+      "hash": "f3b6259b2ebad4f90b348526da2311686a62cf01b80d70dbcbdc64d1db325a8b",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_ice_cream"
+        }
+      ],
+      "message": "V2 Ice Cream unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_cookie_code",
+      "hash": "79eafbd0232a08ef96c7d586908f4dd3523066e39a82563570406005a2933497",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_cookie"
+        }
+      ],
+      "message": "V2 Cookie unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_strawberry_code",
+      "hash": "9303cae20383fe8ac8a34b0126d1fc5f5c98f7c18381ec771293413fd643da93",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_strawberry"
+        }
+      ],
+      "message": "V2 Strawberry unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_lemon_code",
+      "hash": "965a4328481af55436c01652300ed0db692fb203456c83e50c2e9b3f57d02bc4",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_lemon"
+        }
+      ],
+      "message": "V2 Lemon unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_watermelon_code",
+      "hash": "c7d0eae6e947d3cb3b316a026ab297d1c6aea8ff856aefba45f43adbcec009da",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_watermelon"
+        }
+      ],
+      "message": "V2 Watermelon unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_ruby_code",
+      "hash": "e8e4ab39c19f9cab27c4ff323a07634ce431e64ee91f6ad799e7f11787f07fb6",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 1000
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_ruby"
+        }
+      ],
+      "message": "V2 Ruby unlocked +1000 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_sapphire_code",
+      "hash": "a06b38201d4c8ae1192054cbe1d2ca5815b1e202a7727791dfced6b667c1966d",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 1000
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_sapphire"
+        }
+      ],
+      "message": "V2 Sapphire unlocked +1000 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_emerald_code",
+      "hash": "1c00f27ff1eff7ed17954517aa93267bc59c21ae89796fc54b6720cd91b48ca0",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 1000
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_emerald"
+        }
+      ],
+      "message": "V2 Emerald unlocked +1000 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_rainbow_code",
+      "hash": "371ef4aeffd5b504b6b9945fad28c6851b82710a9821b716c05a3d20f587f435",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 1000
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_rainbow"
+        }
+      ],
+      "message": "V2 Rainbow unlocked +1000 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_astronaut_code",
+      "hash": "b4972a4a741adde3e6076a1e3ce465aefbb2d29c261fb6329444cb23d453d600",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 1000
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_astronaut"
+        }
+      ],
+      "message": "V2 Astronaut unlocked +1000 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_scientist_code",
+      "hash": "5a60d3c7a80a33041173647c7f1c895f0ea62f3885da6a1a0959a8e8d823db94",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_scientist"
+        }
+      ],
+      "message": "V2 Scientist unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_artist_code",
+      "hash": "29a266518a252e088f327237d4fff9c5fd06f13a91936b4ebca5a593e8058d35",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_artist"
+        }
+      ],
+      "message": "V2 Artist unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_cowboy_code",
+      "hash": "0db02be332e6f516cfe48308d2fea78864b7289e7ad37118f9fd539281d597be",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_cowboy"
+        }
+      ],
+      "message": "V2 Cowboy unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_detective_code",
+      "hash": "e7354a874a23f5fac783b29e90a04b00ad0d71ac1639f420cdee4fd4893f49ef",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_detective"
+        }
+      ],
+      "message": "V2 Detective unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_magician_code",
+      "hash": "80084ab7405fdc21667059bda6ff00e21d5d754bef7e19a42b08101b3787a943",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_magician"
+        }
+      ],
+      "message": "V2 Magician unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_rockstar_code",
+      "hash": "6e005885e835658f0a77d7d3c4608c2fc15dd99d31328df323ad1a84ed4b0143",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 750
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_rockstar"
+        }
+      ],
+      "message": "V2 Rockstar unlocked +750 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_sailor_code",
+      "hash": "907a9baf846600739ee2ccea764072f093bdb8fb8978c4fd1cc2ecc0c0fae91a",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_sailor"
+        }
+      ],
+      "message": "V2 Sailor unlocked +500 treats.",
+      "rarity": "special",
+      "flags": [
+        "SPECIAL_REVEAL"
+      ]
+    },
+    {
+      "id": "v2_farmer_code",
+      "hash": "4aaa2caf08371c1356c9f6f0a83e31f056c2d6ac2d5ba7cae0412f0b972acba9",
+      "status": "active",
+      "rewards": [
+        {
+          "type": "treats",
+          "amount": 500
+        },
+        {
+          "type": "puppy",
+          "puppyId": "v2_farmer"
+        }
+      ],
+      "message": "V2 Farmer unlocked +500 treats.",
       "rarity": "special",
       "flags": [
         "SPECIAL_REVEAL"

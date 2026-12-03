@@ -297,7 +297,7 @@ function ShopScreen({g,act,onOpen}){
   <PageHeader withLogo title="Puppy Shop" subtitle="Active upgrades, rare tickets, Pup Coins and Puppy Codes."/>
   <Wallet game={g}/>
   <View style={styles.shopTopActions}>
-   <Button secondary onPress={()=>Alert.alert('🎫 Redeem Puppy Code','Kotlin has local Puppy Codes, but code redemption requires the signed live entitlement service before it can be enabled. No protected rewards will be simulated.')}>🎫 Redeem Code</Button>
+   <Button secondary onPress={()=>Platform.OS==='web'?window.location.assign('/redeem'):Alert.alert('🎫 Redeem Puppy Code','Puppy Codes are redeemed on the Puppy Clicker website. Open puppy-clicker.vercel.app/redeem in a browser, sign in, and enter your code — rewards land in your inbox.')}>🎫 Redeem Code</Button>
    <Button secondary onPress={()=>onOpen('roster')}>🐶 Pups</Button>
   </View>
   <View style={styles.filterRow}>
