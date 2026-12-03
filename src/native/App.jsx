@@ -1,6 +1,6 @@
 import {rarityLabels,rarityOrder,collectionStats,unlockText,transferText,poolOdds} from '../puppyRarity.js';
 import {usePuppyRarity} from '../usePuppyRarity.js';
-import DesktopNavigation,{DesktopHelp} from './web/DesktopNavigation.jsx';
+import DesktopNavigation from './web/DesktopNavigation.jsx';
 import {useLanguage} from "../LanguagePicker.jsx";
 import PuppyArtwork from './web/PuppyArtwork.jsx';
 import {WebPlayPupDexCard,WebRosterPuppyDetails} from './web/WebPlayPupDex.jsx';
@@ -8,7 +8,7 @@ import {GameProgressHeader,PuppyPlatform,CasinoIntroDialog,RenamePuppyDialog} fr
 import {suggestPuppyName} from '../nameSuggestions.js';
 import WebAccountGate from "./web/AccountGate.jsx";
 import WebLoading from "../WebLoading.jsx";
-import InventoryScreen from '../InventoryScreen.jsx';
+import GameInventoryScreen from './src/components/GameInventoryScreen.jsx';
 import WebErrorPage from "../WebErrorPage.jsx";
 import {client as webClient} from "../supabase.js";
 import {requestWebPuppyExchange} from "./web/exchangeClient.js";
@@ -536,7 +536,7 @@ function RosterScreen({g,act,registry,onUse,onOpenExchange}){
  const [view,setView]=useState('browser');
  const [renameOpen,setRenameOpen]=useState(false);
  const [editing,setEditing]=useState(g.puppyName);
- const [accessoriesOpen,setAccessoriesOpen]=useState(false),[sortOpen,setSortOpen]=useState(false),[retries,setRetries]=useState({});
+ const [accessoriesOpen,setAccessoriesOpen]=useState(false),[sortOpen,setSortOpen]=useState(false),[tierOpen,setTierOpen]=useState(false),[retries,setRetries]=useState({});
  const nativeId=p=>p.assetId||(p.groupId==='v1'?'v1_'+p.id:p.id);
  const puppyName=p=>LEGACY_V6_PUPPIES.find(legacy=>legacy.id===p.id)?.name||p.name;
  const displayName=p=>p.id===g.puppyStyle?g.puppyName:puppyName(p);
@@ -628,7 +628,10 @@ function RosterScreen({g,act,registry,onUse,onOpenExchange}){
    onRename={name=>act({type:'rename',name})}/>}
   <View style={styles.restoredRosterHeader}><View style={{flex:1,minWidth:0}}><Txt muted numberOfLines={1} style={styles.pageSubtitle}>Browse every streamed puppy in the live roster.</Txt></View><Pressable accessibilityRole="button" accessibilityLabel="Open Puppy Exchange" onPress={onOpenExchange} style={styles.rosterOutline}><Txt style={styles.rosterActionText}>🎁 Exchange</Txt></Pressable></View>
   <View style={styles.restoredRosterFilters}>{[['all','All'],['unlocked','Unlocked'],['locked','Locked']].map(([id,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:status===id}} onPress={()=>setStatus(id)} style={[styles.rosterStatus,status===id&&styles.rosterStatusSelected]}><Txt style={[styles.rosterControlText,status===id&&styles.rosterSelectedText]}>{label}</Txt></Pressable>)}</View>
-  <label className="play-pupdex-rarity-control">Rarity <select aria-label="Rarity" value={tier} onChange={e=>setTier(e.target.value)}><option value="all">All rarities</option>{rarityOrder.map(k=><option key={k} value={k}>{rarityLabels[k]}</option>)}</select></label>
+  <View style={styles.restoredRosterFilters}>
+   <Pressable accessibilityRole="button" accessibilityLabel="Rarity" accessibilityState={{expanded:tierOpen}} onPress={()=>setTierOpen(!tierOpen)} style={[styles.rosterOutline,{flex:1,alignItems:'flex-start'}]}><Txt style={styles.rosterControlText}>Rarity: {tier==='all'?'All rarities':rarityLabels[tier]}</Txt></Pressable>
+  </View>
+  {tierOpen?<View style={styles.rosterOptions}>{[['all','All rarities'],...rarityOrder.map(k=>[k,rarityLabels[k]])].map(([id,label])=><Pressable accessibilityRole="radio" accessibilityState={{checked:tier===id}} key={id} onPress={()=>{setTier(id);setTierOpen(false);}} style={styles.rosterOption}><Txt>{label}{tier===id?' ✓':''}</Txt></Pressable>)}</View>:null}
   <TextInput accessibilityLabel="Search puppies or ID" placeholder="🔍  Search puppies or ID" placeholderTextColor={C.muted} style={styles.rosterSearch} maxLength={64} value={search} onChangeText={setSearch}/>
   <View style={styles.restoredRosterFilters}>
    <Pressable accessibilityRole="button" accessibilityLabel="Sort puppies" accessibilityState={{expanded:sortOpen}} onPress={()=>setSortOpen(!sortOpen)} style={[styles.rosterOutline,{flex:1,alignItems:'flex-start'}]}><Txt style={styles.rosterControlText}>Sort: {sorts.find(([id])=>id===sort)?.[1]}</Txt></Pressable>
@@ -1222,6 +1225,28 @@ function OnboardingScreen({g,act,notifications}){
 // Beta uses the real Puppy Clicker screen hierarchy, not a migration-only page.
 // The production package continues to require an original-key-signed Play upgrade.
 export default function App(){return <SafeAreaProvider><PuppyErrorBoundary><WebAccountGate><PuppyApp/></WebAccountGate></PuppyErrorBoundary></SafeAreaProvider>;}
+function GameHelpScreen({onOpen}){
+ // RN port of the former web-only DesktopHelp: same copy, panels and
+ // actions, so the in-game Help screen renders on web and Android alike.
+ return <View style={{gap:12}}>
+  <Txt muted>Your puppy adventure, in the browser.</Txt>
+  <View style={styles.card}>
+   <Txt style={styles.heading}>Tap, care, collect</Txt>
+   <Txt muted>Tap your puppy to earn Treats. Keep energy above 10% with Pup Care, and improve wellness and bond for a care bonus. Browse your unlocked puppies in Roster, buy upgrades in Shop, and claim completed goals in Rewards.</Txt>
+   <View style={styles.actions}>
+    <Button secondary onPress={()=>onOpen('care')}>Open Pup Care</Button>
+    <Button secondary onPress={()=>onOpen('rewards')}>Goals & rewards</Button>
+   </View>
+  </View>
+  <View style={styles.card}>
+   <Txt style={styles.heading}>Your Pup Account</Txt>
+   <Txt muted>Confirmed gameplay actions save to your signed-in Pup Account. Browser appearance preferences stay on this device. Check Website Settings if your save connection needs attention.</Txt>
+   <View style={styles.actions}>
+    <Button secondary onPress={()=>onOpen('settings')}>Website Settings</Button>
+   </View>
+  </View>
+ </View>;
+}
 export function PuppyApp({betaMode=false}){
  const insets=useSafeAreaInsets();
  const systemDark=useColorScheme()==='dark';
@@ -1267,17 +1292,21 @@ export function PuppyApp({betaMode=false}){
  const openAccount=mode=>{setAccountEntryMode(mode||'signin');setAccountOpen(true);};
  const registry=useRoster();
  const {width} = useWindowDimensions();
+ // The desktop layout is web-only: window.matchMedia does not exist in
+ // React Native (calling it can throw before first render), and the desktop
+ // chrome it gates (DesktopNavigation/GameProgressHeader) is DOM markup.
+ // Native always uses the mobile layout, however wide the surface is.
  const [desktop, setDesktop] = useState(() => {
-  if (typeof window === 'undefined') return width >= 960;
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(min-width: 960px)').matches;
  });
  useEffect(() => {
-  if (typeof window === 'undefined') return;
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
   const mq = window.matchMedia('(min-width: 960px)');
   const update = () => setDesktop(mq.matches);
   update();
-  if(mq.addEventListener){mq.addEventListener('change',update);return()=>mq.removeEventListener('change',update);}
-  mq.addListener?.(update);return()=>mq.removeListener?.(update);
+  if (mq.addEventListener) { mq.addEventListener('change', update); return () => mq.removeEventListener('change', update); }
+  mq.addListener?.(update); return () => mq.removeListener?.(update);
  }, []);
  // Keep the browser's in-game history separate from site navigation.
  const readPlayRoute=entry=>{
@@ -1362,8 +1391,8 @@ export function PuppyApp({betaMode=false}){
  const headerTitle=moreMenuOpen&&activeGroup?.id==='more'?'More':secondary?(SECONDARY_TITLES[secondary]||secondary.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):(TABS.find(item=>item[0]===tab)?.[2]||'Play');
  const usePuppy=id=>{if(!saved.unlockedPuppies.includes(id))return;act({type:'switch',id,now:Date.now()});setTab('play');setSecondary(null);};
  const main=()=>{
-  if(secondary==='help')return <DesktopHelp onOpen={openScreen}/>;
-  if(secondary==='inventory')return <InventoryScreen game={g} origin="play" onBack={()=>setSecondary(null)}/>;
+  if(secondary==='help')return <GameHelpScreen onOpen={openScreen}/>;
+  if(secondary==='inventory')return <GameInventoryScreen game={g} registry={registry}/>;
   if(secondary==='achievements')return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
   // Settings presentation: the website's settings UI (WebSettings, imported
   // above as SettingsScreen) is DOM/browser-only, so Android renders the
@@ -1432,13 +1461,14 @@ export function PuppyApp({betaMode=false}){
 
 {gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
 {state.notice?<Pressable accessibilityRole="alert" onPress={()=>act({type:'dismiss'})} style={styles.notice}><Txt style={styles.small}>{state.notice}  ✕</Txt></Pressable>:null}
-  {!betaMode&&['warning','restricted'].includes(fairplay?.status)?<div className={'pup-fairplay-banner '+(fairplay.status==='restricted'?'is-restricted':'')} role="status" aria-live="polite">
-   <span aria-hidden="true">🐶👁️</span><div><strong>{fairplay.status==='restricted'?'PupEye: temporary tap hold':'PupEye fair-play notice'}</strong>
-    <p>{fairplay.message||'Your tapping activity is being reviewed.'}
-    {fairplay.status==='restricted'&&fairplay.restrictedUntil?' Until '+new Date(fairplay.restrictedUntil).toLocaleTimeString()+'.':''}</p>
-   </div>
-   <button type="button" onClick={()=>void refreshFairplay()}>Refresh status</button>
-  </div>:null}
+  {!betaMode&&['warning','restricted'].includes(fairplay?.status)?<View accessibilityLiveRegion="polite" style={[styles.fairplayBanner,fairplay.status==='restricted'&&styles.fairplayBannerRestricted]}>
+   <Txt style={{fontSize:20}}>🐶👁️</Txt>
+   <View style={{flex:1,minWidth:0}}>
+    <Txt style={styles.fairplayTitle}>{fairplay.status==='restricted'?'PupEye: temporary tap hold':'PupEye fair-play notice'}</Txt>
+    <Txt style={styles.fairplayMessage}>{fairplay.message||'Your tapping activity is being reviewed.'}{fairplay.status==='restricted'&&fairplay.restrictedUntil?' Until '+new Date(fairplay.restrictedUntil).toLocaleTimeString()+'.':''}</Txt>
+   </View>
+   <Pressable accessibilityRole="button" accessibilityLabel="Refresh status" onPress={()=>void refreshFairplay()} style={styles.fairplayRefresh}><Txt style={styles.fairplayRefreshText}>Refresh status</Txt></Pressable>
+  </View>:null}
   {state.ready&&g.onboardingComplete&&!secondary&&tab==='play'?<View testID="play-viewport" onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={{flex:1,minHeight:0,minWidth:0,padding:8}}>{main()}</View>:<>
   <ScrollView key={secondary||tab} onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={styles.scroll} contentContainerStyle={[styles.content,(secondary==='settings'||['play','care','roster'].includes(tab)&&!secondary)&&{paddingTop:2,paddingBottom:0,paddingHorizontal:secondary==='settings'?16:tab==='roster'?12:14,gap:0},{maxWidth:desktop?1800:width>650?700:undefined,paddingHorizontal:desktop?24:14,paddingVertical:desktop?18:12}]} keyboardShouldPersistTaps="handled">
    {secondary&&secondary!=='exchange'&&secondary!=='account-details'?<View style={styles.back}><Button compact secondary onPress={()=>setSecondary(null)}>← Back to {TABS.find(x=>x[0]===tab)?.[2]}</Button></View>:null}
@@ -1712,6 +1742,12 @@ const styles=themedStyles(()=>({
  rosterPup:{width:'31%',alignItems:'center',gap:4,backgroundColor:C.card,padding:7,borderRadius:13,borderWidth:1,borderColor:C.line},
  rosterSelected:{borderColor:C.accent},wager:{backgroundColor:C.card,padding:10,borderRadius:10,borderWidth:1,borderColor:C.line},wagerSelected:{borderColor:C.accent,backgroundColor:C.accentSoft},
  notice:{padding:10,paddingHorizontal:16,backgroundColor:C.accentSoft},
+ fairplayBanner:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:9,paddingHorizontal:16,backgroundColor:'rgba(39,52,73,0.97)',borderBottomWidth:1,borderBottomColor:'#7358b8'},
+ fairplayBannerRestricted:{backgroundColor:'#433040',borderBottomColor:'#d79a5d'},
+ fairplayTitle:{fontSize:12,fontWeight:'800',color:'#eaf8ff'},
+ fairplayMessage:{fontSize:11,color:'#d3d9e8',marginTop:2},
+ fairplayRefresh:{borderWidth:1,borderColor:'#669cad',borderRadius:999,paddingVertical:7,paddingHorizontal:11},
+ fairplayRefreshText:{color:'#a8f3ff',fontSize:11,fontWeight:'700'},
  bottomBar:{flexDirection:'row',paddingTop:8,paddingBottom:8,backgroundColor:C.surface,borderTopWidth:1,borderTopColor:C.line},
  tab:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:6,borderRadius:10,gap:3},
  tabSelected:{backgroundColor:C.accentSoft},gachaTabPortrait:{width:28,height:28,borderRadius:14,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:C.surface,borderWidth:1,borderColor:C.line},gachaTabMachine:{width:25,height:25},tabEmoji:{fontSize:18},tabLabel:{fontSize:10,fontWeight:'800',color:C.muted},
