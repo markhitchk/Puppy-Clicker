@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import {Image as RNImage,Platform,Text as RNText} from 'react-native';
 import manifest from './portraitManifest.json';
 
 export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,fullResolution=false,onUnavailable}){
@@ -21,6 +22,18 @@ export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,ful
  // thumbnail underneath until the lossless original has loaded.
  const placeholder=fullResolution&&!loaded&&bundled?.small?{backgroundImage:`url(${bundled.small})`,
   backgroundSize:'contain',backgroundPosition:'center',backgroundRepeat:'no-repeat'}:null;
+ if(Platform.OS!=='web'){
+  // Native renders the same artwork through RN Image: the responsive WebP
+  // srcSet and the CSS placeholder underneath a full-resolution load are
+  // browser-only optimizations. The fallback chain mirrors the web one —
+  // primary source, then the bundled fallback, then the unavailable
+  // placeholder — and the web branch below is byte-for-byte unchanged.
+  if(!source||unavailable)return <RNText accessibilityLabel={name+' artwork unavailable'} style={{fontSize:size*0.5}}>🐾</RNText>;
+  return <RNImage source={{uri:source}} accessibilityLabel={name} resizeMode="contain"
+   onError={()=>{if(!fullResolution&&!failed&&bundled&&source!==(bundled.fallback||uri))setFailed(true);else {setUnavailable(true);onUnavailable?.();}}}
+   onLoad={()=>setLoaded(true)}
+   style={{width:size,height:size}}/>;
+ }
  if(!source||unavailable)return <span className="puppy-art-unavailable" role="img" aria-label={name+' artwork unavailable'}>🐾</span>;
  return <img className="puppy-artwork" alt={name} src={source}
   srcSet={srcSet} sizes={srcSet?Math.round(size)+'px':undefined}

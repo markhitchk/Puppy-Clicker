@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {Platform} from 'react-native';
 import {client} from './supabase.js';
 export function usePuppyRarity(){
  const [catalog,setCatalog]=useState({rows:[],loading:true,error:false});
@@ -13,8 +14,12 @@ export function usePuppyRarity(){
    }catch{if(alive&&request===current)setCatalog({rows:[],loading:false,error:true});}
   }
   void refresh();
-  window.addEventListener('focus',refresh);
-  return ()=>{alive=false;window.removeEventListener('focus',refresh);};
+  // Window focus is a browser-only signal. Guarded exactly like the phase-4
+  // matchMedia guard so native never touches window listeners; web behavior
+  // is unchanged.
+  const webFocus=Platform.OS==='web'&&typeof window!=='undefined'&&typeof window.addEventListener==='function';
+  if(webFocus)window.addEventListener('focus',refresh);
+  return ()=>{alive=false;if(webFocus)window.removeEventListener('focus',refresh);};
  },[]);
  return catalog;
 }

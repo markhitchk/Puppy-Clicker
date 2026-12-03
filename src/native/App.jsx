@@ -1348,6 +1348,7 @@ export function PuppyApp({betaMode=false}){
  const appearance=applyAppearance(saved,systemDark);
  const motion=effectiveMotion(saved);
  useEffect(()=>{
+  if(Platform.OS!=='web')return;
   const root=document.documentElement;
   const values={'--bg-primary':appearance.bg,'--bg-secondary':appearance.surface,'--bg-elevated':appearance.card,'--bg-modal':appearance.dark?'#161A25':'#FFFFFF','--accent-cyan':appearance.accent,'--accent-cyan-soft':appearance.accent,'--accent-ink':appearance.accentInk,'--on-accent':appearance.onAccent,'--text-primary':appearance.text,'--text-secondary':appearance.muted,'--cyber-border':appearance.line};
   Object.entries(values).forEach(([key,value])=>root.style.setProperty(key,value));

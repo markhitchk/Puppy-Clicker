@@ -1,5 +1,6 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {Alert,Image,Linking,Modal,Platform,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {colors as C,themedStyles} from '../theme.js';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import PuppyPointer from './PuppyPointer.jsx';
@@ -8,11 +9,19 @@ const tabs=[['all','All'],['reward','🎁 Reward'],['pup','🐾 Pup'],['system',
 const tabsV2=[['all','All'],['reward','Reward'],['pup','Pup'],['system','System']];
 // Notifications panel style: 'v1' is the classic panel and stays the default
 // until the user picks 'v2' (compact) with the gear picker in the header.
-// The choice is saved on this device (web localStorage); it is not part of
-// the game save and never syncs.
+// The choice is saved on this device only; it is not part of the game save
+// and never syncs. Storage follows the tree's device-local pattern: web
+// reads/writes localStorage synchronously under the same key and raw value
+// ('pup-notifications-panel' = 'v1'/'v2'), while native uses AsyncStorage
+// (the package the rest of the tree persists with; the web build aliases it
+// to the localStorage adapter in src/native/webStorage.js) under the
+// identical key and value, hydrated after mount because it is async.
 const PANEL_KEY='pup-notifications-panel';
-const readPanelVersion=()=>{try{if(typeof localStorage!=='undefined')return localStorage.getItem(PANEL_KEY)==='v2'?'v2':'v1';}catch{}return 'v1';};
-const savePanelVersion=v=>{try{if(typeof localStorage!=='undefined')localStorage.setItem(PANEL_KEY,v);}catch{}};
+const readPanelVersion=()=>{try{if(Platform.OS==='web'&&typeof localStorage!=='undefined')return localStorage.getItem(PANEL_KEY)==='v2'?'v2':'v1';}catch{}return 'v1';};
+const savePanelVersion=v=>{try{
+ if(Platform.OS==='web'){if(typeof localStorage!=='undefined')localStorage.setItem(PANEL_KEY,v);}
+ else void AsyncStorage.setItem(PANEL_KEY,v).catch(()=>{});
+}catch{}};
 const dayStart=value=>{const d=new Date(value);d.setHours(0,0,0,0);return d.getTime();};
 const faIcon=(name,size,color)=><i className={"fas "+name} aria-hidden="true" style={{fontSize:size,color}}/>;
 function CatIcon({category,variant}){
@@ -22,6 +31,12 @@ function CatIcon({category,variant}){
 export default function NotificationInbox({visible,g,act,onClose,onNavigate,serverBacked=false,syncStatus,claimNotice,onRetrySync}){
  const [filter,setFilter]=useState('all');
  const [panelVersion,setPanelVersion]=useState(readPanelVersion);
+ // Native only: AsyncStorage reads are async, so the stored choice is
+ // hydrated after mount (initial render uses the 'v1' default). Web read
+ // its choice synchronously in the initializer above.
+ useEffect(()=>{if(Platform.OS==='web')return;let alive=true;
+  AsyncStorage.getItem(PANEL_KEY).then(v=>{if(alive&&(v==='v1'||v==='v2'))setPanelVersion(v);}).catch(()=>{});
+  return()=>{alive=false;};},[]);
  const [pickerOpen,setPickerOpen]=useState(false);
  const v2=panelVersion==='v2';
  const pickPanel=v=>{setPanelVersion(v);savePanelVersion(v);};

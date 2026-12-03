@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {ActivityIndicator,Alert,NativeModules,Platform,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import {isValidPupFriendCode,normalizePupFriendCode} from './pupFriendCode';
+import {authErrorUser} from '../../web/auth-errors.js';
 
 // Kotlin Exchange parity: Friends / Connect / Gifts / Trade / History.
 // Transfers are never applied by React state; a signed PupEye request must
@@ -10,21 +11,20 @@ const KEY=process.env.EXPO_PUBLIC_PUPPY_SUPABASE_KEY||
 const TABS=[['friends','Friends'],['connect','Connect'],['gifts','Gifts'],
  ['trade','Trade'],['history','History']];
 const empty={profile:null,connections:[],offers:[],policies:[]};
+// Exchange errors resolve through the shared error catalog
+// (src/native/web/auth-errors.js), like every other screen: every EXCHANGE_*
+// code the server or web client can throw has a catalog entry. Only codes
+// the catalog does not know keep a local fallback below: the native-bridge
+// codes this screen itself produces (EXCHANGE_NATIVE_UNAVAILABLE and the
+// PUPPY_NATIVE family), the native queue-admission codes (PC-Q*/QUEUE
+// family), and EXCHANGE_UNAVAILABLE, the placeholder used when an error
+// carries no code at all.
 const safeMessage=code=>{
- if(/QUEUE|PC-Q/.test(code))return 'Server admission is unavailable. Reopen Puppy Clicker and retry.';
- if(/LOGIN|SESSION|ACCOUNT|INSTALLATION|LEGAL/.test(code))
-  return 'Verify or reconnect your Pup Account before using Puppy Exchange.';
- if(/FRIEND_CODE_INVALID/.test(code))return 'Enter a valid PUP Friend Code.';
- if(/FRIEND_NOT_FOUND/.test(code))return 'No eligible player was found for that Friend Code.';
- if(/REQUEST_PENDING/.test(code))return 'That friend request is already waiting for a response.';
- if(/BLOCKED/.test(code))return 'This connection is blocked.';
- if(/NOT_TRANSFERABLE/.test(code))return 'That puppy is protected and cannot be exchanged.';
- if(/UNKNOWN_PUPPY/.test(code))return 'This puppy has not been published in the official roster yet.';
- if(/CATALOG_UNAVAILABLE/.test(code))return 'The official puppy catalog is unavailable. Try again later.';
- if(/INVENTORY|CLOUD_SAVE/.test(code))return 'Cloud ownership changed. Refresh the roster before trading.';
- if(/EXPIRED|CLOSED|NOT_PENDING/.test(code))return 'This offer is no longer active. Refresh to see the latest status.';
- if(/FRIENDSHIP/.test(code))return 'Both players must first accept a friend request.';
- if(/PUPPY_NATIVE|NATIVE/.test(code))return 'This beta build needs the updated Puppy Exchange native module.';
+ const c=String(code||'EXCHANGE_UNAVAILABLE');
+ const catalogMessage=authErrorUser(c);
+ if(catalogMessage)return catalogMessage;
+ if(/PUPPY_NATIVE|NATIVE/.test(c))return 'This beta build needs the updated Puppy Exchange native module.';
+ if(/QUEUE|PC-Q/.test(c))return 'Server admission is unavailable. Reopen Puppy Clicker and retry.';
  return 'Exchange could not be verified. Refresh before repeating an offer.';
 };
 const names=values=>values?.length?values.join(', '):'None';
