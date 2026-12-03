@@ -732,8 +732,13 @@ export default function App(){
   path==="/redeem"?"redeem":path==="/rewards"?"rewards":
   path==="/settings"||path==="/browser/settings"?"browser-settings":
   callback?"callback":demo?"demo":path==="/play"?"play":"error";
+ // The game presents its own UI (like the Android app): on the play and demo
+ // routes the site chrome and site overlays are not mounted at all, so the
+ // game renders full-bleed under its own top bar. Every other route keeps
+ // the header, banner, consent prompt and ad viewer exactly as before.
+ const gameRoute=page==="play"||page==="demo";
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
-  <Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>
+  {!gameRoute&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main className={page==="play"?"game-mount":"page-mount"}>
    {page==="home"?<Home/>:page==="press"?<div className="landing"><PressKit/><BrandFooter/></div>:page==="support"?<SupportPage/>:page==="pupeye"?<PupEyeOverview/>:page==="pupeye-status"?<WebAccountGate><PupEyeAccountStatus/></WebAccountGate>:
     page==="xmas26"?<>{christmasEnabled(eventSettings)?<Christmas2026 winterEffects={winterEnabled(eventSettings)}/>:<div className="landing"><section className="portal-card" role="status"><h1>Christmas 2026</h1><p><EventAvailabilityMessage settings={eventSettings}/></p></section></div>}<BrandFooter/></>:page==="demo"?<DemoPage/>:page==="pupdex"?<div className="landing"><MeetPuppies/></div>:
@@ -758,9 +763,11 @@ export default function App(){
   </main>
   {page==="play"?<AdaptiveGraphics/>:null}
   {!/^\/creator(?:\/|$)/.test(path)&&(page!=="xmas26"||!christmasEnabled(eventSettings))&&winterEnabled(eventSettings)&&<WinterSnow/>}
+  {!gameRoute&&<>
   <NetworkCheckReporter/>
   <AndroidAppBanner/>
   <AdViewer/>
   <CookieConsent/>
+  </>}
  </div>;
 }
