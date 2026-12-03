@@ -1,6 +1,6 @@
 {
   "roster": "V2",
-  "count": 11,
+  "count": 81,
   "puppies": [
     {
       "number": 19,
@@ -78,6 +78,496 @@
       "asset_id": "v2_rory",
       "file": "v2_rory.png",
       "unlock_source": "Special reward"
+    },
+    {
+      "number": 30,
+      "name": "Ember",
+      "asset_id": "v2_ember",
+      "file": "v2_ember.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 31,
+      "name": "Nova",
+      "asset_id": "v2_nova",
+      "file": "v2_nova.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 32,
+      "name": "Rosie",
+      "asset_id": "v2_rosie",
+      "file": "v2_rosie.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 33,
+      "name": "Clover",
+      "asset_id": "v2_clover",
+      "file": "v2_clover.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 34,
+      "name": "Santa Paws",
+      "asset_id": "v2_santa_paws",
+      "file": "v2_santa_paws.png",
+      "unlock_source": "Event Reward"
+    },
+    {
+      "number": 35,
+      "name": "Countdown",
+      "asset_id": "v2_countdown",
+      "file": "v2_countdown.png",
+      "unlock_source": "Event Reward"
+    },
+    {
+      "number": 36,
+      "name": "Crash Test Pup",
+      "asset_id": "v2_crash_test_pup",
+      "file": "v2_crash_test_pup.png",
+      "unlock_source": "Special reward"
+    },
+    {
+      "number": 37,
+      "name": "Bee",
+      "asset_id": "v2_bee",
+      "file": "v2_bee.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 38,
+      "name": "Ladybug",
+      "asset_id": "v2_ladybug",
+      "file": "v2_ladybug.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 39,
+      "name": "Panda",
+      "asset_id": "v2_panda",
+      "file": "v2_panda.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 40,
+      "name": "Shark",
+      "asset_id": "v2_shark",
+      "file": "v2_shark.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 41,
+      "name": "Dragon",
+      "asset_id": "v2_dragon",
+      "file": "v2_dragon.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 42,
+      "name": "Unicorn",
+      "asset_id": "v2_unicorn",
+      "file": "v2_unicorn.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 43,
+      "name": "Ghost",
+      "asset_id": "v2_ghost",
+      "file": "v2_ghost.png",
+      "unlock_source": "Event Reward"
+    },
+    {
+      "number": 44,
+      "name": "Robot",
+      "asset_id": "v2_robot",
+      "file": "v2_robot.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 45,
+      "name": "Pirate",
+      "asset_id": "v2_pirate",
+      "file": "v2_pirate.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 46,
+      "name": "Firefighter",
+      "asset_id": "v2_firefighter",
+      "file": "v2_firefighter.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 47,
+      "name": "Chef",
+      "asset_id": "v2_chef",
+      "file": "v2_chef.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 48,
+      "name": "Wizard",
+      "asset_id": "v2_wizard",
+      "file": "v2_wizard.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 49,
+      "name": "Knight",
+      "asset_id": "v2_knight",
+      "file": "v2_knight.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 50,
+      "name": "Gamer",
+      "asset_id": "v2_gamer",
+      "file": "v2_gamer.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 51,
+      "name": "Donut",
+      "asset_id": "v2_donut",
+      "file": "v2_donut.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 52,
+      "name": "Boba",
+      "asset_id": "v2_boba",
+      "file": "v2_boba.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 53,
+      "name": "Sushi",
+      "asset_id": "v2_sushi",
+      "file": "v2_sushi.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 54,
+      "name": "Waffles",
+      "asset_id": "v2_waffles",
+      "file": "v2_waffles.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 55,
+      "name": "Avocado",
+      "asset_id": "v2_avocado",
+      "file": "v2_avocado.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 56,
+      "name": "Sakura",
+      "asset_id": "v2_sakura",
+      "file": "v2_sakura.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 57,
+      "name": "Maple",
+      "asset_id": "v2_maple",
+      "file": "v2_maple.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 58,
+      "name": "Storm",
+      "asset_id": "v2_storm",
+      "file": "v2_storm.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 59,
+      "name": "Mushroom",
+      "asset_id": "v2_mushroom",
+      "file": "v2_mushroom.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 60,
+      "name": "Cactus",
+      "asset_id": "v2_cactus",
+      "file": "v2_cactus.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 61,
+      "name": "Bunny",
+      "asset_id": "v2_bunny",
+      "file": "v2_bunny.png",
+      "unlock_source": "Event Reward"
+    },
+    {
+      "number": 62,
+      "name": "Cupid",
+      "asset_id": "v2_cupid",
+      "file": "v2_cupid.png",
+      "unlock_source": "Event Reward"
+    },
+    {
+      "number": 63,
+      "name": "Graduate",
+      "asset_id": "v2_graduate",
+      "file": "v2_graduate.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 64,
+      "name": "Tiger",
+      "asset_id": "v2_tiger",
+      "file": "v2_tiger.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 65,
+      "name": "Penguin",
+      "asset_id": "v2_penguin",
+      "file": "v2_penguin.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 66,
+      "name": "Frog",
+      "asset_id": "v2_frog",
+      "file": "v2_frog.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 67,
+      "name": "Fox",
+      "asset_id": "v2_fox",
+      "file": "v2_fox.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 68,
+      "name": "Owl",
+      "asset_id": "v2_owl",
+      "file": "v2_owl.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 69,
+      "name": "Deer",
+      "asset_id": "v2_deer",
+      "file": "v2_deer.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 70,
+      "name": "Hedgehog",
+      "asset_id": "v2_hedgehog",
+      "file": "v2_hedgehog.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 71,
+      "name": "Turtle",
+      "asset_id": "v2_turtle",
+      "file": "v2_turtle.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 72,
+      "name": "Butterfly",
+      "asset_id": "v2_butterfly",
+      "file": "v2_butterfly.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 73,
+      "name": "Octopus",
+      "asset_id": "v2_octopus",
+      "file": "v2_octopus.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 74,
+      "name": "Koala",
+      "asset_id": "v2_koala",
+      "file": "v2_koala.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 75,
+      "name": "Bat",
+      "asset_id": "v2_bat",
+      "file": "v2_bat.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 76,
+      "name": "Popcorn",
+      "asset_id": "v2_popcorn",
+      "file": "v2_popcorn.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 77,
+      "name": "Cupcake",
+      "asset_id": "v2_cupcake",
+      "file": "v2_cupcake.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 78,
+      "name": "Ice Cream",
+      "asset_id": "v2_ice_cream",
+      "file": "v2_ice_cream.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 79,
+      "name": "Cookie",
+      "asset_id": "v2_cookie",
+      "file": "v2_cookie.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 80,
+      "name": "Strawberry",
+      "asset_id": "v2_strawberry",
+      "file": "v2_strawberry.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 81,
+      "name": "Lemon",
+      "asset_id": "v2_lemon",
+      "file": "v2_lemon.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 82,
+      "name": "Watermelon",
+      "asset_id": "v2_watermelon",
+      "file": "v2_watermelon.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 83,
+      "name": "Ruby",
+      "asset_id": "v2_ruby",
+      "file": "v2_ruby.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 84,
+      "name": "Sapphire",
+      "asset_id": "v2_sapphire",
+      "file": "v2_sapphire.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 85,
+      "name": "Emerald",
+      "asset_id": "v2_emerald",
+      "file": "v2_emerald.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 86,
+      "name": "Rainbow",
+      "asset_id": "v2_rainbow",
+      "file": "v2_rainbow.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 87,
+      "name": "Astronaut",
+      "asset_id": "v2_astronaut",
+      "file": "v2_astronaut.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 88,
+      "name": "Scientist",
+      "asset_id": "v2_scientist",
+      "file": "v2_scientist.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 89,
+      "name": "Artist",
+      "asset_id": "v2_artist",
+      "file": "v2_artist.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 90,
+      "name": "Cowboy",
+      "asset_id": "v2_cowboy",
+      "file": "v2_cowboy.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 91,
+      "name": "Detective",
+      "asset_id": "v2_detective",
+      "file": "v2_detective.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 92,
+      "name": "Magician",
+      "asset_id": "v2_magician",
+      "file": "v2_magician.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 93,
+      "name": "Rockstar",
+      "asset_id": "v2_rockstar",
+      "file": "v2_rockstar.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 94,
+      "name": "Sailor",
+      "asset_id": "v2_sailor",
+      "file": "v2_sailor.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 95,
+      "name": "Farmer",
+      "asset_id": "v2_farmer",
+      "file": "v2_farmer.png",
+      "unlock_source": "Puppy Code"
+    },
+    {
+      "number": 96,
+      "name": "Vampire",
+      "asset_id": "v2_vampire",
+      "file": "v2_vampire.png",
+      "unlock_source": "Event Reward"
+    },
+    {
+      "number": 97,
+      "name": "Witch",
+      "asset_id": "v2_witch",
+      "file": "v2_witch.png",
+      "unlock_source": "Event Reward"
+    },
+    {
+      "number": 98,
+      "name": "Reindeer",
+      "asset_id": "v2_reindeer",
+      "file": "v2_reindeer.png",
+      "unlock_source": "Event Reward"
+    },
+    {
+      "number": 99,
+      "name": "Elf",
+      "asset_id": "v2_elf",
+      "file": "v2_elf.png",
+      "unlock_source": "Event Reward"
     }
   ]
 }
