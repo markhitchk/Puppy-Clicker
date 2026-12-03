@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import {Image,Modal,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors as C,themedStyles} from '../theme.js';
+import NeonButton from './NeonButton.jsx';
 import {UPGRADES,RARITIES} from '../engine/game.js';
 import {LEGACY_V6_PUPPIES} from '../engine/rosterV6.js';
 import {PUPPY_IMAGES} from '../assets/puppies.js';
@@ -190,8 +191,7 @@ export default function GameInventoryScreen({game,registry}){
     </View>)}
    </View>:<View style={s.empty}>
     <Text style={s.mutedText}>No owned puppies match these filters.</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel="Reset filters" onPress={()=>{setSearch('');setRarityFilter('all');setSort('roster');}} style={s.secondary}>
-     <Text style={s.secondaryText}>Reset filters</Text></Pressable>
+    <NeonButton variant="secondary" title="Reset filters" accessibilityLabel="Reset filters" onPress={()=>{setSearch('');setRarityFilter('all');setSort('roster');}} style={s.secondaryBtn} textStyle={s.secondaryBtnText}/>
    </View>}
   </>:null}
   {selected==='accessories'?<>
@@ -251,7 +251,7 @@ const s=themedStyles(()=>({
  eyebrow:{fontSize:11,fontWeight:'900',letterSpacing:0.7,color:C.muted},
  mutedText:{fontSize:12,color:C.muted},
  stats:{flexDirection:'row',flexWrap:'wrap',gap:7},
- stat:{flex:1,minWidth:70,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:14,padding:9,gap:2},
+ stat:{flex:1,minWidth:70,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:14,padding:9,gap:2},
  statLabel:{fontSize:11,color:C.muted,fontWeight:'700'},
  statValue:{fontSize:17,fontWeight:'900',color:C.text},
  tabs:{flexDirection:'row',flexWrap:'wrap',gap:6},
@@ -264,28 +264,28 @@ const s=themedStyles(()=>({
  search:{minHeight:48,borderRadius:14,borderWidth:1,borderColor:C.muted,color:C.text,paddingHorizontal:12,fontSize:14},
  selectButton:{minHeight:40,borderRadius:12,borderWidth:1,borderColor:C.muted,paddingHorizontal:11,justifyContent:'center'},
  selectText:{fontSize:12,fontWeight:'700',color:C.muted},
- options:{backgroundColor:C.surface,borderRadius:12,borderColor:C.line,borderWidth:1},
+ options:{backgroundColor:C.glass,borderRadius:12,borderColor:C.glassLine,borderWidth:1},
  option:{minHeight:36,padding:8,justifyContent:'center'},
  optionText:{fontSize:13,color:C.text},
  notice:{fontSize:12,color:C.text,backgroundColor:C.accentSoft,borderRadius:10,padding:9},
  grid:{flexDirection:'row',flexWrap:'wrap',gap:7},
- card:{width:'31.8%',minWidth:0,alignItems:'center',paddingHorizontal:5,paddingVertical:8,gap:3,borderRadius:18,borderWidth:1,borderColor:C.line,backgroundColor:C.surface},
+ card:{width:'31.8%',minWidth:0,alignItems:'center',paddingHorizontal:5,paddingVertical:8,gap:3,borderRadius:18,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass},
  cardName:{fontSize:13,fontWeight:'900',color:C.text,textAlign:'center',maxWidth:'100%'},
  cardMeta:{fontSize:10,color:C.muted,fontWeight:'600',textAlign:'center'},
  badges:{flexDirection:'row',alignItems:'center',gap:4,flexWrap:'wrap',justifyContent:'center'},
  favorite:{fontSize:13,color:'#FF5C9D'},
- unknownRow:{width:'100%',flexDirection:'row',alignItems:'center',gap:9,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:14,padding:9},
+ unknownRow:{width:'100%',flexDirection:'row',alignItems:'center',gap:9,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:14,padding:9},
  empty:{gap:9,alignItems:'flex-start'},
  items:{gap:7},
- itemRow:{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:14,padding:10},
+ itemRow:{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:14,padding:10},
  itemIcon:{fontSize:24},
  itemName:{fontSize:14,fontWeight:'700',color:C.text},
  itemValue:{fontSize:14,fontWeight:'800',color:C.text},
  footer:{fontSize:11,color:C.muted,marginTop:4},
- secondary:{minHeight:40,borderWidth:1,borderColor:C.muted,borderRadius:20,alignItems:'center',justifyContent:'center',paddingHorizontal:14,paddingVertical:7},
- secondaryText:{color:C.accentInk,fontWeight:'800',fontSize:13},
+ secondaryBtn:{minHeight:40,borderRadius:20,paddingHorizontal:14,paddingVertical:7},
+ secondaryBtnText:{fontSize:13,fontWeight:'800'},
  scrim:{flex:1,justifyContent:'center',paddingHorizontal:16,backgroundColor:'rgba(0,0,0,0.70)'},
- panel:{width:'100%',maxWidth:460,maxHeight:'95%',alignSelf:'center',borderRadius:28,backgroundColor:C.dark?'#132F3B':C.surface,overflow:'hidden'},
+ panel:{width:'100%',maxWidth:460,maxHeight:'95%',alignSelf:'center',borderRadius:28,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,boxShadow:C.glow,overflow:'hidden'},
  panelHeader:{paddingHorizontal:20,paddingTop:18,paddingBottom:8,flexDirection:'row',alignItems:'center'},
  panelHeading:{flex:1,color:C.text,fontWeight:'900',fontSize:23},
  close:{width:40,height:40,alignItems:'center',justifyContent:'center'},

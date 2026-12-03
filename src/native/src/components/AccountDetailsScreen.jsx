@@ -2,7 +2,7 @@ import React from 'react';
 import {Pressable,Share,Text,View} from 'react-native';
 import {colors as C} from '../theme.js';
 
-const line=(label,value)=><View style={{gap:5,paddingVertical:12,borderBottomWidth:1,borderBottomColor:C.line}}>
+const line=(label,value)=><View style={{gap:5,paddingVertical:12,borderBottomWidth:1,borderBottomColor:C.glassLine}}>
  <Text style={{color:C.muted,fontSize:12,fontWeight:'700'}}>{label}</Text>
  <Text selectable style={{color:C.text,fontSize:16,fontWeight:'700'}}>{value||'Not available'}</Text>
 </View>;
@@ -20,13 +20,13 @@ export default function AccountDetailsScreen({account,cloudState,onBack,onManage
  const code=verified?account?.friendCode:null;
  const linked=account?.linkedFromPlay===true;
  const button=(label,fn)=><Pressable accessibilityRole="button" onPress={fn}
-  style={{borderRadius:12,padding:13,backgroundColor:C.surface,borderWidth:1,borderColor:C.line}}>
+  style={{borderRadius:12,padding:13,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine}}>
   <Text style={{color:C.text,textAlign:'center',fontWeight:'800'}}>{label}</Text>
  </Pressable>;
  return <View style={{gap:16,paddingBottom:24}}>
   <Text style={{color:C.text,fontSize:25,fontWeight:'900'}}>👤 Account Details</Text>
   <Text style={{color:C.muted,fontSize:13}}>Your verified Pup Account information.</Text>
-  <View style={{padding:16,borderRadius:16,borderWidth:1,borderColor:C.line,backgroundColor:C.surface}}>
+  <View style={{padding:16,borderRadius:16,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,boxShadow:C.glow}}>
    {line('Account username',verified?'@'+account.username:null)}
    {line('Display name',verified?(account.displayName||account.username):null)}
    {line('Friend Code',code)}

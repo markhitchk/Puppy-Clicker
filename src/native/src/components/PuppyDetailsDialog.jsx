@@ -3,6 +3,7 @@ import React,{useEffect,useState} from 'react';
 import {Modal,Platform,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors as C,themedStyles} from '../theme.js';
+import NeonButton from './NeonButton.jsx';
 import {suggestPuppyName} from '../../../nameSuggestions.js';
 
 /**
@@ -58,15 +59,15 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,asset
        <Pressable accessibilityRole="button" accessibilityLabel="Retry puppy artwork" onPress={onRetryArtwork}
         style={s.secondary}><Text style={s.secondaryText}>↻ Retry Art</Text></Pressable>}
       </View>
-      {!current?<Pressable accessibilityRole="button" accessibilityLabel="Use Puppy" style={s.primary}
-       onPress={()=>setMode('use')}><Text style={s.primaryText}>Use Puppy</Text></Pressable>:null}
+      {!current?<NeonButton variant="primary" title="Use Puppy" accessibilityLabel="Use Puppy" style={s.neonPrimary} textStyle={s.neonPrimaryText}
+       onPress={()=>setMode('use')}/>:null}
       {current?<Pressable accessibilityRole="button" accessibilityLabel="Rename Puppy" style={s.secondary}
        onPress={()=>{setName(displayName||'');setMode('rename');}}><Text style={s.secondaryText}>Rename Puppy</Text></Pressable>:null}
      </>:null}
      {mode==='preview'&&!unlocked?<View style={s.section}>
       <Text style={s.sectionHeading}>Unlock requirement</Text>
       <Text style={s.sectionBody}>{puppy.unlockSource||'Unlock instructions are not available yet.'}</Text>
-      {freeTest?<Pressable accessibilityRole="button" accessibilityLabel={'Claim '+originalName+' for free'} style={s.primary} onPress={onClaimFree}><Text style={s.primaryText}>Claim Free</Text></Pressable>:null}
+      {freeTest?<NeonButton variant="primary" title="Claim Free" accessibilityLabel={'Claim '+originalName+' for free'} style={s.neonPrimary} textStyle={s.neonPrimaryText} onPress={onClaimFree}/>:null}
       {webAssetViewer?<Pressable accessibilityRole="button" accessibilityLabel="View Asset" style={s.secondary} onPress={onViewAsset}><Text style={s.secondaryText}>View Asset</Text></Pressable>:
       <Pressable accessibilityRole="button" accessibilityLabel="Retry puppy artwork" style={s.secondary} onPress={onRetryArtwork}><Text style={s.secondaryText}>↻ Retry Art</Text></Pressable>}
      </View>:null}
@@ -83,9 +84,8 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,asset
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Restore original puppy name" onPress={()=>setName(originalName.slice(0,18))}>
        <Text style={s.secondaryText}>Use original name</Text></Pressable></View>:null}
-     {mode==='preview'?<Pressable accessibilityRole="button" accessibilityLabel="Done"
-      style={webAssetViewer?s.secondary:s.primary} onPress={finish}>
-      <Text style={webAssetViewer?s.secondaryText:s.primaryText}>{unlocked?'Done':'Close'}</Text></Pressable>:
+     {mode==='preview'?<NeonButton variant={webAssetViewer?'secondary':'primary'} title={unlocked?'Done':'Close'} accessibilityLabel="Done"
+      style={webAssetViewer?s.neonSecondary:s.neonPrimary} textStyle={webAssetViewer?s.neonSecondaryText:s.neonPrimaryText} onPress={finish}/>:
       <View style={s.row}>
        <Pressable accessibilityRole="button" accessibilityLabel="Cancel" style={s.secondary} onPress={()=>setMode('preview')}><Text style={s.secondaryText}>Cancel</Text></Pressable>
        <Pressable accessibilityRole="button" accessibilityLabel={mode==='rename'?'Save puppy name':'Confirm use puppy'}
@@ -99,7 +99,7 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,asset
 }
 const s=themedStyles(()=>({
  scrim:{flex:1,justifyContent:'center',paddingHorizontal:16,backgroundColor:'rgba(0,0,0,0.70)'},
- panel:{width:'100%',maxWidth:460,maxHeight:'95%',alignSelf:'center',borderRadius:28,backgroundColor:C.dark?'#132F3B':C.surface,overflow:'hidden'},
+ panel:{width:'100%',maxWidth:460,maxHeight:'95%',alignSelf:'center',borderRadius:28,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,boxShadow:C.glow,...C.glowShadow,overflow:'hidden'},
  header:{paddingHorizontal:20,paddingTop:18,paddingBottom:8,flexDirection:'row',alignItems:'center'},
  heading:{flex:1,color:C.text,fontWeight:'900',fontSize:23},
  close:{width:40,height:40,alignItems:'center',justifyContent:'center'},
@@ -116,9 +116,13 @@ const s=themedStyles(()=>({
  sectionHeading:{color:C.muted,fontSize:16,fontWeight:'900'},
  sectionBody:{color:C.text,fontSize:17,lineHeight:25},
  row:{flexDirection:'row',gap:8,alignItems:'stretch'},
- secondary:{flex:1,minHeight:46,borderWidth:1,borderColor:C.muted,borderRadius:24,alignItems:'center',justifyContent:'center',padding:8},
+ secondary:{flex:1,minHeight:46,borderWidth:1,borderColor:C.accent,borderRadius:24,alignItems:'center',justifyContent:'center',padding:8},
+ neonPrimary:{borderRadius:24,minHeight:48,paddingVertical:9,paddingHorizontal:12},
+ neonPrimaryText:{fontSize:16,fontWeight:'900'},
+ neonSecondary:{borderRadius:24,minHeight:46,flex:1,paddingVertical:8,paddingHorizontal:8},
+ neonSecondaryText:{fontSize:15,fontWeight:'800'},
  secondaryText:{color:C.accentInk,fontWeight:'800',fontSize:15},
  primary:{minHeight:48,backgroundColor:C.accent,borderRadius:24,alignItems:'center',justifyContent:'center',padding:9},
  primaryText:{color:C.dark?'#071C25':'#FFFFFF',fontSize:16,fontWeight:'900'},
- input:{color:C.text,borderColor:C.line,borderWidth:1,borderRadius:13,minHeight:48,paddingHorizontal:14}
+ input:{color:C.text,borderColor:C.glassLine,borderWidth:1,borderRadius:13,minHeight:48,paddingHorizontal:14}
 }));

@@ -43,7 +43,7 @@ const s=themedStyles(()=>({
  logo:{width:116,height:116},
  title:{fontSize:25,fontWeight:'900',color:C.text,textAlign:'center'},
  description:{color:C.muted,fontSize:15,lineHeight:23,textAlign:'center'},
- issue:{backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:16,padding:17,gap:12,width:'100%'},
+ issue:{backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:16,padding:17,gap:12,width:'100%',boxShadow:C.glow},
  code:{color:C.accentInk,fontSize:19,fontWeight:'900',textAlign:'center',letterSpacing:.5},
  recovery:{color:C.text,fontSize:14,lineHeight:21,textAlign:'center'},
  actions:{width:'100%',gap:10},

@@ -81,8 +81,8 @@ export default function DangerHoldDialog({action,g,onDismiss,onConfirmed}){
 }
 const s=themedStyles(()=>({
  overlay:{flex:1,backgroundColor:'rgba(0,0,0,.64)'},frame:{position:'absolute',left:0,top:0,right:0,bottom:0},clip:{position:'absolute',overflow:'hidden',backgroundColor:'#000000'},
- center:{flex:1,padding:20},scroll:{flexGrow:1,justifyContent:'center',alignItems:'center',paddingVertical:8},card:{width:'94%',maxWidth:540,backgroundColor:C.dark?'#132F3B':C.surface,borderRadius:24,padding:20,gap:10},
+ center:{flex:1,padding:20},scroll:{flexGrow:1,justifyContent:'center',alignItems:'center',paddingVertical:8},card:{width:'94%',maxWidth:540,backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,boxShadow:C.glow,borderRadius:24,padding:20,gap:10},
  warning:{fontSize:14,fontWeight:'900',color:C.dark?'#FFB4AB':'#BA1A1A'},warningSettings:{color:C.accentInk},title:{fontSize:24,fontWeight:'900',color:C.text},body:{fontSize:14,lineHeight:21,color:C.text},detail:{fontSize:12,lineHeight:18,color:C.muted,marginBottom:6},
  hold:{minHeight:68,borderRadius:18,backgroundColor:C.dark?'#FFB4AB':'#BA1A1A',overflow:'hidden',justifyContent:'center',alignItems:'center',padding:10},holdLabels:{alignItems:'center',gap:4},progress:{position:'absolute',left:0,top:0,bottom:0,backgroundColor:'rgba(0,0,0,.18)'},holdTitle:{fontSize:16,fontWeight:'900',textAlign:'center',color:C.dark?'#690005':'#FFFFFF'},holdDetail:{fontSize:12,textAlign:'center',color:C.dark?'#690005':'#FFFFFF'},
- cancel:{minHeight:42,borderWidth:1,borderColor:C.line,borderRadius:24,justifyContent:'center',alignItems:'center',padding:10},cancelText:{fontSize:14,fontWeight:'700',color:C.accentInk}
+ cancel:{minHeight:42,borderWidth:1,borderColor:C.glassLine,borderRadius:24,justifyContent:'center',alignItems:'center',padding:10},cancelText:{fontSize:14,fontWeight:'700',color:C.accentInk}
 }));

@@ -349,7 +349,7 @@ const styles=StyleSheet.create({
  body:{fontSize:14,color:'#EAF7FF',lineHeight:21},
  muted:{fontSize:13,color:'#A8BFCB',lineHeight:20},
  friendCode:{fontSize:22,fontWeight:'900',color:'#7DD9ED',letterSpacing:1},
- card:{padding:14,backgroundColor:'#172832',borderColor:'#395262',borderWidth:1,borderRadius:17,gap:10},
+ card:{padding:14,backgroundColor:'rgba(26,30,43,0.74)',borderColor:'rgba(0,229,255,0.25)',borderWidth:1,borderRadius:17,gap:10,boxShadow:'0 0 18px rgba(0,229,255,0.18)'},
  section:{gap:10},offer:{paddingVertical:10,gap:7,borderTopColor:'#395262',borderTopWidth:1},
  input:{padding:12,borderRadius:12,borderWidth:1,borderColor:'#648295',color:'#FFFFFF',backgroundColor:'#0E1B24',fontSize:16},
  tabs:{gap:8,paddingVertical:2},tab:{paddingHorizontal:16,paddingVertical:12,borderRadius:14,backgroundColor:'#243642'},

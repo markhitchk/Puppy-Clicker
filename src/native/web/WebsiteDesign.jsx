@@ -18,19 +18,19 @@ export function RenamePuppyDialog({name,onSave,onClose}){
  const save=()=>{const next=value.trim();if(!next)return;onSave(next);};
  return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
   <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.55)',alignItems:'center',justifyContent:'center',padding:16}}>
-   <View style={{width:'100%',maxWidth:480,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:24,padding:24,gap:14,boxShadow:'0 0 50px rgba(0,229,255,0.13)'}}>
+   <View style={{width:'100%',maxWidth:480,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:24,padding:24,gap:14,boxShadow:C.glow}}>
     <Text style={{fontSize:20,fontWeight:'700',color:C.text}}>Rename puppy</Text>
     <Text style={{fontSize:14,color:C.muted,lineHeight:21}}>Choose a nickname for your current puppy, or generate a cute one.</Text>
     <View style={{gap:7}}>
      <Text style={{fontSize:13,fontWeight:'600',color:C.text}}>Puppy name</Text>
      <TextInput accessibilityLabel="Puppy name" value={value} onChangeText={setValue} maxLength={18} autoFocus returnKeyType="done" onSubmitEditing={save} style={{borderWidth:1,borderColor:C.line,backgroundColor:C.card,borderRadius:14,padding:12,fontSize:15,color:C.text}}/>
     </View>
-    <Pressable accessibilityRole="button" onPress={()=>{try{setValue(suggestPuppyName(value));setError('');}catch{setError('Secure name suggestions are unavailable in this browser.');}}} style={{minHeight:46,paddingHorizontal:18,paddingVertical:12,borderRadius:999,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center'}}>
+    <Pressable accessibilityRole="button" onPress={()=>{try{setValue(suggestPuppyName(value));setError('');}catch{setError('Secure name suggestions are unavailable in this browser.');}}} style={{minHeight:46,paddingHorizontal:18,paddingVertical:12,borderRadius:999,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,alignItems:'center',justifyContent:'center'}}>
      <Text style={{fontSize:15,fontWeight:'600',color:C.text}}>🎲 Generate puppy name</Text>
     </Pressable>
     {error?<Text accessibilityRole="alert" style={{fontSize:12,color:C.danger}}>{error}</Text>:null}
     <View style={{flexDirection:'row',gap:12}}>
-     <Pressable accessibilityRole="button" onPress={onClose} style={{flex:1,minHeight:46,paddingHorizontal:18,paddingVertical:12,borderRadius:999,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center'}}>
+     <Pressable accessibilityRole="button" onPress={onClose} style={{flex:1,minHeight:46,paddingHorizontal:18,paddingVertical:12,borderRadius:999,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,alignItems:'center',justifyContent:'center'}}>
       <Text style={{fontSize:15,fontWeight:'600',color:C.text}}>Cancel</Text>
      </Pressable>
      <Pressable accessibilityRole="button" onPress={save} style={{flex:1,minHeight:46,paddingHorizontal:18,paddingVertical:12,borderRadius:999,backgroundColor:C.accent,alignItems:'center',justifyContent:'center'}}>
