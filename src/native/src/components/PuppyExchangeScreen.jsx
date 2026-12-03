@@ -145,7 +145,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
   const message=op==='confirm'
    ?'Confirm this exchange? The server will atomically update both Pup Accounts. Never retry after an uncertain response without refreshing.'
    :op==='cancel'?'Cancel your pending offer?':'Decline this incoming offer?';
-  confirmExchange('Puppy Exchange',message,()=>void run(op,{offerId:offer.id},
+  confirmExchange('Trade Hub',message,()=>void run(op,{offerId:offer.id},
    op==='confirm'?'Exchange confirmed. Cloud rosters will synchronize.':'Offer updated.'));
  };
  const panel=(children)=><View style={styles.card}>{children}</View>;
@@ -197,7 +197,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
   </View>;
  return <View style={styles.root}>
   <View style={styles.header}>
-   {button('← Roster',onBack,false,true)}
+   {button('← Back',onBack,false,true)}
   </View>
   {panel(<>
    <Text style={styles.bold}>{data.profile?.username||'Pup Account'}</Text>
@@ -329,7 +329,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
      <Text style={styles.muted}>No pending offers.</Text>:null}
    </>)}
   </View>:null}
-  {tab==='history'?panel(<><Text style={styles.heading}>Exchange history</Text>
+  {tab==='history'?panel(<><Text style={styles.heading}>Trade Hub history</Text>
    {data.offers.filter(o=>['completed','declined','cancelled','expired'].includes(o.state))
     .map(offerCard)}
    {!data.offers.some(o=>['completed','declined','cancelled','expired'].includes(o.state))?

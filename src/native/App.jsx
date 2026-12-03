@@ -62,6 +62,7 @@ import {V6_CARE_LAYOUT,canPerformCare,dailyGiftPreview,parkPreview} from './src/
 import {TICKET_RARITY_PRESENTATION,PRESTIGE_SKILL_PRESENTATION,upgradesForShopTab,upgradeOffer,ticketShopOffer,accessoryOffer,prestigeOffer,canBuySkill} from './src/engine/shopV6.js';
 import {LEGACY_V6_PUPPIES} from './src/engine/rosterV6.js';
 import {GACHA_ART} from './src/assets/gacha.js';
+import {ACCESSORY_ART,ACCESSORY_PLACEMENT} from './src/assets/accessories.js';
 import {GACHA_MACHINE,gachaMachineFrame} from './src/engine/gachaV6.js';
 
 import {PUPPY_IMAGES} from './src/assets/puppies.js';
@@ -69,9 +70,9 @@ const webExchangeRequest=(operation,fields)=>requestWebPuppyExchange(webClient,o
 // One tab model on every platform: the grouped tab bar and the group
 // switcher look up gacha/casino here on Android too (they used to be
 // web-only tabs, which is why Android had a different flat tab bar).
-const TABS=[...MAIN_TABS,['gacha','🎲','Gacha'],['casino','🎰','Casino']];
-const TAB_GROUPS=[{id:'play',label:'Play',icon:'fa-paw',tabs:['play']},{id:'puppies',label:'Puppies',icon:'fa-dog',tabs:['roster']},{id:'shop',label:'Shop',icon:'fa-store',tabs:['shop']},{id:'rewards',label:'Rewards',icon:'fa-gift',tabs:['rewards']},{id:'more',label:'More',icon:'fa-ellipsis',tabs:['care','gacha','casino']}];
-const SCREEN_FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice'};
+const TABS=[...MAIN_TABS,['gacha','🎲','Gacha'],['casino','🎰','Casino'],['exchange','⇄','Trade Hub']];
+const TAB_GROUPS=[{id:'play',label:'Play',icon:'fa-paw',tabs:['play']},{id:'puppies',label:'Puppies',icon:'fa-dog',tabs:['roster']},{id:'shop',label:'Shop',icon:'fa-store',tabs:['shop']},{id:'rewards',label:'Rewards',icon:'fa-gift',tabs:['rewards']},{id:'more',label:'More',icon:'fa-ellipsis',tabs:['care','gacha','casino','exchange']}];
+const SCREEN_FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice',exchange:'fa-handshake'};
 // Icons render through GameIcon on every platform now (the real Font
 // Awesome glyph: the CDN font on web, the bundled FA font in the app) —
 // the tab bar / switcher used to fall back to emoji glyphs on Android.
@@ -120,15 +121,18 @@ function Portrait({puppy,size=228,unlocked=true,accessory='None',lazy=false}){
  const ratio=0.96;
  const originalAsset=PUPPY_IMAGES[puppy.id]||(puppy.image?{uri:puppy.image}:null);
  const asset=originalAsset?.uri?.match(/^\/assets\/(v1|v2)\//)?{uri:originalAsset.uri.replace('/assets/','/assets/transparent/')}:originalAsset;
+ const accArt=ACCESSORY_ART[accessory],accPlace=ACCESSORY_PLACEMENT[accessory];
  return <View style={[styles.portrait,{width:size,height:size}]}>
-  <PuppyArtwork key={puppy.id+':'+asset?.uri} id={puppy.id} name={puppy.name} uri={asset?.uri} size={size*ratio} lazy={lazy}/>
+  <View style={{width:size*ratio,height:size*ratio,position:'relative'}}>
+   <PuppyArtwork key={puppy.id+':'+asset?.uri} id={puppy.id} name={puppy.name} uri={asset?.uri} size={size*ratio} lazy={lazy}/>
+   {unlocked&&accArt&&accPlace?<Image pointerEvents="none" source={accArt} resizeMode="contain"
+    style={{position:'absolute',left:accPlace.left,top:accPlace.top,width:accPlace.width,aspectRatio:accPlace.aspect,transform:[{rotate:accPlace.rotate}]}}/>:null}
+  </View>
   {puppy.emoji?<View pointerEvents="none" style={[styles.portraitBadge,{top:size*0.05,right:size*0.05}]}>
    <Txt style={{fontSize:Math.max(9,size*0.13)}}>{puppy.emoji}</Txt>
   </View>:null}
   {!unlocked?<View pointerEvents="none" style={styles.lockedPortraitOverlay}>
    <Txt style={{fontSize:size*0.22}}>🔒</Txt>
-  </View>:accessory!=='None'?<View pointerEvents="none" style={[styles.portraitAccessory,accessory==='Bandana'?{bottom:0}:{top:0}]}>
-   <Txt style={{fontSize:size*(accessory==='Bandana'?0.18:0.16)}}>{accessory==='Bandana'?'🧣':accessory==='Bow'?'🎀':'👑'}</Txt>
   </View>:null}
  </View>;
 }
@@ -514,7 +518,7 @@ function PrestigeScreen({g,act,activeCasinoRound=false}){
   })}
  </View>;
 }
-function RosterScreen({g,act,registry,onUse,onOpenExchange}){
+function RosterScreen({g,act,registry,onUse}){
  const {width:rosterViewport}=useWindowDimensions();
  const [search,setSearch]=useState('');
  const [status,setStatus]=useState('all');
@@ -625,7 +629,7 @@ function RosterScreen({g,act,registry,onUse,onOpenExchange}){
    onRetryArtwork={()=>{if(details)retry(details.id);}}
    onUse={id=>onUse?onUse(id):act({type:'switch',id,now:Date.now()})}
    onRename={name=>act({type:'rename',name})}/>}
-  <View style={styles.restoredRosterHeader}><View style={{flex:1,minWidth:0}}><Txt muted numberOfLines={1} style={styles.pageSubtitle}>Browse every streamed puppy in the live roster.</Txt></View><Pressable accessibilityRole="button" accessibilityLabel="Open Puppy Exchange" onPress={onOpenExchange} style={styles.rosterOutline}><Txt style={styles.rosterActionText}>🎁 Exchange</Txt></Pressable></View>
+  <View style={styles.restoredRosterHeader}><View style={{flex:1,minWidth:0}}><Txt muted numberOfLines={1} style={styles.pageSubtitle}>Browse every streamed puppy in the live roster.</Txt></View></View>
   <View style={styles.restoredRosterFilters}>{[['all','All'],['unlocked','Unlocked'],['locked','Locked']].map(([id,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:status===id}} onPress={()=>setStatus(id)} style={[styles.rosterStatus,status===id&&styles.rosterStatusSelected]}><Txt style={[styles.rosterControlText,status===id&&styles.rosterSelectedText]}>{label}</Txt></Pressable>)}</View>
   <View style={styles.restoredRosterFilters}>
    <Pressable accessibilityRole="button" accessibilityLabel="Rarity" accessibilityState={{expanded:tierOpen}} onPress={()=>setTierOpen(!tierOpen)} style={[styles.rosterOutline,{flex:1,alignItems:'flex-start'}]}><Txt style={styles.rosterControlText}>Rarity: {tier==='all'?'All rarities':rarityLabels[tier]}</Txt></Pressable>
@@ -678,7 +682,7 @@ function RosterScreen({g,act,registry,onUse,onOpenExchange}){
 }
 // Part 4: source-matched mechanical Gacha stages 0 idle / 1 turn+drop /
 // 2 ready to open / 3 opening / 4 reveal. Local guest-only settlement.
-function GachaScreen({g,act,state,registry,onBack}){
+function GachaScreen({g,act,state,registry,onBack,viewportHeight=0}){
  const [stage,setStage]=useState(0);
  const [showInfo,setShowInfo]=useState(false);
  const [message,setMessage]=useState('');
@@ -689,9 +693,17 @@ function GachaScreen({g,act,state,registry,onBack}){
  const result=state.gachaResult;
  const {width,height}=useWindowDimensions();
  // The machine art is 1.5x taller than wide, so on phones a width-only
- // size pushes the knob, capsule and pull buttons out of frame. Cap the
- // width by the space left after the headers, wallet and pull buttons.
- const fitWidth=width<900?Math.max(140,(height-(Platform.OS==='web'?430:340))*GACHA_MACHINE.ratio):Infinity;
+ // size pushes the knob, capsule and pull buttons out of frame. Size it
+ // from the measured content viewport (the same height Play and Care
+ // receive): everything else on the page — header row, wallet bar, pull
+ // buttons, status/odds lines and the gaps between them — takes ~324px,
+ // and the machine gets what is left so the whole screen fits one
+ // viewport above the tab bar.
+ const viewH=viewportHeight>0?viewportHeight:height;
+ // The height cap applies on desktop too: a width-only size there made
+ // the machine 840px tall (560 wide) and pushed the pull buttons and
+ // odds text far below the fold on shorter windows.
+ const fitWidth=Math.max(200,viewH-324)*GACHA_MACHINE.ratio;
  const frame=gachaMachineFrame(Math.max(0,Math.min(width-44,560,fitWidth)));
  const selected=registry.items.find(p=>p.id===result?.puppyId)
   ||ROSTER.find(p=>p.id===result?.puppyId);
@@ -738,7 +750,7 @@ function GachaScreen({g,act,state,registry,onBack}){
  const turnDegrees=turn.interpolate({inputRange:[0,1],outputRange:['0deg','360deg']});
  const tiltOpacity=opening.interpolate({inputRange:[0,0.12,0.62,1],outputRange:[0,1,1,0]});
  const openOpacity=opening.interpolate({inputRange:[0,0.42,1],outputRange:[0,0,1]});
- return <View style={styles.gamePage}>
+ return <View style={[styles.gamePage,{gap:10}]}>
   <View style={styles.gachaHeader}>
    <Button compact secondary onPress={onBack}>← Back</Button>
    <View style={{flex:1}}>
@@ -774,7 +786,7 @@ function GachaScreen({g,act,state,registry,onBack}){
      style={{position:'absolute',width:'100%',height:'100%',opacity:openOpacity}}/>
    </View>:null}
    {stage===2?<View style={styles.gachaOpenButton}>
-    <Button onPress={openCapsule}>Open Capsule</Button>
+    <Button compact onPress={openCapsule}>Open Capsule</Button>
    </View>:null}
   </View>
   <View style={styles.gachaPurchaseRow}>
@@ -1367,7 +1379,7 @@ export function PuppyApp({betaMode=false}){
  },[inboxOpen]);
  const notifications=useNotifications({game:inboxGame,ready:betaMode?(onboarding.ready&&onboarding.setup.setupComplete&&account?.status==='VERIFIED'&&account?.legalAccepted===true):(state.ready&&saved.onboardingComplete),act,onOpen:()=>setInboxOpen(true)});
  const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else setSecondary(id);};
- const SECONDARY_TITLES={inventory:'Backpack',settings:'Settings',help:'Help',exchange:'Puppy Exchange','account-details':'Account Details'};
+ const SECONDARY_TITLES={inventory:'Backpack',settings:'Settings',help:'Help',exchange:'Trade Hub','account-details':'Account Details'};
  const activeGroup=tabGroupOf(tab);
  const [groupMemory,setGroupMemory]=useState({});
  const [moreMenuOpen,setMoreMenuOpen]=useState(false);
@@ -1379,7 +1391,7 @@ export function PuppyApp({betaMode=false}){
   if(target){setTab(target);setSecondary(null);}setMoreMenuOpen(false);};
  const openMoreItem=id=>{setMoreMenuOpen(false);setTab(id);setSecondary(null);};
  const backToMoreMenu=()=>{if(secondary==='gacha'||secondary==='casino')setTab(secondary);else if(tabGroupOf(tab)?.id!=='more')setTab('care');setSecondary(null);setMoreMenuOpen(true);};
- const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.']];
+ const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.']];
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
   {MORE_MENU_ITEMS.map(([id,fa,title,detail])=><Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>openMoreItem(id)} style={styles.moreMenuItem}>
@@ -1389,6 +1401,11 @@ export function PuppyApp({betaMode=false}){
   </Pressable>)}
  </View>;
  const headerTitle=moreMenuOpen&&activeGroup?.id==='more'?'More':secondary?(SECONDARY_TITLES[secondary]||secondary.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):(TABS.find(item=>item[0]===tab)?.[2]||'Play');
+ // One header action cluster for both bars: the desktop top bar used to
+ // render only the level/streak header, leaving Notifications (and the
+ // backpack/help shortcuts) unreachable on desktop even though the
+ // desktop stylesheet sizes .game-header-actions buttons for that bar.
+ const headerActions=<HeaderActions><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}><GameIcon name="fa-suitcase" size={16} color={C.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}><GameIcon name="fa-bell" size={16} color={C.text}/>{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={()=>setSecondary('help')} style={styles.headerButton}><GameIcon name="fa-circle-question" size={16} color={C.text}/></Pressable></HeaderActions>;
  const usePuppy=id=>{if(!saved.unlockedPuppies.includes(id))return;act({type:'switch',id,now:Date.now()});setTab('play');setSecondary(null);};
  const main=()=>{
   if(secondary==='help')return <GameHelpScreen onOpen={openScreen}/>;
@@ -1402,13 +1419,13 @@ export function PuppyApp({betaMode=false}){
   if(secondary==='account-details')return <AccountDetailsScreen account={account} cloudState={cloudState}
    onBack={()=>setSecondary('settings')} onManage={()=>openAccount('signin')} onRefresh={refreshAccount}/>;
   if(secondary==='prestige')return <PrestigeScreen g={g} act={act} activeCasinoRound={Boolean(state.blackjack||g.nativeCasinoPending||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)}/>;
-  if(secondary==='exchange')return <PuppyExchangeScreen game={g} registry={registry} account={account} onBack={()=>setSecondary(null)} onRefresh={refreshAccount} webRequest={webExchangeRequest}/>;
+  if(secondary==='exchange'||tab==='exchange'&&!secondary)return <PuppyExchangeScreen game={g} registry={registry} account={account} onBack={secondary==='exchange'?()=>setSecondary(null):()=>backToMoreMenu()} onRefresh={refreshAccount} webRequest={webExchangeRequest}/>;
   if(secondary==='roster'||tab==='roster'&&!secondary){
-   const roster=<RosterScreen g={g} act={act} registry={registry} onUse={usePuppy} onOpenExchange={()=>setSecondary('exchange')}/>;
+   const roster=<RosterScreen g={g} act={act} registry={registry} onUse={usePuppy}/>;
    return roster;
   }
   if(secondary==='rewards'||tab==='rewards'&&!secondary)return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
-  if(secondary==='gacha'||tab==='gacha'&&!secondary)return <GachaScreen g={{...g,gameplayBusy}} act={act} state={state} registry={registry} onBack={()=>backToMoreMenu()}/>;
+  if(secondary==='gacha'||tab==='gacha'&&!secondary)return <GachaScreen g={{...g,gameplayBusy}} act={act} state={state} registry={registry} onBack={()=>backToMoreMenu()} viewportHeight={contentHeight-6}/>;
   if(secondary==='casino'||tab==='casino'&&!secondary)return <CasinoScreen g={{...g,gameplayBusy}} act={act} bet={bet} setBet={setBet} state={state} onBack={()=>backToMoreMenu()}/>;
   if(tab==='play')return desktop?<DesktopPlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps}/>:<PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps}/>
   if(tab==='care')return <CareScreen registry={registry} g={g} act={act} viewportHeight={contentHeight-6} careBusy={careBusy}/>;
@@ -1452,11 +1469,11 @@ export function PuppyApp({betaMode=false}){
    {desktop?<DesktopNavigation tabs={TABS} route={secondary||tab} onOpen={openScreen}/>:null}
     <View style={{flex:1,minWidth:0,minHeight:0}}>
   {state.ready&&saved.onboardingComplete?<View testID="game-top-bar" style={[styles.topBar,!desktop&&{height:50,minHeight:50,maxHeight:50,paddingHorizontal:12,paddingVertical:3}]}>
-   {desktop?<GameProgressHeader game={g}/>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>{headerTitle}</Txt></View></View></View><HeaderActions><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}><GameIcon name="fa-suitcase" size={16} color={C.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}><GameIcon name="fa-bell" size={16} color={C.text}/>{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={()=>setSecondary('help')} style={styles.headerButton}><GameIcon name="fa-circle-question" size={16} color={C.text}/></Pressable></HeaderActions></>}
+   {desktop?<><View style={{flex:1,minWidth:0,alignSelf:'stretch'}}><GameProgressHeader game={g}/></View>{headerActions}</>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>{headerTitle}</Txt></View></View></View>{headerActions}</>}
   </View>:null}
   {!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&!moreMenuOpen&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
    {activeGroup.id==='more'?<Pressable accessibilityRole="button" accessibilityLabel="Open the More menu" onPress={()=>setMoreMenuOpen(true)} style={styles.groupSwitchChip}><GameIcon name="fa-list" size={13} color={C.muted}/><Txt style={styles.groupSwitchLabel}>Menu</Txt></Pressable>:null}
-   {activeGroup.tabs.map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><GameIcon name={SCREEN_FA_ICONS[id]||'fa-paw'} size={13} color={selected?C.accentInk:C.muted}/><Txt style={[styles.groupSwitchLabel,selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
+   {activeGroup.tabs.map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><GameIcon name={SCREEN_FA_ICONS[id]||'fa-paw'} size={13} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.groupSwitchLabel,{flexShrink:1},selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
   </View>:null}
 
 {gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
@@ -1470,7 +1487,7 @@ export function PuppyApp({betaMode=false}){
    <Pressable accessibilityRole="button" accessibilityLabel="Refresh status" onPress={()=>void refreshFairplay()} style={styles.fairplayRefresh}><Txt style={styles.fairplayRefreshText}>Refresh status</Txt></Pressable>
   </View>:null}
   {state.ready&&g.onboardingComplete&&!secondary&&tab==='play'?<View testID="play-viewport" onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={{flex:1,minHeight:0,minWidth:0,padding:8}}>{main()}</View>:<>
-  <ScrollView key={secondary||tab} onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={styles.scroll} contentContainerStyle={[styles.content,(secondary==='settings'||['play','care','roster'].includes(tab)&&!secondary)&&{paddingTop:2,paddingBottom:0,paddingHorizontal:secondary==='settings'?16:tab==='roster'?12:14,gap:0},{maxWidth:desktop?1800:width>650?700:undefined,paddingHorizontal:desktop?24:14,paddingVertical:desktop?18:12}]} keyboardShouldPersistTaps="handled">
+  <ScrollView key={secondary||tab} onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={styles.scroll} contentContainerStyle={[styles.content,(secondary==='settings'||['play','care','roster'].includes(tab)&&!secondary)&&{paddingTop:2,paddingBottom:0,paddingHorizontal:secondary==='settings'?16:tab==='roster'?12:14,gap:0},{maxWidth:desktop?1680:width>650?700:undefined,paddingHorizontal:desktop?24:14,paddingVertical:desktop?18:12}]} keyboardShouldPersistTaps="handled">
    {secondary&&secondary!=='exchange'&&secondary!=='account-details'?<View style={styles.back}><Button compact secondary onPress={()=>setSecondary(null)}>← Back to {TABS.find(x=>x[0]===tab)?.[2]}</Button></View>:null}
    {!state.ready?<WebLoading stage="startup" compact/>:!g.onboardingComplete?<OnboardingScreen g={saved} act={act} notifications={notifications}/>:<>{(secondary==='casino'||tab==='casino'&&!secondary)&&!moreMenuOpen?<Wallet game={g}/>:null}{moreMenuOpen&&activeGroup?.id==='more'&&!secondary?moreMenuView:main()}</>}
   </ScrollView>
@@ -1634,15 +1651,15 @@ const styles=themedStyles(()=>({
 
  // Kotlin PuppyGacha.kt machine 1024×1536 + original 5 separate PNG layers.
  gachaHeader:{flexDirection:'row',alignItems:'center',gap:10},
- gachaWallet:{flexDirection:'row',alignItems:'center',borderRadius:28,backgroundColor:'#8ADFF7',paddingHorizontal:14,paddingVertical:10,borderWidth:2,borderColor:'#FFFFFF'},
- gachaWalletCell:{flex:1,paddingHorizontal:8,gap:2},
- gachaWalletDivider:{height:42,width:2,backgroundColor:'#FFFFFF'},
- gachaWalletLabel:{fontSize:12,fontWeight:'900',color:'#102331'},
- gachaWalletValue:{fontSize:21,fontWeight:'900',color:'#081923'},
+ gachaWallet:{flexDirection:'row',alignItems:'center',borderRadius:20,backgroundColor:C.glass,paddingHorizontal:14,paddingVertical:7,borderWidth:1,borderColor:C.glassLine,boxShadow:C.glow},
+ gachaWalletCell:{flex:1,paddingHorizontal:8,gap:1},
+ gachaWalletDivider:{height:30,width:1,backgroundColor:C.glassLine},
+ gachaWalletLabel:{fontSize:11,fontWeight:'800',color:C.muted},
+ gachaWalletValue:{fontSize:18,fontWeight:'900',color:C.text},
  gachaMachine:{alignSelf:'center',position:'relative',overflow:'hidden'},
  gachaOpenButton:{position:'absolute',bottom:GACHA_MACHINE.openButtonBottom,alignSelf:'center'},
  gachaPurchaseRow:{flexDirection:'row',gap:10},
- gachaPurchaseButton:{flex:1,height:64,borderRadius:28,borderWidth:2,justifyContent:'center',alignItems:'center',paddingHorizontal:5},
+ gachaPurchaseButton:{flex:1,height:56,borderRadius:22,borderWidth:2,justifyContent:'center',alignItems:'center',paddingHorizontal:5},
  gachaPurchaseTitle:{fontSize:11,fontWeight:'900',color:'#FFFFFF',textAlign:'center'},
  gachaPurchaseSubtitle:{fontSize:12,fontWeight:'800',color:'#FFFFFF',textAlign:'center'},
  gachaFailure:{color:'#FFE9E9',fontWeight:'800',textAlign:'center',padding:10,backgroundColor:'#6C2828',borderRadius:14},
@@ -1652,7 +1669,6 @@ const styles=themedStyles(()=>({
  gachaRevealPortrait:{width:'100%',paddingVertical:10,alignItems:'center',borderRadius:24,backgroundColor:C.accentSoft},
  // Kotlin V6Pups portrait, 86dp horizontal entries and locked scrim.
  portraitBadge:{position:'absolute',backgroundColor:'rgba(19,28,32,0.86)',borderRadius:999,padding:3},
- portraitAccessory:{position:'absolute',alignSelf:'center'},
  lockedPortraitOverlay:{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(0,0,0,0.42)',alignItems:'center',justifyContent:'center'},
  rosterCollectionGroup:{gap:8},
  rosterCollectionRow:{backgroundColor:C.glass,borderRadius:16,padding:12,flexDirection:'row',alignItems:'center',gap:11,borderWidth:1,borderColor:C.glassLine},
@@ -1770,8 +1786,8 @@ const styles=themedStyles(()=>({
  button:{backgroundColor:C.accent,borderRadius:999,minHeight:46,paddingHorizontal:18,paddingVertical:12,alignItems:'center',justifyContent:'center',flexGrow:1,boxShadow:C.glow,...C.glowShadow},
  buttonSecondary:{backgroundColor:'transparent',borderWidth:1,borderColor:C.accent},buttonCompact:{minHeight:40,paddingHorizontal:14,paddingVertical:9,flexGrow:0},buttonText:{fontWeight:'600',fontSize:15,textAlign:'center',color:C.onAccent},
  bottomBar:{flexDirection:'row',flexShrink:0,minHeight:58,paddingTop:3,paddingBottom:4,paddingHorizontal:3,backgroundColor:C.glass,borderTopWidth:1,borderTopColor:C.glassLine,gap:1,alignItems:'stretch',overflow:'visible'},tab:{flex:1,minWidth:0,flexShrink:1,alignItems:'center',justifyContent:'center',paddingHorizontal:0,paddingVertical:2,borderRadius:14,gap:1,overflow:'visible'},tabEmoji:{fontSize:19,lineHeight:23},tabLabel:{fontSize:9,lineHeight:12,fontWeight:'700',color:C.muted,textAlign:'center',includeFontPadding:false},
- groupSwitch:{flexDirection:'row',gap:6,paddingHorizontal:12,paddingTop:8,paddingBottom:2},
- groupSwitchChip:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:13,paddingVertical:6,borderRadius:999,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass},
+ groupSwitch:{flexDirection:'row',gap:5,paddingHorizontal:10,paddingTop:8,paddingBottom:2},
+ groupSwitchChip:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,paddingVertical:6,borderRadius:999,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,flexShrink:1,minWidth:0},
  groupSwitchChipSelected:{borderColor:C.accent,backgroundColor:C.accentSoft},
  groupSwitchLabel:{fontSize:12,fontWeight:'800',color:C.muted},
  moreMenu:{gap:10,paddingTop:4},

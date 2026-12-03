@@ -1,8 +1,8 @@
 import React from 'react';
 import SiteAccountMenu from '../../SiteAccountMenu.jsx';
 
-const NAV_GROUPS=[['Play',['play']],['Puppies',['roster']],['Shop',['shop']],['Rewards',['rewards']],['More',['care','gacha','casino']]];
-const FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice'};
+const NAV_GROUPS=[['Play',['play']],['Puppies',['roster']],['Shop',['shop']],['Rewards',['rewards']],['More',['care','gacha','casino','exchange']]];
+const FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice',exchange:'fa-handshake'};
 
 export default function DesktopNavigation({tabs,route,onOpen}){
  return <aside className="desktop-navigation" data-testid="desktop-navigation">
@@ -10,7 +10,6 @@ export default function DesktopNavigation({tabs,route,onOpen}){
   <nav aria-label="Game navigation" className="desktop-main-nav"><a href="/" className="desktop-home-link" aria-label="Home"><span aria-hidden="true"><i className="fas fa-house"/></span><strong>Home</strong></a>{NAV_GROUPS.map(([groupLabel,ids])=>{const items=tabs.filter(([id])=>ids.includes(id));if(!items.length)return null;return <div className="desktop-nav-group" key={groupLabel}><p className="desktop-nav-group-label">{groupLabel}</p>{items.map(([id,,label])=><button type="button" key={id} aria-label={label} aria-current={route===id?'page':undefined} onClick={()=>onOpen(id)}><span aria-hidden="true"><i className={"fas "+(FA_ICONS[id]||'fa-paw')}/></span><strong>{label}</strong></button>)}</div>;})}</nav>
   <div className="desktop-nav-spacer"/>
   <nav aria-label="Support and more" className="desktop-support-nav">
-   <details className="desktop-more"><summary>More game modes</summary><div><button type="button" aria-label="Exchange" onClick={()=>onOpen('exchange')}><i className="fas fa-right-left" aria-hidden="true"/> Exchange</button></div></details>
    <button type="button" aria-label="Inventory" aria-current={route==='inventory'?'page':undefined} onClick={()=>onOpen('inventory')}><span aria-hidden="true"><i className="fas fa-suitcase"/></span>Inventory</button>
    <button type="button" aria-label="Settings" aria-current={route==='settings'?'page':undefined} onClick={()=>onOpen('settings')}><span aria-hidden="true"><i className="fas fa-gear"/></span>Settings</button>
    <button type="button" aria-label="Help" aria-current={route==='help'?'page':undefined} onClick={()=>onOpen('help')}><span aria-hidden="true"><i className="fas fa-circle-question"/></span>Help</button>

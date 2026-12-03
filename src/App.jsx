@@ -447,7 +447,7 @@ function AccountDashboard(){
     <dl className="account-details">
      {detail("Account username","@"+profile.username)}
      {detail("Display name",profile.displayName||profile.username)}
-     {detail("Friend Code",profile.friendCode,"Share this code to connect with players in Puppy Exchange.")}
+     {detail("Friend Code",profile.friendCode,"Share this code to connect with players in Trade Hub.")}
      {detail("Account standing",standing)}
      {detail("Role",profile.guildRole===undefined?"Checking…":accountRole(profile.guildRole))}
      {detail("Account connection",connection)}
