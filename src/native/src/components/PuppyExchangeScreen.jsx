@@ -196,7 +196,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
     button('Cancel offer',()=>finishOffer(o,'cancel'),false,true):null}
   </View>;
  return <View style={styles.root}>
-  <View style={styles.header}><Text style={styles.title}>🎁 Puppy Exchange</Text>
+  <View style={styles.header}>
    {button('← Roster',onBack,false,true)}
   </View>
   {panel(<>

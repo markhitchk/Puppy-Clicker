@@ -97,7 +97,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
   aria-label="Puppy Clicker Inventory" data-testid="pup-inventory">
   <header className="pup-inventory-heading">
    <div><p className="pup-inventory-eyebrow">🎒 PUP ACCOUNT COLLECTION</p>
-    <h1>Inventory</h1><p>Your owned puppies, items and balances from your protected game progress.</p>
+    {origin!=='play'?<h1>Inventory</h1>:null}<p>Your owned puppies, items and balances from your protected game progress.</p>
    </div>
    <div className="pup-inventory-actions">
     {onBack?<button type="button" className="pup-inventory-button" onClick={onBack}>← Back to game</button>:

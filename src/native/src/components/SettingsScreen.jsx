@@ -30,7 +30,7 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
  const group=title=><T style={s.group}>{title}</T>;
  const pending=<T muted>{webMode?'This feature requires server-verified PupEye ownership before browser transactions are enabled.':betaMode?'Live gameplay is signed and saved to Pup Account. This specific feature is not yet available until its server-side implementation is verified.':'Available after verified account migration.'}</T>;
  return <View style={s.page}>
-  <View><T style={s.title}>Settings</T><T muted style={s.description}>Everything in one place. Tap a card to expand its settings.</T></View>
+  <View><T muted style={s.description}>Everything in one place. Tap a card to expand its settings.</T></View>
   <View style={s.identity}>
    <Image source={PUPPY_IMAGES[g.puppyStyle]||PUPPY_IMAGES.classic} resizeMode="contain" style={s.avatar}/>
    <View style={{flex:1,gap:8}}><T numberOfLines={1} style={s.identityName}>{g.guestName}</T><View style={s.choices}><T style={s.badge}>Lv {guestLevel(g)}</T><T style={s.badge}>{g.xp} XP</T></View></View>
