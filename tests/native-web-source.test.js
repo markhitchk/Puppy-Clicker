@@ -12,6 +12,13 @@ test("the website renders the original Android React Native PuppyApp, not the ol
  assert.match(native,/mq\.addEventListener\('change', update\)/);
  assert.match(native,/GameProgressHeader/);
 });
+test("the Android Expo entry mounts the same game root as /play, not UniversalApp",()=>{
+ const entry=read("mobile/App.jsx"),index=read("mobile/index.js");
+ assert.match(index,/registerRootComponent\(App\)/);
+ assert.match(entry,/from "\.\.\/src\/native\/App\.jsx"/);
+ assert.match(entry,/<NativeApp\s*\/>/);
+ assert.doesNotMatch(entry,/UniversalApp/);
+});
 test("real mobile game engine source has been copied with every major subsystem",()=>{
  const paths=["game.js","progression.js","blackjack.js","slotsV6.js","plinkoV6.js",
   "rouletteV6.js","wheelV6.js","shopV6.js","gacha.js","dynamicRoster.js","monthlyRewards.js"];

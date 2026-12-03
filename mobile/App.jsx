@@ -1,23 +1,13 @@
 import React from "react";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import UniversalApp from "../src/app/UniversalApp.jsx";
-import { useUi } from "../src/app/ui.jsx";
-import { platform } from "./platform.js";
-function Container({ children, style }) {
-  const { colors } = useUi();
-  return (
-    <SafeAreaView edges={["top", "bottom", "left", "right"]} style={[style, { backgroundColor: colors.bg }]}>
-      <StatusBar style={colors.dark ? "light" : "dark"} backgroundColor={colors.bg} translucent={false} />
-      {children}
-    </SafeAreaView>
-  );
-}
-const nativePlatform = { ...platform, Container };
+import NativeApp from "../src/native/App.jsx";
+
+// One game UI: this Expo (Android) entry mounts the exact same root
+// component the website's /play route renders (src/App.jsx -> <NativeApp/>),
+// so the Android app and the website can never drift into two different
+// games again. NativeApp brings its own SafeAreaProvider, error boundary
+// and account gate, and PuppyApp manages the status bar itself, so the
+// entry needs no extra wrappers — and no website chrome: on Android the
+// game UI is the whole screen, exactly the component /play mounts.
 export default function App() {
-  return (
-    <SafeAreaProvider>
-      <UniversalApp platform={nativePlatform} />
-    </SafeAreaProvider>
-  );
+  return <NativeApp />;
 }
