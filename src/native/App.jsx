@@ -24,8 +24,7 @@ import {MAIN_TABS,revampedPlayLayout,nextPlayReward} from './src/engine/playReva
 import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {applyAppearance,interaction} from './src/theme.js';
 import {DEFAULT_PREFERENCES,effectiveMotion} from './src/engine/settings.js';
-import SettingsScreen from './web/WebSettings.jsx';
-import NativeSettingsScreen from './src/components/SettingsScreen.jsx';
+import SettingsScreen from './src/components/SettingsScreen.jsx';
 import useEventSettings from '../useEventSettings.js';
 import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.js';
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
@@ -1395,11 +1394,11 @@ export function PuppyApp({betaMode=false}){
   if(secondary==='help')return <GameHelpScreen onOpen={openScreen}/>;
   if(secondary==='inventory')return <GameInventoryScreen game={g} registry={registry}/>;
   if(secondary==='achievements')return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
-  // Settings presentation: the website's settings UI (WebSettings, imported
-  // above as SettingsScreen) is DOM/browser-only, so Android renders the
-  // React Native SettingsScreen over the same settings model instead of
-  // hitting DOM markup. The two UIs' content is not fully unified yet.
-  if(secondary==='settings')return Platform.OS==='web'?<SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount}/>:<NativeSettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} onRefreshAccount={refreshAccount}/>;
+  // Settings presentation: one unified settings screen over the shared
+  // settings model renders on both platforms; the few platform-only extras
+  // (browser fullscreen and the sign-out dialog on web, haptics and the
+  // release hub on Android) are gated inside the component.
+  if(secondary==='settings')return <SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode={Platform.OS==='web'} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount}/>;
   if(secondary==='account-details')return <AccountDetailsScreen account={account} cloudState={cloudState}
    onBack={()=>setSecondary('settings')} onManage={()=>openAccount('signin')} onRefresh={refreshAccount}/>;
   if(secondary==='prestige')return <PrestigeScreen g={g} act={act} activeCasinoRound={Boolean(state.blackjack||g.nativeCasinoPending||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)}/>;
