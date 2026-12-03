@@ -4,6 +4,96 @@ import sharp from "sharp";
 import {sendCreatorDiscord} from "./_lib/creatorDiscord.js";
 import {dbClient,ensure,validateRequest,getPupIdentity,PupError,fail} from "./_lib/pupIdentity.js";
 import {MAX_BODY,validateCreatorPackage,sanitizeCreatorPackage} from "./_lib/creatorPackage.js";
+import {createClient} from "@supabase/supabase-js";
+import {detectNetworkRisk,getClientIp} from "./_lib/networkRisk.js";
+
+// ===== creator-art (merged) =====
+const idPattern=/^v[12]_creator_[a-f0-9]{24}$/;
+async function creatorArtHandler(req,res){
+ res.setHeader("X-Content-Type-Options","nosniff");
+ res.setHeader("Cache-Control","no-store");
+ if(req.method!=="GET"&&req.method!=="HEAD")return res.status(405).end();
+ const id=req.query?.id;if(typeof id!=="string"||!idPattern.test(id))return res.status(404).end();
+ try{
+  const {data,error}=await dbClient().rpc("pup_creator_art",{p_id:id});
+  if(error)return res.status(503).end();
+  if(typeof data!=="string"||data.length>400000||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(data))return res.status(404).end();
+  const bytes=Buffer.from(data.slice(22),"base64");
+  if(bytes.subarray(0,8).toString("hex")!=="89504e470d0a1a0a")return res.status(404).end();
+  res.setHeader("Content-Type","image/png");res.setHeader("Cache-Control","public, max-age=300");res.setHeader("Content-Length",bytes.length);
+  return req.method==="HEAD"?res.status(200).end():res.status(200).end(bytes);
+ }catch{return res.status(503).end();}
+}
+
+// ===== network-check (merged) =====
+function respond(res, status, body) {
+  res.setHeader("Cache-Control", "private, no-store, max-age=0");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.status(status).json(body);
+}
+
+function databaseClient() {
+  const url = process.env.SUPABASE_URL;
+  const secret = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !secret) return null;
+  return createClient(url, secret, {auth:{persistSession:false,autoRefreshToken:false}});
+}
+
+async function networkCheckHandler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return respond(res, 405, {ok:false});
+  }
+  // Only accept same-origin app requests; no cross-site write API.
+  const origin = req.headers.origin;
+  if (origin) {
+    try {
+      if (new URL(origin).host !== req.headers.host) return respond(res,403,{ok:false});
+    } catch { return respond(res,403,{ok:false}); }
+  }
+
+  const ip = getClientIp(req.headers, process.env.VERCEL === "1");
+  const userAgent = String(req.headers["user-agent"] ?? "").slice(0, 2048);
+  const result = await detectNetworkRisk(ip, {key:process.env.PROXYCHECK_API_KEY});
+  let recorded = false;
+  const db = databaseClient();
+
+  if (db && ip) {
+    // Only the server can associate an authenticated identity with the record.
+    // A valid Supabase session alone isn't enough: the user must also be linked to Pup Account.
+    let authUserId = null;
+    let accountUuid = null;
+    const auth = String(req.headers.authorization ?? "");
+    if (auth.startsWith("Bearer ") && auth.length < 5000) {
+      const {data, error} = await db.auth.getUser(auth.slice(7));
+      if (!error && data?.user?.id) {
+        const link = await db.from("pup_web_auth_links")
+          .select("account_uuid").eq("auth_user_id", data.user.id).maybeSingle();
+        if (!link.error && link.data?.account_uuid) {
+          authUserId = data.user.id;
+          accountUuid = link.data.account_uuid;
+        }
+      }
+    }
+
+    const {error} = await db.from("pup_web_network_checks").insert({
+      ip_address:ip, user_agent:userAgent, auth_user_id:authUserId,
+      account_uuid:accountUuid, detection_status:result.status,
+      vpn:result.vpn, proxy:result.proxy, tor:result.tor,
+      hosting:result.hosting, anonymous:result.anonymous,
+      risk_score:result.riskScore, confidence:result.confidence,
+      provider:result.provider,
+    });
+    if (error) console.error("Pup network audit persistence unavailable");
+    else recorded = true;
+  }
+
+  // Do not send the IP, risk findings, or account details to the browser.
+  // Detection is informational; it must not auto-ban, block auth, or interfere with gameplay.
+  return respond(res, 200, {ok:true, recorded});
+}
+
+// ===== creator (primary) =====
 const table="pup_creator_submissions",metadata="id,username,name,description,generation,status,delivery,created_at,reviewed_at,review_note,published_puppy_id";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function webhook(){
@@ -60,7 +150,7 @@ async function submit(db,actor,body,adminImport=false){
  if(url&&row.delivery==="pending")await deliver(db,row,url);
  return {submission:ensure(await db.from(table).select(metadata).eq("id",row.id).single())};
 }
-export default async function handler(req,res){
+async function creatorHandler(req,res){
  try{
   validateRequest(req,res,MAX_BODY);
   if(!req.body||typeof req.body!=="object"||Buffer.byteLength(JSON.stringify(req.body))>MAX_BODY)throw new PupError(413,"REQUEST_TOO_LARGE");
@@ -105,4 +195,11 @@ export default async function handler(req,res){
   }
   throw new PupError(400,"INVALID_CREATOR_ACTION");
  }catch(e){return fail(res,e);}
+}
+// ===== merged dispatcher: /api/creator-art and /api/network-check rewrite here =====
+export default async function handler(req,res){
+ const svc=req.query?.svc;
+ if(svc==="art")return creatorArtHandler(req,res);
+ if(svc==="network")return networkCheckHandler(req,res);
+ return creatorHandler(req,res);
 }

@@ -19,7 +19,7 @@ test("audit path excludes query strings, fragments and unsafe paths",()=>{
 
 test("verified presence captures request-header User-Agent and server-derived IP",async()=>{
   const {readFileSync}=await import("node:fs");
-  const presence=readFileSync(new URL("../api/presence.js",import.meta.url),"utf8");
+  const presence=readFileSync(new URL("../api/chat.js",import.meta.url),"utf8");
   const admin=readFileSync(new URL("../api/admin.js",import.meta.url),"utf8");
   const ui=readFileSync(new URL("../src/AdminPortal.jsx",import.meta.url),"utf8");
   assert.match(presence,/getClientIp\(req\.headers,process\.env\.VERCEL==="1"\)/);

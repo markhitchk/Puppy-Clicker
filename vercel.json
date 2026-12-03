@@ -92,7 +92,7 @@
   "rewrites": [
     {
       "source": "/api/creator-art",
-      "destination": "/api/creator-art"
+      "destination": "/api/creator?svc=art"
     },
     {
       "source": "/api/creator",
@@ -104,7 +104,7 @@
     },
     {
       "source": "/api/leaderboard",
-      "destination": "/api/leaderboard"
+      "destination": "/api/gifts?svc=leaderboard"
     },
     {
       "source": "/api/chat",
@@ -115,8 +115,24 @@
       "destination": "/api/admin"
     },
     {
+      "source": "/api/avatar",
+      "destination": "/api/gifts?svc=avatar"
+    },
+    {
+      "source": "/api/privacy",
+      "destination": "/api/admin?svc=privacy"
+    },
+    {
+      "source": "/api/presence",
+      "destination": "/api/chat?svc=presence"
+    },
+    {
+      "source": "/api/activity",
+      "destination": "/api/chat?svc=activity"
+    },
+    {
       "source": "/api/network-check",
-      "destination": "/api/network-check"
+      "destination": "/api/creator?svc=network"
     },
     {
       "source": "/creator",
