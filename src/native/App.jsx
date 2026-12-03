@@ -25,6 +25,7 @@ import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context
 import {applyAppearance,interaction} from './src/theme.js';
 import {DEFAULT_PREFERENCES,effectiveMotion} from './src/engine/settings.js';
 import SettingsScreen from './web/WebSettings.jsx';
+import NativeSettingsScreen from './src/components/SettingsScreen.jsx';
 import useEventSettings from '../useEventSettings.js';
 import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.js';
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
@@ -64,9 +65,17 @@ import {GACHA_MACHINE,gachaMachineFrame} from './src/engine/gachaV6.js';
 
 import {PUPPY_IMAGES} from './src/assets/puppies.js';
 const webExchangeRequest=(operation,fields)=>requestWebPuppyExchange(webClient,operation,fields);
-const TABS=Platform.OS==='web'?[...MAIN_TABS,['gacha','🎲','Gacha'],['casino','🎰','Casino']]:MAIN_TABS;
+// One tab model on every platform: the grouped tab bar and the group
+// switcher look up gacha/casino here on Android too (they used to be
+// web-only tabs, which is why Android had a different flat tab bar).
+const TABS=[...MAIN_TABS,['gacha','🎲','Gacha'],['casino','🎰','Casino']];
 const TAB_GROUPS=[{id:'play',label:'Play',icon:'fa-paw',tabs:['play']},{id:'puppies',label:'Puppies',icon:'fa-dog',tabs:['roster']},{id:'shop',label:'Shop',icon:'fa-store',tabs:['shop']},{id:'rewards',label:'Rewards',icon:'fa-gift',tabs:['rewards']},{id:'more',label:'More',icon:'fa-ellipsis',tabs:['care','gacha','casino']}];
 const SCREEN_FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice'};
+// Native has no Font Awesome font (the website loads the FA stylesheet from
+// a CDN and renders <i class="fas ...">), so Android renders the identical
+// tab-bar / switcher structure and labels with these emoji glyphs instead.
+const GROUP_TAB_EMOJI={play:'🐾',puppies:'🐶',shop:'🛍️',rewards:'🎁',more:'⋯'};
+const SCREEN_TAB_EMOJI={play:'🐾',care:'💖',roster:'🐶',shop:'🛍️',rewards:'🎁',gacha:'🎲',casino:'🎰'};
 const tabGroupOf=id=>TAB_GROUPS.find(group=>group.tabs.includes(id));
 const CARE_FA_ICONS={feed:'fa-drumstick-bite',play:'fa-baseball',wash:'fa-soap',rest:'fa-moon',cuddle:'fa-heart'};
 const CASINO_FA_ICONS={slots:'fa-clover',roulette:'fa-life-ring',blackjack:'fa-diamond',plinko:'fa-bullseye',scratchers:'fa-ticket',wheel:'fa-compact-disc'};
@@ -77,6 +86,13 @@ function CelebrationBurst({icon=null,glyphs=null}){
  if(Platform.OS!=='web')return null;
  const items=glyphs||['✦','✧','✦','✧','✦','✧'];
  return <div className="pup-burst" aria-hidden="true">{BURST_SPOTS.map(([x,y,d,size],i)=>icon?<i key={i} className={"fas "+icon} style={{'--tx':x+'px','--ty':y+'px',animationDelay:d+'s',fontSize:size}}/>:<i key={i} style={{'--tx':x+'px','--ty':y+'px',animationDelay:d+'s',fontSize:size}}>{items[i%items.length]}</i>)}</div>;
+}
+// Game header action row: on web the site CSS styles .game-header-actions;
+// on native the same buttons render in an equivalent RN row (a raw <div>
+// in the shared tree would crash React Native).
+function HeaderActions({children}){
+ if(Platform.OS==='web')return <div className="game-header-actions">{children}</div>;
+ return <View style={{flexDirection:'row',alignItems:'center',gap:8,flexShrink:0}}>{children}</View>;
 }
 const skillNames={TAP_TRAINING:'Tap Training',AUTO_TRAINING:'Bonus Training',SMART_SHOPPER:'Smart Shopper',TICKET_SENSE:'Ticket Sense'};
 function Txt({children,muted=false,style={},numberOfLines,...textProps}){return <Text {...textProps} numberOfLines={numberOfLines} style={[styles.text,muted&&styles.muted,style]}>{children}</Text>;}
@@ -1255,7 +1271,7 @@ export function PuppyApp({betaMode=false}){
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
   {MORE_MENU_ITEMS.map(([id,fa,emoji,title,detail])=><Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>openMoreItem(id)} style={styles.moreMenuItem}>
-   {Platform.OS==='web'?<View style={styles.moreMenuIcon}><i className={"fas "+fa} aria-hidden="true" style={{fontSize:20,color:C.accentInk}}/></View>:<Txt style={{fontSize:24}}>{emoji}</Txt>}
+   {Platform.OS==='web'?<View style={styles.moreMenuIcon}><i className={"fas "+fa} aria-hidden="true" style={{fontSize:20,color:C.accentInk}}/></View>:<View style={styles.moreMenuIcon}><Txt style={{fontSize:20}}>{emoji}</Txt></View>}
    <View style={{flex:1,gap:2}}><Txt style={styles.moreMenuTitle}>{title}</Txt><Txt muted style={styles.small}>{detail}</Txt></View>
    <Txt style={{fontSize:22,color:C.muted}}>›</Txt>
   </Pressable>)}
@@ -1266,7 +1282,11 @@ export function PuppyApp({betaMode=false}){
   if(secondary==='help')return <DesktopHelp onOpen={openScreen}/>;
   if(secondary==='inventory')return <InventoryScreen game={g} origin="play" onBack={()=>setSecondary(null)}/>;
   if(secondary==='achievements')return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
-  if(secondary==='settings')return <SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount}/>;
+  // Settings presentation: the website's settings UI (WebSettings, imported
+  // above as SettingsScreen) is DOM/browser-only, so Android renders the
+  // React Native SettingsScreen over the same settings model instead of
+  // hitting DOM markup. The two UIs' content is not fully unified yet.
+  if(secondary==='settings')return Platform.OS==='web'?<SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount}/>:<NativeSettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} onRefreshAccount={refreshAccount}/>;
   if(secondary==='account-details')return <AccountDetailsScreen account={account} cloudState={cloudState}
    onBack={()=>setSecondary('settings')} onManage={()=>openAccount('signin')} onRefresh={refreshAccount}/>;
   if(secondary==='prestige')return <PrestigeScreen g={g} act={act} activeCasinoRound={Boolean(state.blackjack||g.nativeCasinoPending||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)}/>;
@@ -1319,15 +1339,15 @@ export function PuppyApp({betaMode=false}){
   <View style={{flex:1,flexDirection:desktop?'row':'column',minWidth:0,minHeight:0}}>
    {desktop?<DesktopNavigation tabs={TABS} route={secondary||tab} onOpen={openScreen}/>:null}
     <View style={{flex:1,minWidth:0,minHeight:0}}>
-  {state.ready&&saved.onboardingComplete?<View testID="game-top-bar" style={[styles.topBar,Platform.OS==='web'&&!desktop&&{height:50,minHeight:50,maxHeight:50,paddingHorizontal:12,paddingVertical:3}]}>
-   {desktop?<GameProgressHeader game={g}/>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>{headerTitle}</Txt></View></View></View><div className="game-header-actions"><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-suitcase" aria-hidden="true" style={{fontSize:16,color:C.text}}/>:<Txt style={{fontSize:19}}>🎒</Txt>}</Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-bell" aria-hidden="true" style={{fontSize:16,color:C.text}}/>:<Txt style={{fontSize:19}}>🔔</Txt>}{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={()=>setSecondary('help')} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-circle-question" aria-hidden="true" style={{fontSize:16,color:C.text}}/>:<Txt style={{fontSize:19,fontWeight:'800'}}>?</Txt>}</Pressable></div></>}
+  {state.ready&&saved.onboardingComplete?<View testID="game-top-bar" style={[styles.topBar,!desktop&&{height:50,minHeight:50,maxHeight:50,paddingHorizontal:12,paddingVertical:3}]}>
+   {desktop?<GameProgressHeader game={g}/>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>{headerTitle}</Txt></View></View></View><HeaderActions><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-suitcase" aria-hidden="true" style={{fontSize:16,color:C.text}}/>:<Txt style={{fontSize:19}}>🎒</Txt>}</Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-bell" aria-hidden="true" style={{fontSize:16,color:C.text}}/>:<Txt style={{fontSize:19}}>🔔</Txt>}{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={()=>setSecondary('help')} style={styles.headerButton}>{Platform.OS==='web'?<i className="fas fa-circle-question" aria-hidden="true" style={{fontSize:16,color:C.text}}/>:<Txt style={{fontSize:19,fontWeight:'800'}}>?</Txt>}</Pressable></HeaderActions></>}
   </View>:null}
-  {Platform.OS==='web'&&!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&!moreMenuOpen&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
-   {activeGroup.id==='more'?<Pressable accessibilityRole="button" accessibilityLabel="Open the More menu" onPress={()=>setMoreMenuOpen(true)} style={styles.groupSwitchChip}><i className="fas fa-list" aria-hidden="true" style={{fontSize:13,color:C.muted}}/><Txt style={styles.groupSwitchLabel}>Menu</Txt></Pressable>:null}
-   {activeGroup.tabs.map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><i className={"fas "+(SCREEN_FA_ICONS[id]||'fa-paw')} aria-hidden="true" style={{fontSize:13,color:selected?C.accentInk:C.muted}}/><Txt style={[styles.groupSwitchLabel,selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
+  {!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&!moreMenuOpen&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
+   {activeGroup.id==='more'?<Pressable accessibilityRole="button" accessibilityLabel="Open the More menu" onPress={()=>setMoreMenuOpen(true)} style={styles.groupSwitchChip}>{Platform.OS==='web'?<i className="fas fa-list" aria-hidden="true" style={{fontSize:13,color:C.muted}}/>:<Txt style={{fontSize:13}}>☰</Txt>}<Txt style={styles.groupSwitchLabel}>Menu</Txt></Pressable>:null}
+   {activeGroup.tabs.map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}>{Platform.OS==='web'?<i className={"fas "+(SCREEN_FA_ICONS[id]||'fa-paw')} aria-hidden="true" style={{fontSize:13,color:selected?C.accentInk:C.muted}}/>:<Txt style={{fontSize:13}}>{SCREEN_TAB_EMOJI[id]||'🐾'}</Txt>}<Txt style={[styles.groupSwitchLabel,selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
   </View>:null}
 
-{Platform.OS==="web"&&gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
+{gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
 {state.notice?<Pressable accessibilityRole="alert" onPress={()=>act({type:'dismiss'})} style={styles.notice}><Txt style={styles.small}>{state.notice}  ✕</Txt></Pressable>:null}
   {!betaMode&&['warning','restricted'].includes(fairplay?.status)?<div className={'pup-fairplay-banner '+(fairplay.status==='restricted'?'is-restricted':'')} role="status" aria-live="polite">
    <span aria-hidden="true">🐶👁️</span><div><strong>{fairplay.status==='restricted'?'PupEye: temporary tap hold':'PupEye fair-play notice'}</strong>
@@ -1343,9 +1363,7 @@ export function PuppyApp({betaMode=false}){
   </ScrollView>
   </>}
   {!desktop&&state.ready&&g.onboardingComplete&&!secondary?<View testID="game-bottom-bar" style={styles.bottomBar}>
-   {Platform.OS==='web'?TAB_GROUPS.map(group=>{const selected=!secondary&&activeGroup?.id===group.id;return <Pressable key={group.id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>openGroup(group)} style={[styles.tab,{minWidth:0,paddingHorizontal:0},selected&&styles.tabSelected]}><i className={"fas "+group.icon} aria-hidden="true" style={{fontSize:19,color:selected?C.accentInk:C.muted}}/><Txt numberOfLines={1} style={[styles.tabLabel,width<420&&{fontSize:9},selected&&{color:C.accentInk}]}>{group.label}</Txt></Pressable>;}):TABS.map(([id,icon,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:tab===id&&!secondary}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.tab,Platform.OS==='web'&&{minWidth:0,paddingHorizontal:0},(tab===id&&!secondary)&&styles.tabSelected]}>
-    {id==='gacha'?<View style={styles.gachaTabPortrait}><Image source={GACHA_ART.machine} resizeMode="contain" accessibilityLabel="Puppy Gacha machine" style={styles.gachaTabMachine}/></View>:<Txt style={styles.tabEmoji}>{icon}</Txt>}<Txt numberOfLines={1} style={[styles.tabLabel,Platform.OS==='web'&&width<420&&{fontSize:9},(tab===id&&!secondary)&&{color:C.accentInk}]}>{label}</Txt>
-   </Pressable>)}
+   {TAB_GROUPS.map(group=>{const selected=!secondary&&activeGroup?.id===group.id;return <Pressable key={group.id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>openGroup(group)} style={[styles.tab,{minWidth:0,paddingHorizontal:0},selected&&styles.tabSelected]}>{Platform.OS==='web'?<i className={"fas "+group.icon} aria-hidden="true" style={{fontSize:19,color:selected?C.accentInk:C.muted}}/>:<Txt style={styles.tabEmoji}>{GROUP_TAB_EMOJI[group.id]||'🐾'}</Txt>}<Txt numberOfLines={1} style={[styles.tabLabel,width<420&&{fontSize:9},selected&&{color:C.accentInk}]}>{group.label}</Txt></Pressable>;})}
   </View>:null}
     </View>
    </View>
