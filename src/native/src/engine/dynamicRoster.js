@@ -1,9 +1,9 @@
 // Data-only, readonly port of DynamicPuppyRoster.kt. This module NEVER grants puppy
 // ownership; protected unlocks remain controlled by the Kotlin-backed server.
 import {ROSTER} from './game.js';
-export const ROSTER_INDEX_URL='https://api.github.com/repos/markhitchk/pup-clinker/contents/assets?ref=main';
-export const ROSTER_ASSET_URL='https://raw.githubusercontent.com/markhitchk/pup-clinker/main/assets';
-export const ROSTER_CACHE_KEY='puppy-clicker:roster:read-only:v1';
+export const ROSTER_INDEX_URL='https://api.github.com/repos/markhitchk/Puppy-Clicker/contents/assets?ref=main';
+export const ROSTER_ASSET_URL='https://raw.githubusercontent.com/markhitchk/Puppy-Clicker/main/assets';
+export const ROSTER_CACHE_KEY='puppy-clicker:roster:read-only:v2';
 export const ROSTER_REFRESH_MS=60*60*1000;
 export const ROSTER_RETRY_MS=5*60*1000;
 export const ROSTER_INDEX_MAX_BYTES=512*1024;
@@ -64,7 +64,7 @@ export function parseRosterManifest(folder,raw){
   const emoji=trim(item.emoji,8)||(folder==='test'?'🧪':folder==='discord_rewards'?'💬':'🐾');
   const description=trim(item.description,240)||
    (folder==='test'?'Free test roster puppy.':folder==='discord_rewards'?'Discord-authenticated Pup Member reward.':title.replace(/ Puppies$/,'')+' roster puppy.');
-  result.push({id,name,emoji,description,free,redeemOnly:free?false:item.redeem_only!==false,
+  result.push({id,name,emoji,description,personality:trim(item.personality,120),funFact:trim(item.fun_fact,200),favorite:trim(item.favorite_thing,120),free,redeemOnly:free?false:item.redeem_only!==false,
    groupId:folder,groupTitle:title,groupOrder:groupOrder(folder),
    assetId:id,fileName,folder,number:Number.isSafeInteger(item.number)?item.number:null,
    image:ROSTER_ASSET_URL+'/'+folder+'/'+fileName,remote:true});

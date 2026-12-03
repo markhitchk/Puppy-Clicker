@@ -7,567 +7,810 @@
       "name": "Frost",
       "asset_id": "v2_frost",
       "file": "v2_frost.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Cool, calm, and quietly confident.",
+      "fun_fact": "Can nap through a snowstorm and wake up perfectly fluffy",
+      "favorite_thing": "Chilly morning zoomies"
     },
     {
       "number": 20,
       "name": "Honey",
       "asset_id": "v2_honey",
       "file": "v2_honey.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Sweet as can be, with a golden heart.",
+      "fun_fact": "Has never met a snack — or a person — she didn't love",
+      "favorite_thing": "Warm biscuits with a drizzle of honey"
     },
     {
       "number": 21,
       "name": "Biscuit",
       "asset_id": "v2_biscuit",
       "file": "v2_biscuit.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Warm, buttery, and always comforting.",
+      "fun_fact": "Smells faintly like a bakery and nobody knows how",
+      "favorite_thing": "Sunday breakfasts"
     },
     {
       "number": 22,
       "name": "Onyx",
       "asset_id": "v2_onyx",
       "file": "v2_onyx.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Sleek, mysterious, and a little dramatic.",
+      "fun_fact": "Only appears when the lighting is just right",
+      "favorite_thing": "Moonlit walks"
     },
     {
       "number": 23,
       "name": "Domino",
       "asset_id": "v2_domino",
       "file": "v2_domino.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Playful and perfectly spotted.",
+      "fun_fact": "Every spot is different — count them, we dare you",
+      "favorite_thing": "Games that tip over at the last second"
     },
     {
       "number": 24,
       "name": "Chestnut",
       "asset_id": "v2_chestnut",
       "file": "v2_chestnut.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Cozy, earthy, and autumn-obsessed.",
+      "fun_fact": "Collects the best fallen leaves every fall",
+      "favorite_thing": "Crunchy leaf piles"
     },
     {
       "number": 25,
       "name": "Prism",
       "asset_id": "v2_prism",
       "file": "v2_prism.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Bright, colorful, and impossible to ignore.",
+      "fun_fact": "Catches rainbows even on cloudy days",
+      "favorite_thing": "Sunbeams through windows"
     },
     {
       "number": 26,
       "name": "Flurry",
       "asset_id": "v2_flurry",
       "file": "v2_flurry.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Bouncy, snowy, and full of sparkle.",
+      "fun_fact": "Does a happy spin every time it snows",
+      "favorite_thing": "The first snowfall of the year"
     },
     {
       "number": 27,
       "name": "HarleyTG Puppy",
       "asset_id": "v2_harleytg",
       "file": "v2_harleytg.png",
-      "unlock_source": "HarleyTG special reward"
+      "unlock_source": "HarleyTG special reward",
+      "personality": "The boss pup — hoodie on, standards high.",
+      "fun_fact": "This is the developer's own puppy, and it shows",
+      "favorite_thing": "Shipping new features"
     },
     {
       "number": 28,
       "name": "Dev Pup",
       "asset_id": "v2_dev_pup",
       "file": "v2_dev_pup.png",
-      "unlock_source": "Discord Developer role"
+      "unlock_source": "Discord Developer role",
+      "personality": "Code in the chest, bugs in the past.",
+      "fun_fact": "Wears the </> with pride — earned, not given",
+      "favorite_thing": "Clean commits and green checks"
     },
     {
       "number": 29,
       "name": "Rory",
       "asset_id": "v2_rory",
       "file": "v2_rory.png",
-      "unlock_source": "Special reward"
+      "unlock_source": "Special reward",
+      "personality": "Rare, special, and one of a kind.",
+      "fun_fact": "You don't find Rory — Rory finds you",
+      "favorite_thing": "Being someone's lucky pull"
     },
     {
       "number": 30,
       "name": "Ember",
       "asset_id": "v2_ember",
       "file": "v2_ember.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Warm, glowing, and a little bit fiery.",
+      "fun_fact": "Her orange glow gets brighter when she's excited",
+      "favorite_thing": "Campfire stories"
     },
     {
       "number": 31,
       "name": "Nova",
       "asset_id": "v2_nova",
       "file": "v2_nova.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "A tiny star with main-character energy.",
+      "fun_fact": "Exploded onto the scene and never dimmed",
+      "favorite_thing": "Stargazing"
     },
     {
       "number": 32,
       "name": "Rosie",
       "asset_id": "v2_rosie",
       "file": "v2_rosie.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Rosy-cheeked and garden-happy.",
+      "fun_fact": "Talks to flowers. They bloom faster, probably",
+      "favorite_thing": "Rose gardens in spring"
     },
     {
       "number": 33,
       "name": "Clover",
       "asset_id": "v2_clover",
       "file": "v2_clover.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Lucky, green, and always grinning.",
+      "fun_fact": "Four leaves, zero worries",
+      "favorite_thing": "Rolling in fresh grass"
     },
     {
       "number": 34,
       "name": "Santa Paws",
       "asset_id": "v2_santa_paws",
       "file": "v2_santa_paws.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Jolly, generous, and officially on the nice list.",
+      "fun_fact": "His gold tag reads 2026 — Santa's most trusted helper",
+      "favorite_thing": "Delivering treats on Christmas Eve"
     },
     {
       "number": 35,
       "name": "Countdown",
       "asset_id": "v2_countdown",
       "file": "v2_countdown.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Dressed up and ready to celebrate.",
+      "fun_fact": "His gold tag reads NewYear2027 and his pocket watch is always almost midnight",
+      "favorite_thing": "Fireworks and new beginnings"
     },
     {
       "number": 36,
       "name": "Crash Test Pup",
       "asset_id": "v2_crash_test_pup",
       "file": "v2_crash_test_pup.png",
-      "unlock_source": "Special reward"
+      "unlock_source": "Special reward",
+      "personality": "Brave, banded, and built to be the base for everyone else.",
+      "fun_fact": "Literally the blueprint — every new V2 puppy starts from Crash Test Pup",
+      "favorite_thing": "Proving the design works"
     },
     {
       "number": 37,
       "name": "Bee",
       "asset_id": "v2_bee",
       "file": "v2_bee.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Busy, buzzy, and sweet.",
+      "fun_fact": "Does a waggle dance to give directions to snacks",
+      "favorite_thing": "Wildflower fields"
     },
     {
       "number": 38,
       "name": "Ladybug",
       "asset_id": "v2_ladybug",
       "file": "v2_ladybug.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Tiny, spotted, and good luck in puppy form.",
+      "fun_fact": "Lands on you only when you need a good day",
+      "favorite_thing": "Sunny garden afternoons"
     },
     {
       "number": 39,
       "name": "Panda",
       "asset_id": "v2_panda",
       "file": "v2_panda.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Chill, chonky, and bamboo-powered.",
+      "fun_fact": "Can nap in positions science can't explain",
+      "favorite_thing": "Bamboo snacks and long naps"
     },
     {
       "number": 40,
       "name": "Shark",
       "asset_id": "v2_shark",
       "file": "v2_shark.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Fierce on the outside, total softie inside.",
+      "fun_fact": "The fin is real. The danger is not",
+      "favorite_thing": "Beach days"
     },
     {
       "number": 41,
       "name": "Dragon",
       "asset_id": "v2_dragon",
       "file": "v2_dragon.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Majestic, winged, and hoarding treats.",
+      "fun_fact": "Guards a treasure pile that is 100% biscuits",
+      "favorite_thing": "Shiny things"
     },
     {
       "number": 42,
       "name": "Unicorn",
       "asset_id": "v2_unicorn",
       "file": "v2_unicorn.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Magical, sparkly, and slightly smug about it.",
+      "fun_fact": "Leaves a little glitter everywhere she goes",
+      "favorite_thing": "Rainbows after rain"
     },
     {
       "number": 43,
       "name": "Ghost",
       "asset_id": "v2_ghost",
       "file": "v2_ghost.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Spooky-cute and impossible to catch.",
+      "fun_fact": "Boo! ...Sorry. Boo again!",
+      "favorite_thing": "Halloween night"
     },
     {
       "number": 44,
       "name": "Robot",
       "asset_id": "v2_robot",
       "file": "v2_robot.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Beep-boop and fully house-trained.",
+      "fun_fact": "Runs on treats and firmware updates",
+      "favorite_thing": "Charging naps in sunbeams"
     },
     {
       "number": 45,
       "name": "Pirate",
       "asset_id": "v2_pirate",
       "file": "v2_pirate.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Ahoy! Captain of the treat seas.",
+      "fun_fact": "Buried treasure once. Forgot where. Classic",
+      "favorite_thing": "Sailing and snack maps"
     },
     {
       "number": 46,
       "name": "Firefighter",
       "asset_id": "v2_firefighter",
       "file": "v2_firefighter.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Brave, dependable, and first on the scene.",
+      "fun_fact": "Slides down the pole for every single call, even false alarms",
+      "favorite_thing": "Saving the day"
     },
     {
       "number": 47,
       "name": "Chef",
       "asset_id": "v2_chef",
       "file": "v2_chef.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Five-star sniffer and taste-tester.",
+      "fun_fact": "Has judged every meal in the house. All passed",
+      "favorite_thing": "Fresh-baked anything"
     },
     {
       "number": 48,
       "name": "Wizard",
       "asset_id": "v2_wizard",
       "file": "v2_wizard.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Wise, beardy, and casting good-boy spells.",
+      "fun_fact": "His hat is bigger than his plans, and his plans are huge",
+      "favorite_thing": "Magic tricks for treats"
     },
     {
       "number": 49,
       "name": "Knight",
       "asset_id": "v2_knight",
       "file": "v2_knight.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Loyal, armored, and sworn to protect the couch.",
+      "fun_fact": "Bows before every meal, as honor demands",
+      "favorite_thing": "Guarding the kingdom (living room)"
     },
     {
       "number": 50,
       "name": "Gamer",
       "asset_id": "v2_gamer",
       "file": "v2_gamer.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Headset on, paws on the controller.",
+      "fun_fact": "Undefeated at Puppy Clicker, for obvious reasons",
+      "favorite_thing": "Co-op nights"
     },
     {
       "number": 51,
       "name": "Donut",
       "asset_id": "v2_donut",
       "file": "v2_donut.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Sweet, round, and sprinkled with joy.",
+      "fun_fact": "The sprinkles are not edible. He checked",
+      "favorite_thing": "Bakery windows"
     },
     {
       "number": 52,
       "name": "Boba",
       "asset_id": "v2_boba",
       "file": "v2_boba.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Trendy, chewy-pearl obsessed, and aesthetic.",
+      "fun_fact": "Orders for the whole pack, every time",
+      "favorite_thing": "Brown sugar boba"
     },
     {
       "number": 53,
       "name": "Sushi",
       "asset_id": "v2_sushi",
       "file": "v2_sushi.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Fresh, precise, and perfectly rolled.",
+      "fun_fact": "A work of art you almost feel bad cuddling. Almost",
+      "favorite_thing": "Spa days and salmon"
     },
     {
       "number": 54,
       "name": "Waffles",
       "asset_id": "v2_waffles",
       "file": "v2_waffles.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Golden, grid-patterned, and syrup-ready.",
+      "fun_fact": "Every square holds a little pool of happiness",
+      "favorite_thing": "Brunch"
     },
     {
       "number": 55,
       "name": "Avocado",
       "asset_id": "v2_avocado",
       "file": "v2_avocado.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Healthy, green, and millennial-approved.",
+      "fun_fact": "The pit is not a toy. He disagrees",
+      "favorite_thing": "Toast, obviously"
     },
     {
       "number": 56,
       "name": "Sakura",
       "asset_id": "v2_sakura",
       "file": "v2_sakura.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Gentle, pink, and poetic.",
+      "fun_fact": "Petals follow her like she's in her own anime opening",
+      "favorite_thing": "Cherry blossom season"
     },
     {
       "number": 57,
       "name": "Maple",
       "asset_id": "v2_maple",
       "file": "v2_maple.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Sweet, Canadian-cozy, and autumn-gold.",
+      "fun_fact": "Syrup is a food group and he will not debate it",
+      "favorite_thing": "Fall festivals"
     },
     {
       "number": 58,
       "name": "Storm",
       "asset_id": "v2_storm",
       "file": "v2_storm.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Electric, dramatic, and thunder-pawed.",
+      "fun_fact": "Arrives with a rumble and leaves everyone buzzing",
+      "favorite_thing": "Rainy-day energy"
     },
     {
       "number": 59,
       "name": "Mushroom",
       "asset_id": "v2_mushroom",
       "file": "v2_mushroom.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Forest-floor cutie and certified cottagecore.",
+      "fun_fact": "Knows every shady nap spot in the woods",
+      "favorite_thing": "Mossy logs"
     },
     {
       "number": 60,
       "name": "Cactus",
       "asset_id": "v2_cactus",
       "file": "v2_cactus.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Prickly look, zero prickles, all hugs.",
+      "fun_fact": "Thrives on neglect jokes but actually loves attention",
+      "favorite_thing": "Desert sunsets"
     },
     {
       "number": 61,
       "name": "Bunny",
       "asset_id": "v2_bunny",
       "file": "v2_bunny.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Hoppy, floppy-eared, and spring-loaded.",
+      "fun_fact": "Can hear a carrot bag open from three rooms away",
+      "favorite_thing": "Easter egg hunts"
     },
     {
       "number": 62,
       "name": "Cupid",
       "asset_id": "v2_cupid",
       "file": "v2_cupid.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Romantic, winged, and aiming for your heart.",
+      "fun_fact": "His arrows are just intense eye contact. It works",
+      "favorite_thing": "Valentine's Day"
     },
     {
       "number": 63,
       "name": "Graduate",
       "asset_id": "v2_graduate",
       "file": "v2_graduate.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Smart, proud, and cap-tossing ready.",
+      "fun_fact": "First in his class — class of Good Boy",
+      "favorite_thing": "Diploma photos"
     },
     {
       "number": 64,
       "name": "Tiger",
       "asset_id": "v2_tiger",
       "file": "v2_tiger.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Striped, confident, and jungle royalty.",
+      "fun_fact": "Practices his roar. It's adorable, don't tell him",
+      "favorite_thing": "Exploring"
     },
     {
       "number": 65,
       "name": "Penguin",
       "asset_id": "v2_penguin",
       "file": "v2_penguin.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Tuxedo-wearing and waddle-powered.",
+      "fun_fact": "Formally dressed for every occasion, including naps",
+      "favorite_thing": "Snow slides"
     },
     {
       "number": 66,
       "name": "Frog",
       "asset_id": "v2_frog",
       "file": "v2_frog.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Hoppy, pond-loving, and ribbit-certified.",
+      "fun_fact": "Catches flies. And hearts",
+      "favorite_thing": "Lily pads"
     },
     {
       "number": 67,
       "name": "Fox",
       "asset_id": "v2_fox",
       "file": "v2_fox.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Clever, sly, and up to something cute.",
+      "fun_fact": "Always knows a shortcut to the treat jar",
+      "favorite_thing": "Autumn forests"
     },
     {
       "number": 68,
       "name": "Owl",
       "asset_id": "v2_owl",
       "file": "v2_owl.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Wise, wide-eyed, and up all night.",
+      "fun_fact": "Judges your 3am snack choices silently",
+      "favorite_thing": "Midnight reading"
     },
     {
       "number": 69,
       "name": "Deer",
       "asset_id": "v2_deer",
       "file": "v2_deer.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Gentle, graceful, and forest royalty.",
+      "fun_fact": "Freezes in headlights of attention, then melts",
+      "favorite_thing": "Quiet meadows"
     },
     {
       "number": 70,
       "name": "Hedgehog",
       "asset_id": "v2_hedgehog",
       "file": "v2_hedgehog.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Small, spiky, and curls up when shy.",
+      "fun_fact": "A tiny ball of courage",
+      "favorite_thing": "Cozy burrows"
     },
     {
       "number": 71,
       "name": "Turtle",
       "asset_id": "v2_turtle",
       "file": "v2_turtle.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Slow, steady, and wins every race eventually.",
+      "fun_fact": "His shell is his home and his home is wherever snacks are",
+      "favorite_thing": "Beach naps"
     },
     {
       "number": 72,
       "name": "Butterfly",
       "asset_id": "v2_butterfly",
       "file": "v2_butterfly.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Fluttery, colorful, and transformed.",
+      "fun_fact": "Started as a sleepy caterpillar pup. Look at her now",
+      "favorite_thing": "Flower hopping"
     },
     {
       "number": 73,
       "name": "Octopus",
       "asset_id": "v2_octopus",
       "file": "v2_octopus.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Eight times the hugs.",
+      "fun_fact": "Can hold eight treats at once. This is not a challenge, it's a fact",
+      "favorite_thing": "Ocean adventures"
     },
     {
       "number": 74,
       "name": "Koala",
       "asset_id": "v2_koala",
       "file": "v2_koala.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Sleepy, eucalyptus-scented, and clingy in a good way.",
+      "fun_fact": "Sleeps 20 hours a day and dreams the other 4",
+      "favorite_thing": "Tree naps"
     },
     {
       "number": 75,
       "name": "Bat",
       "asset_id": "v2_bat",
       "file": "v2_bat.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Nocturnal, upside-down, and Halloween-ready.",
+      "fun_fact": "Sleeps hanging up and wakes up fabulous",
+      "favorite_thing": "Midnight flights"
     },
     {
       "number": 76,
       "name": "Popcorn",
       "asset_id": "v2_popcorn",
       "file": "v2_popcorn.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Poppin', buttery, and movie-night essential.",
+      "fun_fact": "Pops up unexpectedly when excited. It's in the name",
+      "favorite_thing": "Movie marathons"
     },
     {
       "number": 77,
       "name": "Cupcake",
       "asset_id": "v2_cupcake",
       "file": "v2_cupcake.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Frosted, sprinkled, and party-ready.",
+      "fun_fact": "Every day is her birthday if you believe",
+      "favorite_thing": "Birthday parties"
     },
     {
       "number": 78,
       "name": "Ice Cream",
       "asset_id": "v2_ice_cream",
       "file": "v2_ice_cream.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Cool, sweet, and everyone's favorite flavor.",
+      "fun_fact": "Never melts, always chills",
+      "favorite_thing": "Summer days"
     },
     {
       "number": 79,
       "name": "Cookie",
       "asset_id": "v2_cookie",
       "file": "v2_cookie.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Fresh-baked and chocolate-chip chipped.",
+      "fun_fact": "Crumbles a little when hugged too hard. Worth it",
+      "favorite_thing": "Cookie jars"
     },
     {
       "number": 80,
       "name": "Strawberry",
       "asset_id": "v2_strawberry",
       "file": "v2_strawberry.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Berry sweet and summer-bright.",
+      "fun_fact": "Smells like jam and sunshine",
+      "favorite_thing": "Berry picking"
     },
     {
       "number": 81,
       "name": "Lemon",
       "asset_id": "v2_lemon",
       "file": "v2_lemon.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Zesty, bright, and a little sour-faced.",
+      "fun_fact": "When life gives you lemons, make a puppy",
+      "favorite_thing": "Lemonade stands"
     },
     {
       "number": 82,
       "name": "Watermelon",
       "asset_id": "v2_watermelon",
       "file": "v2_watermelon.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Juicy, summery, and seed-spitting champion.",
+      "fun_fact": "One slice is never enough",
+      "favorite_thing": "Picnics"
     },
     {
       "number": 83,
       "name": "Ruby",
       "asset_id": "v2_ruby",
       "file": "v2_ruby.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Precious, red, and treasure-tier.",
+      "fun_fact": "Sparkles hardest under pressure — that's literally how gems work",
+      "favorite_thing": "Being admired"
     },
     {
       "number": 84,
       "name": "Sapphire",
       "asset_id": "v2_sapphire",
       "file": "v2_sapphire.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Deep blue and royally calm.",
+      "fun_fact": "Looks expensive because she is (emotionally)",
+      "favorite_thing": "Ocean views"
     },
     {
       "number": 85,
       "name": "Emerald",
       "asset_id": "v2_emerald",
       "file": "v2_emerald.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Green, gleaming, and lucky.",
+      "fun_fact": "The jewel of the PupDex",
+      "favorite_thing": "Treasure hunts"
     },
     {
       "number": 86,
       "name": "Rainbow",
       "asset_id": "v2_rainbow",
       "file": "v2_rainbow.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Every color at once and proud of it.",
+      "fun_fact": "Appears right after your worst days to make them better",
+      "favorite_thing": "Chasing the end of herself"
     },
     {
       "number": 87,
       "name": "Astronaut",
       "asset_id": "v2_astronaut",
       "file": "v2_astronaut.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Space-bound and zero-gravity goofy.",
+      "fun_fact": "One small step for pup, one giant leap for pup-kind",
+      "favorite_thing": "The Moon"
     },
     {
       "number": 88,
       "name": "Scientist",
       "asset_id": "v2_scientist",
       "file": "v2_scientist.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Curious, goggled, and experimenting with treats.",
+      "fun_fact": "Hypothesis: more treats = better. Results: confirmed",
+      "favorite_thing": "Lab snacks"
     },
     {
       "number": 89,
       "name": "Artist",
       "asset_id": "v2_artist",
       "file": "v2_artist.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Paint-splattered and inspired.",
+      "fun_fact": "Every paw print is a signature piece",
+      "favorite_thing": "Gallery openings"
     },
     {
       "number": 90,
       "name": "Cowboy",
       "asset_id": "v2_cowboy",
       "file": "v2_cowboy.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Yeehaw-certified and lasso-ready.",
+      "fun_fact": "Tips his hat to every single person. Every one",
+      "favorite_thing": "Sunset rides"
     },
     {
       "number": 91,
       "name": "Detective",
       "asset_id": "v2_detective",
       "file": "v2_detective.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Nosey in the professional sense.",
+      "fun_fact": "Has solved every case except the missing sock. Still open",
+      "favorite_thing": "Clues and magnifying glasses"
     },
     {
       "number": 92,
       "name": "Magician",
       "asset_id": "v2_magician",
       "file": "v2_magician.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Now you see him, now you don't.",
+      "fun_fact": "Pulled a treat from behind your ear. It was there all along",
+      "favorite_thing": "Stage shows"
     },
     {
       "number": 93,
       "name": "Rockstar",
       "asset_id": "v2_rockstar",
       "file": "v2_rockstar.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Loud, proud, and born for the stage.",
+      "fun_fact": "His howl is the encore, every time",
+      "favorite_thing": "Concert nights"
     },
     {
       "number": 94,
       "name": "Sailor",
       "asset_id": "v2_sailor",
       "file": "v2_sailor.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Sea-legs, striped shirt, and ship-shape.",
+      "fun_fact": "Salutes the sunrise daily",
+      "favorite_thing": "Harbor mornings"
     },
     {
       "number": 95,
       "name": "Farmer",
       "asset_id": "v2_farmer",
       "file": "v2_farmer.png",
-      "unlock_source": "Puppy Code"
+      "unlock_source": "Puppy Code",
+      "personality": "Early-rising and harvest-happy.",
+      "fun_fact": "Grows the treats, eats the treats. Balanced economy",
+      "favorite_thing": "Barn mornings"
     },
     {
       "number": 96,
       "name": "Vampire",
       "asset_id": "v2_vampire",
       "file": "v2_vampire.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Fanged, caped, and strictly nocturnal.",
+      "fun_fact": "Sparkles? No. Broods? Adorably",
+      "favorite_thing": "Halloween parties"
     },
     {
       "number": 97,
       "name": "Witch",
       "asset_id": "v2_witch",
       "file": "v2_witch.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Spellbinding and broom-riding.",
+      "fun_fact": "Her potions are just really good soup",
+      "favorite_thing": "Full moons"
     },
     {
       "number": 98,
       "name": "Reindeer",
       "asset_id": "v2_reindeer",
       "file": "v2_reindeer.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Antlers up and sleigh-team ready.",
+      "fun_fact": "Second only to Santa Paws in Christmas importance",
+      "favorite_thing": "Christmas Eve flights"
     },
     {
       "number": 99,
       "name": "Elf",
       "asset_id": "v2_elf",
       "file": "v2_elf.png",
-      "unlock_source": "Event Reward"
+      "unlock_source": "Event Reward",
+      "personality": "Tiny helper with big Christmas energy.",
+      "fun_fact": "Works in Santa Paws' workshop year-round",
+      "favorite_thing": "Toy making"
     }
   ]
 }

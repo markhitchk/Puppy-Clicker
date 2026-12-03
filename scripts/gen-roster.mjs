@@ -55,6 +55,9 @@ for (const group of groups) {
           ? !["classic", "golden", "poodle", "spotty"].includes(id)
           : (item.redeem_only ?? !item.free),
       image: `/assets/${group}/${item.file || item.filename}`,
+      personality: item.personality || null,
+      funFact: item.fun_fact || null,
+      favorite: item.favorite_thing || null,
     });
   }
 }
@@ -70,7 +73,7 @@ const rosterJs =
   puppies
     .map(
       (p) =>
-        `  {\n    id: ${q(p.id)},\n    name: ${q(p.name)},\n    number: ${p.number},\n    group: ${q(p.group)},\n    redeemOnly: ${p.redeemOnly},\n    image: ${q(p.image)},\n  },`,
+        `  {\n    id: ${q(p.id)},\n    name: ${q(p.name)},\n    number: ${p.number},\n    group: ${q(p.group)},\n    redeemOnly: ${p.redeemOnly},\n    image: ${q(p.image)},\n${p.personality ? `    personality: ${q(p.personality)},\n    funFact: ${q(p.funFact)},\n    favorite: ${q(p.favorite)},\n` : ""}  },`,
     )
     .join("\n") +
   "\n];\n";

@@ -11,7 +11,10 @@
       "file": "v1_test_crash_dummy.png",
       "base_generation": "v1",
       "free": true,
-      "redeem_only": false
+      "redeem_only": false,
+      "personality": "Development-only puppy used to verify game stability.",
+      "fun_fact": "A test puppy — here to make sure the game works, not to be collected the normal way",
+      "favorite_thing": "Crash-testing new features"
     },
     {
       "number": 2,
@@ -20,7 +23,10 @@
       "file": "v2_test_crash_dummy.png",
       "base_generation": "v2",
       "free": true,
-      "redeem_only": false
+      "redeem_only": false,
+      "personality": "The V2 test puppy — and the base every new V2 puppy is built from.",
+      "fun_fact": "Development-only puppy used to verify game stability",
+      "favorite_thing": "Being the blueprint"
     }
   ]
 }

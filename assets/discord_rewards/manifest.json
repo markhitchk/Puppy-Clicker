@@ -12,7 +12,10 @@
       "description": "V2 Discord reward puppy unlocked for verified Pup Members through Discord authentication.",
       "free": false,
       "redeem_only": true,
-      "unlock_source": "Discord Pup Members role"
+      "unlock_source": "Discord Pup Members role",
+      "personality": "The community puppy, straight from Discord.",
+      "fun_fact": "Unlocked for verified Pup Members through Discord authentication",
+      "favorite_thing": "Hanging out in the server"
     }
   ]
 }

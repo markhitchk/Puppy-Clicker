@@ -52,6 +52,9 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
     <div className="meet-detail-aside">
      {stage==='preview'?<>
       <section className="meet-detail-about"><h3>About</h3><p id={aboutId}>{puppy.description||'No additional puppy details are available yet.'}</p>
+       {puppy.personality&&<p><em>{puppy.personality}</em></p>}
+       {puppy.funFact&&<p>✨ <strong>Fun fact:</strong> {puppy.funFact}</p>}
+       {puppy.favorite&&<p>❤️ <strong>Favorite thing:</strong> {puppy.favorite}</p>}
        {roster&&!owned&&<><h3>Unlock requirement</h3><p>{unlock}</p></>}
        {puppy.creatorCredit&&<p>Created by @{puppy.creatorCredit}</p>}
        {roster&&name!==originalName&&<p>Original roster name: {originalName}</p>}

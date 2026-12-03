@@ -7,6 +7,9 @@ export default [
     group: "v1",
     redeemOnly: false,
     image: "/assets/v1/v1_classic.png",
+    personality: "The original — the face of Puppy Clicker.",
+    funFact: "Puppy #1. Every collection starts right here",
+    favorite: "Being everyone's first best friend",
   },
   {
     id: "golden",
@@ -15,6 +18,9 @@ export default [
     group: "v1",
     redeemOnly: false,
     image: "/assets/v1/v1_golden.png",
+    personality: "Golden, warm, and always in a good mood.",
+    funFact: "Powered entirely by sunshine and praise",
+    favorite: "Golden-hour naps",
   },
   {
     id: "poodle",
@@ -23,6 +29,9 @@ export default [
     group: "v1",
     redeemOnly: false,
     image: "/assets/v1/v1_poodle.png",
+    personality: "Soft, cream-colored, and bow-wearing fancy.",
+    funFact: "The pink bow is non-negotiable. It's in the contract",
+    favorite: "Spa days",
   },
   {
     id: "spotty",
@@ -31,6 +40,9 @@ export default [
     group: "v1",
     redeemOnly: false,
     image: "/assets/v1/v1_spotty.png",
+    personality: "Spotty, scruffy, and full of beans.",
+    funFact: "No two spots alike — a one-of-one original",
+    favorite: "Chasing literally anything",
   },
   {
     id: "midnight",
@@ -39,6 +51,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_midnight.png",
+    personality: "Dark-furred and starry-eyed.",
+    funFact: "Only fully awake after midnight, like all great thinkers",
+    favorite: "Moon watching",
   },
   {
     id: "cloud",
@@ -47,6 +62,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_cloud.png",
+    personality: "Fluffy enough to count as weather.",
+    funFact: "Softer than he looks, and he looks extremely soft",
+    favorite: "Daydreaming",
   },
   {
     id: "aurora",
@@ -55,6 +73,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_aurora.png",
+    personality: "Shimmering like the northern lights.",
+    funFact: "Her colors shift a little depending on the light — magic or science?",
+    favorite: "Night skies",
   },
   {
     id: "cocoa",
@@ -63,6 +84,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_cocoa.png",
+    personality: "Warm brown and sweet as hot chocolate.",
+    funFact: "Smells faintly like cocoa. Nobody questions it anymore",
+    favorite: "Cozy blankets",
   },
   {
     id: "snowball",
@@ -71,6 +95,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_snowball.png",
+    personality: "Round, white, and winter-ready.",
+    funFact: "Has never lost a snowball fight. Undefeated champion",
+    favorite: "Snow days",
   },
   {
     id: "galaxy",
@@ -79,6 +106,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_galaxy.png",
+    personality: "A whole universe in one puppy.",
+    funFact: "Count the stars on him — you'll lose track, everyone does",
+    favorite: "Astronomy",
   },
   {
     id: "neon_buddy",
@@ -87,6 +117,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_neon_buddy.png",
+    personality: "Buddy, but make it neon.",
+    funFact: "Glows brightest when the music is on",
+    favorite: "Arcade nights",
   },
   {
     id: "golden_night",
@@ -95,6 +128,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_golden_night.png",
+    personality: "Sunny's after-dark counterpart.",
+    funFact: "Golden, but mysterious about it",
+    favorite: "Evening walks",
   },
   {
     id: "halloween",
@@ -103,6 +139,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_halloween.png",
+    personality: "The Halloween classic.",
+    funFact: "Wears the pumpkin look year-round and commits to it",
+    favorite: "Halloween",
   },
   {
     id: "santa",
@@ -111,6 +150,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_santa.png",
+    personality: "The original Santa Paws — V1 edition.",
+    funFact: "The very first Christmas pup, before the V2 suit upgrade",
+    favorite: "Christmas Eve",
   },
   {
     id: "birthday",
@@ -119,6 +161,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_birthday.png",
+    personality: "Here to party, permanently.",
+    funFact: "It's always his birthday somewhere, probably here",
+    favorite: "Birthday cake",
   },
   {
     id: "dev_pup",
@@ -127,6 +172,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_dev_pup.png",
+    personality: "The original developer puppy.",
+    funFact: "Wore the </> before it was cool — see also his V2 successor",
+    favorite: "Shipping updates",
   },
   {
     id: "secret_snoot",
@@ -135,6 +183,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_secret_snoot.png",
+    personality: "Nobody knows. That's the point.",
+    funFact: "The most mysterious snoot in the PupDex",
+    favorite: "Keeping secrets",
   },
   {
     id: "classic_forever",
@@ -143,6 +194,9 @@ export default [
     group: "v1",
     redeemOnly: true,
     image: "/assets/v1/v1_classic_forever.png",
+    personality: "Buddy, timeless edition.",
+    funFact: "Classic forever — literally what it says on the tag",
+    favorite: "Always being in style",
   },
   {
     id: "v2_frost",
@@ -151,6 +205,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_frost.png",
+    personality: "Cool, calm, and quietly confident.",
+    funFact: "Can nap through a snowstorm and wake up perfectly fluffy",
+    favorite: "Chilly morning zoomies",
   },
   {
     id: "v2_honey",
@@ -159,6 +216,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_honey.png",
+    personality: "Sweet as can be, with a golden heart.",
+    funFact: "Has never met a snack — or a person — she didn't love",
+    favorite: "Warm biscuits with a drizzle of honey",
   },
   {
     id: "v2_biscuit",
@@ -167,6 +227,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_biscuit.png",
+    personality: "Warm, buttery, and always comforting.",
+    funFact: "Smells faintly like a bakery and nobody knows how",
+    favorite: "Sunday breakfasts",
   },
   {
     id: "v2_onyx",
@@ -175,6 +238,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_onyx.png",
+    personality: "Sleek, mysterious, and a little dramatic.",
+    funFact: "Only appears when the lighting is just right",
+    favorite: "Moonlit walks",
   },
   {
     id: "v2_domino",
@@ -183,6 +249,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_domino.png",
+    personality: "Playful and perfectly spotted.",
+    funFact: "Every spot is different — count them, we dare you",
+    favorite: "Games that tip over at the last second",
   },
   {
     id: "v2_chestnut",
@@ -191,6 +260,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_chestnut.png",
+    personality: "Cozy, earthy, and autumn-obsessed.",
+    funFact: "Collects the best fallen leaves every fall",
+    favorite: "Crunchy leaf piles",
   },
   {
     id: "v2_prism",
@@ -199,6 +271,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_prism.png",
+    personality: "Bright, colorful, and impossible to ignore.",
+    funFact: "Catches rainbows even on cloudy days",
+    favorite: "Sunbeams through windows",
   },
   {
     id: "v2_flurry",
@@ -207,6 +282,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_flurry.png",
+    personality: "Bouncy, snowy, and full of sparkle.",
+    funFact: "Does a happy spin every time it snows",
+    favorite: "The first snowfall of the year",
   },
   {
     id: "v2_harleytg",
@@ -215,6 +293,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_harleytg.png",
+    personality: "The boss pup — hoodie on, standards high.",
+    funFact: "This is the developer's own puppy, and it shows",
+    favorite: "Shipping new features",
   },
   {
     id: "v2_dev_pup",
@@ -223,6 +304,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_dev_pup.png",
+    personality: "Code in the chest, bugs in the past.",
+    funFact: "Wears the </> with pride — earned, not given",
+    favorite: "Clean commits and green checks",
   },
   {
     id: "v2_rory",
@@ -231,6 +315,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_rory.png",
+    personality: "Rare, special, and one of a kind.",
+    funFact: "You don't find Rory — Rory finds you",
+    favorite: "Being someone's lucky pull",
   },
   {
     id: "v2_ember",
@@ -239,6 +326,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_ember.png",
+    personality: "Warm, glowing, and a little bit fiery.",
+    funFact: "Her orange glow gets brighter when she's excited",
+    favorite: "Campfire stories",
   },
   {
     id: "v2_nova",
@@ -247,6 +337,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_nova.png",
+    personality: "A tiny star with main-character energy.",
+    funFact: "Exploded onto the scene and never dimmed",
+    favorite: "Stargazing",
   },
   {
     id: "v2_rosie",
@@ -255,6 +348,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_rosie.png",
+    personality: "Rosy-cheeked and garden-happy.",
+    funFact: "Talks to flowers. They bloom faster, probably",
+    favorite: "Rose gardens in spring",
   },
   {
     id: "v2_clover",
@@ -263,6 +359,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_clover.png",
+    personality: "Lucky, green, and always grinning.",
+    funFact: "Four leaves, zero worries",
+    favorite: "Rolling in fresh grass",
   },
   {
     id: "v2_santa_paws",
@@ -271,6 +370,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_santa_paws.png",
+    personality: "Jolly, generous, and officially on the nice list.",
+    funFact: "His gold tag reads 2026 — Santa's most trusted helper",
+    favorite: "Delivering treats on Christmas Eve",
   },
   {
     id: "v2_countdown",
@@ -279,6 +381,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_countdown.png",
+    personality: "Dressed up and ready to celebrate.",
+    funFact: "His gold tag reads NewYear2027 and his pocket watch is always almost midnight",
+    favorite: "Fireworks and new beginnings",
   },
   {
     id: "v2_crash_test_pup",
@@ -287,6 +392,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_crash_test_pup.png",
+    personality: "Brave, banded, and built to be the base for everyone else.",
+    funFact: "Literally the blueprint — every new V2 puppy starts from Crash Test Pup",
+    favorite: "Proving the design works",
   },
   {
     id: "v2_bee",
@@ -295,6 +403,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_bee.png",
+    personality: "Busy, buzzy, and sweet.",
+    funFact: "Does a waggle dance to give directions to snacks",
+    favorite: "Wildflower fields",
   },
   {
     id: "v2_ladybug",
@@ -303,6 +414,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_ladybug.png",
+    personality: "Tiny, spotted, and good luck in puppy form.",
+    funFact: "Lands on you only when you need a good day",
+    favorite: "Sunny garden afternoons",
   },
   {
     id: "v2_panda",
@@ -311,6 +425,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_panda.png",
+    personality: "Chill, chonky, and bamboo-powered.",
+    funFact: "Can nap in positions science can't explain",
+    favorite: "Bamboo snacks and long naps",
   },
   {
     id: "v2_shark",
@@ -319,6 +436,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_shark.png",
+    personality: "Fierce on the outside, total softie inside.",
+    funFact: "The fin is real. The danger is not",
+    favorite: "Beach days",
   },
   {
     id: "v2_dragon",
@@ -327,6 +447,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_dragon.png",
+    personality: "Majestic, winged, and hoarding treats.",
+    funFact: "Guards a treasure pile that is 100% biscuits",
+    favorite: "Shiny things",
   },
   {
     id: "v2_unicorn",
@@ -335,6 +458,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_unicorn.png",
+    personality: "Magical, sparkly, and slightly smug about it.",
+    funFact: "Leaves a little glitter everywhere she goes",
+    favorite: "Rainbows after rain",
   },
   {
     id: "v2_ghost",
@@ -343,6 +469,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_ghost.png",
+    personality: "Spooky-cute and impossible to catch.",
+    funFact: "Boo! ...Sorry. Boo again!",
+    favorite: "Halloween night",
   },
   {
     id: "v2_robot",
@@ -351,6 +480,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_robot.png",
+    personality: "Beep-boop and fully house-trained.",
+    funFact: "Runs on treats and firmware updates",
+    favorite: "Charging naps in sunbeams",
   },
   {
     id: "v2_pirate",
@@ -359,6 +491,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_pirate.png",
+    personality: "Ahoy! Captain of the treat seas.",
+    funFact: "Buried treasure once. Forgot where. Classic",
+    favorite: "Sailing and snack maps",
   },
   {
     id: "v2_firefighter",
@@ -367,6 +502,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_firefighter.png",
+    personality: "Brave, dependable, and first on the scene.",
+    funFact: "Slides down the pole for every single call, even false alarms",
+    favorite: "Saving the day",
   },
   {
     id: "v2_chef",
@@ -375,6 +513,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_chef.png",
+    personality: "Five-star sniffer and taste-tester.",
+    funFact: "Has judged every meal in the house. All passed",
+    favorite: "Fresh-baked anything",
   },
   {
     id: "v2_wizard",
@@ -383,6 +524,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_wizard.png",
+    personality: "Wise, beardy, and casting good-boy spells.",
+    funFact: "His hat is bigger than his plans, and his plans are huge",
+    favorite: "Magic tricks for treats",
   },
   {
     id: "v2_knight",
@@ -391,6 +535,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_knight.png",
+    personality: "Loyal, armored, and sworn to protect the couch.",
+    funFact: "Bows before every meal, as honor demands",
+    favorite: "Guarding the kingdom (living room)",
   },
   {
     id: "v2_gamer",
@@ -399,6 +546,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_gamer.png",
+    personality: "Headset on, paws on the controller.",
+    funFact: "Undefeated at Puppy Clicker, for obvious reasons",
+    favorite: "Co-op nights",
   },
   {
     id: "v2_donut",
@@ -407,6 +557,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_donut.png",
+    personality: "Sweet, round, and sprinkled with joy.",
+    funFact: "The sprinkles are not edible. He checked",
+    favorite: "Bakery windows",
   },
   {
     id: "v2_boba",
@@ -415,6 +568,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_boba.png",
+    personality: "Trendy, chewy-pearl obsessed, and aesthetic.",
+    funFact: "Orders for the whole pack, every time",
+    favorite: "Brown sugar boba",
   },
   {
     id: "v2_sushi",
@@ -423,6 +579,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_sushi.png",
+    personality: "Fresh, precise, and perfectly rolled.",
+    funFact: "A work of art you almost feel bad cuddling. Almost",
+    favorite: "Spa days and salmon",
   },
   {
     id: "v2_waffles",
@@ -431,6 +590,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_waffles.png",
+    personality: "Golden, grid-patterned, and syrup-ready.",
+    funFact: "Every square holds a little pool of happiness",
+    favorite: "Brunch",
   },
   {
     id: "v2_avocado",
@@ -439,6 +601,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_avocado.png",
+    personality: "Healthy, green, and millennial-approved.",
+    funFact: "The pit is not a toy. He disagrees",
+    favorite: "Toast, obviously",
   },
   {
     id: "v2_sakura",
@@ -447,6 +612,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_sakura.png",
+    personality: "Gentle, pink, and poetic.",
+    funFact: "Petals follow her like she's in her own anime opening",
+    favorite: "Cherry blossom season",
   },
   {
     id: "v2_maple",
@@ -455,6 +623,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_maple.png",
+    personality: "Sweet, Canadian-cozy, and autumn-gold.",
+    funFact: "Syrup is a food group and he will not debate it",
+    favorite: "Fall festivals",
   },
   {
     id: "v2_storm",
@@ -463,6 +634,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_storm.png",
+    personality: "Electric, dramatic, and thunder-pawed.",
+    funFact: "Arrives with a rumble and leaves everyone buzzing",
+    favorite: "Rainy-day energy",
   },
   {
     id: "v2_mushroom",
@@ -471,6 +645,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_mushroom.png",
+    personality: "Forest-floor cutie and certified cottagecore.",
+    funFact: "Knows every shady nap spot in the woods",
+    favorite: "Mossy logs",
   },
   {
     id: "v2_cactus",
@@ -479,6 +656,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_cactus.png",
+    personality: "Prickly look, zero prickles, all hugs.",
+    funFact: "Thrives on neglect jokes but actually loves attention",
+    favorite: "Desert sunsets",
   },
   {
     id: "v2_bunny",
@@ -487,6 +667,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_bunny.png",
+    personality: "Hoppy, floppy-eared, and spring-loaded.",
+    funFact: "Can hear a carrot bag open from three rooms away",
+    favorite: "Easter egg hunts",
   },
   {
     id: "v2_cupid",
@@ -495,6 +678,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_cupid.png",
+    personality: "Romantic, winged, and aiming for your heart.",
+    funFact: "His arrows are just intense eye contact. It works",
+    favorite: "Valentine's Day",
   },
   {
     id: "v2_graduate",
@@ -503,6 +689,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_graduate.png",
+    personality: "Smart, proud, and cap-tossing ready.",
+    funFact: "First in his class — class of Good Boy",
+    favorite: "Diploma photos",
   },
   {
     id: "v2_tiger",
@@ -511,6 +700,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_tiger.png",
+    personality: "Striped, confident, and jungle royalty.",
+    funFact: "Practices his roar. It's adorable, don't tell him",
+    favorite: "Exploring",
   },
   {
     id: "v2_penguin",
@@ -519,6 +711,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_penguin.png",
+    personality: "Tuxedo-wearing and waddle-powered.",
+    funFact: "Formally dressed for every occasion, including naps",
+    favorite: "Snow slides",
   },
   {
     id: "v2_frog",
@@ -527,6 +722,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_frog.png",
+    personality: "Hoppy, pond-loving, and ribbit-certified.",
+    funFact: "Catches flies. And hearts",
+    favorite: "Lily pads",
   },
   {
     id: "v2_fox",
@@ -535,6 +733,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_fox.png",
+    personality: "Clever, sly, and up to something cute.",
+    funFact: "Always knows a shortcut to the treat jar",
+    favorite: "Autumn forests",
   },
   {
     id: "v2_owl",
@@ -543,6 +744,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_owl.png",
+    personality: "Wise, wide-eyed, and up all night.",
+    funFact: "Judges your 3am snack choices silently",
+    favorite: "Midnight reading",
   },
   {
     id: "v2_deer",
@@ -551,6 +755,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_deer.png",
+    personality: "Gentle, graceful, and forest royalty.",
+    funFact: "Freezes in headlights of attention, then melts",
+    favorite: "Quiet meadows",
   },
   {
     id: "v2_hedgehog",
@@ -559,6 +766,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_hedgehog.png",
+    personality: "Small, spiky, and curls up when shy.",
+    funFact: "A tiny ball of courage",
+    favorite: "Cozy burrows",
   },
   {
     id: "v2_turtle",
@@ -567,6 +777,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_turtle.png",
+    personality: "Slow, steady, and wins every race eventually.",
+    funFact: "His shell is his home and his home is wherever snacks are",
+    favorite: "Beach naps",
   },
   {
     id: "v2_butterfly",
@@ -575,6 +788,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_butterfly.png",
+    personality: "Fluttery, colorful, and transformed.",
+    funFact: "Started as a sleepy caterpillar pup. Look at her now",
+    favorite: "Flower hopping",
   },
   {
     id: "v2_octopus",
@@ -583,6 +799,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_octopus.png",
+    personality: "Eight times the hugs.",
+    funFact: "Can hold eight treats at once. This is not a challenge, it's a fact",
+    favorite: "Ocean adventures",
   },
   {
     id: "v2_koala",
@@ -591,6 +810,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_koala.png",
+    personality: "Sleepy, eucalyptus-scented, and clingy in a good way.",
+    funFact: "Sleeps 20 hours a day and dreams the other 4",
+    favorite: "Tree naps",
   },
   {
     id: "v2_bat",
@@ -599,6 +821,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_bat.png",
+    personality: "Nocturnal, upside-down, and Halloween-ready.",
+    funFact: "Sleeps hanging up and wakes up fabulous",
+    favorite: "Midnight flights",
   },
   {
     id: "v2_popcorn",
@@ -607,6 +832,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_popcorn.png",
+    personality: "Poppin', buttery, and movie-night essential.",
+    funFact: "Pops up unexpectedly when excited. It's in the name",
+    favorite: "Movie marathons",
   },
   {
     id: "v2_cupcake",
@@ -615,6 +843,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_cupcake.png",
+    personality: "Frosted, sprinkled, and party-ready.",
+    funFact: "Every day is her birthday if you believe",
+    favorite: "Birthday parties",
   },
   {
     id: "v2_ice_cream",
@@ -623,6 +854,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_ice_cream.png",
+    personality: "Cool, sweet, and everyone's favorite flavor.",
+    funFact: "Never melts, always chills",
+    favorite: "Summer days",
   },
   {
     id: "v2_cookie",
@@ -631,6 +865,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_cookie.png",
+    personality: "Fresh-baked and chocolate-chip chipped.",
+    funFact: "Crumbles a little when hugged too hard. Worth it",
+    favorite: "Cookie jars",
   },
   {
     id: "v2_strawberry",
@@ -639,6 +876,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_strawberry.png",
+    personality: "Berry sweet and summer-bright.",
+    funFact: "Smells like jam and sunshine",
+    favorite: "Berry picking",
   },
   {
     id: "v2_lemon",
@@ -647,6 +887,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_lemon.png",
+    personality: "Zesty, bright, and a little sour-faced.",
+    funFact: "When life gives you lemons, make a puppy",
+    favorite: "Lemonade stands",
   },
   {
     id: "v2_watermelon",
@@ -655,6 +898,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_watermelon.png",
+    personality: "Juicy, summery, and seed-spitting champion.",
+    funFact: "One slice is never enough",
+    favorite: "Picnics",
   },
   {
     id: "v2_ruby",
@@ -663,6 +909,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_ruby.png",
+    personality: "Precious, red, and treasure-tier.",
+    funFact: "Sparkles hardest under pressure — that's literally how gems work",
+    favorite: "Being admired",
   },
   {
     id: "v2_sapphire",
@@ -671,6 +920,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_sapphire.png",
+    personality: "Deep blue and royally calm.",
+    funFact: "Looks expensive because she is (emotionally)",
+    favorite: "Ocean views",
   },
   {
     id: "v2_emerald",
@@ -679,6 +931,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_emerald.png",
+    personality: "Green, gleaming, and lucky.",
+    funFact: "The jewel of the PupDex",
+    favorite: "Treasure hunts",
   },
   {
     id: "v2_rainbow",
@@ -687,6 +942,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_rainbow.png",
+    personality: "Every color at once and proud of it.",
+    funFact: "Appears right after your worst days to make them better",
+    favorite: "Chasing the end of herself",
   },
   {
     id: "v2_astronaut",
@@ -695,6 +953,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_astronaut.png",
+    personality: "Space-bound and zero-gravity goofy.",
+    funFact: "One small step for pup, one giant leap for pup-kind",
+    favorite: "The Moon",
   },
   {
     id: "v2_scientist",
@@ -703,6 +964,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_scientist.png",
+    personality: "Curious, goggled, and experimenting with treats.",
+    funFact: "Hypothesis: more treats = better. Results: confirmed",
+    favorite: "Lab snacks",
   },
   {
     id: "v2_artist",
@@ -711,6 +975,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_artist.png",
+    personality: "Paint-splattered and inspired.",
+    funFact: "Every paw print is a signature piece",
+    favorite: "Gallery openings",
   },
   {
     id: "v2_cowboy",
@@ -719,6 +986,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_cowboy.png",
+    personality: "Yeehaw-certified and lasso-ready.",
+    funFact: "Tips his hat to every single person. Every one",
+    favorite: "Sunset rides",
   },
   {
     id: "v2_detective",
@@ -727,6 +997,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_detective.png",
+    personality: "Nosey in the professional sense.",
+    funFact: "Has solved every case except the missing sock. Still open",
+    favorite: "Clues and magnifying glasses",
   },
   {
     id: "v2_magician",
@@ -735,6 +1008,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_magician.png",
+    personality: "Now you see him, now you don't.",
+    funFact: "Pulled a treat from behind your ear. It was there all along",
+    favorite: "Stage shows",
   },
   {
     id: "v2_rockstar",
@@ -743,6 +1019,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_rockstar.png",
+    personality: "Loud, proud, and born for the stage.",
+    funFact: "His howl is the encore, every time",
+    favorite: "Concert nights",
   },
   {
     id: "v2_sailor",
@@ -751,6 +1030,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_sailor.png",
+    personality: "Sea-legs, striped shirt, and ship-shape.",
+    funFact: "Salutes the sunrise daily",
+    favorite: "Harbor mornings",
   },
   {
     id: "v2_farmer",
@@ -759,6 +1041,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_farmer.png",
+    personality: "Early-rising and harvest-happy.",
+    funFact: "Grows the treats, eats the treats. Balanced economy",
+    favorite: "Barn mornings",
   },
   {
     id: "v2_vampire",
@@ -767,6 +1052,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_vampire.png",
+    personality: "Fanged, caped, and strictly nocturnal.",
+    funFact: "Sparkles? No. Broods? Adorably",
+    favorite: "Halloween parties",
   },
   {
     id: "v2_witch",
@@ -775,6 +1063,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_witch.png",
+    personality: "Spellbinding and broom-riding.",
+    funFact: "Her potions are just really good soup",
+    favorite: "Full moons",
   },
   {
     id: "v2_reindeer",
@@ -783,6 +1074,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_reindeer.png",
+    personality: "Antlers up and sleigh-team ready.",
+    funFact: "Second only to Santa Paws in Christmas importance",
+    favorite: "Christmas Eve flights",
   },
   {
     id: "v2_elf",
@@ -791,6 +1085,9 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_elf.png",
+    personality: "Tiny helper with big Christmas energy.",
+    funFact: "Works in Santa Paws' workshop year-round",
+    favorite: "Toy making",
   },
   {
     id: "v2_discord_pup",
@@ -799,6 +1096,9 @@ export default [
     group: "discord_rewards",
     redeemOnly: true,
     image: "/assets/discord_rewards/v2_discord_pup.png",
+    personality: "The community puppy, straight from Discord.",
+    funFact: "Unlocked for verified Pup Members through Discord authentication",
+    favorite: "Hanging out in the server",
   },
   {
     id: "test_v1_crash_dummy",
@@ -807,6 +1107,9 @@ export default [
     group: "test",
     redeemOnly: false,
     image: "/assets/test/v1_test_crash_dummy.png",
+    personality: "Development-only puppy used to verify game stability.",
+    funFact: "A test puppy — here to make sure the game works, not to be collected the normal way",
+    favorite: "Crash-testing new features",
   },
   {
     id: "test_v2_crash_dummy",
@@ -815,5 +1118,8 @@ export default [
     group: "test",
     redeemOnly: false,
     image: "/assets/test/v2_test_crash_dummy.png",
+    personality: "The V2 test puppy — and the base every new V2 puppy is built from.",
+    funFact: "Development-only puppy used to verify game stability",
+    favorite: "Being the blueprint",
   },
 ];

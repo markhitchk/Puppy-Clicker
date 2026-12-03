@@ -10,7 +10,10 @@
     ],
     "sha256": "2786ffe25fb4cbc4c9474514494699cf4b8dcb8670490e33cc7a6f47d883edf2",
     "source": "a_clean_high_quality_vector_cute_cartoon_illustra.png",
-    "source_type": "approved individual render"
+    "source_type": "approved individual render",
+    "personality": "The original — the face of Puppy Clicker.",
+    "fun_fact": "Puppy #1. Every collection starts right here",
+    "favorite_thing": "Being everyone's first best friend"
   },
   {
     "number": 2,
@@ -23,7 +26,10 @@
     ],
     "sha256": "50217249abb065312e41c266b01ebf8f16b24253b9a81a7f64337a88263f66fc",
     "source": "cute_golden_puppy_on_blue_shadow.png",
-    "source_type": "approved individual render"
+    "source_type": "approved individual render",
+    "personality": "Golden, warm, and always in a good mood.",
+    "fun_fact": "Powered entirely by sunshine and praise",
+    "favorite_thing": "Golden-hour naps"
   },
   {
     "number": 3,
@@ -36,7 +42,10 @@
     ],
     "sha256": "a3c3593de9310e1ae536dba69ca28f249b5d6059423db00be844a287fa44787a",
     "source": "cute_cream_poodle_with_pink_bow.png",
-    "source_type": "approved individual render"
+    "source_type": "approved individual render",
+    "personality": "Soft, cream-colored, and bow-wearing fancy.",
+    "fun_fact": "The pink bow is non-negotiable. It's in the contract",
+    "favorite_thing": "Spa days"
   },
   {
     "number": 4,
@@ -49,7 +58,10 @@
     ],
     "sha256": "eb415e6deb8d2138581b3871656cae63af7269843500d6132fe7b5a1a6da15c4",
     "source": "v1_puppies_separated/v1_spotty.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Spotty, scruffy, and full of beans.",
+    "fun_fact": "No two spots alike — a one-of-one original",
+    "favorite_thing": "Chasing literally anything"
   },
   {
     "number": 5,
@@ -62,7 +74,10 @@
     ],
     "sha256": "5818775cc6dac6686b01253009699ee5277989a4987298764e2f95738bdc131f",
     "source": "v1_puppies_separated/v1_midnight.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Dark-furred and starry-eyed.",
+    "fun_fact": "Only fully awake after midnight, like all great thinkers",
+    "favorite_thing": "Moon watching"
   },
   {
     "number": 6,
@@ -75,7 +90,10 @@
     ],
     "sha256": "e4c121750d53717125cc79d3b00667c2d745574c67b638ebea84435e6601cb8b",
     "source": "v1_puppies_separated/v1_cloud.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Fluffy enough to count as weather.",
+    "fun_fact": "Softer than he looks, and he looks extremely soft",
+    "favorite_thing": "Daydreaming"
   },
   {
     "number": 7,
@@ -88,7 +106,10 @@
     ],
     "sha256": "3078fa32a5a5b0b4558af2c4562d8d46c22898993aea6a115716949e2c61e7a7",
     "source": "v1_puppies_separated/v1_aurora.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Shimmering like the northern lights.",
+    "fun_fact": "Her colors shift a little depending on the light — magic or science?",
+    "favorite_thing": "Night skies"
   },
   {
     "number": 8,
@@ -101,7 +122,10 @@
     ],
     "sha256": "41b79d1a809c5480c87fc71d95d25a9f872032b55ab0887e72a0025808dbe7ba",
     "source": "v1_puppies_separated/v1_cocoa.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Warm brown and sweet as hot chocolate.",
+    "fun_fact": "Smells faintly like cocoa. Nobody questions it anymore",
+    "favorite_thing": "Cozy blankets"
   },
   {
     "number": 9,
@@ -114,7 +138,10 @@
     ],
     "sha256": "053f0efac478e8c2b89fc77a9f52951861cf4c4b18afc6348857fe7729e60103",
     "source": "v1_puppies_separated/v1_snowball.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Round, white, and winter-ready.",
+    "fun_fact": "Has never lost a snowball fight. Undefeated champion",
+    "favorite_thing": "Snow days"
   },
   {
     "number": 10,
@@ -127,7 +154,10 @@
     ],
     "sha256": "2174491a1695c03cf6e7787a274d13c21d6918484b4bc6a483309c908ac0036e",
     "source": "v1_puppies_separated/v1_galaxy.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "A whole universe in one puppy.",
+    "fun_fact": "Count the stars on him — you'll lose track, everyone does",
+    "favorite_thing": "Astronomy"
   },
   {
     "number": 11,
@@ -140,7 +170,10 @@
     ],
     "sha256": "eae0d1be4a1840bd82e54e9704147f5a608be6e0f9a8aaf8e51f2f86aafc8bfd",
     "source": "v1_puppies_separated/v1_neon_buddy.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Buddy, but make it neon.",
+    "fun_fact": "Glows brightest when the music is on",
+    "favorite_thing": "Arcade nights"
   },
   {
     "number": 12,
@@ -153,7 +186,10 @@
     ],
     "sha256": "b86c3ef4be93c6b5325f5746f3828efde9d00aa30c4c77d724520a3f19c29fb1",
     "source": "v1_puppies_separated/v1_golden_night.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Sunny's after-dark counterpart.",
+    "fun_fact": "Golden, but mysterious about it",
+    "favorite_thing": "Evening walks"
   },
   {
     "number": 13,
@@ -166,7 +202,10 @@
     ],
     "sha256": "01ef8cd3e93382801fd5b585e0d85f2bd527293b6e0c5bed41cd5133743de7da",
     "source": "v1_puppies_separated/v1_halloween.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "The Halloween classic.",
+    "fun_fact": "Wears the pumpkin look year-round and commits to it",
+    "favorite_thing": "Halloween"
   },
   {
     "number": 14,
@@ -179,7 +218,10 @@
     ],
     "sha256": "ea78475452c7df649998031d17f07322bba8462ec02b2b58f66df62f0f69b003",
     "source": "v1_puppies_separated/v1_santa.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "The original Santa Paws — V1 edition.",
+    "fun_fact": "The very first Christmas pup, before the V2 suit upgrade",
+    "favorite_thing": "Christmas Eve"
   },
   {
     "number": 15,
@@ -192,7 +234,10 @@
     ],
     "sha256": "48f21f4dfdcbaef74ea77664a1901de06e3e0a66e725a8c1a440c29071c1e58b",
     "source": "v1_puppies_separated/v1_birthday.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Here to party, permanently.",
+    "fun_fact": "It's always his birthday somewhere, probably here",
+    "favorite_thing": "Birthday cake"
   },
   {
     "number": 16,
@@ -205,7 +250,10 @@
     ],
     "sha256": "14a7e731eb8e20c14d637d4adf93281ef95c37e910ba3bd1fab29b93cc1d258b",
     "source": "cyber_hoodie_puppy_mascot.png",
-    "source_type": "approved individual render"
+    "source_type": "approved individual render",
+    "personality": "The original developer puppy.",
+    "fun_fact": "Wore the </> before it was cool — see also his V2 successor",
+    "favorite_thing": "Shipping updates"
   },
   {
     "number": 17,
@@ -218,7 +266,10 @@
     ],
     "sha256": "48a38c3e1b44ba80a44790d300431921fe8a8dbe66e072bbde39d146bfa9560d",
     "source": "v1_puppies_separated/v1_secret_snoot.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Nobody knows. That's the point.",
+    "fun_fact": "The most mysterious snoot in the PupDex",
+    "favorite_thing": "Keeping secrets"
   },
   {
     "number": 18,
@@ -231,6 +282,9 @@
     ],
     "sha256": "b2d1c491763066be94c030a6a6873fda62677707cb1e2acd252a7383507c43fd",
     "source": "v1_puppies_separated/v1_classic_forever.png",
-    "source_type": "previously separated gallery artwork"
+    "source_type": "previously separated gallery artwork",
+    "personality": "Buddy, timeless edition.",
+    "fun_fact": "Classic forever — literally what it says on the tag",
+    "favorite_thing": "Always being in style"
   }
 ]

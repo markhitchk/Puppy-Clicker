@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 test('online roster requests independent manifests concurrently and retains failed folders',async()=>{
  const {loadRosterCatalog}=await import('../src/native/web/rosterLoader.js');
  let active=0,maxActive=0;
- const previous=[{folder:'v3',id:'v3_saved',assetId:'v3_saved',fileName:'saved.png',name:'Saved',free:false,redeemOnly:true,image:'https://raw.githubusercontent.com/markhitchk/pup-clinker/main/assets/v3/saved.png'}];
+ const previous=[{folder:'v3',id:'v3_saved',assetId:'v3_saved',fileName:'saved.png',name:'Saved',free:false,redeemOnly:true,image:'https://raw.githubusercontent.com/markhitchk/Puppy-Clicker/main/assets/v3/saved.png'}];
  const result=await loadRosterCatalog({previous,getText:async url=>{
   if(url.includes('api.github.com'))return JSON.stringify(['v2','v3','test'].map(name=>({type:'dir',name})));
   active++;maxActive=Math.max(maxActive,active);
