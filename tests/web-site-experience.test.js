@@ -86,13 +86,20 @@ test("published catalog keeps both crash test puppies as well as developers and 
 test("desktop and mobile play retain roster switching with a desktop-only yard scene",()=>{
  const platform=read("src/native/web/WebsiteDesign.jsx");
  const play=read("src/native/App.jsx");
- const desktop=read("src/styles/desktop/layout.css");
- const theme=read("src/styles/mobile/layout.css");
  assert.doesNotMatch(platform,/platform-arrow|onPrevious|onNext/);
  assert.doesNotMatch(play,/cycle\(-1\)|cycle\(1\)|onPrevious=\{|onNext=\{/);
- assert.match(play,/className="cyber-button secondary small switch-puppy-action"/);
- assert.match(play,/onClick=\{\(\)=>onOpen\('roster'\)\}/);
- assert.match(desktop,/night-yard-v1\.webp/);
- assert.match(desktop,/background-color:\s*#0A0C12\s*!important/i);
- assert.match(theme,/\.mobile-play \.puppy-platform/);
+ // Roster switching is an RN Pressable (testID switch-puppy-action) that
+ // opens the roster: in the platform name block on mobile, and in the
+ // identity block on desktop.
+ assert.match(platform,/testID="switch-puppy-action"/);
+ assert.match(play,/testID="switch-puppy-action"/);
+ assert.match(play,/onSwitch=\{!desktop\?\(\)=>onOpen\?\.\('roster'\)/);
+ assert.match(play,/onPress=\{\(\)=>onOpen\?\.\('roster'\)\}/);
+ // The desktop yard scene is the Play root's ImageBackground (RN port of
+ // the former CSS background), rendered only in the desktop branch.
+ assert.match(play,/ImageBackground source=\{\{uri:'\/assets\/scenes\/night-yard-v1\.webp'\}\}/);
+ // The Play render path is React Native primitives only (phase-3 port):
+ // no DOM tags, className or onClick between DailyGoalCard and CareScreen.
+ const playPath=play.slice(play.indexOf('function DailyGoalCard'),play.indexOf('function CareScreen'));
+ assert.doesNotMatch(playPath,/className=|onClick=|<(section|div|span|button|article|aside)\b/);
 });

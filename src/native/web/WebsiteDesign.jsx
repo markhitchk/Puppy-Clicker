@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {Animated,Easing,Modal,Pressable,Text,TextInput,View} from 'react-native';
 import {suggestPuppyName} from '../../nameSuggestions.js';
 import {level} from '../src/engine/game.js';
+import {colors as C} from '../src/theme.js';
 import {MAX_PLAYER_LEVEL,MAX_PLAYER_XP,levelXp,nextXpTarget} from '../src/engine/balancedProgression.js';
 
 export function GameProgressHeader({game:g,children}){
@@ -12,22 +14,72 @@ export function GameProgressHeader({game:g,children}){
 }
 
 export function RenamePuppyDialog({name,onSave,onClose}){
- const dialog=useRef(null),input=useRef(null);
  const [value,setValue]=useState(name),[error,setError]=useState('');
- useEffect(()=>{const node=dialog.current;node.showModal();input.current?.select();return()=>node.close();},[]);
- return <dialog ref={dialog} className="casino-intro rename-puppy-dialog cyber-panel" aria-labelledby="rename-puppy-title" onCancel={event=>{event.preventDefault();onClose();}}><h2 id="rename-puppy-title">Rename puppy</h2><p>Choose a nickname for your current puppy, or generate a cute one.</p><form onSubmit={event=>{event.preventDefault();const next=value.trim();if(!next)return;onSave(next);}}><label className="web-field">Puppy name<input ref={input} name="puppyName" aria-label="Puppy name" value={value} onChange={event=>setValue(event.target.value)} maxLength={18} required autoFocus/></label>
- <button type="button" className="cyber-button secondary" onClick={()=>{try{setValue(suggestPuppyName(value));setError('');}catch{setError('Secure name suggestions are unavailable in this browser.');}}}>🎲 Generate puppy name</button>
- {error?<p role="alert">{error}</p>:null}
- <div className="casino-dialog-actions"><button type="button" className="cyber-button secondary" onClick={onClose}>Cancel</button><button type="submit" className="cyber-button primary">Save name</button></div></form></dialog>;
+ const save=()=>{const next=value.trim();if(!next)return;onSave(next);};
+ return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+  <View style={{flex:1,backgroundColor:'rgba(0,0,0,0.55)',alignItems:'center',justifyContent:'center',padding:16}}>
+   <View style={{width:'100%',maxWidth:480,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:24,padding:24,gap:14,boxShadow:'0 0 50px rgba(0,229,255,0.13)'}}>
+    <Text style={{fontSize:20,fontWeight:'700',color:C.text}}>Rename puppy</Text>
+    <Text style={{fontSize:14,color:C.muted,lineHeight:21}}>Choose a nickname for your current puppy, or generate a cute one.</Text>
+    <View style={{gap:7}}>
+     <Text style={{fontSize:13,fontWeight:'600',color:C.text}}>Puppy name</Text>
+     <TextInput accessibilityLabel="Puppy name" value={value} onChangeText={setValue} maxLength={18} autoFocus returnKeyType="done" onSubmitEditing={save} style={{borderWidth:1,borderColor:C.line,backgroundColor:C.card,borderRadius:14,padding:12,fontSize:15,color:C.text}}/>
+    </View>
+    <Pressable accessibilityRole="button" onPress={()=>{try{setValue(suggestPuppyName(value));setError('');}catch{setError('Secure name suggestions are unavailable in this browser.');}}} style={{minHeight:46,paddingHorizontal:18,paddingVertical:12,borderRadius:999,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center'}}>
+     <Text style={{fontSize:15,fontWeight:'600',color:C.text}}>🎲 Generate puppy name</Text>
+    </Pressable>
+    {error?<Text accessibilityRole="alert" style={{fontSize:12,color:C.danger}}>{error}</Text>:null}
+    <View style={{flexDirection:'row',gap:12}}>
+     <Pressable accessibilityRole="button" onPress={onClose} style={{flex:1,minHeight:46,paddingHorizontal:18,paddingVertical:12,borderRadius:999,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center'}}>
+      <Text style={{fontSize:15,fontWeight:'600',color:C.text}}>Cancel</Text>
+     </Pressable>
+     <Pressable accessibilityRole="button" onPress={save} style={{flex:1,minHeight:46,paddingHorizontal:18,paddingVertical:12,borderRadius:999,backgroundColor:C.accent,alignItems:'center',justifyContent:'center'}}>
+      <Text style={{fontSize:15,fontWeight:'600',color:C.onAccent}}>Save name</Text>
+     </Pressable>
+    </View>
+   </View>
+  </View>
+ </Modal>;
 }
 
-export function PuppyPlatform({children,name}){
- return <div className="puppy-platform">
-  <div className="platform-paws" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span></div>
-  <div className="platform-orbit" aria-hidden="true"/>
-  <div className="platform-portrait">{children}</div>
-  <div className="platform-name"><h2 title={name}>{name}</h2><span className="current-puppy-badge">Current Puppy</span></div>
- </div>;
+// One floating paw print from the Play stage backdrop. The web version
+// floated these with a CSS keyframe loop; this is the same gentle bob
+// driven by Animated so the stage renders identically in React Native.
+function PlatformPaw({style,duration,reducedMotion}){
+ const drift=useRef(new Animated.Value(0)).current;
+ useEffect(()=>{
+  if(reducedMotion){drift.stopAnimation();drift.setValue(0);return;}
+  const loop=Animated.loop(Animated.sequence([
+   Animated.timing(drift,{toValue:1,duration:duration/2,easing:Easing.inOut(Easing.ease),useNativeDriver:true}),
+   Animated.timing(drift,{toValue:0,duration:duration/2,easing:Easing.inOut(Easing.ease),useNativeDriver:true})
+  ]));
+  loop.start();return ()=>loop.stop();
+ },[drift,duration,reducedMotion]);
+ return <Animated.Text style={[{position:'absolute',fontSize:35,opacity:0.18},style,{transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-10]})}]}]}>🐾</Animated.Text>;
+}
+
+export function PuppyPlatform({children,name,desktop=false,reducedMotion=false,onSwitch}){
+ return <View style={{position:'relative',flex:1,minHeight:desktop?408:220,alignItems:'center',justifyContent:'flex-end',paddingTop:4,paddingBottom:8,gap:6}}>
+  {!desktop?<View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,overflow:'hidden'}}>
+   <PlatformPaw style={{left:'15%',top:'15%'}} duration={7000} reducedMotion={reducedMotion}/>
+   <PlatformPaw style={{right:'16%',top:'24%'}} duration={8200} reducedMotion={reducedMotion}/>
+   <PlatformPaw style={{left:'10%',top:'56%'}} duration={9400} reducedMotion={reducedMotion}/>
+   <PlatformPaw style={{right:'10%',top:'61%'}} duration={10600} reducedMotion={reducedMotion}/>
+  </View>:null}
+  <View pointerEvents="none" style={{position:'absolute',left:0,right:0,bottom:desktop?4:47,alignItems:'center'}}>
+   <View style={{width:desktop?'95%':'72%',maxWidth:desktop?390:310,height:desktop?44:34,borderRadius:999,borderWidth:desktop?4:3,borderColor:C.accent,backgroundColor:C.accentSoft,boxShadow:'0 0 12px rgba(0,229,255,0.9),0 7px 0 #07536C,0 13px 0 #0C2030,0 16px 20px rgba(0,229,255,0.27)'}}/>
+  </View>
+  <View style={{zIndex:1,alignItems:'center',justifyContent:'center'}}>{children}</View>
+  {!desktop?<View style={{alignItems:'center',gap:6,zIndex:1,width:'100%'}}>
+   <Text numberOfLines={1} style={{fontSize:20,fontWeight:'700',color:C.text,textAlign:'center',lineHeight:23}}>{name}</Text>
+   <View style={{borderWidth:1,borderColor:C.accent,backgroundColor:C.accentSoft,borderRadius:999,paddingHorizontal:10,paddingVertical:2,alignSelf:'center'}}>
+    <Text style={{fontSize:10,fontWeight:'600',color:C.accentInk,lineHeight:13}}>Current Puppy</Text>
+   </View>
+   {onSwitch?<Pressable testID="switch-puppy-action" accessibilityRole="button" accessibilityLabel="Switch puppy" onPress={onSwitch} style={{minHeight:34,paddingHorizontal:12,paddingVertical:6,borderRadius:999,borderWidth:1,borderColor:'rgba(0,229,255,0.4)',alignItems:'center',justifyContent:'center'}}>
+    <Text style={{fontSize:12,fontWeight:'700',color:C.accentInk}}>🐶 Switch Puppy</Text>
+   </Pressable>:null}
+  </View>:null}
+ </View>;
 }
 
 export function CasinoIntroDialog({onBack,onContinue}){

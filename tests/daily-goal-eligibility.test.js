@@ -96,5 +96,8 @@ test('website shows remaining work and actionable routes instead of inert Claim 
  const app=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
  assert.match(app,/onOpen\?\.\(destination\)/);
  assert.match(app,/complete\?'Claim Reward':continueLabel/);
- assert.match(app,/goal-progress-hint/);
+ // The progress hint (webGoalState status, e.g. remaining work) renders in
+ // the RN compact card via styles.playGoalHint; the old DOM hook was the
+ // goal-progress-hint className.
+ assert.match(app,/style=\{styles\.playGoalHint\}>\{claimed\?'Already claimed\.':hint\+syncing\}/);
 });

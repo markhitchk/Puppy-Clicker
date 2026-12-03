@@ -143,8 +143,8 @@ function PageHeader({subtitle,action}){
    {subtitle?<Txt muted style={styles.pageSubtitle}>{subtitle}</Txt>:null}
   </View>{action||null}</View>;
 }
-function Wallet({game}){
- return <View testID="resource-strip" style={styles.wallet}>
+function Wallet({game,bare=false}){
+ return <View testID="resource-strip" style={[styles.wallet,bare&&{borderWidth:0,backgroundColor:'transparent',paddingHorizontal:0,paddingVertical:0}]}>
   {[['🍪','Treats',game.treats],['🦴','Bones',game.bones],['🪙','Pup Coins',game.pupCoins],['🐾','Casino Chips',game.casinoChips]].map(([icon,label,value])=>
    <Pressable key={label} accessibilityRole="button"
     accessibilityLabel={label+' exact balance: '+Number(value).toLocaleString('en-US')}
@@ -187,7 +187,18 @@ function DailyGoalCard({g,goal,act,clock,onOpen,readOnly=false,compact=false,pen
   if(complete)act({type:'claimDailyGoal',goalId:goal.id,now:clock});
   else onOpen?.(destination);
  };
- if(compact)return <article className="compact-goal reference-goal"><span className="goal-illustration" aria-hidden="true">{goal.emoji}</span><div className="reference-goal-body"><div className="compact-goal-heading"><strong>{goal.title}</strong><span>{Math.min(progress,goal.target)}/{goal.target}</span></div><p className="goal-description">{description}</p><div className="cyber-progress" role="progressbar" aria-label={goal.title} aria-valuemin={0} aria-valuemax={goal.target} aria-valuenow={Math.min(progress,goal.target)}><span style={{width:Math.min(100,100*progress/goal.target)+'%'}}/></div><p className="goal-progress-hint">{claimed?'Already claimed.':hint+syncing}</p><div className="goal-footer"><p className="goal-reward">Reward: {format(goal.rewardTreats)} 🍪 + 1 🦴 + 1 🪙</p>{claimed?<span className="claimed">✓ Claimed</span>:<button className={'cyber-button '+(complete?'primary':'secondary')} disabled={unavailable} onClick={activate}>{label}</button>}</div></div></article>;
+ if(compact)return <View style={styles.playGoalCard}>
+  <Txt style={styles.playGoalEmoji}>{goal.emoji}</Txt>
+  <View style={{flex:1,minWidth:0,gap:5}}>
+   <View style={styles.pair}><Txt numberOfLines={1} style={styles.playGoalTitle}>{goal.title}</Txt><Txt style={styles.playGoalTitle}>{Math.min(progress,goal.target)}/{goal.target}</Txt></View>
+   <Txt muted numberOfLines={2} style={styles.playGoalDesc}>{description}</Txt>
+   <View accessibilityRole="progressbar" accessibilityLabel={goal.title} accessibilityValue={{min:0,max:goal.target,now:Math.min(progress,goal.target)}} style={styles.track}><View style={[styles.fill,{backgroundColor:C.accent,width:Math.min(100,100*progress/goal.target)+'%'}]}/></View>
+   <Txt muted style={styles.playGoalHint}>{claimed?'Already claimed.':hint+syncing}</Txt>
+   <View style={styles.pair}><Txt muted style={styles.playGoalReward}>Reward: {format(goal.rewardTreats)} 🍪 + 1 🦴 + 1 🪙</Txt>
+    {claimed?<Txt style={styles.playClaimed}>✓ Claimed</Txt>:<Button compact secondary={!complete} disabled={unavailable} onPress={activate}>{label}</Button>}
+   </View>
+  </View>
+ </View>;
 
  return <View style={styles.dailyGoalCard}>
   <Txt style={{fontSize:28}}>{goal.emoji}</Txt>
@@ -236,34 +247,106 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
   ]).start();
  };
  const label=cooldown?'Fair-play cooldown · '+cooldown+'s':g.energy<=10?g.puppyName+' is tired · Care needed':'Tap '+g.puppyName;
- return <section className={'cyber-play '+(desktop?'desktop-play':'mobile-play')} data-reduced-motion={!g.idleAnimationsEnabled}>
-  {!desktop?<Wallet game={g}/>:<div className="puppy-identity"><div className="identity-portrait"><Portrait puppy={pup} size={64} accessory={g.accessory}/></div><div><strong>{g.puppyName}</strong><p>{pup.assetId||(pup.id.startsWith('v2_')?pup.id:'v1_'+pup.id)} · {pup.id.startsWith('v2_')?'V2':'V1'} Puppies</p><span className="current-puppy-badge">Current Puppy</span><button className="cyber-button secondary small" aria-label="Rename current puppy" onClick={()=>setRenameOpen(true)}>✎ Rename</button></div></div>}
+ return <View style={[styles.playRoot,desktop&&styles.playRootDesktop]}>
+  {desktop?<>
+   <ImageBackground source={{uri:'/assets/scenes/night-yard-v1.webp'}} resizeMode="cover" style={styles.playYard}/>
+   <View pointerEvents="none" style={styles.playYardShade}/>
+  </>:null}
+  {!desktop?<Wallet game={g}/>:<View pointerEvents="box-none" style={styles.playIdentity}>
+   <View style={styles.playIdentityPortrait}><Portrait puppy={pup} size={64} accessory={g.accessory}/></View>
+   <View style={{flex:1,minWidth:0}}>
+    <Txt numberOfLines={1} style={styles.playIdentityName}>{g.puppyName}</Txt>
+    <Txt style={styles.playIdentityMeta}>{pup.assetId||(pup.id.startsWith('v2_')?pup.id:'v1_'+pup.id)} · {pup.id.startsWith('v2_')?'V2':'V1'} Puppies</Txt>
+    <View style={[styles.playBadge,styles.playBadgeDesktop]}><Txt style={[styles.playBadgeText,{fontSize:11}]}>Current Puppy</Txt></View>
+    <View style={{flexDirection:'row',gap:8,marginTop:12}}>
+     <Pressable accessibilityRole="button" accessibilityLabel="Rename current puppy" onPress={()=>setRenameOpen(true)} style={styles.playIdentityButton}><Txt style={styles.playIdentityButtonText}>✎ Rename</Txt></Pressable>
+     <Pressable testID="switch-puppy-action" accessibilityRole="button" accessibilityLabel="Switch puppy" onPress={()=>onOpen?.('roster')} style={styles.playIdentityButton}><Txt style={styles.playIdentityButtonText}>🐶 Switch</Txt></Pressable>
+    </View>
+   </View>
+  </View>}
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
-  <div className="cyber-play-stage">
-   <PuppyPlatform name={g.puppyName}>
+  <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
+   <PuppyPlatform name={g.puppyName} desktop={desktop} reducedMotion={!g.idleAnimationsEnabled} onSwitch={!desktop?()=>onOpen?.('roster'):undefined}>
     <Pressable accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
      <Animated.View style={{transform:[{scale:tapScale},{rotate:rotation.interpolate({inputRange:[-4,4],outputRange:['-4deg','4deg']})},{translateY:lift}]}}>
       <Portrait puppy={pup} size={layout.portrait} accessory={g.accessory}/>
      </Animated.View>
     </Pressable>
    </PuppyPlatform>
-   <div className="play-energy"><span>⚡ <strong>Energy {g.energy}%</strong></span><span>💖 Care bonus <strong>+{bonus} 🍪 / tap</strong></span><span className="tap-tip">ⓘ Tap to earn treats!</span></div>
-   <button disabled={cooldown>0} onClick={doTap} className="cyber-tap"><span aria-hidden="true">🐾</span><span><strong>{label}</strong>{!cooldown&&g.energy>10?<small>+{format(g.clickPower+bonus)}{desktop?'':' treats'}</small>:null}</span></button>
-  </div>
-  <div className="cyber-panel next-reward"><span className="reward-icon" aria-hidden="true">🎁</span><div className="flex-1 min-w-0"><div className="reward-heading"><strong>{next.title}</strong><strong>{next.allClaimed?'✓':next.progress+'/'+next.target}</strong></div><div className="cyber-progress" role="progressbar" aria-label="Next reward progress" aria-valuemin={0} aria-valuemax={next.target} aria-valuenow={next.progress}><span style={{width:(100*next.progress/next.target)+'%'}}/></div><p>{next.allClaimed?'All goals claimed. See you tomorrow!':pendingTaps>0?pendingTaps+' tap'+(pendingTaps===1?' is':'s are')+' syncing. Progress is pending cloud confirmation.':next.progress>=next.target?'Reward ready — open Rewards to claim.':'Keep playing to reach your next reward.'}</p></div><strong className="reward-value">{next.allClaimed?'All claimed':format(next.rewardTreats)+' 🍪'}</strong></div>
+   <View style={[styles.playEnergy,desktop&&styles.playEnergyDesktop]}>
+    <Txt style={[styles.playEnergyCell,desktop&&styles.playEnergyCellDesktop]}>⚡ Energy <Txt style={[styles.playEnergyStrong,desktop&&styles.playEnergyStrongDesktop]}>{g.energy}%</Txt></Txt>
+    {desktop?<Txt style={styles.playEnergySep}>·</Txt>:null}
+    <Txt style={[styles.playEnergyCell,desktop&&styles.playEnergyCellDesktop,!desktop&&styles.playEnergyCellDivider]}>💖 Care bonus <Txt style={[styles.playEnergyStrong,desktop&&styles.playEnergyStrongDesktop]}>+{bonus} 🍪 / tap</Txt></Txt>
+   </View>
+   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap} style={({pressed})=>[styles.playTap,desktop&&styles.playTapDesktop,cooldown>0&&{opacity:.5},pressed&&{transform:[{scale:.98}]}]}>
+    <Txt style={[styles.playTapPaw,desktop&&{fontSize:32}]}>🐾</Txt>
+    <View style={[styles.playTapText,desktop&&styles.playTapTextDesktop]}>
+     <Txt numberOfLines={1} style={[styles.playTapStrong,desktop&&styles.playTapStrongDesktop]}>{label}</Txt>
+     {!cooldown&&g.energy>10?<Txt style={[styles.playTapSmall,desktop&&styles.playTapSmallDesktop]}>+{format(g.clickPower+bonus)}{desktop?'':' treats'}</Txt>:null}
+    </View>
+   </Pressable>
+  </View>
+  <View style={[styles.playNextReward,desktop&&styles.playNextRewardDesktop]}>
+   <Txt style={[styles.playRewardIcon,desktop&&{fontSize:40}]}>🎁</Txt>
+   <View style={{flex:1,minWidth:0}}>
+    <View style={styles.playRewardHeading}>
+     <Txt numberOfLines={1} style={styles.playRewardTitle}>{next.title}</Txt>
+     <Txt style={styles.playRewardTitle}>{next.allClaimed?'✓':next.progress+'/'+next.target}</Txt>
+    </View>
+    <View accessibilityRole="progressbar" accessibilityLabel="Next reward progress" accessibilityValue={{min:0,max:next.target,now:next.progress}} style={styles.track}><View style={[styles.fill,{backgroundColor:C.accent,width:(100*next.progress/next.target)+'%'}]}/></View>
+    {/* The DOM version rendered this hint paragraph, but the in-viewport
+        stylesheet hid it ([data-testid=play-viewport] .next-reward p was
+        display:none), so it stays hidden here too; the copy and the
+        pending-sync logic are preserved verbatim. */}
+    <Txt style={{display:'none'}}>{next.allClaimed?'All goals claimed. See you tomorrow!':pendingTaps>0?pendingTaps+' tap'+(pendingTaps===1?' is':'s are')+' syncing. Progress is pending cloud confirmation.':next.progress>=next.target?'Reward ready — open Rewards to claim.':'Keep playing to reach your next reward.'}</Txt>
+   </View>
+   <Txt style={styles.playRewardValue}>{next.allClaimed?'All claimed':format(next.rewardTreats)+' 🍪'}</Txt>
+  </View>
   {ticketVisible?<View pointerEvents="none" style={[styles.ticketOverlay,{top:2}]}><Txt style={styles.ticketOverlayTitle}>🎟️ {g.lastTicketDrop} UPGRADE TICKET</Txt></View>:null}
- </section>;
+ </View>;
 }
 function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTaps=0,registry}){
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
- return <div className="desktop-dashboard desktop-reference">
+ return <View style={styles.playDashboard}>
   <PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={schedule} viewportHeight={viewportHeight} onOpen={onOpen} pendingTaps={pendingTaps} desktop/>
-  <aside className="dashboard-panels">
-   <section className="cyber-panel"><h2>Your Resources</h2><Wallet game={g}/></section>
-   <section className="cyber-panel daily-goals-panel compact-goals"><div className="panel-heading"><h2>Today’s goals</h2><span>{monthKey(webServerRewardsDate(clock))}</span><button className="cyber-button secondary all-daily-goals" aria-label="🎁 Rewards & daily goals" onClick={()=>onOpen('rewards')}>All goals →</button></div>{goalsForDay(schedule,new Date(clock)).slice(0,3).map(goal=><DailyGoalCard key={goal.id} g={g} goal={goal} act={act} clock={clock} onOpen={onOpen} compact/>)}</section>
-   <section className="cyber-panel care-summary compact-care reference-care"><div className="panel-heading"><h2>Pup Care Status</h2><button className="cyber-button secondary small" onClick={()=>onOpen('care')}>Go to Care →</button></div><div className="care-summary-content"><div className="care-avatar"><Portrait puppy={pup} size={76} accessory={g.accessory}/></div><div className="care-meter-detail"><strong className="care-puppy-name">{g.puppyName}</strong><p className="care-summary-caption">{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</p>{[['💖','Happiness',g.happiness],['🍗','Fullness',g.fullness],['⚡','Energy',g.energy],['🫧','Cleanliness',g.cleanliness],['🤝','Bond',g.bond]].map(([icon,label,value])=><div className="web-care-row" key={label}><span>{icon} {label}</span><div className="cyber-progress" role="progressbar" aria-label={label+' need'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}><span style={{width:Math.max(0,Math.min(100,value))+'%'}}/></div><strong>{Math.round(value)}%</strong></div>)}</div><aside className="care-bonus-box"><span>✨ {careTapBonus(g)===2?'Thriving':careTapBonus(g)===1?'Healthy':'Pup'} care bonus</span><p>+{careTapBonus(g)} Treats on every normal puppy tap.</p></aside></div></section>
-  </aside>
- </div>;
+  <View style={styles.playPanels}>
+   <View style={styles.playPanel}>
+    <Txt style={styles.playPanelTitle}>Your Resources</Txt>
+    <Wallet game={g} bare/>
+   </View>
+   <View style={[styles.playPanel,{flex:1}]}>
+    <View style={styles.playPanelHeading}>
+     <Txt style={styles.playPanelTitle}>Today’s goals</Txt>
+     <Txt muted style={styles.small}>{monthKey(webServerRewardsDate(clock))}</Txt>
+     <Button compact secondary onPress={()=>onOpen('rewards')}>All goals →</Button>
+    </View>
+    {goalsForDay(schedule,new Date(clock)).slice(0,3).map(goal=><DailyGoalCard key={goal.id} g={g} goal={goal} act={act} clock={clock} onOpen={onOpen} compact/>)}
+   </View>
+   <View style={[styles.playPanel,{flex:1}]}>
+    <View style={styles.playPanelHeading}>
+     <Txt style={styles.playPanelTitle}>Pup Care Status</Txt>
+     <Button compact secondary onPress={()=>onOpen('care')}>Go to Care →</Button>
+    </View>
+    <View style={styles.playCareContent}>
+     <Portrait puppy={pup} size={76} accessory={g.accessory}/>
+     <View style={{flex:1,minWidth:0,gap:4}}>
+      <Txt style={styles.playCareName}>{g.puppyName}</Txt>
+      <Txt muted style={styles.playCareCaption}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt>
+      {[['💖','Happiness',g.happiness],['🍗','Fullness',g.fullness],['⚡','Energy',g.energy],['🫧','Cleanliness',g.cleanliness],['🤝','Bond',g.bond]].map(([icon,label,value])=>
+       <View key={label} style={styles.playCareRow}>
+        <Txt style={styles.playCareRowLabel}>{icon} {label}</Txt>
+        <View accessibilityRole="progressbar" accessibilityLabel={label+' need'} accessibilityValue={{min:0,max:100,now:Math.round(value)}} style={[styles.track,{flex:1,height:6}]}><View style={[styles.fill,{backgroundColor:C.accent,width:Math.max(0,Math.min(100,value))+'%'}]}/></View>
+        <Txt style={styles.playCareRowValue}>{Math.round(value)}%</Txt>
+       </View>)}
+     </View>
+     <View style={styles.playCareBonus}>
+      <Txt style={styles.playCareBonusTitle}>✨ {careTapBonus(g)===2?'Thriving':careTapBonus(g)===1?'Healthy':'Pup'} care bonus</Txt>
+      <Txt muted style={styles.playCareBonusText}>+{careTapBonus(g)} Treats on every normal puppy tap.</Txt>
+     </View>
+    </View>
+   </View>
+  </View>
+ </View>;
 }
 // Shipped PuppyRevampedCareScreen, preserving the existing care reducer effects.
 function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
@@ -1387,6 +1470,68 @@ const styles=themedStyles(()=>({
  restoredEnergy:{fontSize:12,color:C.muted,fontWeight:'700',textAlign:'center',marginVertical:4},
  restoredTap:{width:'100%',borderRadius:18,backgroundColor:C.accent,alignItems:'center',justifyContent:'center',paddingHorizontal:8},
  restoredNextReward:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:11,paddingVertical:8,borderRadius:14,backgroundColor:C.accentSoft,borderColor:C.line,borderWidth:1},
+
+ // Play screen (RN port of the former .cyber-play DOM layout; values follow
+ // the effective in-viewport CSS: [data-testid=play-viewport] rules win).
+ playRoot:{flex:1,minHeight:0,width:'100%',position:'relative',gap:8},
+ playRootDesktop:{flex:1.37,borderWidth:1,borderColor:'#263944',borderRadius:18,paddingTop:16,paddingHorizontal:18,paddingBottom:30,overflow:'hidden',backgroundColor:'#0A0C12'},
+ playYard:{position:'absolute',top:0,left:0,right:0,bottom:0},
+ playYardShade:{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(5,10,18,0.28)'},
+ playStage:{flex:1,minHeight:0,borderWidth:1,borderColor:C.line,borderRadius:24,backgroundColor:C.surface,paddingTop:8,paddingHorizontal:12,paddingBottom:14,gap:6},
+ playStageDesktop:{borderWidth:0,backgroundColor:'transparent',paddingTop:0,paddingHorizontal:58,paddingBottom:0,overflow:'visible'},
+ playEnergy:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:16,paddingHorizontal:12,paddingVertical:7},
+ playEnergyDesktop:{backgroundColor:'transparent',borderWidth:0,paddingHorizontal:0,paddingVertical:0,minHeight:26,gap:5},
+ playEnergyCell:{flex:1,textAlign:'center',fontSize:11,color:C.muted},
+ playEnergyCellDivider:{borderLeftWidth:1,borderLeftColor:C.line,paddingLeft:10},
+ playEnergyCellDesktop:{flex:0,fontSize:14,color:'#C4D2E4'},
+ playEnergyStrong:{color:C.text,fontWeight:'700'},
+ playEnergyStrongDesktop:{color:'#DCE5F2',fontWeight:'600'},
+ playEnergySep:{fontSize:14,color:'#C4D2E4'},
+ playTap:{width:'100%',minHeight:52,borderRadius:999,borderWidth:1,borderColor:'#8AF6FF',backgroundColor:C.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,paddingHorizontal:12,paddingVertical:6,boxShadow:'0 0 22px rgba(0,229,255,0.33)'},
+ playTapDesktop:{minHeight:76,borderRadius:30,borderColor:'#22E8FF',boxShadow:'0 0 24px rgba(0,196,224,0.16)'},
+ playTapPaw:{fontSize:24},
+ playTapText:{alignItems:'center',minWidth:0},
+ playTapTextDesktop:{flexDirection:'row',alignItems:'center',gap:18},
+ playTapStrong:{fontSize:20,fontWeight:'700',color:C.onAccent,textAlign:'center',lineHeight:23},
+ playTapStrongDesktop:{fontSize:24,fontWeight:'800',color:'#031924',lineHeight:29},
+ playTapSmall:{fontSize:12,fontWeight:'600',color:C.onAccent,marginTop:2},
+ playTapSmallDesktop:{fontSize:24,fontWeight:'800',color:'#031924',marginTop:0},
+ playNextReward:{flexDirection:'row',alignItems:'center',gap:8,minHeight:56,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:18,paddingHorizontal:12,paddingVertical:10},
+ playNextRewardDesktop:{paddingHorizontal:16,paddingVertical:16,borderRadius:22,backgroundColor:'rgba(8,45,64,0.86)',borderColor:'#16465A',gap:14},
+ playRewardIcon:{fontSize:26},
+ playRewardHeading:{flexDirection:'row',justifyContent:'space-between',gap:10,marginBottom:7},
+ playRewardTitle:{fontSize:12,fontWeight:'700',color:C.text},
+ playRewardValue:{fontSize:12,fontWeight:'700',color:C.text},
+ playBadge:{borderWidth:1,borderColor:C.accent,backgroundColor:C.accentSoft,borderRadius:999,paddingHorizontal:10,paddingVertical:2,alignSelf:'center'},
+ playBadgeDesktop:{backgroundColor:'rgba(0,103,128,0.72)',borderWidth:0,paddingHorizontal:8,paddingVertical:4,alignSelf:'flex-start'},
+ playBadgeText:{fontSize:10,fontWeight:'600',color:C.accentInk,lineHeight:13},
+ playIdentity:{position:'absolute',top:120,left:18,zIndex:2,maxWidth:'55%',flexDirection:'row',gap:12},
+ playIdentityPortrait:{width:64,height:64,borderWidth:1,borderColor:'#00C4E0',borderRadius:14,backgroundColor:'rgba(7,23,35,0.73)',overflow:'hidden',alignItems:'center',justifyContent:'center',flexShrink:0},
+ playIdentityName:{fontSize:24,fontWeight:'700',color:'#FFFFFF',lineHeight:29,textShadowColor:'#031019',textShadowOffset:{width:0,height:2},textShadowRadius:10},
+ playIdentityMeta:{fontSize:13,color:'#B9C4DA',marginTop:5,marginBottom:8},
+ playIdentityButton:{minHeight:34,paddingHorizontal:14,paddingVertical:6,borderRadius:11,backgroundColor:'rgba(8,35,49,0.78)',borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center'},
+ playIdentityButtonText:{fontSize:12,fontWeight:'700',color:C.text},
+ playDashboard:{flexDirection:'row',gap:18,width:'100%',flex:1,minHeight:0,alignItems:'stretch'},
+ playPanels:{flex:1,minWidth:0,gap:8},
+ playPanel:{backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:18,paddingHorizontal:12,paddingVertical:10,gap:8},
+ playPanelHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+ playPanelTitle:{fontSize:15,fontWeight:'700',color:C.text,lineHeight:18},
+ playCareContent:{flexDirection:'row',gap:10,alignItems:'flex-start'},
+ playCareName:{fontSize:14,fontWeight:'800',color:C.text},
+ playCareCaption:{fontSize:11},
+ playCareRow:{flexDirection:'row',alignItems:'center',gap:8,minHeight:18},
+ playCareRowLabel:{width:90,fontSize:11,color:C.text},
+ playCareRowValue:{width:32,textAlign:'right',fontSize:10,fontWeight:'700',color:C.text},
+ playCareBonus:{borderWidth:1,borderColor:C.line,borderRadius:14,paddingHorizontal:9,paddingVertical:12,maxWidth:120,alignSelf:'flex-end'},
+ playCareBonusTitle:{fontSize:10,fontWeight:'700',color:C.text,lineHeight:15},
+ playCareBonusText:{fontSize:10,lineHeight:15,marginTop:5},
+ playGoalCard:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:10,paddingVertical:8,borderWidth:1,borderColor:C.line,borderRadius:14,backgroundColor:C.surface},
+ playGoalEmoji:{fontSize:30},
+ playGoalTitle:{fontSize:12,fontWeight:'800',color:C.text},
+ playGoalDesc:{fontSize:10,lineHeight:12},
+ playGoalHint:{fontSize:10},
+ playGoalReward:{fontSize:10},
+ playClaimed:{fontSize:11,fontWeight:'800',color:C.green},
 
  headerButton:{width:34,height:34,borderRadius:11,backgroundColor:C.surface,borderColor:C.line,borderWidth:1,alignItems:'center',justifyContent:'center',marginLeft:6},unreadDot:{position:'absolute',right:3,top:3,width:8,height:8,borderRadius:4,backgroundColor:'#FFB4AB'},
  ticketOverlay:{position:'absolute',top:138,left:12,right:12,zIndex:30,backgroundColor:C.surface,borderColor:C.accent,borderWidth:1,borderRadius:18,paddingHorizontal:12,paddingVertical:12,alignItems:'center',elevation:8},
