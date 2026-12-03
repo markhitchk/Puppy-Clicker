@@ -5,15 +5,15 @@
 // To add a puppy: drop the PNG into the right assets/<group> folder and add
 // one entry to that folder's manifest.json, then push. This script copies
 // the art into public/assets, regenerates src/data/roster.js, refreshes
-// src/data/redeem-codes.json and
+// src/data/redeem-codes.json, mobile/assets.js and
 // docs/parity/asset-manifest.json, and regenerates the shared game tree's
 // bundled roster (src/native/src/engine/bundledRoster.js,
 // src/native/src/engine/rosterV6.js, src/native/src/assets/puppies.js)
 // — no other files need hand-editing.
 //
-// (Replaces the old workflow of syncing assets from a separate Kotlin
-// checkout; the logic mirrors that workflow, sourced from this repo's own
-// /assets folder.)
+// (Replaces the old workflow of running scripts/sync-assets.mjs against a
+// separate Kotlin checkout; the logic mirrors that script, sourced from
+// this repo's own /assets folder.)
 import { readFile, writeFile, mkdir, cp, readdir, copyFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -90,7 +90,7 @@ const redeemSrc = path.join(out, "redeem-codes.json");
 if (existsSync(redeemSrc)) await copyFile(redeemSrc, path.join(root, "src/data/redeem-codes.json"));
 
 // 4. Walk the synced public assets (sorted, so output is deterministic) and
-//    regenerate docs/parity/asset-manifest.json.
+//    regenerate mobile/assets.js + docs/parity/asset-manifest.json.
 const files = [];
 async function walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -101,6 +101,21 @@ async function walk(dir) {
 }
 await walk(out);
 files.sort();
+await mkdir(path.join(root, "mobile"), { recursive: true });
+await writeFile(
+  path.join(root, "mobile/assets.js"),
+  "// Original Kotlin artwork, statically bundled by Metro.\nexport const assets={\n" +
+    files
+      .map(
+        (file) =>
+          JSON.stringify("/assets/" + path.relative(out, file)) +
+          ":require(" +
+          JSON.stringify("../" + path.relative(root, file)) +
+          ")",
+      )
+      .join(",\n") +
+    "\n};\n",
+);
 let sourceCommit = process.env.VERCEL_GIT_COMMIT_SHA || "";
 if (!sourceCommit) {
   try {
@@ -228,7 +243,8 @@ await writeFile(
 );
 
 // 5c. Native artwork map: one local /assets entry per puppy, in roster
-//     order. On the web these resolve from public/assets.
+//     order. On the web these resolve from public/assets; the Expo app
+//     resolves the same paths through mobile/assets.js (generated above).
 await mkdir(path.join(root, "src/native/src/assets"), { recursive: true });
 await writeFile(
   path.join(root, "src/native/src/assets/puppies.js"),

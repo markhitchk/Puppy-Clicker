@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import ROSTER from "../src/data/roster.js";
+import { ROSTER } from "../src/game.js";
 const require = createRequire(import.meta.url);
 test("all bundled original images match the pinned Kotlin SHA256 manifest", () => {
   const manifest = JSON.parse(
@@ -25,7 +25,7 @@ test("all bundled original images match the pinned Kotlin SHA256 manifest", () =
 });
 test("every roster portrait has a static native bundle entry and a web file", () => {
   const native = readFileSync(
-    new URL("../src/native/src/assets/puppies.js", import.meta.url),
+    new URL("../mobile/assets.js", import.meta.url),
     "utf8",
   );
   for (const p of ROSTER) {
