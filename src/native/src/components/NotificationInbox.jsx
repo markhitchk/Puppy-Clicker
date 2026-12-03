@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {colors as C,themedStyles} from '../theme.js';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import PuppyPointer from './PuppyPointer.jsx';
+import GameIcon from './GameIcon.jsx';
 import {DEVELOPER_SUPPORT_MESSAGE,visibleInboxItems} from '../engine/inbox.js';
 const tabs=[['all','All'],['reward','🎁 Reward'],['pup','🐾 Pup'],['system','⚙️ System']];
 const tabsV2=[['all','All'],['reward','Reward'],['pup','Pup'],['system','System']];
@@ -23,10 +24,9 @@ const savePanelVersion=v=>{try{
  else void AsyncStorage.setItem(PANEL_KEY,v).catch(()=>{});
 }catch{}};
 const dayStart=value=>{const d=new Date(value);d.setHours(0,0,0,0);return d.getTime();};
-const faIcon=(name,size,color)=><i className={"fas "+name} aria-hidden="true" style={{fontSize:size,color}}/>;
+const faIcon=(name,size,color)=><GameIcon name={name} size={size} color={color}/>;
 function CatIcon({category,variant}){
- if(Platform.OS==='web')return faIcon(category==='reward'?'fa-gift':category==='pup'?'fa-dog':'fa-gear',variant==='v2'?16:22,variant==='v2'?C.accentInk:'#8A6D1F');
- return <Text style={{fontSize:variant==='v2'?17:23}}>{category==='reward'?'🎁':category==='pup'?'🐶':'⚙️'}</Text>;
+ return faIcon(category==='reward'?'fa-gift':category==='pup'?'fa-dog':'fa-gear',variant==='v2'?16:22,variant==='v2'?C.accentInk:'#8A6D1F');
 }
 export default function NotificationInbox({visible,g,act,onClose,onNavigate,serverBacked=false,syncStatus,claimNotice,onRetrySync}){
  const [filter,setFilter]=useState('all');
@@ -60,9 +60,9 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
   {n.id===DEVELOPER_SUPPORT_MESSAGE.id?<View style={v2?s.claimRow2:s.claimRow}><Pressable accessibilityRole="link" accessibilityLabel="Join or donate to support Puppy Clicker on Ko-fi" style={[s.claim,s.supportButton]} onPress={()=>{void Linking.openURL(DEVELOPER_SUPPORT_MESSAGE.url).catch(()=>Alert.alert('Unable to open Ko-fi','Visit '+DEVELOPER_SUPPORT_MESSAGE.url));}}><Text style={s.claimText}>💙 Join or Donate on Ko-fi</Text></Pressable></View>:null}
   {(n.action==='afkClaim'||n.action==='claimInboxReward')?<View style={v2?s.claimRow2:s.claimRow}><Pressable accessibilityRole="button" accessibilityLabel={'Claim '+n.title} style={s.claim} onPress={()=>act(n.action==='claimInboxReward'?{type:'claimInboxReward',id:n.id.slice('system:'.length)}:{type:'afkClaim',id:n.id})}><Text style={s.claimText}>🦴 Claim</Text></Pressable></View>:null}
  </>);
- const gearButton=(style,color,textStyle)=>(
+ const gearButton=(style,color)=>(
   <Pressable accessibilityRole="button" accessibilityLabel="Notification panel style" accessibilityState={{expanded:pickerOpen}} onPress={()=>setPickerOpen(!pickerOpen)} style={style}>
-   {Platform.OS==='web'?faIcon('fa-gear',18,color):<Text style={textStyle}>⚙️</Text>}
+   {faIcon('fa-gear',18,color)}
   </Pressable>);
  const picker=pickerOpen?<View style={s.picker}>
   <Text style={s.pickerTitle}>Panel style</Text>
@@ -79,7 +79,7 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
  if(v2)return <Modal visible={visible} transparent statusBarTranslucent navigationBarTranslucent animationType={g.reducedMotion||!g.animatedUi?'none':'fade'} onRequestClose={onClose}>
   <PuppyPointer enabled={g.puppyPointerEnabled} style={[s.scrim,{paddingTop:insets.top+18,paddingBottom:insets.bottom+18}]}>
    <View accessibilityViewIsModal style={[s.panel2,{height:short?'96%':'90%'}]}>
-    <View style={s.header2}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} resizeMode="contain" style={s.logo2}/><Text style={s.heading2}>Notifications</Text>{gearButton(s.iconBtn2,C.muted,{fontSize:17})}<Pressable accessibilityRole="button" accessibilityLabel="Close notifications" onPress={onClose} style={s.iconBtn2}><Text style={s.closeText2}>×</Text></Pressable></View>
+    <View style={s.header2}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} resizeMode="contain" style={s.logo2}/><Text style={s.heading2}>Notifications</Text>{gearButton(s.iconBtn2,C.muted)}<Pressable accessibilityRole="button" accessibilityLabel="Close notifications" onPress={onClose} style={s.iconBtn2}><Text style={s.closeText2}>×</Text></Pressable></View>
     {picker}
     {banners}
     <View style={s.filters2}>{tabsV2.map(([id,title])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:filter===id}} onPress={()=>setFilter(id)} style={[s.segBtn,filter===id&&s.segBtnSel]}><Text style={[s.segText,filter===id&&s.segTextSel]}>{title}</Text>{id==='all'&&unread?<View style={s.unreadBadge}><Text style={s.unreadCount}>{Math.min(99,unread)}</Text></View>:null}</Pressable>)}</View>
@@ -97,7 +97,7 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
  return <Modal visible={visible} transparent statusBarTranslucent navigationBarTranslucent animationType={g.reducedMotion||!g.animatedUi?'none':'fade'} onRequestClose={onClose}>
   <PuppyPointer enabled={g.puppyPointerEnabled} style={[s.scrim,{paddingTop:insets.top+18,paddingBottom:insets.bottom+18}]}>
    <View accessibilityViewIsModal style={[s.panel,{height:short?'96%':'90%'}]}>
-    <View style={s.header}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} resizeMode="contain" style={s.logo}/><Text style={s.heading}>Notifications</Text>{gearButton(s.gear1,'#FFFFFF',{fontSize:20})}<Pressable accessibilityRole="button" accessibilityLabel="Close notifications" onPress={onClose} style={s.close}><Text style={s.closeText}>×</Text></Pressable></View>
+    <View style={s.header}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} resizeMode="contain" style={s.logo}/><Text style={s.heading}>Notifications</Text>{gearButton(s.gear1,'#FFFFFF')}<Pressable accessibilityRole="button" accessibilityLabel="Close notifications" onPress={onClose} style={s.close}><Text style={s.closeText}>×</Text></Pressable></View>
     {picker}
     {banners}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.filters} contentContainerStyle={s.filterContent}>{tabs.map(([id,title])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:filter===id}} onPress={()=>setFilter(id)} style={[s.tab,filter===id&&s.selected]}><Text style={s.tabText}>{title}</Text>{id==='all'&&unread?<View style={s.unreadBadge}><Text style={s.unreadCount}>{Math.min(99,unread)}</Text></View>:null}</Pressable>)}</ScrollView>

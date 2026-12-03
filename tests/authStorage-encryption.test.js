@@ -82,8 +82,16 @@ test("legacy plaintext is removed from disk when encryption is blocked",async()=
 
 test("the Supabase client uses encrypted storage without changing PKCE and refresh",()=>{
  const source=readFileSync(new URL("../src/supabase.js",import.meta.url),"utf8");
- assert.match(source,/storage:\s*encryptedAuthStorage/);
+ assert.match(source,/storage:\s*authStorage/);
  assert.match(source,/persistSession:\s*true/);
  assert.match(source,/autoRefreshToken:\s*true/);
  assert.match(source,/flowType:\s*"pkce"/);
+ // The client takes the platform-selected storage: the web/default
+ // module re-exports the browser vault unchanged, and a .native variant
+ // (same factory, AsyncStorage injected) exists for React Native, where
+ // the browser vault's IndexedDB/localStorage backing does not exist.
+ const platform=readFileSync(new URL("../src/authStoragePlatform.js",import.meta.url),"utf8");
+ assert.match(platform,/export const authStorage=encryptedAuthStorage/);
+ const native=readFileSync(new URL("../src/authStoragePlatform.native.js",import.meta.url),"utf8");
+ assert.match(native,/createEncryptedAuthStorage\(\{\s*storage:AsyncStorage/);
 });

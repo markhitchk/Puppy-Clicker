@@ -16,6 +16,7 @@
     "test:e2e:safari": "playwright test --config=playwright.safari.config.js"
   },
   "dependencies": {
+    "@fortawesome/free-solid-svg-icons": "6.5.2",
     "@supabase/supabase-js": "2.117.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

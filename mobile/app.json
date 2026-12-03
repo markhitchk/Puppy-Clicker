@@ -7,7 +7,7 @@
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "android": { "package": "com.harleytg.puppyclicker", "versionCode": 34 },
-    "plugins": ["expo-web-browser"],
+    "plugins": ["expo-web-browser", "expo-notifications"],
     "assetBundlePatterns": ["../public/assets/**/*"],
     "ios": {
       "bundleIdentifier": "com.harleytg.puppyclicker",

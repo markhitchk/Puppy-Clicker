@@ -94,7 +94,10 @@ export function createEncryptedAuthStorage({
   try{
    const ciphertext=await encrypt(key,text);
    if(!storage)throw Error("PERSISTENCE_UNAVAILABLE");
-   storage.setItem(key,ciphertext);
+   // Awaited so the injected storage may be synchronous (browser
+   // localStorage) or asynchronous (React Native AsyncStorage); the web
+   // path stores the identical bytes under the identical keys either way.
+   await storage.setItem(key,ciphertext);
    memoryOnly.delete(key);
   }catch{
    // Fail closed: retain sessions in memory, never write plaintext tokens.
@@ -102,15 +105,15 @@ export function createEncryptedAuthStorage({
    // Remove *legacy plaintext*. An existing encrypted session is kept in case
    // IndexedDB or Web Crypto was temporarily unavailable.
    try{
-    const previous=storage?.getItem(key);
-    if(previous!==null&&previous!==undefined&&!previous.startsWith(PREFIX))storage?.removeItem(key);
+    const previous=await storage?.getItem(key);
+    if(previous!==null&&previous!==undefined&&!previous.startsWith(PREFIX))await storage?.removeItem(key);
    }catch{}
   }
  }
  return {
   async getItem(key){
    let stored=null;
-   try{stored=storage?.getItem(key)??null;}catch{}
+   try{stored=(await storage?.getItem(key))??null;}catch{}
    if(stored===null)return memoryOnly.get(key)??null;
    if(stored.startsWith(PREFIX)){
     try{return await decrypt(key,stored);}catch{
@@ -126,7 +129,7 @@ export function createEncryptedAuthStorage({
   setItem,
   async removeItem(key){
    memoryOnly.delete(key);
-   try{storage?.removeItem(key);}catch{}
+   try{await storage?.removeItem(key);}catch{}
   }
  };
 }

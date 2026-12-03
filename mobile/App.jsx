@@ -1,4 +1,5 @@
 import React from "react";
+import { useFonts } from "expo-font";
 import NativeApp from "../src/native/App.jsx";
 
 // One game UI: this Expo (Android) entry mounts the exact same root
@@ -8,6 +9,17 @@ import NativeApp from "../src/native/App.jsx";
 // and account gate, and PuppyApp manages the status bar itself, so the
 // entry needs no extra wrappers — and no website chrome: on Android the
 // game UI is the whole screen, exactly the component /play mounts.
+//
+// The one asset the entry must load first is the Font Awesome solid
+// font: GameIcon (src/native/src/components/GameIcon.jsx) draws the
+// game's icons as glyphs from fa-solid-900.ttf — version 6.5.2, the same
+// glyph set the website's CDN stylesheet serves — registered under the
+// family name GameIcon uses. Render nothing until it is ready (a failed
+// load still mounts the game; only the icons would be missing).
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    "FontAwesome6Free-Solid": require("@fortawesome/fontawesome-free/webfonts/fa-solid-900.ttf"),
+  });
+  if (!fontsLoaded && !fontError) return null;
   return <NativeApp />;
 }
