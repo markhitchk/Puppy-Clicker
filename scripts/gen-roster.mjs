@@ -38,7 +38,7 @@ const keepCopiedFile = async (src) => {
     return true;
   }
 };
-for (const folder of ["v1", "v2", "test", "discord_rewards", "logos", "cursors", "legal", "rewards"]) {
+for (const folder of ["v1", "v2", "test", "discord_rewards", "logos", "cursors", "legal", "rewards", "girl"]) {
   const from = path.join(srcAssets, folder);
   if (existsSync(from)) await cp(from, path.join(out, folder), { recursive: true, filter: keepCopiedFile });
 }
@@ -48,6 +48,17 @@ for (const file of ["pup_coin.png", "redeem-codes.json"]) {
 }
 
 // 2. Regenerate src/data/roster.js from the group manifests.
+// Girl versions are variants of an existing puppy, never roster entries of
+// their own: assets/girl/manifest.json maps a base asset_id to a girl PNG in
+// assets/girl, and the matching roster entry gains a girlImage field.
+const girlByBase = new Map();
+const girlManifestPath = path.join(srcAssets, "girl", "manifest.json");
+if (existsSync(girlManifestPath)) {
+  const girlManifest = JSON.parse(await readFile(girlManifestPath, "utf8"));
+  for (const g of Array.isArray(girlManifest) ? girlManifest : girlManifest.puppies || []) {
+    if (g && g.base_asset_id && (g.file || g.filename)) girlByBase.set(g.base_asset_id, g.file || g.filename);
+  }
+}
 const puppies = [];
 const groups = (await readdir(srcAssets)).filter(
   (x) => ["v1", "v2", "test", "discord_rewards"].includes(x) || /^v[3-9][0-9]*$/.test(x),
@@ -69,6 +80,7 @@ for (const group of groups) {
           ? !["classic", "golden", "poodle", "spotty"].includes(id)
           : (item.redeem_only ?? !item.free),
       image: `/assets/${group}/${item.file || item.filename}`,
+      girlImage: girlByBase.has(item.asset_id) ? `/assets/girl/${girlByBase.get(item.asset_id)}` : null,
       personality: item.personality || null,
       funFact: item.fun_fact || null,
       favorite: item.favorite_thing || null,
@@ -89,7 +101,7 @@ const rosterJs =
   puppies
     .map(
       (p) =>
-        `  {\n    id: ${q(p.id)},\n    name: ${q(p.name)},\n    number: ${p.number},\n    group: ${q(p.group)},\n    redeemOnly: ${p.redeemOnly},\n    image: ${q(p.image)},\n${p.personality ? `    personality: ${q(p.personality)},\n    funFact: ${q(p.funFact)},\n    favorite: ${q(p.favorite)},\n` : ""}  },`,
+        `  {\n    id: ${q(p.id)},\n    name: ${q(p.name)},\n    number: ${p.number},\n    group: ${q(p.group)},\n    redeemOnly: ${p.redeemOnly},\n    image: ${q(p.image)},\n${p.girlImage ? `    girlImage: ${q(p.girlImage)},\n` : ""}${p.personality ? `    personality: ${q(p.personality)},\n    funFact: ${q(p.funFact)},\n    favorite: ${q(p.favorite)},\n` : ""}  },`,
     )
     .join("\n") +
   "\n];\n";
@@ -191,6 +203,7 @@ const bundled = puppies
     name: p.name,
     number: p.number,
     image: p.image,
+    ...(p.girlImage ? { girlImage: p.girlImage } : {}),
     groupId: p.group,
     groupTitle: groupMeta(p.group).title,
     groupOrder: groupMeta(p.group).order,

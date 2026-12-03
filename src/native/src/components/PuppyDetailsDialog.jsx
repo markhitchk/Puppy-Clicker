@@ -2,6 +2,7 @@ import {rarityLabels} from '../../../puppyRarity.js';
 import React,{useEffect,useState} from 'react';
 import {Modal,Platform,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {colors as C,themedStyles} from '../theme.js';
 import NeonButton from './NeonButton.jsx';
 import {suggestPuppyName} from '../../../nameSuggestions.js';
@@ -10,12 +11,25 @@ import {suggestPuppyName} from '../../../nameSuggestions.js';
  * Kotlin PuppyRosterDialogSystem parity. A preview owns the Use/Rename
  * confirmation; it never mutates progress without the caller's action.
  */
-export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,assetId,originalName,
+export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlPortrait,assetId,originalName,
  displayName,unlocked,current,favorite,onToggleFavorite,onRetryArtwork,onViewAsset,onClaimFree,onUse,onRename}){
  const insets=useSafeAreaInsets();
  const [mode,setMode]=useState('preview');
  const [name,setName]=useState('');
  useEffect(()=>{if(visible){setMode('preview');setName(displayName||'');}},[visible,puppy?.id,displayName]);
+ // Girl version: a variant of this same puppy (same model), not a separate
+ // roster entry. Device-local Boy/Girl choice persisted per puppy under
+ // 'pup-girl-version' (a JSON map by puppy id) — the same key and shape the
+ // web details dialog uses; Boy is the default. Follows the tree's
+ // device-local pattern (web localStorage sync, native AsyncStorage).
+ const [girl,setGirl]=useState(false);
+ useEffect(()=>{if(!visible||!puppy?.girlImage){setGirl(false);return;}
+  try{if(Platform.OS==='web'&&typeof localStorage!=='undefined'){const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');setGirl(m[puppy.id]==='girl');return;}}catch{}
+  let alive=true;AsyncStorage.getItem('pup-girl-version').then(v=>{if(alive){try{setGirl(JSON.parse(v||'{}')[puppy.id]==='girl');}catch{setGirl(false);}}}).catch(()=>{});
+  return()=>{alive=false;};},[visible,puppy?.id,puppy?.girlImage]);
+ const pickGirl=v=>{setGirl(v);const apply=m=>{m[puppy.id]=v?'girl':'boy';return JSON.stringify(m);};
+  try{if(Platform.OS==='web'&&typeof localStorage!=='undefined'){localStorage.setItem('pup-girl-version',apply(JSON.parse(localStorage.getItem('pup-girl-version')||'{}')));return;}}catch{}
+  AsyncStorage.getItem('pup-girl-version').then(raw=>{let m={};try{m=JSON.parse(raw||'{}');}catch{}return AsyncStorage.setItem('pup-girl-version',apply(m));}).catch(()=>{});};
  if(!puppy)return null;
  const finish=()=>{setMode('preview');onClose?.();};
  const renameValue=name.trim().replace(/\n/g,' ').slice(0,18);
@@ -33,7 +47,7 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,asset
       style={s.close}><Text style={s.cross}>×</Text></Pressable></View>
     <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
      <View dataSet={webAssetViewer?{pupDetailHero:'true',rarity:puppy.rarity||'common'}:undefined} style={s.identity}>
-      <View style={s.portrait}>{portrait}</View>
+      <View style={s.portrait}>{girl&&girlPortrait?girlPortrait:portrait}</View>
       <View style={{flex:1,gap:5,minWidth:0}}>
        <Text style={s.name}>{displayName||originalName}</Text>
        <Text style={s.muted}>{assetId}</Text>
@@ -45,6 +59,10 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,asset
        </View>
       </View>
      </View>
+     {puppy.girlImage&&girlPortrait?<View style={s.row}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Show boy version" accessibilityState={{selected:!girl}} onPress={()=>pickGirl(false)} style={[s.secondary,!girl&&s.primary]}><Text style={!girl?s.primaryText:s.secondaryText}>Boy</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Show girl version" accessibilityState={{selected:girl}} onPress={()=>pickGirl(true)} style={[s.secondary,girl&&s.primary]}><Text style={girl?s.primaryText:s.secondaryText}>Girl</Text></Pressable>
+     </View>:null}
      <Text style={s.sectionBody}>{puppy.unlockSource} · {puppy.transfer}</Text>
      {mode==='preview'&&unlocked?<>
       <View style={s.section}><Text style={s.sectionHeading}>About</Text>

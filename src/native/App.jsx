@@ -117,9 +117,9 @@ function Meter({label,value,icon}){
   </View>
  </View>;
 }
-function Portrait({puppy,size=228,unlocked=true,accessory='None',lazy=false}){
+function Portrait({puppy,size=228,unlocked=true,accessory='None',lazy=false,imageUri=null}){
  const ratio=0.96;
- const originalAsset=PUPPY_IMAGES[puppy.id]||(puppy.image?{uri:puppy.image}:null);
+ const originalAsset=imageUri?{uri:imageUri}:(PUPPY_IMAGES[puppy.id]||(puppy.image?{uri:puppy.image}:null));
  const asset=originalAsset?.uri?.match(/^\/assets\/(v1|v2)\//)?{uri:originalAsset.uri.replace('/assets/','/assets/transparent/')}:originalAsset;
  const accArt=ACCESSORY_ART[accessory],accPlace=ACCESSORY_PLACEMENT[accessory];
  return <View style={[styles.portrait,{width:size,height:size}]}>
@@ -624,6 +624,7 @@ function RosterScreen({g,act,registry,onUse}){
    onUse={id=>onUse?onUse(id):act({type:'switch',id,now:Date.now()})}
    onRename={name=>act({type:'rename',name})}/>:<PuppyDetailsDialog visible={Boolean(details)} puppy={details} onClose={()=>setDetailsId(null)}
    portrait={details?<Portrait key={details.id+':details:'+(retries[details.id]||0)} puppy={details} size={112} unlocked={detailsOwned} accessory={detailsCurrent?g.accessory:'None'}/>:null}
+   girlPortrait={details?.girlImage?<Portrait key={details.id+':details:girl:'+(retries[details.id]||0)} puppy={details} imageUri={details.girlImage} size={112} unlocked={detailsOwned} accessory={detailsCurrent?g.accessory:'None'}/>:null}
    originalName={details?puppyName(details):''} displayName={details?displayName(details):''}
    assetId={details?nativeId(details):''} unlocked={detailsOwned} current={detailsCurrent}
    favorite={Boolean(details&&g.favoritePuppies.includes(details.id))}

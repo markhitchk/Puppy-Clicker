@@ -13,6 +13,14 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
  const ref=useRef(null),titleId=useId(),aboutId=useId();
  const [assetOpen,setAssetOpen]=useState(false),[artVersion,setArtVersion]=useState(0),[artFailed,setArtFailed]=useState(false);
  const [copyStatus,setCopyStatus]=useState(''),[stage,setStage]=useState('preview'),[draft,setDraft]=useState(name||'');
+ // Girl version: a variant of this same puppy (same model), not a separate
+ // roster entry. Device-local Boy/Girl choice persisted per puppy in
+ // localStorage under 'pup-girl-version' (a JSON map by puppy id); Boy is
+ // the default. The native dialog persists the same key/value shape.
+ const girlImage=puppy.girlImage||null;
+ const [version,setVersion]=useState(()=>{try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');return girlImage&&m[puppy.id]==='girl'?'girl':'boy';}catch{return 'boy';}});
+ const pickVersion=v=>{setVersion(v);try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');m[puppy.id]=v;localStorage.setItem('pup-girl-version',JSON.stringify(m));}catch{}};
+ const shownImage=girlImage&&version==='girl'?girlImage:image;
  const freeTest=['test_v1_crash_dummy','test_v2_crash_dummy'].includes(puppy.id)&&puppy.rarity==='common'&&puppy.acquisition==='standard';
  const caps=collectionCapabilities(area,{owned,current,freeTest});
  const href=puppyDetailsHref(puppy),renameValue=draft.trim().replace(/\n/g,' ').slice(0,18);
@@ -41,7 +49,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
     <button type="button" className="meet-detail-close" onClick={dismiss} aria-label="Close puppy details">×</button></header>
    <div className="meet-detail-main">
     <div className="meet-detail-identity" data-rarity={puppy.rarity||'common'}>
-     <div className="meet-detail-artwork"><PuppyArtwork key={puppy.id+':'+artVersion} id={puppy.id} name={name+' puppy artwork'} uri={image}
+     <div className="meet-detail-artwork"><PuppyArtwork key={puppy.id+':'+version+':'+artVersion} id={puppy.id} name={name+' puppy artwork'} uri={shownImage}
       size={164} fullResolution onUnavailable={()=>setArtFailed(true)}/></div>
      <div className="meet-detail-name"><h3>{name}</h3><p className="meet-detail-asset-id">{assetId}</p>
       <div className="meet-detail-pills"><span>{group}</span><span className="meet-detail-rarity">{rarity}</span>
@@ -63,6 +71,10 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
        {caps.copyLink&&<button type="button" className="meet-detail-secondary" onClick={()=>void copyLink()}>Copy Link</button>}
        {(area==='pupdex'||area==='roster')&&creatorTemplateHref(puppy.id)&&<a className="meet-detail-secondary" href={creatorTemplateHref(puppy.id)}>Create from this puppy</a>}
        {caps.viewAsset&&<button type="button" className="meet-detail-secondary" onClick={()=>setAssetOpen(true)}>View Asset</button>}
+       {girlImage&&<>
+        <button type="button" className="meet-detail-secondary" aria-pressed={version==='boy'} aria-label="Show boy version" style={version==='boy'?{fontWeight:900,boxShadow:'inset 0 0 0 2px currentColor'}:undefined} onClick={()=>pickVersion('boy')}>Boy</button>
+        <button type="button" className="meet-detail-secondary" aria-pressed={version==='girl'} aria-label="Show girl version" style={version==='girl'?{fontWeight:900,boxShadow:'inset 0 0 0 2px currentColor'}:undefined} onClick={()=>pickVersion('girl')}>Girl</button>
+       </>}
       </div>
       {artFailed&&<button type="button" className="meet-detail-retry" onClick={()=>{setArtVersion(v=>v+1);setArtFailed(false);}}>↻ Retry Art</button>}
       {copyStatus&&<p className="meet-detail-copy-status" role="status">{copyStatus}</p>}
@@ -95,7 +107,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
     </div>
    </div>
   </div>
-  {assetOpen&&<PuppyAssetViewer puppy={puppy} assetId={assetId} name={name} uri={image} collection={group}
+  {assetOpen&&<PuppyAssetViewer puppy={puppy} assetId={assetId} name={name} uri={shownImage} collection={group}
    className={area==='pupdex'?'':'play-pupdex-asset-dialog'} onClose={()=>setAssetOpen(false)}/>}
  </dialog>;
 }

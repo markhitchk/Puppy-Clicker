@@ -1,0 +1,15 @@
+{
+  "roster": "Girl",
+  "count": 9,
+  "puppies": [
+    {"base_asset_id": "v1_classic", "name": "Buddy / Classic", "asset_id": "v1_classic_girl", "file": "v1_classic_girl.png"},
+    {"base_asset_id": "v1_golden", "name": "Sunny", "asset_id": "v1_golden_girl", "file": "v1_golden_girl.png"},
+    {"base_asset_id": "v1_spotty", "name": "Pepper", "asset_id": "v1_spotty_girl", "file": "v1_spotty_girl.png"},
+    {"base_asset_id": "v1_midnight", "name": "Midnight", "asset_id": "v1_midnight_girl", "file": "v1_midnight_girl.png"},
+    {"base_asset_id": "v1_cloud", "name": "Cloud", "asset_id": "v1_cloud_girl", "file": "v1_cloud_girl.png"},
+    {"base_asset_id": "v1_galaxy", "name": "Galaxy", "asset_id": "v1_galaxy_girl", "file": "v1_galaxy_girl.png"},
+    {"base_asset_id": "v2_dev_pup", "name": "Dev Pup", "asset_id": "v2_dev_pup_girl", "file": "v2_dev_pup_girl.png"},
+    {"base_asset_id": "v2_frost", "name": "Frost", "asset_id": "v2_frost_girl", "file": "v2_frost_girl.png"},
+    {"base_asset_id": "v2_biscuit", "name": "Biscuit", "asset_id": "v2_biscuit_girl", "file": "v2_biscuit_girl.png"}
+  ]
+}

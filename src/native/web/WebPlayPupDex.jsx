@@ -8,6 +8,11 @@ import {PUPPY_IMAGES} from '../src/assets/puppies.js';
 // Shared artwork and rarity styles with /pupdex, while keeping all gameplay
 // mutations inside the existing verified /play actions.
 function transparentArt(puppy){
+ // Girl variant: if the player picked the girl version of this puppy in its
+ // details dialog (localStorage 'pup-girl-version' map by puppy id), show
+ // the girl art here too. Girl PNGs are already transparent, so no
+ // /assets/transparent rewrite applies to them.
+ if(puppy.girlImage){try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');if(m[puppy.id]==='girl')return puppy.girlImage;}catch{}}
  const image=PUPPY_IMAGES[puppy.id]?.uri||puppy.image||'';
  return image.replace(/^\/assets\/(v1|v2)\//,'/assets/transparent/$1/');
 }
