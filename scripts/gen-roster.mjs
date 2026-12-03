@@ -6,7 +6,10 @@
 // one entry to that folder's manifest.json, then push. This script copies
 // the art into public/assets, regenerates src/data/roster.js, refreshes
 // src/data/redeem-codes.json, mobile/assets.js and
-// docs/parity/asset-manifest.json — no other files need hand-editing.
+// docs/parity/asset-manifest.json, and regenerates the shared game tree's
+// bundled roster (src/native/src/engine/bundledRoster.js,
+// src/native/src/engine/rosterV6.js, src/native/src/assets/puppies.js)
+// — no other files need hand-editing.
 //
 // (Replaces the old workflow of running scripts/sync-assets.mjs against a
 // separate Kotlin checkout; the logic mirrors that script, sourced from
@@ -58,6 +61,8 @@ for (const group of groups) {
       personality: item.personality || null,
       funFact: item.fun_fact || null,
       favorite: item.favorite_thing || null,
+      emoji: item.emoji || null,
+      description: item.description || null,
     });
   }
 }
@@ -144,4 +149,110 @@ await writeFile(
     2,
   ) + "\n",
 );
+// 5. Regenerate the shared game tree's bundled roster from the same data, so
+//    a first-run or offline app ships the full roster instead of only the
+//    legacy subset. Fallbacks mirror dynamicRoster.js's remote-manifest
+//    parser (same emoji defaults, same description shape) so bundled and
+//    downloaded entries agree; the remote merge still layers over this base.
+const GROUP_META = {
+  v1: { title: "V1 Puppies", order: 1 },
+  v2: { title: "V2 Puppies", order: 2 },
+  discord_rewards: { title: "Discord Rewards", order: 3 },
+  test: { title: "Test Puppies", order: 2147483647 },
+};
+const groupMeta = (group) =>
+  GROUP_META[group] || { title: group.toUpperCase() + " Puppies", order: Number(group.slice(1)) || 99 };
+const emojiOf = (p) => p.emoji || (p.group === "test" ? "🧪" : p.group === "discord_rewards" ? "💬" : "🐾");
+const descriptionOf = (p) =>
+  p.description || p.personality || groupMeta(p.group).title.replace(/ Puppies$/, "") + " roster puppy.";
+const storyFields = (p) =>
+  p.personality ? { personality: p.personality, funFact: p.funFact, favorite: p.favorite } : {};
+
+// 5a. Bundled merge base for the native engine (dynamicRoster.mergeRoster
+//     layers the downloaded manifests over this). The two test puppies are
+//     NOT emitted here: game.js appends its KOTLIN_FREE_TEST_PUPPIES
+//     constants, whose exact fields the guest gacha preview eligibility
+//     was ported against.
+const bundled = puppies
+  .filter((p) => p.group !== "test")
+  .map((p) => ({
+    id: p.id,
+    name: p.name,
+    number: p.number,
+    image: p.image,
+    groupId: p.group,
+    groupTitle: groupMeta(p.group).title,
+    groupOrder: groupMeta(p.group).order,
+    free: !p.redeemOnly,
+    redeemOnly: p.redeemOnly,
+    emoji: emojiOf(p),
+    description: descriptionOf(p),
+    ...storyFields(p),
+  }));
+await mkdir(path.join(root, "src/native/src/engine"), { recursive: true });
+await writeFile(
+  path.join(root, "src/native/src/engine/bundledRoster.js"),
+  "// Generated from the asset manifests in /assets by scripts/gen-roster.mjs. Do not edit by hand.\n" +
+    "// Bundled base roster for the shared game tree: every puppy ships with the\n" +
+    "// app/website bundle so the full roster is available on first run and\n" +
+    "// offline. dynamicRoster.mergeRoster layers downloaded manifest updates\n" +
+    "// over these entries by id. Test puppies are appended by game.js from its\n" +
+    "// KOTLIN_FREE_TEST_PUPPIES constants instead of being emitted here.\n" +
+    "export const BUNDLED_ROSTER=[\n" +
+    bundled.map((p) => " " + JSON.stringify(p) + ",").join("\n") +
+    "\n];\n",
+);
+
+// 5b. Legacy metadata overlay (names/emoji/descriptions) for the website
+//     collection screens and share previews, covering every puppy. The
+//     display name drops any \" / Variant\" suffix, matching the convention
+//     game.js applies when a puppy is equipped.
+const legacy = puppies.map((p) => ({
+  id: p.id,
+  name: p.name.split(" / ")[0],
+  emoji: emojiOf(p),
+  description: descriptionOf(p),
+  redeemOnly: p.redeemOnly,
+  group: p.group,
+  ...storyFields(p),
+}));
+const legacyTail = `export const LEGACY_V6_IDS=new Set(LEGACY_V6_PUPPIES.map(p=>p.id));
+export function legacyRosterSections(registry=[]){
+ const images=new Map(registry.map(p=>[p.id,p]));
+ const mapped=LEGACY_V6_PUPPIES.map(p=>({...images.get(p.id),...p,image:images.get(p.id)?.image}));
+ return [
+  {id:'v1',title:'V1 Puppies',items:mapped.filter(p=>p.group==='v1')},
+  {id:'v2',title:'V2 Puppies',items:mapped.filter(p=>p.group==='v2'||p.group==='discord_rewards')}
+ ];
+}
+export const unlockedLegacyCount=owned=>LEGACY_V6_PUPPIES.filter(p=>owned.includes(p.id)).length;
+export function canEquipLegacyPuppy(owned,id){return LEGACY_V6_IDS.has(id)&&owned.includes(id);}
+`;
+await writeFile(
+  path.join(root, "src/native/src/engine/rosterV6.js"),
+  "// Generated from the asset manifests in /assets by scripts/gen-roster.mjs. Do not edit by hand.\n" +
+    "// Puppy identity metadata (display name, emoji, description) for every\n" +
+    "// puppy in the roster, used by the collection screens and share previews.\n" +
+    "// Curated emoji/description copy lives in the manifests themselves.\n" +
+    "export const LEGACY_V6_PUPPIES=Object.freeze([\n" +
+    legacy
+      .map((p) => JSON.stringify(p, null, 2).split("\n").map((line) => "  " + line).join("\n") + ",")
+      .join("\n") +
+    "\n]);\n" +
+    legacyTail,
+);
+
+// 5c. Native artwork map: one local /assets entry per puppy, in roster
+//     order. On the web these resolve from public/assets; the Expo app
+//     resolves the same paths through mobile/assets.js (generated above).
+await mkdir(path.join(root, "src/native/src/assets"), { recursive: true });
+await writeFile(
+  path.join(root, "src/native/src/assets/puppies.js"),
+  "// Generated from the asset manifests in /assets by scripts/gen-roster.mjs. Do not edit by hand.\n" +
+    "/* Original artwork, with Kotlin legacy-matte cleanup applied during asset preparation. */\n" +
+    "export const PUPPY_IMAGES={\n" +
+    puppies.map((p) => `  ${p.id}:({uri:${q(p.image)}})`).join(",\n") +
+    "\n};\n",
+);
+
 console.log(`[gen-roster] Synced ${puppies.length} puppies and ${files.length} image assets.`);

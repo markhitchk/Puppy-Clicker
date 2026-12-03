@@ -1,5 +1,7 @@
-// Direct Kotlin V6_PUPPY_STYLES descriptions and identity metadata.
-// Generated from PuppyCatalogV6.kt + GameViewModel.kt; exact stable IDs.
+// Generated from the asset manifests in /assets by scripts/gen-roster.mjs. Do not edit by hand.
+// Puppy identity metadata (display name, emoji, description) for every
+// puppy in the roster, used by the collection screens and share previews.
+// Curated emoji/description copy lives in the manifests themselves.
 export const LEGACY_V6_PUPPIES=Object.freeze([
   {
     "id": "classic",
@@ -7,7 +9,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🐾",
     "description": "The original Puppy Clicker pup.",
     "redeemOnly": false,
-    "group": "v1"
+    "group": "v1",
+    "personality": "The original — the face of Puppy Clicker.",
+    "funFact": "Puppy #1. Every collection starts right here",
+    "favorite": "Being everyone's first best friend"
   },
   {
     "id": "golden",
@@ -15,7 +20,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🌻",
     "description": "The original pup with a sunny flower theme.",
     "redeemOnly": false,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Golden, warm, and always in a good mood.",
+    "funFact": "Powered entirely by sunshine and praise",
+    "favorite": "Golden-hour naps"
   },
   {
     "id": "poodle",
@@ -23,7 +31,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🎀",
     "description": "The original pup with a soft pink bow theme.",
     "redeemOnly": false,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Soft, cream-colored, and bow-wearing fancy.",
+    "funFact": "The pink bow is non-negotiable. It's in the contract",
+    "favorite": "Spa days"
   },
   {
     "id": "spotty",
@@ -31,7 +42,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🖤",
     "description": "The original pup with a playful dark-bandana theme.",
     "redeemOnly": false,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Spotty, scruffy, and full of beans.",
+    "funFact": "No two spots alike — a one-of-one original",
+    "favorite": "Chasing literally anything"
   },
   {
     "id": "midnight",
@@ -39,7 +53,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🌙",
     "description": "A moonlit version of the original pup.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Dark-furred and starry-eyed.",
+    "funFact": "Only fully awake after midnight, like all great thinkers",
+    "favorite": "Moon watching"
   },
   {
     "id": "cloud",
@@ -47,7 +64,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "☁️",
     "description": "A dreamy cloud version of the original pup.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Fluffy enough to count as weather.",
+    "funFact": "Softer than he looks, and he looks extremely soft",
+    "favorite": "Daydreaming"
   },
   {
     "id": "aurora",
@@ -55,7 +75,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🌌",
     "description": "Aurora-purple and teal fur glow.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Shimmering like the northern lights.",
+    "funFact": "Her colors shift a little depending on the light — magic or science?",
+    "favorite": "Night skies"
   },
   {
     "id": "cocoa",
@@ -63,7 +86,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🍫",
     "description": "Warm cocoa-brown fur with cream highlights.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Warm brown and sweet as hot chocolate.",
+    "funFact": "Smells faintly like cocoa. Nobody questions it anymore",
+    "favorite": "Cozy blankets"
   },
   {
     "id": "snowball",
@@ -71,7 +97,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "❄️",
     "description": "Snow-white fur with an icy blue look.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Round, white, and winter-ready.",
+    "funFact": "Has never lost a snowball fight. Undefeated champion",
+    "favorite": "Snow days"
   },
   {
     "id": "galaxy",
@@ -79,7 +108,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🪐",
     "description": "Deep violet galaxy fur with a cosmic glow.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "A whole universe in one puppy.",
+    "funFact": "Count the stars on him — you'll lose track, everyone does",
+    "favorite": "Astronomy"
   },
   {
     "id": "neon_buddy",
@@ -87,7 +119,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "💡",
     "description": "Electric cyan-and-purple neon Buddy.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Buddy, but make it neon.",
+    "funFact": "Glows brightest when the music is on",
+    "favorite": "Arcade nights"
   },
   {
     "id": "golden_night",
@@ -95,7 +130,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🌙",
     "description": "Dark midnight fur with a rich gold treatment.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Sunny's after-dark counterpart.",
+    "funFact": "Golden, but mysterious about it",
+    "favorite": "Evening walks"
   },
   {
     "id": "halloween",
@@ -103,7 +141,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🎃",
     "description": "Limited Halloween orange-and-purple puppy.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "The Halloween classic.",
+    "funFact": "Wears the pumpkin look year-round and commits to it",
+    "favorite": "Halloween"
   },
   {
     "id": "santa",
@@ -111,7 +152,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🎅",
     "description": "Limited Christmas red-and-snow puppy.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "The original Santa Paws — V1 edition.",
+    "funFact": "The very first Christmas pup, before the V2 suit upgrade",
+    "favorite": "Christmas Eve"
   },
   {
     "id": "birthday",
@@ -119,7 +163,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🎂",
     "description": "Birthday party puppy with a bright celebration look.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Here to party, permanently.",
+    "funFact": "It's always his birthday somewhere, probably here",
+    "favorite": "Birthday cake"
   },
   {
     "id": "dev_pup",
@@ -127,7 +174,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🛠️",
     "description": "Developer-themed Puppy Clicker variant.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "The original developer puppy.",
+    "funFact": "Wore the </> before it was cool — see also his V2 successor",
+    "favorite": "Shipping updates"
   },
   {
     "id": "secret_snoot",
@@ -135,7 +185,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🤫",
     "description": "A hidden mystery puppy for code hunters.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Nobody knows. That's the point.",
+    "funFact": "The most mysterious snoot in the PupDex",
+    "favorite": "Keeping secrets"
   },
   {
     "id": "classic_forever",
@@ -143,7 +196,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🕹️",
     "description": "A special tribute variant of the original Puppy Clicker pup.",
     "redeemOnly": true,
-    "group": "v1"
+    "group": "v1",
+    "personality": "Buddy, timeless edition.",
+    "funFact": "Classic forever — literally what it says on the tag",
+    "favorite": "Always being in style"
   },
   {
     "id": "v2_frost",
@@ -151,7 +207,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🧊",
     "description": "V2 fluffy white puppy with bright pink ears.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Cool, calm, and quietly confident.",
+    "funFact": "Can nap through a snowstorm and wake up perfectly fluffy",
+    "favorite": "Chilly morning zoomies"
   },
   {
     "id": "v2_honey",
@@ -159,7 +218,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🍯",
     "description": "V2 happy golden puppy with a cream chest and tail tip.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Sweet as can be, with a golden heart.",
+    "funFact": "Has never met a snack — or a person — she didn't love",
+    "favorite": "Warm biscuits with a drizzle of honey"
   },
   {
     "id": "v2_biscuit",
@@ -167,7 +229,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🍪",
     "description": "V2 curly apricot puppy with cream curls.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Warm, buttery, and always comforting.",
+    "funFact": "Smells faintly like a bakery and nobody knows how",
+    "favorite": "Sunday breakfasts"
   },
   {
     "id": "v2_onyx",
@@ -175,7 +240,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🖤",
     "description": "V2 dark navy puppy with warm cream markings.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Sleek, mysterious, and a little dramatic.",
+    "funFact": "Only appears when the lighting is just right",
+    "favorite": "Moonlit walks"
   },
   {
     "id": "v2_domino",
@@ -183,7 +251,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🎲",
     "description": "V2 spotted Dalmatian puppy with a bold eye patch.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Playful and perfectly spotted.",
+    "funFact": "Every spot is different — count them, we dare you",
+    "favorite": "Games that tip over at the last second"
   },
   {
     "id": "v2_chestnut",
@@ -191,7 +262,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🌰",
     "description": "V2 cocoa-brown puppy with cream muzzle and paws.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Cozy, earthy, and autumn-obsessed.",
+    "funFact": "Collects the best fallen leaves every fall",
+    "favorite": "Crunchy leaf piles"
   },
   {
     "id": "v2_prism",
@@ -199,7 +273,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🔮",
     "description": "V2 pastel purple, teal and cream fluffy puppy.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Bright, colorful, and impossible to ignore.",
+    "funFact": "Catches rainbows even on cloudy days",
+    "favorite": "Sunbeams through windows"
   },
   {
     "id": "v2_flurry",
@@ -207,7 +284,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🌨️",
     "description": "V2 fluffy snow-white puppy with a curled tail.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Bouncy, snowy, and full of sparkle.",
+    "funFact": "Does a happy spin every time it snows",
+    "favorite": "The first snowfall of the year"
   },
   {
     "id": "v2_harleytg",
@@ -215,7 +295,10 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "🐾",
     "description": "Fluffy golden-cream puppy with cyan-blue eyes and a raised waving paw.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "The boss pup — hoodie on, standards high.",
+    "funFact": "This is the developer's own puppy, and it shows",
+    "favorite": "Shipping new features"
   },
   {
     "id": "v2_dev_pup",
@@ -223,7 +306,791 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "💻",
     "description": "V2 developer pup with a black hoodie, mask, cyan accents, and coding theme.",
     "redeemOnly": true,
-    "group": "v2"
+    "group": "v2",
+    "personality": "Code in the chest, bugs in the past.",
+    "funFact": "Wears the </> with pride — earned, not given",
+    "favorite": "Clean commits and green checks"
+  },
+  {
+    "id": "v2_rory",
+    "name": "Rory",
+    "emoji": "🐾",
+    "description": "Rare, special, and one of a kind.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Rare, special, and one of a kind.",
+    "funFact": "You don't find Rory — Rory finds you",
+    "favorite": "Being someone's lucky pull"
+  },
+  {
+    "id": "v2_ember",
+    "name": "Ember",
+    "emoji": "🐾",
+    "description": "Warm, glowing, and a little bit fiery.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Warm, glowing, and a little bit fiery.",
+    "funFact": "Her orange glow gets brighter when she's excited",
+    "favorite": "Campfire stories"
+  },
+  {
+    "id": "v2_nova",
+    "name": "Nova",
+    "emoji": "🐾",
+    "description": "A tiny star with main-character energy.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "A tiny star with main-character energy.",
+    "funFact": "Exploded onto the scene and never dimmed",
+    "favorite": "Stargazing"
+  },
+  {
+    "id": "v2_rosie",
+    "name": "Rosie",
+    "emoji": "🐾",
+    "description": "Rosy-cheeked and garden-happy.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Rosy-cheeked and garden-happy.",
+    "funFact": "Talks to flowers. They bloom faster, probably",
+    "favorite": "Rose gardens in spring"
+  },
+  {
+    "id": "v2_clover",
+    "name": "Clover",
+    "emoji": "🐾",
+    "description": "Lucky, green, and always grinning.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Lucky, green, and always grinning.",
+    "funFact": "Four leaves, zero worries",
+    "favorite": "Rolling in fresh grass"
+  },
+  {
+    "id": "v2_santa_paws",
+    "name": "Santa Paws",
+    "emoji": "🐾",
+    "description": "Jolly, generous, and officially on the nice list.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Jolly, generous, and officially on the nice list.",
+    "funFact": "His gold tag reads 2026 — Santa's most trusted helper",
+    "favorite": "Delivering treats on Christmas Eve"
+  },
+  {
+    "id": "v2_countdown",
+    "name": "Countdown",
+    "emoji": "🐾",
+    "description": "Dressed up and ready to celebrate.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Dressed up and ready to celebrate.",
+    "funFact": "His gold tag reads NewYear2027 and his pocket watch is always almost midnight",
+    "favorite": "Fireworks and new beginnings"
+  },
+  {
+    "id": "v2_crash_test_pup",
+    "name": "Crash Test Pup",
+    "emoji": "🐾",
+    "description": "Brave, banded, and built to be the base for everyone else.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Brave, banded, and built to be the base for everyone else.",
+    "funFact": "Literally the blueprint — every new V2 puppy starts from Crash Test Pup",
+    "favorite": "Proving the design works"
+  },
+  {
+    "id": "v2_bee",
+    "name": "Bee",
+    "emoji": "🐾",
+    "description": "Busy, buzzy, and sweet.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Busy, buzzy, and sweet.",
+    "funFact": "Does a waggle dance to give directions to snacks",
+    "favorite": "Wildflower fields"
+  },
+  {
+    "id": "v2_ladybug",
+    "name": "Ladybug",
+    "emoji": "🐾",
+    "description": "Tiny, spotted, and good luck in puppy form.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Tiny, spotted, and good luck in puppy form.",
+    "funFact": "Lands on you only when you need a good day",
+    "favorite": "Sunny garden afternoons"
+  },
+  {
+    "id": "v2_panda",
+    "name": "Panda",
+    "emoji": "🐾",
+    "description": "Chill, chonky, and bamboo-powered.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Chill, chonky, and bamboo-powered.",
+    "funFact": "Can nap in positions science can't explain",
+    "favorite": "Bamboo snacks and long naps"
+  },
+  {
+    "id": "v2_shark",
+    "name": "Shark",
+    "emoji": "🐾",
+    "description": "Fierce on the outside, total softie inside.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Fierce on the outside, total softie inside.",
+    "funFact": "The fin is real. The danger is not",
+    "favorite": "Beach days"
+  },
+  {
+    "id": "v2_dragon",
+    "name": "Dragon",
+    "emoji": "🐾",
+    "description": "Majestic, winged, and hoarding treats.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Majestic, winged, and hoarding treats.",
+    "funFact": "Guards a treasure pile that is 100% biscuits",
+    "favorite": "Shiny things"
+  },
+  {
+    "id": "v2_unicorn",
+    "name": "Unicorn",
+    "emoji": "🐾",
+    "description": "Magical, sparkly, and slightly smug about it.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Magical, sparkly, and slightly smug about it.",
+    "funFact": "Leaves a little glitter everywhere she goes",
+    "favorite": "Rainbows after rain"
+  },
+  {
+    "id": "v2_ghost",
+    "name": "Ghost",
+    "emoji": "🐾",
+    "description": "Spooky-cute and impossible to catch.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Spooky-cute and impossible to catch.",
+    "funFact": "Boo! ...Sorry. Boo again!",
+    "favorite": "Halloween night"
+  },
+  {
+    "id": "v2_robot",
+    "name": "Robot",
+    "emoji": "🐾",
+    "description": "Beep-boop and fully house-trained.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Beep-boop and fully house-trained.",
+    "funFact": "Runs on treats and firmware updates",
+    "favorite": "Charging naps in sunbeams"
+  },
+  {
+    "id": "v2_pirate",
+    "name": "Pirate",
+    "emoji": "🐾",
+    "description": "Ahoy! Captain of the treat seas.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Ahoy! Captain of the treat seas.",
+    "funFact": "Buried treasure once. Forgot where. Classic",
+    "favorite": "Sailing and snack maps"
+  },
+  {
+    "id": "v2_firefighter",
+    "name": "Firefighter",
+    "emoji": "🐾",
+    "description": "Brave, dependable, and first on the scene.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Brave, dependable, and first on the scene.",
+    "funFact": "Slides down the pole for every single call, even false alarms",
+    "favorite": "Saving the day"
+  },
+  {
+    "id": "v2_chef",
+    "name": "Chef",
+    "emoji": "🐾",
+    "description": "Five-star sniffer and taste-tester.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Five-star sniffer and taste-tester.",
+    "funFact": "Has judged every meal in the house. All passed",
+    "favorite": "Fresh-baked anything"
+  },
+  {
+    "id": "v2_wizard",
+    "name": "Wizard",
+    "emoji": "🐾",
+    "description": "Wise, beardy, and casting good-boy spells.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Wise, beardy, and casting good-boy spells.",
+    "funFact": "His hat is bigger than his plans, and his plans are huge",
+    "favorite": "Magic tricks for treats"
+  },
+  {
+    "id": "v2_knight",
+    "name": "Knight",
+    "emoji": "🐾",
+    "description": "Loyal, armored, and sworn to protect the couch.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Loyal, armored, and sworn to protect the couch.",
+    "funFact": "Bows before every meal, as honor demands",
+    "favorite": "Guarding the kingdom (living room)"
+  },
+  {
+    "id": "v2_gamer",
+    "name": "Gamer",
+    "emoji": "🐾",
+    "description": "Headset on, paws on the controller.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Headset on, paws on the controller.",
+    "funFact": "Undefeated at Puppy Clicker, for obvious reasons",
+    "favorite": "Co-op nights"
+  },
+  {
+    "id": "v2_donut",
+    "name": "Donut",
+    "emoji": "🐾",
+    "description": "Sweet, round, and sprinkled with joy.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Sweet, round, and sprinkled with joy.",
+    "funFact": "The sprinkles are not edible. He checked",
+    "favorite": "Bakery windows"
+  },
+  {
+    "id": "v2_boba",
+    "name": "Boba",
+    "emoji": "🐾",
+    "description": "Trendy, chewy-pearl obsessed, and aesthetic.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Trendy, chewy-pearl obsessed, and aesthetic.",
+    "funFact": "Orders for the whole pack, every time",
+    "favorite": "Brown sugar boba"
+  },
+  {
+    "id": "v2_sushi",
+    "name": "Sushi",
+    "emoji": "🐾",
+    "description": "Fresh, precise, and perfectly rolled.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Fresh, precise, and perfectly rolled.",
+    "funFact": "A work of art you almost feel bad cuddling. Almost",
+    "favorite": "Spa days and salmon"
+  },
+  {
+    "id": "v2_waffles",
+    "name": "Waffles",
+    "emoji": "🐾",
+    "description": "Golden, grid-patterned, and syrup-ready.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Golden, grid-patterned, and syrup-ready.",
+    "funFact": "Every square holds a little pool of happiness",
+    "favorite": "Brunch"
+  },
+  {
+    "id": "v2_avocado",
+    "name": "Avocado",
+    "emoji": "🐾",
+    "description": "Healthy, green, and millennial-approved.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Healthy, green, and millennial-approved.",
+    "funFact": "The pit is not a toy. He disagrees",
+    "favorite": "Toast, obviously"
+  },
+  {
+    "id": "v2_sakura",
+    "name": "Sakura",
+    "emoji": "🐾",
+    "description": "Gentle, pink, and poetic.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Gentle, pink, and poetic.",
+    "funFact": "Petals follow her like she's in her own anime opening",
+    "favorite": "Cherry blossom season"
+  },
+  {
+    "id": "v2_maple",
+    "name": "Maple",
+    "emoji": "🐾",
+    "description": "Sweet, Canadian-cozy, and autumn-gold.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Sweet, Canadian-cozy, and autumn-gold.",
+    "funFact": "Syrup is a food group and he will not debate it",
+    "favorite": "Fall festivals"
+  },
+  {
+    "id": "v2_storm",
+    "name": "Storm",
+    "emoji": "🐾",
+    "description": "Electric, dramatic, and thunder-pawed.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Electric, dramatic, and thunder-pawed.",
+    "funFact": "Arrives with a rumble and leaves everyone buzzing",
+    "favorite": "Rainy-day energy"
+  },
+  {
+    "id": "v2_mushroom",
+    "name": "Mushroom",
+    "emoji": "🐾",
+    "description": "Forest-floor cutie and certified cottagecore.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Forest-floor cutie and certified cottagecore.",
+    "funFact": "Knows every shady nap spot in the woods",
+    "favorite": "Mossy logs"
+  },
+  {
+    "id": "v2_cactus",
+    "name": "Cactus",
+    "emoji": "🐾",
+    "description": "Prickly look, zero prickles, all hugs.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Prickly look, zero prickles, all hugs.",
+    "funFact": "Thrives on neglect jokes but actually loves attention",
+    "favorite": "Desert sunsets"
+  },
+  {
+    "id": "v2_bunny",
+    "name": "Bunny",
+    "emoji": "🐾",
+    "description": "Hoppy, floppy-eared, and spring-loaded.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Hoppy, floppy-eared, and spring-loaded.",
+    "funFact": "Can hear a carrot bag open from three rooms away",
+    "favorite": "Easter egg hunts"
+  },
+  {
+    "id": "v2_cupid",
+    "name": "Cupid",
+    "emoji": "🐾",
+    "description": "Romantic, winged, and aiming for your heart.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Romantic, winged, and aiming for your heart.",
+    "funFact": "His arrows are just intense eye contact. It works",
+    "favorite": "Valentine's Day"
+  },
+  {
+    "id": "v2_graduate",
+    "name": "Graduate",
+    "emoji": "🐾",
+    "description": "Smart, proud, and cap-tossing ready.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Smart, proud, and cap-tossing ready.",
+    "funFact": "First in his class — class of Good Boy",
+    "favorite": "Diploma photos"
+  },
+  {
+    "id": "v2_tiger",
+    "name": "Tiger",
+    "emoji": "🐾",
+    "description": "Striped, confident, and jungle royalty.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Striped, confident, and jungle royalty.",
+    "funFact": "Practices his roar. It's adorable, don't tell him",
+    "favorite": "Exploring"
+  },
+  {
+    "id": "v2_penguin",
+    "name": "Penguin",
+    "emoji": "🐾",
+    "description": "Tuxedo-wearing and waddle-powered.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Tuxedo-wearing and waddle-powered.",
+    "funFact": "Formally dressed for every occasion, including naps",
+    "favorite": "Snow slides"
+  },
+  {
+    "id": "v2_frog",
+    "name": "Frog",
+    "emoji": "🐾",
+    "description": "Hoppy, pond-loving, and ribbit-certified.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Hoppy, pond-loving, and ribbit-certified.",
+    "funFact": "Catches flies. And hearts",
+    "favorite": "Lily pads"
+  },
+  {
+    "id": "v2_fox",
+    "name": "Fox",
+    "emoji": "🐾",
+    "description": "Clever, sly, and up to something cute.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Clever, sly, and up to something cute.",
+    "funFact": "Always knows a shortcut to the treat jar",
+    "favorite": "Autumn forests"
+  },
+  {
+    "id": "v2_owl",
+    "name": "Owl",
+    "emoji": "🐾",
+    "description": "Wise, wide-eyed, and up all night.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Wise, wide-eyed, and up all night.",
+    "funFact": "Judges your 3am snack choices silently",
+    "favorite": "Midnight reading"
+  },
+  {
+    "id": "v2_deer",
+    "name": "Deer",
+    "emoji": "🐾",
+    "description": "Gentle, graceful, and forest royalty.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Gentle, graceful, and forest royalty.",
+    "funFact": "Freezes in headlights of attention, then melts",
+    "favorite": "Quiet meadows"
+  },
+  {
+    "id": "v2_hedgehog",
+    "name": "Hedgehog",
+    "emoji": "🐾",
+    "description": "Small, spiky, and curls up when shy.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Small, spiky, and curls up when shy.",
+    "funFact": "A tiny ball of courage",
+    "favorite": "Cozy burrows"
+  },
+  {
+    "id": "v2_turtle",
+    "name": "Turtle",
+    "emoji": "🐾",
+    "description": "Slow, steady, and wins every race eventually.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Slow, steady, and wins every race eventually.",
+    "funFact": "His shell is his home and his home is wherever snacks are",
+    "favorite": "Beach naps"
+  },
+  {
+    "id": "v2_butterfly",
+    "name": "Butterfly",
+    "emoji": "🐾",
+    "description": "Fluttery, colorful, and transformed.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Fluttery, colorful, and transformed.",
+    "funFact": "Started as a sleepy caterpillar pup. Look at her now",
+    "favorite": "Flower hopping"
+  },
+  {
+    "id": "v2_octopus",
+    "name": "Octopus",
+    "emoji": "🐾",
+    "description": "Eight times the hugs.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Eight times the hugs.",
+    "funFact": "Can hold eight treats at once. This is not a challenge, it's a fact",
+    "favorite": "Ocean adventures"
+  },
+  {
+    "id": "v2_koala",
+    "name": "Koala",
+    "emoji": "🐾",
+    "description": "Sleepy, eucalyptus-scented, and clingy in a good way.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Sleepy, eucalyptus-scented, and clingy in a good way.",
+    "funFact": "Sleeps 20 hours a day and dreams the other 4",
+    "favorite": "Tree naps"
+  },
+  {
+    "id": "v2_bat",
+    "name": "Bat",
+    "emoji": "🐾",
+    "description": "Nocturnal, upside-down, and Halloween-ready.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Nocturnal, upside-down, and Halloween-ready.",
+    "funFact": "Sleeps hanging up and wakes up fabulous",
+    "favorite": "Midnight flights"
+  },
+  {
+    "id": "v2_popcorn",
+    "name": "Popcorn",
+    "emoji": "🐾",
+    "description": "Poppin', buttery, and movie-night essential.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Poppin', buttery, and movie-night essential.",
+    "funFact": "Pops up unexpectedly when excited. It's in the name",
+    "favorite": "Movie marathons"
+  },
+  {
+    "id": "v2_cupcake",
+    "name": "Cupcake",
+    "emoji": "🐾",
+    "description": "Frosted, sprinkled, and party-ready.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Frosted, sprinkled, and party-ready.",
+    "funFact": "Every day is her birthday if you believe",
+    "favorite": "Birthday parties"
+  },
+  {
+    "id": "v2_ice_cream",
+    "name": "Ice Cream",
+    "emoji": "🐾",
+    "description": "Cool, sweet, and everyone's favorite flavor.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Cool, sweet, and everyone's favorite flavor.",
+    "funFact": "Never melts, always chills",
+    "favorite": "Summer days"
+  },
+  {
+    "id": "v2_cookie",
+    "name": "Cookie",
+    "emoji": "🐾",
+    "description": "Fresh-baked and chocolate-chip chipped.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Fresh-baked and chocolate-chip chipped.",
+    "funFact": "Crumbles a little when hugged too hard. Worth it",
+    "favorite": "Cookie jars"
+  },
+  {
+    "id": "v2_strawberry",
+    "name": "Strawberry",
+    "emoji": "🐾",
+    "description": "Berry sweet and summer-bright.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Berry sweet and summer-bright.",
+    "funFact": "Smells like jam and sunshine",
+    "favorite": "Berry picking"
+  },
+  {
+    "id": "v2_lemon",
+    "name": "Lemon",
+    "emoji": "🐾",
+    "description": "Zesty, bright, and a little sour-faced.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Zesty, bright, and a little sour-faced.",
+    "funFact": "When life gives you lemons, make a puppy",
+    "favorite": "Lemonade stands"
+  },
+  {
+    "id": "v2_watermelon",
+    "name": "Watermelon",
+    "emoji": "🐾",
+    "description": "Juicy, summery, and seed-spitting champion.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Juicy, summery, and seed-spitting champion.",
+    "funFact": "One slice is never enough",
+    "favorite": "Picnics"
+  },
+  {
+    "id": "v2_ruby",
+    "name": "Ruby",
+    "emoji": "🐾",
+    "description": "Precious, red, and treasure-tier.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Precious, red, and treasure-tier.",
+    "funFact": "Sparkles hardest under pressure — that's literally how gems work",
+    "favorite": "Being admired"
+  },
+  {
+    "id": "v2_sapphire",
+    "name": "Sapphire",
+    "emoji": "🐾",
+    "description": "Deep blue and royally calm.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Deep blue and royally calm.",
+    "funFact": "Looks expensive because she is (emotionally)",
+    "favorite": "Ocean views"
+  },
+  {
+    "id": "v2_emerald",
+    "name": "Emerald",
+    "emoji": "🐾",
+    "description": "Green, gleaming, and lucky.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Green, gleaming, and lucky.",
+    "funFact": "The jewel of the PupDex",
+    "favorite": "Treasure hunts"
+  },
+  {
+    "id": "v2_rainbow",
+    "name": "Rainbow",
+    "emoji": "🐾",
+    "description": "Every color at once and proud of it.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Every color at once and proud of it.",
+    "funFact": "Appears right after your worst days to make them better",
+    "favorite": "Chasing the end of herself"
+  },
+  {
+    "id": "v2_astronaut",
+    "name": "Astronaut",
+    "emoji": "🐾",
+    "description": "Space-bound and zero-gravity goofy.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Space-bound and zero-gravity goofy.",
+    "funFact": "One small step for pup, one giant leap for pup-kind",
+    "favorite": "The Moon"
+  },
+  {
+    "id": "v2_scientist",
+    "name": "Scientist",
+    "emoji": "🐾",
+    "description": "Curious, goggled, and experimenting with treats.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Curious, goggled, and experimenting with treats.",
+    "funFact": "Hypothesis: more treats = better. Results: confirmed",
+    "favorite": "Lab snacks"
+  },
+  {
+    "id": "v2_artist",
+    "name": "Artist",
+    "emoji": "🐾",
+    "description": "Paint-splattered and inspired.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Paint-splattered and inspired.",
+    "funFact": "Every paw print is a signature piece",
+    "favorite": "Gallery openings"
+  },
+  {
+    "id": "v2_cowboy",
+    "name": "Cowboy",
+    "emoji": "🐾",
+    "description": "Yeehaw-certified and lasso-ready.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Yeehaw-certified and lasso-ready.",
+    "funFact": "Tips his hat to every single person. Every one",
+    "favorite": "Sunset rides"
+  },
+  {
+    "id": "v2_detective",
+    "name": "Detective",
+    "emoji": "🐾",
+    "description": "Nosey in the professional sense.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Nosey in the professional sense.",
+    "funFact": "Has solved every case except the missing sock. Still open",
+    "favorite": "Clues and magnifying glasses"
+  },
+  {
+    "id": "v2_magician",
+    "name": "Magician",
+    "emoji": "🐾",
+    "description": "Now you see him, now you don't.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Now you see him, now you don't.",
+    "funFact": "Pulled a treat from behind your ear. It was there all along",
+    "favorite": "Stage shows"
+  },
+  {
+    "id": "v2_rockstar",
+    "name": "Rockstar",
+    "emoji": "🐾",
+    "description": "Loud, proud, and born for the stage.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Loud, proud, and born for the stage.",
+    "funFact": "His howl is the encore, every time",
+    "favorite": "Concert nights"
+  },
+  {
+    "id": "v2_sailor",
+    "name": "Sailor",
+    "emoji": "🐾",
+    "description": "Sea-legs, striped shirt, and ship-shape.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Sea-legs, striped shirt, and ship-shape.",
+    "funFact": "Salutes the sunrise daily",
+    "favorite": "Harbor mornings"
+  },
+  {
+    "id": "v2_farmer",
+    "name": "Farmer",
+    "emoji": "🐾",
+    "description": "Early-rising and harvest-happy.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Early-rising and harvest-happy.",
+    "funFact": "Grows the treats, eats the treats. Balanced economy",
+    "favorite": "Barn mornings"
+  },
+  {
+    "id": "v2_vampire",
+    "name": "Vampire",
+    "emoji": "🐾",
+    "description": "Fanged, caped, and strictly nocturnal.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Fanged, caped, and strictly nocturnal.",
+    "funFact": "Sparkles? No. Broods? Adorably",
+    "favorite": "Halloween parties"
+  },
+  {
+    "id": "v2_witch",
+    "name": "Witch",
+    "emoji": "🐾",
+    "description": "Spellbinding and broom-riding.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Spellbinding and broom-riding.",
+    "funFact": "Her potions are just really good soup",
+    "favorite": "Full moons"
+  },
+  {
+    "id": "v2_reindeer",
+    "name": "Reindeer",
+    "emoji": "🐾",
+    "description": "Antlers up and sleigh-team ready.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Antlers up and sleigh-team ready.",
+    "funFact": "Second only to Santa Paws in Christmas importance",
+    "favorite": "Christmas Eve flights"
+  },
+  {
+    "id": "v2_elf",
+    "name": "Elf",
+    "emoji": "🐾",
+    "description": "Tiny helper with big Christmas energy.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Tiny helper with big Christmas energy.",
+    "funFact": "Works in Santa Paws' workshop year-round",
+    "favorite": "Toy making"
   },
   {
     "id": "v2_discord_pup",
@@ -231,8 +1098,33 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "emoji": "💬",
     "description": "V2 community pup with indigo fur, sky-blue highlights, and a Pup Member tag.",
     "redeemOnly": true,
-    "group": "v2"
-  }
+    "group": "discord_rewards",
+    "personality": "The community puppy, straight from Discord.",
+    "funFact": "Unlocked for verified Pup Members through Discord authentication",
+    "favorite": "Hanging out in the server"
+  },
+  {
+    "id": "test_v1_crash_dummy",
+    "name": "Crash Test Pup V1",
+    "emoji": "🧪",
+    "description": "Development-only puppy used to verify game stability.",
+    "redeemOnly": false,
+    "group": "test",
+    "personality": "Development-only puppy used to verify game stability.",
+    "funFact": "A test puppy — here to make sure the game works, not to be collected the normal way",
+    "favorite": "Crash-testing new features"
+  },
+  {
+    "id": "test_v2_crash_dummy",
+    "name": "Crash Test Pup V2",
+    "emoji": "🧪",
+    "description": "Development-only puppy used to verify game stability.",
+    "redeemOnly": false,
+    "group": "test",
+    "personality": "The V2 test puppy — and the base every new V2 puppy is built from.",
+    "funFact": "Development-only puppy used to verify game stability",
+    "favorite": "Being the blueprint"
+  },
 ]);
 export const LEGACY_V6_IDS=new Set(LEGACY_V6_PUPPIES.map(p=>p.id));
 export function legacyRosterSections(registry=[]){
@@ -240,7 +1132,7 @@ export function legacyRosterSections(registry=[]){
  const mapped=LEGACY_V6_PUPPIES.map(p=>({...images.get(p.id),...p,image:images.get(p.id)?.image}));
  return [
   {id:'v1',title:'V1 Puppies',items:mapped.filter(p=>p.group==='v1')},
-  {id:'v2',title:'V2 Puppies',items:mapped.filter(p=>p.group==='v2')}
+  {id:'v2',title:'V2 Puppies',items:mapped.filter(p=>p.group==='v2'||p.group==='discord_rewards')}
  ];
 }
 export const unlockedLegacyCount=owned=>LEGACY_V6_PUPPIES.filter(p=>owned.includes(p.id)).length;

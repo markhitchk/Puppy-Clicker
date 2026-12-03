@@ -10,7 +10,9 @@
       "unlock_source": "Puppy Code",
       "personality": "Cool, calm, and quietly confident.",
       "fun_fact": "Can nap through a snowstorm and wake up perfectly fluffy",
-      "favorite_thing": "Chilly morning zoomies"
+      "favorite_thing": "Chilly morning zoomies",
+      "emoji": "🧊",
+      "description": "V2 fluffy white puppy with bright pink ears."
     },
     {
       "number": 20,
@@ -20,7 +22,9 @@
       "unlock_source": "Puppy Code",
       "personality": "Sweet as can be, with a golden heart.",
       "fun_fact": "Has never met a snack — or a person — she didn't love",
-      "favorite_thing": "Warm biscuits with a drizzle of honey"
+      "favorite_thing": "Warm biscuits with a drizzle of honey",
+      "emoji": "🍯",
+      "description": "V2 happy golden puppy with a cream chest and tail tip."
     },
     {
       "number": 21,
@@ -30,7 +34,9 @@
       "unlock_source": "Puppy Code",
       "personality": "Warm, buttery, and always comforting.",
       "fun_fact": "Smells faintly like a bakery and nobody knows how",
-      "favorite_thing": "Sunday breakfasts"
+      "favorite_thing": "Sunday breakfasts",
+      "emoji": "🍪",
+      "description": "V2 curly apricot puppy with cream curls."
     },
     {
       "number": 22,
@@ -40,7 +46,9 @@
       "unlock_source": "Puppy Code",
       "personality": "Sleek, mysterious, and a little dramatic.",
       "fun_fact": "Only appears when the lighting is just right",
-      "favorite_thing": "Moonlit walks"
+      "favorite_thing": "Moonlit walks",
+      "emoji": "🖤",
+      "description": "V2 dark navy puppy with warm cream markings."
     },
     {
       "number": 23,
@@ -50,7 +58,9 @@
       "unlock_source": "Puppy Code",
       "personality": "Playful and perfectly spotted.",
       "fun_fact": "Every spot is different — count them, we dare you",
-      "favorite_thing": "Games that tip over at the last second"
+      "favorite_thing": "Games that tip over at the last second",
+      "emoji": "🎲",
+      "description": "V2 spotted Dalmatian puppy with a bold eye patch."
     },
     {
       "number": 24,
@@ -60,7 +70,9 @@
       "unlock_source": "Puppy Code",
       "personality": "Cozy, earthy, and autumn-obsessed.",
       "fun_fact": "Collects the best fallen leaves every fall",
-      "favorite_thing": "Crunchy leaf piles"
+      "favorite_thing": "Crunchy leaf piles",
+      "emoji": "🌰",
+      "description": "V2 cocoa-brown puppy with cream muzzle and paws."
     },
     {
       "number": 25,
@@ -70,7 +82,9 @@
       "unlock_source": "Puppy Code",
       "personality": "Bright, colorful, and impossible to ignore.",
       "fun_fact": "Catches rainbows even on cloudy days",
-      "favorite_thing": "Sunbeams through windows"
+      "favorite_thing": "Sunbeams through windows",
+      "emoji": "🔮",
+      "description": "V2 pastel purple, teal and cream fluffy puppy."
     },
     {
       "number": 26,
@@ -80,7 +94,9 @@
       "unlock_source": "Puppy Code",
       "personality": "Bouncy, snowy, and full of sparkle.",
       "fun_fact": "Does a happy spin every time it snows",
-      "favorite_thing": "The first snowfall of the year"
+      "favorite_thing": "The first snowfall of the year",
+      "emoji": "🌨️",
+      "description": "V2 fluffy snow-white puppy with a curled tail."
     },
     {
       "number": 27,
@@ -90,7 +106,9 @@
       "unlock_source": "HarleyTG special reward",
       "personality": "The boss pup — hoodie on, standards high.",
       "fun_fact": "This is the developer's own puppy, and it shows",
-      "favorite_thing": "Shipping new features"
+      "favorite_thing": "Shipping new features",
+      "emoji": "🐾",
+      "description": "Fluffy golden-cream puppy with cyan-blue eyes and a raised waving paw."
     },
     {
       "number": 28,
@@ -100,7 +118,9 @@
       "unlock_source": "Discord Developer role",
       "personality": "Code in the chest, bugs in the past.",
       "fun_fact": "Wears the </> with pride — earned, not given",
-      "favorite_thing": "Clean commits and green checks"
+      "favorite_thing": "Clean commits and green checks",
+      "emoji": "💻",
+      "description": "V2 developer pup with a black hoodie, mask, cyan accents, and coding theme."
     },
     {
       "number": 29,
