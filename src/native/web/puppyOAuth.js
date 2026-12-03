@@ -135,7 +135,7 @@ async function finishPuppyDiscordCallback(client){
    code,verifier:pending.verifier,redirectUri:callbackUri()
   },accessToken);
   if(linked?.linked!==true)throw new Error("PUP_DISCORD_LINK_UNAVAILABLE");
-  await verifyPuppySession(client);
+  await verifyPuppySession(client,{force:true});
   globalThis.location.replace("/account?discord=linked");
   return {status:"linked"};
  }
@@ -155,18 +155,42 @@ async function finishPuppyDiscordCallback(client){
   throw new Error("PUP_WEB_SESSION_INVALID");
  const {error}=await client.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
  if(error)throw new Error("PUP_WEB_SESSION_INVALID");
- await verifyPuppySession(client);
+ await verifyPuppySession(client,{force:true});
  // Refresh the selected protected page after Supabase installs the session.
  if(typeof globalThis.location?.replace==="function")globalThis.location.replace(next);
  return {status:"complete"};
 }
 
-export async function verifyPuppySession(client){
- const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"status"}});
- if(error||!data?.verified||!data?.account?.id)
-  throw new Error(data?.error||await puppyFunctionError(error,"PUP_ACCOUNT_SESSION_REQUIRED"));
- return data.account;
+// Signed-in pages used to invoke the status function once per component
+// (gate, header menu, banner, account page) on top of a separate network
+// getUser() validation, which stacked into a 10+ second "Verifying your
+// Pup Account" hang. One verification is shared per access token for a
+// short window; a new sign-in always carries a new token, so it can never
+// serve a previous session's result. Standing is still re-checked against
+// the server within 30s, and every gameplay/account mutation continues to
+// be enforced server-side on each call.
+let sessionVerification=null;
+export async function verifyPuppySession(client,{force=false}={}){
+ let token=null;
+ try{
+  const {data}=await client.auth.getSession();
+  token=data?.session?.access_token||null;
+ }catch{}
+ if(!force&&token&&sessionVerification&&sessionVerification.token===token
+  &&sessionVerification.expiresAt>Date.now())return sessionVerification.promise;
+ const promise=(async()=>{
+  const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"status"}});
+  if(error||!data?.verified||!data?.account?.id)
+   throw new Error(data?.error||await puppyFunctionError(error,"PUP_ACCOUNT_SESSION_REQUIRED"));
+  return data.account;
+ })();
+ if(token){
+  sessionVerification={token,promise,expiresAt:Date.now()+30000};
+  promise.catch(()=>{if(sessionVerification?.promise===promise)sessionVerification=null;});
+ }
+ return promise;
 }
+export function clearPuppySessionVerification(){sessionVerification=null;}
 
 export async function puppyFunctionError(error,fallback="PUP_CLOUD_UNAVAILABLE"){
  try{
@@ -219,5 +243,5 @@ export async function signInPupUsername(client,login,password){
   access_token:data.access_token,refresh_token:data.refresh_token
  });
  if(error)throw new Error("PUP_WEB_SESSION_INVALID");
- return verifyPuppySession(client);
+ return verifyPuppySession(client,{force:true});
 }

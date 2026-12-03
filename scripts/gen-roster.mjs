@@ -14,7 +14,7 @@
 // (Replaces the old workflow of running scripts/sync-assets.mjs against a
 // separate Kotlin checkout; the logic mirrors that script, sourced from
 // this repo's own /assets folder.)
-import { readFile, writeFile, mkdir, cp, readdir, copyFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, cp, readdir, copyFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -27,13 +27,24 @@ const out = path.join(root, "public/assets");
 await mkdir(out, { recursive: true });
 
 // 1. Copy artwork folders + loose files from /assets into /public/assets.
+// Never let a zero-byte source file overwrite a good public copy: a
+// truncated asset in /assets (e.g. logos/PupEye.png) must not break the
+// deployed site on every build.
+const keepCopiedFile = async (src) => {
+  try {
+    const info = await stat(src);
+    return !info.isFile() || info.size > 0;
+  } catch {
+    return true;
+  }
+};
 for (const folder of ["v1", "v2", "test", "discord_rewards", "logos", "cursors", "legal", "rewards"]) {
   const from = path.join(srcAssets, folder);
-  if (existsSync(from)) await cp(from, path.join(out, folder), { recursive: true });
+  if (existsSync(from)) await cp(from, path.join(out, folder), { recursive: true, filter: keepCopiedFile });
 }
 for (const file of ["pup_coin.png", "redeem-codes.json"]) {
   const from = path.join(srcAssets, file);
-  if (existsSync(from)) await cp(from, path.join(out, file));
+  if (existsSync(from) && (await keepCopiedFile(from))) await cp(from, path.join(out, file));
 }
 
 // 2. Regenerate src/data/roster.js from the group manifests.

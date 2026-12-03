@@ -317,7 +317,7 @@ function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTa
     <Txt style={styles.playPanelTitle}>Your Resources</Txt>
     <Wallet game={g} bare/>
    </View>
-   <View style={[styles.playPanel,{flex:1}]}>
+   <View style={styles.playPanel}>
     <View style={styles.playPanelHeading}>
      <Txt style={styles.playPanelTitle}>Today’s goals</Txt>
      <Txt muted style={styles.small}>{monthKey(webServerRewardsDate(clock))}</Txt>
@@ -325,7 +325,7 @@ function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTa
     </View>
     {goalsForDay(schedule,new Date(clock)).slice(0,3).map(goal=><DailyGoalCard key={goal.id} g={g} goal={goal} act={act} clock={clock} onOpen={onOpen} compact/>)}
    </View>
-   <View style={[styles.playPanel,{flex:1}]}>
+   <View style={styles.playPanel}>
     <View style={styles.playPanelHeading}>
      <Txt style={styles.playPanelTitle}>Pup Care Status</Txt>
      <Button compact secondary onPress={()=>onOpen('care')}>Go to Care →</Button>
@@ -353,6 +353,8 @@ function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTa
 }
 // Shipped PuppyRevampedCareScreen, preserving the existing care reducer effects.
 function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
+ const {width:careViewportWidth}=useWindowDimensions();
+ const careWide=careViewportWidth>=960?{width:'100%',maxWidth:820,alignSelf:'center'}:null;
  const [careBurst,setCareBurst]=useState(null);
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  const tiny=viewportHeight<590,compact=viewportHeight<700;
@@ -369,22 +371,22 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
  </Pressable>;
  return <View style={[styles.restoredCare,{gap:tiny?5:8}]}>
   <PageHeader title="Pup Care" subtitle={compact?'Care is separate for each puppy.':'Care for your active puppy. Every puppy keeps its own needs and bond.'}/>
-  <View style={[styles.restoredCareIdentity,{paddingVertical:tiny?7:9,position:'relative'}]}>
+  <View style={[styles.restoredCareIdentity,{paddingVertical:tiny?7:9,position:'relative'},careWide]}>
    <Portrait puppy={pup} size={portraitSize} accessory={g.accessory}/>
    <View style={{flex:1,gap:4}}><Txt style={{fontSize:16,fontWeight:'900'}}>{g.puppyName}</Txt><Txt muted style={{fontSize:12}}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt></View>
    {careBurst?<CelebrationBurst key={careBurst.key} icon={CARE_FA_ICONS[careBurst.kind]}/>:null}
   </View>
-  <View style={[styles.restoredCarePanel,{paddingVertical:tiny?6:8}]}>
+  <View style={[styles.restoredCarePanel,{paddingVertical:tiny?6:8},careWide]}>
    {[['Happiness','fa-heart','💖',g.happiness],['Fullness','fa-drumstick-bite','🍖',g.fullness],['Energy','fa-bolt','⚡',g.energy],['Cleanliness','fa-soap','🫧',g.cleanliness],['Bond','fa-handshake','🤝',g.bond]].map(([label,fa,icon,value])=>meter(label,fa,icon,value))}
    <View style={styles.restoredCareDivider}/><Txt muted style={{fontSize:12,fontWeight:'700',color:g.energy<=10?C.danger:C.muted}}>{note}</Txt>
   </View>
   <Txt style={{fontSize:14,fontWeight:'900'}}>{careBusy?"Synchronizing care…":"Care actions"}</Txt>
-  <View style={styles.restoredCareRow}>
+  <View style={[styles.restoredCareRow,careWide]}>
    {action('feed','🍖','Feed',<>-20 <GameIcon name="fa-cookie" size={11}/></>,'Feed, costs 20 Treats')}
    {action('play','🎾','Play',<>-1 <GameIcon name="fa-bone" size={11}/> · -12 <GameIcon name="fa-bolt" size={11}/></>,'Play, costs 1 Bone and 12 energy')}
    {action('wash','🫧','Clean',<>-10 <GameIcon name="fa-cookie" size={11}/></>,'Clean, costs 10 Treats')}
   </View>
-  <View style={styles.restoredCareRow}>
+  <View style={[styles.restoredCareRow,careWide]}>
    {action('rest','🌙','Rest',<>Free · +30 <GameIcon name="fa-bolt" size={11}/></>,'Rest, free, restores 30 energy')}
    {action('cuddle','🤗','Cuddle','Free · +Happy / Bond','Cuddle, free, improves happiness and bond')}
   </View>
@@ -643,7 +645,7 @@ function RosterScreen({g,act,registry,onUse}){
   {sortOpen?<View style={styles.rosterOptions}>{sorts.map(([id,label])=><Pressable accessibilityRole="radio" accessibilityState={{checked:sort===id}} key={id} onPress={()=>{setSort(id);setSortOpen(false);}} style={styles.rosterOption}><Txt>{label}{sort===id?' ✓':''}</Txt></Pressable>)}</View>:null}
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:5}}>{[['all','All Categories'],...registry.categories.map(group=>[group.id,group.title])].map(([id,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:category===id}} onPress={()=>setCategory(id)} style={[styles.rosterCategory,category===id&&styles.rosterStatusSelected]}><Txt numberOfLines={1} style={[styles.rosterControlText,category===id&&styles.rosterSelectedText]}>{label}</Txt></Pressable>)}</ScrollView>
   <Txt muted style={styles.small}>{matches.length} shown · {available.filter(p=>g.unlockedPuppies.includes(p.id)).length} unlocked</Txt>
-  <View testID="current-puppy-hero" dataSet={Platform.OS==='web'?{pupHero:'true',rarity:selected.rarity||'common'}:undefined} style={styles.restoredSelectedPanel}>
+  <View testID="current-puppy-hero" dataSet={Platform.OS==='web'?{pupHero:'true',rarity:selected.rarity||'common'}:undefined} style={[styles.restoredSelectedPanel,rosterViewport>=960&&{maxWidth:820}]}>
    <View style={styles.restoredSelectedRow}>
     <Portrait key={selected.id+':'+(retries[selected.id]||0)} puppy={selected} size={112} unlocked={selectedOwned} accessory={selected.id===g.puppyStyle?g.accessory:'None'}/>
     <View style={{flex:1,gap:2,minWidth:0}}><Txt numberOfLines={1} style={styles.rosterSelectedName}>{displayName(selected)}</Txt><Txt numberOfLines={1} style={styles.rosterMeta}>{nativeId(selected)} · {selected.groupTitle}</Txt>
@@ -750,7 +752,10 @@ function GachaScreen({g,act,state,registry,onBack,viewportHeight=0}){
  const turnDegrees=turn.interpolate({inputRange:[0,1],outputRange:['0deg','360deg']});
  const tiltOpacity=opening.interpolate({inputRange:[0,0.12,0.62,1],outputRange:[0,1,1,0]});
  const openOpacity=opening.interpolate({inputRange:[0,0.42,1],outputRange:[0,0,1]});
- return <View style={[styles.gamePage,{gap:10}]}>
+ // On desktop the page column keeps phone-like proportions: without a cap
+ // the wallet bar and the two pull buttons stretched the full content
+ // width (up to 1680px) around the centered machine.
+ return <View style={[styles.gamePage,{gap:10},width>=960&&{width:'100%',maxWidth:680,alignSelf:'center'}]}>
   <View style={styles.gachaHeader}>
    <Button compact secondary onPress={onBack}>← Back</Button>
    <View style={{flex:1}}>
@@ -908,7 +913,7 @@ function RewardsScreen({g,act,clock,schedule,onOpen,onPrestige,readOnly=false,pe
    <Txt style={{fontSize:32}}>🎁</Txt><View style={{flex:1,gap:5}}><Txt style={styles.itemName}>{readOnly?'Daily Puppy Gift · Not yet live':'Daily Puppy Gift'}</Txt><Txt muted style={styles.small}>{format(giftReward)} Treats + 2 Bones + 3 Pup Coins</Txt></View>
    <Button compact disabled={readOnly} onPress={()=>act({type:'daily',epochDay:today,now:clock})}>{readOnly?'Not yet live':'Claim'}</Button>
   </View>:null}
-  <View style={styles.pair}><Txt style={styles.sectionTitle}>{tr("todaysGoals")}</Txt><Txt muted style={styles.small}>{monthKey(date)} · {readOnly?'Rewards not yet live':schedule?.source==='github'?'Live':schedule?.source==='cache'?'Cached':'Fallback'}</Txt></View>
+  <View style={styles.pair}><Txt style={styles.sectionTitle}>{tr("todaysGoals")}</Txt><Txt muted style={styles.small}>{monthKey(date)} · {readOnly?'Rewards not yet live':schedule?.source==='github'?'Live':schedule?.source==='cache'?'Cached':'Built-in schedule'}</Txt></View>
   {active.length?active.map(goal=><DailyGoalCard g={g} goal={goal} act={act} clock={clock} onOpen={onOpen} pendingTaps={pendingTaps} readOnly={readOnly} key={goal.id}/>):<Card title="🎉 All of today’s goals claimed"/>}
   </RewardsGroup>
   <RewardsGroup title={"✓ "+tr("claimedToday")} description={tr("collectedDaily")} >
@@ -1061,7 +1066,7 @@ function BlackjackV6Panel({g,act,state,onBack}){
    <Txt style={[styles.heading,{flex:1}]}>Puppy Blackjack</Txt>
   </View>
   <View style={styles.blackjackWallet}>
-   <Txt style={styles.itemName}>🐾 Casino Chip Wallet · {format(g.casinoChips)} Chips</Txt>
+   <Txt style={styles.itemName}>🐾 Casino Chip Wallet · {v6WalletFormat(g.casinoChips,g.compactNumbers!==false)} Chips</Txt>
   </View>
   <BlackjackFeltTable round={displayed} selectedHand={selectedHand} onSelectHand={setSelectedHand}/>
   {displayed?<View accessibilityLiveRegion="polite" style={[
@@ -1138,7 +1143,7 @@ function CasinoScreen({g,act,state,bet,setBet,onBack}){
   {page!=='blackjack'&&page!=='slots'&&page!=='roulette'&&page!=='plinko'&&page!=='scratchers'&&page!=='wheel'?<><View style={styles.pair}>
    <Button compact secondary onPress={()=>page==='hub'?onBack():setPage('hub')}>{page==='hub'?'‹ More menu':'‹ Casino'}</Button>
   </View>
-  <Txt muted style={styles.small}><><GameIcon name="fa-paw" size={11}/> </>Casino Chip Wallet · {format(g.casinoChips)} Chips · Simulated, no real-money prizes</Txt></>:null}
+  <Txt muted style={styles.small}><><GameIcon name="fa-paw" size={11}/> </>Casino Chip Wallet · {v6WalletFormat(g.casinoChips,g.compactNumbers!==false)} Chips · Simulated, no real-money prizes</Txt></>:null}
   {page==='hub'?<>
    {g.pendingWheel?<View style={styles.dailyGiftCard}>
     <GameIcon name="fa-compact-disc" size={23} color={C.accentInk}/>
@@ -1560,7 +1565,7 @@ const styles=themedStyles(()=>({
  playIdentityButtonText:{fontSize:12,fontWeight:'700',color:C.text},
  playDashboard:{flexDirection:'row',gap:18,width:'100%',flex:1,minHeight:0,alignItems:'stretch'},
  playPanels:{flex:1,minWidth:0,gap:8},
- playPanel:{backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:18,paddingHorizontal:12,paddingVertical:10,gap:8,boxShadow:C.glow},
+ playPanel:{backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:18,paddingHorizontal:12,paddingVertical:10,gap:8,boxShadow:C.glow,flexShrink:0},
  playPanelHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  playPanelTitle:{fontSize:15,fontWeight:'700',color:C.text,lineHeight:18},
  playCareContent:{flexDirection:'row',gap:10,alignItems:'flex-start'},
@@ -1585,7 +1590,7 @@ const styles=themedStyles(()=>({
  ticketOverlayTitle:{fontSize:15,fontWeight:'900',color:C.text,textAlign:'center'},
  ticketOverlayDescription:{fontSize:11,color:C.muted,textAlign:'center',marginTop:3},
 
- casinoGameTile:{flexDirection:'row',alignItems:'center',gap:12,padding:12,backgroundColor:C.glass,borderRadius:18,borderWidth:1,borderColor:C.glassLine},
+ casinoGameTile:{flexDirection:'row',alignItems:'center',gap:12,padding:12,backgroundColor:C.glass,borderRadius:18,borderWidth:1,borderColor:C.glassLine,width:'100%',maxWidth:820,alignSelf:'center'},
  casinoTileArt:{width:80,height:80},
  casinoTileArrow:{fontSize:28,color:C.accentInk},
  casinoArtworkFrame:{backgroundColor:C.glass,borderRadius:20,overflow:'hidden',alignItems:'center',justifyContent:'center'},

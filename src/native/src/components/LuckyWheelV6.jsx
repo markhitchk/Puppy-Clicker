@@ -119,7 +119,7 @@ export default function LuckyWheelV6({game,pending,lastResult,onAction,onBack}){
    <Text style={{fontSize:28}}>🐾</Text>
    <View style={{flex:1}}>
     <Text style={styles.whiteBold}>Casino Chip Wallet</Text>
-    <Text style={styles.walletTotal}>{game.casinoChips.toLocaleString('en-US')} Casino Chips</Text>
+    <Text style={styles.walletTotal}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text>
    </View>
    <Text style={styles.rtp}>{WHEEL_V6.chipRtp} RTP</Text>
   </View>

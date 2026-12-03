@@ -1,6 +1,10 @@
 // Minimal server-owned public projection. Never serialize a raw cloud save.
 export const LEADERBOARD_METRICS=Object.freeze(["treats","xp","puppies"]);
-const MAX_TREATS=1_000_000_000_000_000;
+// The game's own wallet economy is designed for multi-Qa balances (see
+// v6WalletFormat in the game engine, which formats 9000T-class balances as
+// legitimate): a 1e15 cap silently dropped real players from the table.
+// The safe-integer + non-negative checks remain the corruption guard.
+const MAX_TREATS=Number.MAX_SAFE_INTEGER;
 export function scoreFromVerifiedSave(save,metric){
  if(!LEADERBOARD_METRICS.includes(metric))return null;
  if(!save||typeof save!=="object"||save.save_schema==null||!Number.isInteger(Number(save.revision))||Number(save.revision)<0)return null;

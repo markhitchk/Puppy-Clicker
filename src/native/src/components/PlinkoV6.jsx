@@ -110,7 +110,7 @@ export default function PlinkoV6({game,pending,lastResult,onAction,onBack}){
   <View style={s.wallet}>
    <Text style={{fontSize:28}}>🐾</Text>
    <View style={{flex:1}}><Text style={s.whiteBold}>Casino Chip Wallet</Text>
-    <Text style={s.walletAmount}>{game.casinoChips.toLocaleString('en-US')} Casino Chips</Text></View>
+    <Text style={s.walletAmount}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text></View>
    <Text style={s.rtp}>{PLINKO_V6.rtp} RTP</Text>
   </View>
   <PlinkoCabinet round={pending} result={lastResult} motion={motion} status={status}/>

@@ -3,6 +3,7 @@ import React,{useState} from 'react';
 import {Image,Pressable,Text,View} from 'react-native';
 import ScratchStage from './ScratchStage.jsx';
 import {SCRATCHERS} from '../engine/casinoV7.js';
+import {v6WalletFormat} from '../engine/playV6.js';
 import {SCRATCH_PUBLISHED_RTP,SCRATCH_CARD_META,SCRATCH_PRIZES} from '../engine/scratch.js';
 
 const BORDER=({uri:"https://raw.githubusercontent.com/markhitchk/pup-clinker/f35ad86ea874671bc05a3ab3dedde5bf97bbc06b/Mobile/assets/casino/puppy_scratch_play_border.png"});
@@ -32,7 +33,7 @@ export default function ScratchersV6({game,pending,lastResult,onAction,onBack}){
    <Text style={s.walletIcon}>🐾</Text>
    <View style={{flex:1}}>
     <Text style={s.whiteBold}>Casino Chip Wallet</Text>
-    <Text style={s.walletAmount}>{game.casinoChips.toLocaleString('en-US')} Casino Chips</Text>
+    <Text style={s.walletAmount}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text>
    </View>
    <Text style={s.rtp}>{SCRATCH_PUBLISHED_RTP} RTP</Text>
   </View>

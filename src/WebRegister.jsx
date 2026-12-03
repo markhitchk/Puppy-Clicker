@@ -8,6 +8,8 @@ import {suggestUsername,generateStrongPassword} from "./nameSuggestions.js";
 import JoinSourceFields from "./JoinSourceFields.jsx";
 import PasswordField from "./PasswordField.jsx";
 import {readInviteCode} from "./friendInvite.js";
+import {lookupInviteUsername} from "./friendInvitePreview.js";
+import {puppyService} from "./supabaseConfig.js";
 
 // Mirror the Supabase Auth password policy before submitting a new account.
 const PASSWORD_SYMBOLS=new Set(["!","@","#","$","%","^","&","*","(",")","_","+","-","=","[","]","{","}",";","'","\\",":","\"","|","<",">","?",",",".","/","`","~"]);
@@ -36,7 +38,27 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
  const [message,setMessage]=useState("");
  const [discordSignup]=useState(()=>getPendingDiscordSignup());
  const [discordBusy,setDiscordBusy]=useState(false);
- useEffect(()=>{if(message&&!registered)onError?.(message);},[message,registered,onError]);
+ // Register messages stay inline in this form. They are deliberately NOT
+ // forwarded to the account gate: the gate turns its error state into a
+ // "Pup Account verification could not complete" dialog, which is wrong
+ // for form validation such as mismatched passwords.
+ const [inviteCheck,setInviteCheck]=useState(()=>inviteCode?"checking":"none");
+ const [inviterName,setInviterName]=useState("");
+ useEffect(()=>{
+  if(!inviteCode)return;
+  let live=true;
+  (async()=>{
+   let username=null;
+   try{
+    username=await lookupInviteUsername("?mode=register&invite="+encodeURIComponent(inviteCode),
+     {url:puppyService.url,key:puppyService.key});
+   }catch{username=null;}
+   if(!live)return;
+   if(username){setInviterName(username);setInviteCheck("valid");}
+   else setInviteCheck("invalid");
+  })();
+  return()=>{live=false;};
+ },[inviteCode]);
  const registerWithDiscord=async()=>{
   if(discordBusy)return;
   setDiscordBusy(true);setMessage("");
@@ -109,7 +131,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
   <section className="android-auth-provider">
    <div className="android-auth-provider-heading"><img src="/assets/logos/puppy_clicker.png" alt="" /><div><strong>Pup Account</strong><small>Username and password registration</small></div></div>
   <p className="account-auth-description">Create a new Pup Account to play on the web. Already play on Android? Use <strong>Sign In</strong> to keep your existing account and cloud progress.</p>
-  <form className="profile-form" onSubmit={register} aria-label="Create Pup Account" autoComplete="on">
+  <form className="profile-form" onSubmit={register} aria-label="Create Pup Account" autoComplete="on" noValidate>
    <label htmlFor="reg-name">Pup username</label>
    <input id="reg-name" type="text" name="username" autoComplete="username" required minLength={3} maxLength={20}
     pattern="[A-Za-z0-9_-]{3,20}" value={username} onChange={e=>setUsername(e.target.value)}
@@ -135,7 +157,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    <input id="reg-email" type="email" name="email" autoComplete="email" maxLength={254}
     value={contactEmail} onChange={e=>setContactEmail(e.target.value)} disabled={busy||registered}/>
    <p className="account-security-note">This contact address is unverified and used for manual support only, not automatic password recovery.</p>
-   {inviteCode&&<p className="account-security-note">Invite link detected. If verified, the inviter can see your public username, signup date and referral reward status and may earn a gift when you qualify.</p>}
+   {inviteCode&&<p className="account-security-note" role={inviteCheck==="invalid"?"alert":undefined}>{inviteCheck==="valid"?<>🎉 You were invited by <strong>@{inviterName}</strong>. They can see your public username, signup date and referral reward status and may earn a gift when you qualify.</>:inviteCheck==="invalid"?"⚠️ This invite link does not match an active Puppy Clicker player, so no invite reward can be linked to it. You can still create your account.":"Invite link detected — checking it now…"}</p>}
     <JoinSourceFields idPrefix="pup-register" inviteCode={inviteCode} source={joinSource} onSourceChange={setJoinSource}
     details={joinDetails} onDetailsChange={setJoinDetails} disabled={busy||registered}/>
    <label className="account-auth-consent">

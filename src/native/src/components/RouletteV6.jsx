@@ -134,7 +134,7 @@ export default function RouletteV6({game,pending,lastResult,onAction,onBack}){
    <Text style={{fontSize:30}}>🐾</Text>
    <View style={{flex:1}}>
     <Text style={styles.whiteBold}>Casino Chip Wallet</Text>
-    <Text style={styles.walletAmount}>{game.casinoChips.toLocaleString('en-US')} Casino Chips</Text>
+    <Text style={styles.walletAmount}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text>
    </View>
    <Text style={styles.rtp}>{ROULETTE_V6.rtp} RTP</Text>
   </View>

@@ -6,11 +6,12 @@ const when=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?"":d
 
 export default function RewardsPage(){
  const [state,setState]=useState({loading:true,signedOut:false,error:"",pending:[],claimed:[],redemptions:[]});
+ const [attempt,setAttempt]=useState(0);
  useEffect(()=>{
   let live=true;
   (async()=>{
    try{
-    const data=await pupRewardsApi({action:"overview"});
+    const data=await pupRewardsApi({action:"rewards-overview"});
     if(live)setState({loading:false,signedOut:false,error:"",pending:data.pending||[],claimed:data.claimed||[],redemptions:data.redemptions||[]});
    }catch(err){
     if(!live)return;
@@ -19,7 +20,8 @@ export default function RewardsPage(){
    }
   })();
   return()=>{live=false;};
- },[]);
+ },[attempt]);
+ const retry=()=>{setState(s=>({...s,loading:true,error:""}));setAttempt(a=>a+1);};
  return <div className="account-content">
   <div className="account-heading">
    <p className="eyebrow"><i className="fas fa-gift" aria-hidden="true"/> REWARDS HQ</p>
@@ -36,7 +38,7 @@ export default function RewardsPage(){
     <p>Rewards HQ shows the inbox and history for your Pup Account.</p>
     <p><a className="cta" href="/account">Sign in</a> <a className="cta cta-secondary" href="/register">Create account</a></p>
    </section>:
-   state.error?<section className="portal-card"><p className="portal-message" role="alert">{state.error}</p></section>:
+   state.error?<section className="portal-card"><p className="portal-message" role="alert">{state.error}</p><p><button type="button" className="cta" onClick={retry}>Try again</button></p></section>:
    <>
     <section className="portal-card">
      <h2><i className="fas fa-inbox" aria-hidden="true"/> Waiting to claim ({state.pending.length})</h2>

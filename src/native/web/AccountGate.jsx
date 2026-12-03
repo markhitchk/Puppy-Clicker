@@ -8,7 +8,7 @@ import WebRegister from "../../WebRegister.jsx";
 import PasswordField from "../../PasswordField.jsx";
 import {DISCORD_ICON_URL} from "../../discordIcon.js";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
- clearPendingDiscord,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp} from "./puppyOAuth.js";
+ clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp} from "./puppyOAuth.js";
 import {getActivitySessionId} from "../../webActivity.js";
 
 const C=createContext(null);
@@ -52,20 +52,29 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    const request=++verification;
    if(!client){if(alive){setLoading(false);setError("Puppy account service is unavailable.");}return;}
    try{
-    const result=await client.auth.getUser();
-    if(result.error||!result.data?.user){
+    // Read the stored session locally instead of a network getUser():
+    // verifyPuppySession revalidates the token with the server anyway, so
+    // the extra round trip only added seconds to every signed-in page.
+    const {data:sessionData}=await client.auth.getSession();
+    const sessionUser=sessionData?.session?.user||null;
+    if(!sessionUser){
      if(alive&&request===verification){setUser(null);setPupAccount(null);setLoading(false);}return;
     }
     // Supabase Auth also hosts users of other services. Only the verified Pup
     // Account server link can grant access to this game's website.
     const account=await verifyPuppySession(client);
-    if(alive&&request===verification){setUser(result.data.user);setPupAccount(account);setLoading(false);setError("");}
+    if(alive&&request===verification){setUser(sessionUser);setPupAccount(account);setLoading(false);setError("");}
    }catch(e){
     if(alive&&request===verification){setUser(null);setPupAccount(null);setLoading(false);
-     setError(puppyAuthMessage(e));}
+     // A stale or revoked session is a signed-out state, not a failure to
+     // report; anything else keeps the existing error surface.
+     const code=typeof e?.message==="string"?e.message:"";
+     if(code!=="PUP_AUTH_REQUIRED"&&code!=="PUP_ACCOUNT_SESSION_REQUIRED")
+      setError(puppyAuthMessage(e));}
    }
   };
-  const {data}=client?.auth.onAuthStateChange(()=>{
+  const {data}=client?.auth.onAuthStateChange((event)=>{
+   if(event==="SIGNED_OUT")clearPuppySessionVerification();
    setTimeout(()=>{if(alive&&!starting)void verify();},0);
   })||{};
   const start=async()=>{
@@ -204,13 +213,15 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      {recovery?"← Back to Pup Account sign-in":"Forgot your username or password? Recover account"}
     </a>
     <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Pup Account verification protects your identity and cloud progress on web and Android.</Text>
-   </>:<WebRegister onError={setError} onAuthenticated={(newUser,account)=>{
+   </>:<>
+   {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
+   <WebRegister onAuthenticated={(newUser,account)=>{
     setUser(newUser);setPupAccount(account);setError("");
     if(globalThis.location?.pathname==="/register")
      globalThis.history?.replaceState?.(globalThis.history.state,"","/account");
-   }} onSignIn={()=>chooseMode("signin")}/>}
+   }} onSignIn={()=>chooseMode("signin")}/></>}
   </section>
-   {error?<div role="presentation" onClick={()=>setError("")} style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
+   {error&&mode!=="register"?<div role="presentation" onClick={()=>setError("")} style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
     <section role="alertdialog" aria-modal="true" aria-labelledby="pup-auth-error-title" onClick={event=>event.stopPropagation()} style={{width:"min(100%,420px)",boxSizing:"border-box",background:"#111827",border:"1px solid #245568",borderRadius:22,padding:22,boxShadow:"0 24px 80px rgba(0,0,0,.55)",display:"grid",gap:14,color:"#f5fcff"}}>
      <div style={{fontSize:30,textAlign:"center"}}>🔐</div>
      <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>Pup Account verification could not complete</Text>

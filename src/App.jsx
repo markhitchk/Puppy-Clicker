@@ -163,7 +163,7 @@ function EventAvailabilityMessage({settings}){
 function TryDemoLink(){
  const {t:tr}=useLanguage();
  const access=useDemoAccess();
- return access==="guest"?<a className="cta cta-secondary" href="/play?=demo">🎮 {tr("heroDemo")}</a>:null;
+ return access==="guest"?<a className="cta cta-secondary" href="/play?demo=1">🎮 {tr("heroDemo")}</a>:null;
 }
 function DemoPage(){
  const access=useDemoAccess();
@@ -604,6 +604,18 @@ const puppyCursorVariants=[
 ];
 export default function App(){
  const eventSettings=useEventSettings();
+ // On the play route the site title bar is part of the mobile look (the
+ // old Samsung-browser layout): below the site's 960px switch the standard
+ // Header renders above the game, while desktop /play stays full-bleed.
+ const [mobileShell,setMobileShell]=useState(()=>typeof window!=="undefined"&&typeof window.matchMedia==="function"&&window.matchMedia("(width < 960px)").matches);
+ useEffect(()=>{
+  if(typeof window==="undefined"||typeof window.matchMedia!=="function")return;
+  const query=window.matchMedia("(width < 960px)");
+  const sync=()=>setMobileShell(query.matches);
+  sync();
+  if(query.addEventListener){query.addEventListener("change",sync);return()=>query.removeEventListener("change",sync);}
+  if(query.addListener){query.addListener(sync);return()=>query.removeListener?.(sync);}
+ },[]);
  useEffect(()=>{
   // Root-level styling includes Home, Play, Account, and all website routes.
   const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
@@ -737,8 +749,13 @@ export default function App(){
  // game renders full-bleed under its own top bar. Every other route keeps
  // the header, banner, consent prompt and ad viewer exactly as before.
  const gameRoute=page==="play"||page==="demo";
+ // The demo route keeps the phase-6 full-bleed treatment; the play route
+ // gets the standard site Header back at mobile widths only (desktop play
+ // stays full-bleed — the desktop stylesheet also hides the header there
+ // whenever the game's own desktop navigation is on screen).
+ const showHeader=!gameRoute||(page==="play"&&mobileShell);
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
-  {!gameRoute&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
+  {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main className={page==="play"?"game-mount":"page-mount"}>
    {page==="home"?<Home/>:page==="press"?<div className="landing"><PressKit/><BrandFooter/></div>:page==="support"?<SupportPage/>:page==="pupeye"?<PupEyeOverview/>:page==="pupeye-status"?<WebAccountGate><PupEyeAccountStatus/></WebAccountGate>:
     page==="xmas26"?<>{christmasEnabled(eventSettings)?<Christmas2026 winterEffects={winterEnabled(eventSettings)}/>:<div className="landing"><section className="portal-card" role="status"><h1>Christmas 2026</h1><p><EventAvailabilityMessage settings={eventSettings}/></p></section></div>}<BrandFooter/></>:page==="demo"?<DemoPage/>:page==="pupdex"?<div className="landing"><MeetPuppies/></div>:

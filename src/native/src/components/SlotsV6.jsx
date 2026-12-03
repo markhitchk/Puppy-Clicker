@@ -2,6 +2,7 @@ import {themedStyles} from '../theme.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {Animated,Easing,Image,Pressable,Text,View,useWindowDimensions} from 'react-native';
 import {SLOTS_V6,SLOT_SYMBOLS,SLOTS_RULES,slotsFrame,slotsResultLabel,validSlotsWager,slotDrawIndex,slotsResultFromRound} from '../engine/slotsV6.js';
+import {v6WalletFormat} from '../engine/playV6.js';
 
 const art={
  machine:({uri:"/assets/casino/puppy_slots_machine.png"}),
@@ -91,7 +92,7 @@ export default function SlotsV6({game,pending,lastResult,onAction,onBack}){
   <View style={s.wallet}>
    <Text style={s.walletPaw}>🐾</Text><View style={{flex:1}}>
     <Text style={s.whiteBold}>Casino Chip Wallet</Text>
-    <Text style={s.walletTotal}>{game.casinoChips.toLocaleString('en-US')} Casino Chips</Text>
+    <Text style={s.walletTotal}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text>
    </View>
    <Text style={s.rtp}>{SLOTS_V6.publishedRtp} RTP</Text>
   </View>
