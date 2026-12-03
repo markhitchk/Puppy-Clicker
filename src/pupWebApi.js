@@ -23,7 +23,7 @@ export async function pupRewardsApi(body){
  const {data,error}=await client.auth.getSession();
  const token=data?.session?.access_token;
  if(error||!token)throw Error("SIGN_IN_REQUIRED");
- const response=await fetch("/api/rewards",{method:"POST",cache:"no-store",credentials:"same-origin",
+ const response=await fetch("/api/gifts",{method:"POST",cache:"no-store",credentials:"same-origin",
   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
   body:JSON.stringify(body)});
  let payload;

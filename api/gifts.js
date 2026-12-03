@@ -1,5 +1,5 @@
 import {checkWebPupEye,WebPupEyeError} from './_lib/webPupEye.js';
-import {randomUUID} from "node:crypto";
+import {randomUUID,createHash} from "node:crypto";
 import {dbClient,ensure,validateRequest,getPupIdentity,PupError,fail,isStaff} from "./_lib/pupIdentity.js";
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validId=value=>typeof value==="string"&&UUID.test(value);
@@ -76,6 +76,21 @@ async function review(db,actor,body){
  await audit(db,actor,request.player_uuid,"WEB_PUPPY_REQUEST_DECLINED",{requestId:request.id});
  return {declined:true};
 }
+// Puppy Code redemption (Rewards HQ): codes hash exactly like src/redeem.js.
+const CODE_SALT="PUPPY_CLICKER_LOCAL_2026_V1|";
+async function redeemCode(db,actor,body){
+ const code=body?.code;
+ if(typeof code!=="string"||!code.length||code.length>64)throw new PupError(400,"PUP_REDEEM_INVALID");
+ const hash=createHash("sha256").update(CODE_SALT+code,"utf8").digest("hex");
+ const {data,error}=await db.rpc("pup_redeem_code",{p_account:actor.account.id,p_code_hash:hash,p_role:actor.role||"PLAYER"});
+ if(error)throw new PupError(503,"PUP_DATA_UNAVAILABLE");
+ if(data?.status==="SAVED")return {message:data.message||"Puppy Code redeemed!",rewards:Array.isArray(data.rewards)?data.rewards:[]};
+ if(data?.status==="PUP_REDEEM_ALREADY")throw new PupError(409,"PUP_REDEEM_ALREADY");
+ if(data?.status==="PUP_REDEEM_UNAVAILABLE")throw new PupError(409,"PUP_REDEEM_UNAVAILABLE");
+ if(data?.status==="PUP_REDEEM_RESTRICTED")throw new PupError(403,"PUP_REDEEM_RESTRICTED");
+ if(data?.status==="PUP_REDEEM_INVALID_REWARD")throw new PupError(503,"PUP_DATA_UNAVAILABLE");
+ throw new PupError(400,"PUP_REDEEM_INVALID");
+}
 export default async function handler(req,res){
  try{
   validateRequest(req,res);
@@ -121,6 +136,11 @@ export default async function handler(req,res){
    result=await grant(db,actor,req.body);
   }else if(action==="decline"){
    result=await review(db,actor,req.body);
+  }else if(action==="redeem"){
+   result=await redeemCode(db,actor,req.body);
+  }else if(action==="rewards-overview"){
+   const data=ensure(await db.rpc("pup_rewards_overview",{p_account:actor.account.id}));
+   result={pending:data?.pending||[],claimed:data?.claimed||[],redemptions:data?.redemptions||[]};
   }else throw new PupError(400,"INVALID_GIFT_ACTION");
   return res.status(200).json({ok:true,...result});
  }catch(error){
