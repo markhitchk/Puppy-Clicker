@@ -18,7 +18,8 @@ import WebErrorPage from "./WebErrorPage.jsx";
 import RarityAdmin from './RarityAdmin.jsx';
 import WebAccountGate,{useWebAccount} from "./native/web/AccountGate.jsx";
 import {loadWebPreferences,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey,pointerSizeLimit,isAndroidPointerEnvironment,usesNativePointer,WEB_PREFERENCES_CHANGED} from "./native/web/preferences.js";
-import {beginPuppyDiscord,verifyPuppySession,puppyAuthMessage} from "./native/web/puppyOAuth.js";
+import {beginPuppyDiscord,verifyPuppySession,puppyAuthMessage,requestPuppyAuth} from "./native/web/puppyOAuth.js";
+import {describeDevice,formatTime,sessionIsOnline} from "./adminPresentation.js";
 import {DISCORD_ICON_URL} from "./discordIcon.js";
 import AndroidAppBanner from "./AndroidAppBanner.jsx";
 import AdViewer from "./ads/AdSlot.jsx";
@@ -271,6 +272,50 @@ function Home(){
  </div>;
 }
 const accountRole=role=>({DEVELOPER:"Developer",ADMIN:"Administrator",PUP_MEMBER:"Pup Member"})[role]||"Player";
+function AccountSessions({client,onSignOut}){
+ const [sessions,setSessions]=useState(null);
+ const [busy,setBusy]=useState("");
+ const [message,setMessage]=useState("");
+ const load=async()=>{
+  try{
+   const {data,error}=await client.auth.getSession();
+   const token=data?.session?.access_token;
+   if(error||!token)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
+   const result=await requestPuppyAuth("sessions-list",{},token);
+   setSessions(Array.isArray(result.sessions)?result.sessions:[]);
+  }catch{setSessions([]);setMessage("Could not load your sessions right now. Please refresh and try again.");}
+ };
+ useEffect(()=>{void load();},[]);
+ const revoke=async(session)=>{
+  if(busy)return;
+  setBusy(session?session.id:"others");setMessage("");
+  try{
+   const {data,error}=await client.auth.getSession();
+   const token=data?.session?.access_token;
+   if(error||!token)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
+   const result=await requestPuppyAuth("sessions-revoke",session?{sessionId:session.id}:{scope:"others"},token);
+   if(result.current){await onSignOut();return;}
+   setMessage(session?"Session removed. That device must sign in again.":"Other sessions removed. Those devices must sign in again.");
+   await load();
+  }catch{setMessage("Could not remove that session. Please refresh and try again.");}
+  finally{setBusy("");}
+ };
+ const others=(sessions||[]).filter(s=>!s.current&&!s.endedAt);
+ return <section className="portal-card" aria-labelledby="account-sessions-heading">
+  <h3 id="account-sessions-heading">📱 Sessions</h3>
+  <p className="account-security-note"><strong>One session per account.</strong> Signing in on another device or browser ends your other sessions. If you change your display name, username or password, or link Discord, your other sessions are cleared too and those devices must sign in again. You can remove a session here at any time.</p>
+  {sessions===null?<p role="status">Loading your sessions…</p>:sessions.length===0?<p>No website sessions recorded for your account yet.</p>:
+   <div className="account-sessions-list">{sessions.map(s=>{const device=describeDevice(s.userAgent);const online=sessionIsOnline(s);return <div className="profile-row" key={s.id}>
+    <span><small>{device.device} · {device.browser}{s.ip?" · "+s.ip:""}</small>
+    <strong>{s.current?"This device":online?"Active now":"Session"} · Ref {s.ref}</strong>
+    <small>{s.endedAt?"Ended "+formatTime(s.endedAt):"Last seen "+formatTime(s.lastSeenAt)}</small></span>
+    {s.current?<span className="verified">Current</span>:s.endedAt?<span>Ended</span>:
+     <button className="small-action" type="button" disabled={!!busy} onClick={()=>void revoke(s)}>{busy===s.id?"Removing…":"Remove"}</button>}
+   </div>;})}</div>}
+  {others.length>0?<button type="button" className="cta cta-secondary stretch" disabled={!!busy} onClick={()=>void revoke(null)}>{busy==="others"?"Removing…":"Remove all other sessions"}</button>:null}
+  {message?<p className="portal-message" role="status">{message}</p>:null}
+ </section>;
+}
 function AccountDashboard(){
  const {client,pupAccount,signOut}=useWebAccount();
  const [confirmSignOut,setConfirmSignOut]=useState(false);
@@ -465,7 +510,7 @@ function AccountDashboard(){
      {profile.recoveryEmail?detail("Verified recovery email",profile.recoveryEmail,"Confirmed by Supabase Auth. Used for password-reset links."):detail("Verified recovery email","Not configured","Visit /recovery to link and verify an email address.")}
      {profile.contactEmail?detail("Support contact email",profile.contactEmail,"Visible only to your signed-in account."):null}
     </dl>
-     <p className="pup-admin-note">For account security, the website records recent signed-in visits, IP address (when available), browser information and page path for authorized staff review. These are website sessions, not Android installations.</p>
+     <p className="pup-admin-note">For account security, the website records recent signed-in visits, IP address (when available), browser information and page path for authorized staff review. These are website sessions, not Android installations. One session per account: signing in somewhere else ends your other sessions, and changing your display name, username or password, or linking Discord clears your other sessions too — you can view and remove your sessions in the Sessions card on this page.</p>
     <nav className="account-shortcut-grid" aria-label="Pup Account shortcuts">
      <a className="cta cta-secondary" href="/pupeye/status">👁️ Check my PupEye status</a>
      <a className="cta cta-secondary" href="/pupeye">About PupEye</a>
@@ -553,6 +598,7 @@ function AccountDashboard(){
      {credentialMessage?<p className="portal-message" role="status">{credentialMessage}</p>:null}
      <p className="account-security-note">Use a unique password. Sign-in details are sent to Supabase Auth over HTTPS and are not stored in the website's source code or local preferences.</p>
     </section>
+    <AccountSessions client={client} onSignOut={async()=>{try{await signOut();}catch{} window.location.assign("/");}}/>
     <PupGiftRequests/>
     <section className="portal-card account-management-card" aria-labelledby="account-management">
      <h3 id="account-management">Account management</h3>

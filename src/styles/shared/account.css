@@ -125,6 +125,8 @@ html .portal-message,html .cloud-status{background:#00e5ff0a;border-color:var(--
 .profile-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #284758;padding:18px 0}
 .profile-row span:first-child{display:flex;flex-direction:column;gap:6px;min-width:0}
 .profile-row strong{font-size:15px;overflow-wrap:anywhere}
+.account-sessions-list{margin-bottom:14px}
+.account-sessions-list .profile-row:first-child{border-top:0;padding-top:6px}
 .metadata{color:#88abba;font-size:11px}
 .profile-form{display:flex;flex-direction:column;gap:10px}
 .profile-form label{color:#c0d8e5;font-size:12px;font-weight:800}

@@ -174,7 +174,42 @@ async function currentSession(req,allowSanctioned=false){
  ).eq("id",link.account_uuid).maybeSingle();
  if(ae)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  const sanction=await accountAllowed(account,allowSanctioned);
- return {account,user:data.user,sanction};
+ return {account,user:data.user,sanction,token};
+}
+
+// --- One session per account ---------------------------------------------
+// A Pup Account has exactly one sign-in at a time. The database trigger
+// pup_one_session_per_user (migration 20261203160000) enforces this for
+// Supabase Auth sessions on every login path; the helpers below handle the
+// website presence rows (pup_web_sessions) and best-effort Auth revocation
+// for the flows that run through this function. Revocation is bookkeeping:
+// a failure here must never fail the login or change that triggered it.
+function browserSessionId(req){
+ const sid=req.headers.get("x-pup-session-id")||"";
+ return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sid)?sid:null;
+}
+async function endOtherWebSessions(accountId,keepSid){
+ try{
+  let query=admin.from("pup_web_sessions")
+   .update({ended_at:new Date().toISOString()})
+   .eq("account_uuid",accountId).is("ended_at",null);
+  if(keepSid)query=query.neq("browser_session_id",keepSid);
+  const {error}=await query;
+  if(error)console.error("Pup web session cleanup unavailable");
+ }catch{console.error("Pup web session cleanup unavailable");}
+}
+async function revokeAuthSessions(token,scope){
+ if(!token)return;
+ try{
+  const {error}=await admin.auth.admin.signOut(token,scope);
+  if(error)console.error("Pup auth session revocation unavailable");
+ }catch{console.error("Pup auth session revocation unavailable");}
+}
+// When account details change, every other session is cleared: the session
+// making the change stays signed in, all others must sign in again.
+async function clearSessionsOnChange(req,account,token){
+ await endOtherWebSessions(account.id,browserSessionId(req));
+ await revokeAuthSessions(token,"others");
 }
 
 // Web signup is for NEW identities only: never claim Android installations.
@@ -379,12 +414,60 @@ async function handleAuthRequest(req,auditContext){
    }},origin);
   }
 
+  if(body.action==="sessions-list"||body.action==="sessions-revoke"){
+   // Own account only: the account is resolved from the verified session,
+   // never from an ID sent by the browser, so a player can only ever see or
+   // remove their own sessions.
+   const {account,token}=await currentSession(req);
+   await enforceWebPupEye(account,'profile');
+   const keepSid=browserSessionId(req);
+   if(body.action==="sessions-list"){
+    const {data,error}=await admin.from("pup_web_sessions")
+     .select("id,browser_session_id,ip_address,user_agent,path,started_at,last_seen_at,ended_at")
+     .eq("account_uuid",account.id)
+     .order("last_seen_at",{ascending:false}).limit(20);
+    if(error)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
+    return json(200,{sessions:(data||[]).map(s=>({
+     id:s.id,ref:String(s.browser_session_id).slice(0,8),
+     ip:s.ip_address||null,userAgent:s.user_agent||"",path:s.path,
+     startedAt:s.started_at,lastSeenAt:s.last_seen_at,endedAt:s.ended_at,
+     current:keepSid!==null&&keepSid===s.browser_session_id
+    }))},origin);
+   }
+   if(body.scope==="others"){
+    await endOtherWebSessions(account.id,keepSid);
+    await revokeAuthSessions(token,"others");
+    return json(200,{revoked:true,scope:"others"},origin);
+   }
+   if(body.scope==="all"){
+    await endOtherWebSessions(account.id,null);
+    await revokeAuthSessions(token,"global");
+    return json(200,{revoked:true,scope:"all"},origin);
+   }
+   const rowId=required(body.sessionId,/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i,"PUP_SESSION_ID_INVALID");
+   const {data:row,error:rowError}=await admin.from("pup_web_sessions")
+    .select("id,browser_session_id,ended_at")
+    .eq("id",rowId).eq("account_uuid",account.id).maybeSingle();
+   if(rowError)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
+   if(!row)throw new PublicError(404,"PUP_SESSION_NOT_FOUND");
+   const isCurrent=keepSid!==null&&keepSid===row.browser_session_id;
+   if(!row.ended_at){
+    const {error:endError}=await admin.from("pup_web_sessions")
+     .update({ended_at:new Date().toISOString()}).eq("id",row.id);
+    if(endError)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
+   }
+   // Presence rows and Auth sessions do not map 1:1, and the account rule
+   // is one session anyway: removing the current session revokes every
+   // sign-in, removing any other session revokes the other sign-ins.
+   await revokeAuthSessions(token,isCurrent?"global":"others");
+   return json(200,{revoked:true,current:isCurrent},origin);
+  }
   if(body.action==="credential-check"||body.action==="credential-link"){
    // Account ownership is resolved ONLY from the current verified session.
    // No username, user ID or account ID sent by the browser is used to select
    // another account. The password itself is changed through the signed-in
    // Supabase Auth client, not through this endpoint or a SQL statement.
-   const {account,user}=await currentSession(req);
+   const {account,user,token}=await currentSession(req);
    await enforceWebPupEye(account,'profile');
    const username=required(body.username,/^[A-Za-z0-9_-]{3,20}$/,"PUP_USERNAME_INVALID");
    const [{data:taken,error:te},{data:pending,error:pe},
@@ -425,6 +508,9 @@ async function handleAuthRequest(req,auditContext){
      .eq("id",account.player_uuid);
     if(playerError)console.error("Pup player name sync unavailable");
    }
+   // Username/password login was just set up or changed: every other
+   // session for this account is cleared and must sign in again.
+   await clearSessionsOnChange(req,account,token);
    return json(200,{updated:true,username,passwordLoginEnabled:true},origin);
   }
   if(body.action==="fairplay-status"||body.action==="fairplay-signal"){
@@ -450,9 +536,12 @@ async function handleAuthRequest(req,auditContext){
    return json(200,{accepted:true,fairplay:data},origin);
   }
   if(["cloud-save-read","gameplay","account-update"].includes(body.action)){
-   const {account}=await currentSession(req);
+   const {account,token}=await currentSession(req);
    await enforceWebPupEye(account,body.action==='gameplay'?'gameplay':'profile');
    const outcome=await crossPlay(admin,account,body);
+   // A profile change clears every other session for the account.
+   if(body.action==="account-update"&&outcome?.updated)
+    await clearSessionsOnChange(req,account,token);
    return json(200,outcome,origin);
   }
   if(body.action==="password-login"){
@@ -469,6 +558,10 @@ async function handleAuthRequest(req,auditContext){
     {auditContext.signinDetail="wrong_password";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
    const uid=await linkedAuthUser(account);
    if(uid!==signed.user.id)throw new PublicError(403,"PUP_ACCOUNT_AUTH_LINK_CONFLICT");
+   // One session per account: this new sign-in ends the older website
+   // sessions (the Auth trigger already removed the older Auth sessions
+   // when this session was created).
+   await endOtherWebSessions(account.id,browserSessionId(req));
    auditContext.accountUuid=account.id;auditContext.authUserId=signed.user.id;
    return json(200,{access_token:signed.session.access_token,
     refresh_token:signed.session.refresh_token},origin);
@@ -533,6 +626,8 @@ async function handleAuthRequest(req,auditContext){
     throw new PublicError(503,"PUP_DISCORD_LINK_UNAVAILABLE");
    auditContext.accountUuid=linkingOwner.account.id;
    auditContext.authUserId=linkingOwner.user.id;
+   // Linking Discord changes the account: clear every other session.
+   await clearSessionsOnChange(req,linkingOwner.account,linkingOwner.token);
    return json(200,{linked:true,discordProfile:{
     id:identity.id,username:identity.username,displayName:identity.globalName,
     avatarUrl:identity.avatarHash
@@ -553,6 +648,10 @@ async function handleAuthRequest(req,auditContext){
   const hashed=link?.properties?.hashed_token;
   if(ge||typeof hashed!=="string"||!hashed)
    throw new PublicError(503,"PUP_WEB_SESSION_UNAVAILABLE");
+  // One session per account: this Discord sign-in ends the older website
+  // sessions; the Auth session created when the browser verifies the link
+  // removes the older Auth sessions via the database trigger.
+  await endOtherWebSessions(account.id,browserSessionId(req));
   auditContext.accountUuid=account.id;auditContext.authUserId=authId;
   return json(200,{token_hash:hashed,otp_type:"magiclink"},origin);
  }catch(e){

@@ -16,7 +16,7 @@ test("password setup uses the authenticated Supabase Auth client",()=>{
 
 test("username link checks account ownership and never receives a password",()=>{
  const edge=read("supabase/functions/pup-web-auth/index.ts");
- assert.match(edge,/const \{account,user\}=await currentSession\(req\)/);
+ assert.match(edge,/const \{account,user,token\}=await currentSession\(req\)/);
  assert.match(edge,/PUP_ACCOUNT_AUTH_LINK_CONFLICT/);
  assert.match(edge,/\.eq\("account_uuid",account\.id\)/);
  assert.match(edge,/\.eq\("auth_user_id",user\.id\)/);

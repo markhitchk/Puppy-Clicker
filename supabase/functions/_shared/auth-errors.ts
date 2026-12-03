@@ -1416,6 +1416,24 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "A backend call failed. Check Supabase status and the API logs.",
   "user": "The service is temporarily unavailable."
  },
+ "PUP_SESSIONS_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Sessions unavailable",
+  "support": "Session list or removal failed on the server. Check the pup-web-auth logs.",
+  "user": "Sessions are temporarily unavailable. Try again shortly."
+ },
+ "PUP_SESSION_ID_INVALID": {
+  "category": "user",
+  "plain": "Invalid session",
+  "support": "The session ID failed validation (app bug or tampering).",
+  "user": "That session reference is not valid."
+ },
+ "PUP_SESSION_NOT_FOUND": {
+  "category": "user",
+  "plain": "Session not found",
+  "support": "The session does not belong to this account or no longer exists.",
+  "user": "That session was not found. It may already have been removed."
+ },
  "PUP_SIGNIN_INVALID": {
   "category": "account",
   "help": {
