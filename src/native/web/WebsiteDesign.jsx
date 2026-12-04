@@ -64,7 +64,7 @@ export function PuppyPlatform({children,name,desktop=false,reducedMotion=false,o
  // dimensions on some mobile browsers, making large puppy assets overlap the
  // wallet area. The explicit responsive frame clips no artwork: it uses
  // contain sizing and lets the puppy shrink with the available stage.
- const portraitFrame=desktop?360:(portraitSize||185);
+ const portraitFrame=desktop?360:(portraitSize||270);
  return <View style={{position:'relative',flex:1,minHeight:desktop?408:220,minWidth:0,alignItems:'center',justifyContent:'flex-end',paddingTop:4,paddingBottom:8,gap:6}}>
   {!desktop?<View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,overflow:'hidden'}}>
    <PlatformPaw style={{left:'15%',top:'15%'}} duration={7000} reducedMotion={reducedMotion}/>
@@ -85,12 +85,9 @@ export function PuppyPlatform({children,name,desktop=false,reducedMotion=false,o
   </View>
   {!desktop?<View style={{alignItems:'center',gap:6,zIndex:1,width:'100%'}}>
    <Text numberOfLines={1} style={{fontSize:20,fontWeight:'700',color:C.text,textAlign:'center',lineHeight:23}}>{name}</Text>
-   <View style={{borderWidth:1,borderColor:C.accent,backgroundColor:C.accentSoft,borderRadius:999,paddingHorizontal:10,paddingVertical:2,alignSelf:'center'}}>
-    <Text style={{fontSize:10,fontWeight:'600',color:C.accentInk,lineHeight:13}}>Current Puppy</Text>
+   <View pointerEvents="none" style={{position:'absolute',top:8,right:8,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5,alignSelf:'flex-end'}}>
+    <Text style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent,lineHeight:13}}>CURRENT PUPPY</Text>
    </View>
-   {onSwitch?<Pressable testID="switch-puppy-action" accessibilityRole="button" accessibilityLabel="Switch puppy" onPress={onSwitch} style={{minHeight:34,paddingHorizontal:12,paddingVertical:6,borderRadius:999,borderWidth:1,borderColor:'rgba(0,229,255,0.4)',alignItems:'center',justifyContent:'center'}}>
-    <Text style={{fontSize:12,fontWeight:'700',color:C.accentInk}}>🐶 Switch Puppy</Text>
-   </Pressable>:null}
   </View>:null}
  </View>;
 }
