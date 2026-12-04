@@ -223,6 +223,7 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_honey.png",
+    girlImage: "/assets/girl/v2_honey_girl.png",
     personality: "Sweet as can be, with a golden heart.",
     funFact: "Has never met a snack — or a person — she didn't love",
     favorite: "Warm biscuits with a drizzle of honey",
