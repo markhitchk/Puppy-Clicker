@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from "react";
-import {requestPuppyAuth,puppyAuthMessage,verifyPuppySession,
+import {requestPuppyAuth,puppyAuthMessage,puppyAuthHelp,verifyPuppySession,
  beginPuppyDiscord,getPendingDiscordSignup} from "./native/web/puppyOAuth.js";
+import {getActivitySessionId} from "./webActivity.js";
 import DiscordSignupForm from "./DiscordSignupForm.jsx";
 import {DISCORD_ICON_URL} from "./discordIcon.js";
 import {client} from "./supabase.js";
@@ -36,6 +37,12 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
  const [busy,setBusy]=useState(false);
  const [registered,setRegistered]=useState(false);
  const [message,setMessage]=useState("");
+ const [messageCode,setMessageCode]=useState("");
+ // Server errors carry their catalog code so the form can show the same
+ // self-help link and support ref the sign-in form shows. Client-side
+ // validation messages have no code and show neither.
+ const failWith=(code)=>{setMessage(puppyAuthMessage(code));setMessageCode(code);};
+ const failPlain=(text)=>{setMessage(text);setMessageCode("");};
  const [discordSignup]=useState(()=>getPendingDiscordSignup());
  const [discordBusy,setDiscordBusy]=useState(false);
  // Register messages stay inline in this form. They are deliberately NOT
@@ -61,16 +68,16 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
  },[inviteCode]);
  const registerWithDiscord=async()=>{
   if(discordBusy)return;
-  setDiscordBusy(true);setMessage("");
+  setDiscordBusy(true);setMessage("");setMessageCode("");
   try{window.location.assign(await beginPuppyDiscord());}
-  catch(error){setMessage(puppyAuthMessage(error));setDiscordBusy(false);}
+  catch(error){setMessage(puppyAuthMessage(error));setMessageCode(typeof error?.message==="string"?error.message:"");setDiscordBusy(false);}
  };
 
  async function register(event){
   event.preventDefault();
   if(busy||registered)return;
-  setMessage("");
-  if(!client){setMessage("Pup Account registration is unavailable.");return;}
+  setMessage("");setMessageCode("");
+  if(!client){failWith("PUP_SIGNUP_UNAVAILABLE");return;}
   // Read the actual form values: password managers may autofill without
   // emitting a React change event before submission.
   const fields=new FormData(event.currentTarget);
@@ -78,16 +85,16 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
   const enteredPassword=String(fields.get("new-password")??password);
   const enteredConfirm=String(fields.get("confirm-password")??confirm);
   if(!/^[A-Za-z0-9_-]{3,20}$/.test(name)){
-   setMessage("Username must be 3–20 letters, numbers, underscores or hyphens.");return;
+   failWith("PUP_USERNAME_INVALID");return;
   }
   if(passwordRules(enteredPassword).some(rule=>!rule.passed)){
-   setMessage("Password must be 8–128 characters and include uppercase and lowercase letters, a number, and a special character.");return;
+   failWith("PUP_PASSWORD_COMPLEXITY_REQUIRED");return;
   }
-  if(enteredPassword!==enteredConfirm){setMessage("Passwords do not match.");return;}
+  if(enteredPassword!==enteredConfirm){failPlain("Passwords do not match.");return;}
   if(contactEmail.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())){
-   setMessage("Enter a valid optional support email.");return;
+   failWith("PUP_CONTACT_EMAIL_INVALID");return;
   }
-  if(!terms||!privacy){setMessage("Accept both the Terms of Use and Privacy Policy.");return;}
+  if(!terms||!privacy){failWith("PUP_LEGAL_ACCEPTANCE_REQUIRED");return;}
   setBusy(true);
   try{
    const result=await requestPuppyAuth("register",{
@@ -98,7 +105,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    if(!result.registered)throw Error("PUP_SIGNUP_UNAVAILABLE");
    setRegistered(true);
    setPassword("");setConfirm("");
-   setMessage("Pup Account created. You can now sign in with this username and password.");
+   setMessage("Pup Account created. You can now sign in with this username and password. Pup Accounts have one session at a time — signing in on another device or browser ends the session here.");
    if(result.access_token&&result.refresh_token){
     const {error:sessionError}=await client.auth.setSession({
      access_token:result.access_token,refresh_token:result.refresh_token
@@ -118,6 +125,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    }
   }catch(error){
    setMessage(puppyAuthMessage(error));
+   setMessageCode(typeof error?.message==="string"?error.message:"");
   }finally{setBusy(false);}
  }
  return <div className="account-auth-register android-auth-register">
@@ -137,13 +145,13 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
     pattern="[A-Za-z0-9_-]{3,20}" value={username} onChange={e=>setUsername(e.target.value)}
     disabled={busy||registered} spellCheck="false" autoCapitalize="none" autoCorrect="off"/>
    <button className="account-auth-text-button" type="button" disabled={busy||registered}
-    onClick={()=>{try{setUsername(suggestUsername(username));setMessage("");}catch{setMessage("Secure name suggestions are not available in this browser.");}}}>🎲 Generate username</button>
+    onClick={()=>{try{setUsername(suggestUsername(username));setMessage("");setMessageCode("");}catch{failPlain("Secure name suggestions are not available in this browser.");}}}>🎲 Generate username</button>
    <label htmlFor="reg-pass">Password</label>
    <PasswordField id="reg-pass" visibilityLabel="registration password" name="new-password" autoComplete="new-password" required minLength={8}
     maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} onInput={e=>setPassword(e.currentTarget.value)} disabled={busy||registered}/>
    <p className="account-security-note">Tap the password field to use Google Password Manager, Samsung Pass, Bitwarden, 1Password, or your browser's suggested strong password. You can also generate one here.</p>
    <button className="account-auth-text-button" type="button" disabled={busy||registered}
-    onClick={()=>{try{const suggested=generateStrongPassword();setPassword(suggested);setConfirm(suggested);setMessage("Strong password generated. Save it in your password manager before completing registration.");}catch{setMessage("Secure password generation is unavailable in this browser.");}}}>🔐 Generate strong password</button>
+    onClick={()=>{try{const suggested=generateStrongPassword();setPassword(suggested);setConfirm(suggested);failPlain("Strong password generated. Save it in your password manager before completing registration.");}catch{failPlain("Secure password generation is unavailable in this browser.");}}}>🔐 Generate strong password</button>
    <div className="account-password-rules" aria-label="Password requirements">
     {passwordRules(password).map(rule=><span key={rule.label}
      className={"account-password-rule"+(rule.passed?" satisfied":"")}>
@@ -172,7 +180,9 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
     {busy?"Creating account…":registered?"Account created":"Create Pup Account"}
    </button>
   </form></section>}
-  {message?<p className="portal-message" role="status" aria-live="polite">{message}</p>:null}
+  {message?<p className="portal-message" role={messageCode?"alert":"status"} aria-live="polite">{message}</p>:null}
+  {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} →</a></p>:null}
+  {message&&messageCode?<p className="account-security-note">Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</p>:null}
   {registered&&onSignIn?<button type="button" className="account-auth-text-button" onClick={onSignIn}>Sign in with your new account</button>:null}
  </div>;
 }

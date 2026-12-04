@@ -22,6 +22,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const panelRef=useRef(null);
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[errorCode,setErrorCode]=useState("");
+ const [sessionEnded,setSessionEnded]=useState(false);
  const [mode,setMode]=useState(()=>(
   globalThis.location?.pathname==="/register"||
   new URLSearchParams(globalThis.location?.search||"").get("mode")==="register"
@@ -63,14 +64,18 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     // Supabase Auth also hosts users of other services. Only the verified Pup
     // Account server link can grant access to this game's website.
     const account=await verifyPuppySession(client);
-    if(alive&&request===verification){setUser(sessionUser);setPupAccount(account);setLoading(false);setError("");}
+    if(alive&&request===verification){setUser(sessionUser);setPupAccount(account);setLoading(false);setError("");setSessionEnded(false);}
    }catch(e){
     if(alive&&request===verification){setUser(null);setPupAccount(null);setLoading(false);
      // A stale or revoked session is a signed-out state, not a failure to
-     // report; anything else keeps the existing error surface.
+     // report. Since one-session-per-account shipped, the usual reason is
+     // that this session was ended on purpose — a sign-in on another device
+     // or browser, a removal from the account page's Sessions card, or an
+     // account change — so say that instead of leaving a bare sign-in form.
      const code=typeof e?.message==="string"?e.message:"";
-     if(code!=="PUP_AUTH_REQUIRED"&&code!=="PUP_ACCOUNT_SESSION_REQUIRED")
-      setError(puppyAuthMessage(e));}
+     if(code==="PUP_AUTH_REQUIRED"||code==="PUP_ACCOUNT_SESSION_REQUIRED")
+      setSessionEnded(true);
+     else setError(puppyAuthMessage(e));}
    }
   };
   const {data}=client?.auth.onAuthStateChange((event)=>{
@@ -82,7 +87,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     const wasLinking=getPendingDiscord()?.mode==="link";
     try{await completePuppyDiscordCallback(client);}
     catch(e){
-     if(alive){setError(puppyAuthMessage(e));setCallbackFailed(true);
+     if(alive){setError(puppyAuthMessage(e));setErrorCode(typeof e?.message==="string"?e.message:"");setCallbackFailed(true);
       setCallbackLinkFailed(wasLinking);setLoading(false);}
      return;
     }
@@ -95,7 +100,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
 
  const loginDiscord=async()=>{
   if(!client||busy)return;
-  setBusy(true);setError("");setErrorCode("");
+  setBusy(true);setError("");setErrorCode("");setSessionEnded(false);
   try{
    try{globalThis.sessionStorage?.setItem("puppy-web-discord-return-v1",
     recovery?"/recovery":/^\/pupeye\/status\/?$/.test(globalThis.location?.pathname||"")?"/pupeye/status":globalThis.location?.pathname?.startsWith("/account/admin")?"/account/admin":
@@ -115,7 +120,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   const enteredLogin=String(fields?.get('username')??login).trim();
   const enteredPassword=String(fields?.get('password')??password);
   if(!enteredLogin||!enteredPassword){setError("Enter your Pup username and password.");setErrorCode("");return;}
-  setBusy(true);setError("");setErrorCode("");
+  setBusy(true);setError("");setErrorCode("");setSessionEnded(false);
   try{
    clearPendingDiscord();
    const account=await signInPupUsername(client,enteredLogin,enteredPassword);
@@ -129,6 +134,8 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    <div style={{fontSize:30,textAlign:"center"}}>🔐</div>
    <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>{callbackLinkFailed?"Discord linking could not complete":"Pup Account verification failed"}</Text>
    <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}</Text>
+   {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href} style={{textAlign:"center",color:"#9fdff5",fontSize:14}}>{puppyAuthHelp(errorCode).label} →</a>}
+   {!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0",textAlign:"center"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
    <a className="pup-link-button" href={callbackLinkFailed?"/account":"/account"} style={{display:"block",textAlign:"center",padding:14,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,textDecoration:"none"}}>Return to sign-in</a>
    <a className="pup-link-button" href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
   </section>
@@ -203,6 +210,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
       <Text style={{fontWeight:"900",color:"#001622"}}>{busy?"Opening Discord…":recovery?"Recover with linked Discord":"Sign in with Discord"}</Text>
      </Pressable>
     </section>
+    {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Pup Accounts have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
     {!!error&&!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} →</a>}
     {!!error&&!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
@@ -224,8 +232,10 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    {error&&mode!=="register"?<div role="presentation" onClick={()=>setError("")} style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
     <section role="alertdialog" aria-modal="true" aria-labelledby="pup-auth-error-title" onClick={event=>event.stopPropagation()} style={{width:"min(100%,420px)",boxSizing:"border-box",background:"#111827",border:"1px solid #245568",borderRadius:22,padding:22,boxShadow:"0 24px 80px rgba(0,0,0,.55)",display:"grid",gap:14,color:"#f5fcff"}}>
      <div style={{fontSize:30,textAlign:"center"}}>🔐</div>
-     <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>Pup Account verification could not complete</Text>
-     <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error==="Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."?error:"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}</Text>
+     <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>{/_UNAVAILABLE$|_FAILED$/.test(errorCode)?"Server error — please try again shortly":"Sign-in could not complete"}</Text>
+     <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error}</Text>
+     {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href} style={{textAlign:"center",color:"#9fdff5",fontSize:14}}>{puppyAuthHelp(errorCode).label} →</a>}
+     {!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0",textAlign:"center"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
      <button type="button" onClick={()=>setError("")} style={{padding:14,border:0,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,fontSize:15}}>Close and retry</button>
      <a href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
      <a href="/account" style={{textAlign:"center",color:"#9fdff5",fontSize:13}}>Contact support / return to account</a>

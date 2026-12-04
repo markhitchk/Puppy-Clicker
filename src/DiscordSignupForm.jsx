@@ -1,6 +1,7 @@
 import React,{useState} from "react";
-import {requestPuppyAuth,verifyPuppySession,puppyAuthMessage,
+import {requestPuppyAuth,verifyPuppySession,puppyAuthMessage,puppyAuthHelp,
  clearPendingDiscordSignup} from "./native/web/puppyOAuth.js";
+import {getActivitySessionId} from "./webActivity.js";
 import {client} from "./supabase.js";
 import {suggestUsername} from "./nameSuggestions.js";
 import JoinSourceFields from "./JoinSourceFields.jsx";
@@ -21,15 +22,16 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
  const [privacy,setPrivacy]=useState(false);
  const [busy,setBusy]=useState(false),[registered,setRegistered]=useState(false);
  const [message,setMessage]=useState("");
+ const [messageCode,setMessageCode]=useState("");
  const register=async event=>{
   event.preventDefault();
   if(busy||registered)return;
   const enteredName=String(new FormData(event.currentTarget).get('username')??username).trim();
   if(!/^[A-Za-z0-9_-]{3,20}$/.test(enteredName)){
-   setMessage("Choose a username with 3–20 letters, numbers, underscores or hyphens.");return;
+   setMessage(puppyAuthMessage("PUP_USERNAME_INVALID"));setMessageCode("PUP_USERNAME_INVALID");return;
   }
-  if(!terms||!privacy){setMessage("Accept both the Terms and Privacy Policy.");return;}
-  setBusy(true);setMessage("");
+  if(!terms||!privacy){setMessage(puppyAuthMessage("PUP_LEGAL_ACCEPTANCE_REQUIRED"));setMessageCode("PUP_LEGAL_ACCEPTANCE_REQUIRED");return;}
+  setBusy(true);setMessage("");setMessageCode("");
   try{
    const result=await requestPuppyAuth("discord-register",{
     ticket,username:enteredName,termsAccepted:terms,privacyAccepted:privacy,
@@ -48,9 +50,10 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     onAuthenticated?.(data.user,account);
     return;
    }
-   setMessage("Pup Account created. Select Sign in with Discord to finish connecting.");
+   setMessage("Pup Account created. Select Sign in with Discord to finish connecting. Pup Accounts have one session at a time — signing in on another device or browser ends the session here.");
   }catch(e){
    setMessage(puppyAuthMessage(e));
+   setMessageCode(typeof e?.message==="string"?e.message:"");
   }finally{setBusy(false);}
  };
  const cancel=()=>{
@@ -76,7 +79,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     onChange={e=>setUsername(e.target.value)} disabled={busy||registered}
     autoCapitalize="none" autoCorrect="off" spellCheck="false"/>
    <button type="button" className="account-auth-text-button" disabled={busy||registered}
-    onClick={()=>{try{setUsername(suggestUsername(username));setMessage('');}catch{setMessage('Secure name suggestions are not available in this browser.');}}}>🎲 Generate username</button>
+    onClick={()=>{try{setUsername(suggestUsername(username));setMessage('');setMessageCode('');}catch{setMessage('Secure name suggestions are not available in this browser.');setMessageCode('');}}}>🎲 Generate username</button>
    <p className="account-security-note">Discord sign-in does not require a password. You can add a Pup Account password later under Account Management.</p>
    <div className="discord-signup-email">
     <strong>Discord email</strong>
@@ -106,7 +109,9 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
    <button className="cta cta-primary stretch" type="submit"
     disabled={busy||registered||!client}>{busy?"Creating Pup Account…":registered?"Account created":"Create Pup Account with Discord"}</button>
   </form>
-  {message?<p role="status" className="portal-message">{message}</p>:null}
+  {message?<p role={messageCode?"alert":"status"} className="portal-message">{message}</p>:null}
+  {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} →</a></p>:null}
+  {message&&messageCode?<p className="account-security-note">Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</p>:null}
   <button type="button" className="account-auth-text-button" disabled={busy} onClick={cancel}>Back to sign in</button>
  </div>;
 }
