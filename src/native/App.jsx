@@ -284,13 +284,13 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     <View style={[styles.playBadge,styles.playBadgeDesktop]}><Txt style={[styles.playBadgeText,{fontSize:11}]}>Current Puppy</Txt></View>
     <View style={{flexDirection:'row',gap:8,marginTop:12}}>
      <Pressable accessibilityRole="button" accessibilityLabel="Rename current puppy" onPress={()=>setRenameOpen(true)} style={styles.playIdentityButton}><Txt style={styles.playIdentityButtonText}>✎ Rename</Txt></Pressable>
-     <Pressable testID="switch-puppy-action" accessibilityRole="button" accessibilityLabel="Switch puppy" onPress={()=>onOpen?.('roster')} style={styles.playIdentityButton}><Txt style={styles.playIdentityButtonText}>🐶 Switch</Txt></Pressable>
+
     </View>
    </View>
   </View>}
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
-   <PuppyPlatform name={g.puppyName} desktop={desktop} portraitSize={layout.portrait} reducedMotion={!g.idleAnimationsEnabled} onSwitch={!desktop?()=>onOpen?.('roster'):undefined}>
+   <PuppyPlatform name={g.puppyName} desktop={desktop} portraitSize={layout.portrait} reducedMotion={!g.idleAnimationsEnabled}>
     <Pressable accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
      <Animated.View style={{transform:[{scale:tapScale},{rotate:rotation.interpolate({inputRange:[-4,4],outputRange:['-4deg','4deg']})},{translateY:lift}]}}>
       <GirlPortrait puppy={pup} size={layout.portrait} accessory={g.accessory}/>
@@ -1574,7 +1574,7 @@ const styles=themedStyles(()=>({
  playYardShade:{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(5,10,18,0.28)'},
  playStage:{flex:1,minHeight:0,overflow:'hidden',borderWidth:1,borderColor:C.glassLine,borderRadius:24,backgroundColor:C.glass,paddingTop:8,paddingHorizontal:12,paddingBottom:14,gap:6,boxShadow:C.glow,...C.glowShadow},
  playStageDesktop:{borderWidth:0,backgroundColor:'transparent',paddingTop:0,paddingHorizontal:58,paddingBottom:0,overflow:'visible'},
- playEnergy:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:16,paddingHorizontal:12,paddingVertical:7},
+ playEnergy:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:12,paddingHorizontal:12,paddingVertical:8,minHeight:48},
  playEnergyDesktop:{backgroundColor:'transparent',borderWidth:0,paddingHorizontal:0,paddingVertical:0,minHeight:26,gap:5},
  playEnergyCell:{flex:1,textAlign:'center',fontSize:11,color:C.muted},
  playEnergyCellDivider:{borderLeftWidth:1,borderLeftColor:C.glassLine,paddingLeft:10},
@@ -1582,7 +1582,7 @@ const styles=themedStyles(()=>({
  playEnergyStrong:{color:C.text,fontWeight:'700'},
  playEnergyStrongDesktop:{color:'#DCE5F2',fontWeight:'600'},
  playEnergySep:{fontSize:14,color:'#C4D2E4'},
- playTap:{width:'100%',minHeight:52,borderRadius:999,borderWidth:1,borderColor:'#8AF6FF',backgroundColor:C.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,paddingHorizontal:12,paddingVertical:6,boxShadow:'0 0 22px rgba(0,229,255,0.33)'},
+ playTap:{width:'100%',minHeight:58,borderRadius:20,borderWidth:1,borderColor:'#8AF6FF',backgroundColor:C.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,paddingHorizontal:12,paddingVertical:7,boxShadow:'0 0 22px rgba(0,229,255,0.33)'},
  playTapDesktop:{minHeight:76,borderRadius:30,borderColor:'#22E8FF',boxShadow:'0 0 24px rgba(0,196,224,0.16)'},
  playTapPaw:{fontSize:24},
  playTapText:{alignItems:'center',minWidth:0},
