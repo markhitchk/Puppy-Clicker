@@ -1405,7 +1405,19 @@ export function PuppyApp({betaMode=false}){
   }
  },[inboxOpen]);
  const notifications=useNotifications({game:inboxGame,ready:betaMode?(onboarding.ready&&onboarding.setup.setupComplete&&account?.status==='VERIFIED'&&account?.legalAccepted===true):(state.ready&&saved.onboardingComplete),act,onOpen:()=>setInboxOpen(true)});
- const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else setSecondary(id);};
+ // Where the unified Settings screen was opened from, so its back button
+ // can be labelled for — and return to — that origin instead of always
+ // naming the tab that happens to sit underneath (opening Settings from
+ // the More menu leaves the Care tab underneath, which used to produce a
+ // misleading '← Back to Care' that landed on Care, not the menu).
+ // Origins: 'more' (More-menu Game Settings row), 'profile' (profile
+ // menu), 'screen' (openScreen callers: Help, desktop navigation, the
+ // notification inbox, other screens). Account Details' back returns to
+ // Settings without touching this, so the original origin survives that
+ // detour; a history-restored Settings (web popstate) leaves it null and
+ // falls back to the tab-based label below.
+ const [settingsOrigin,setSettingsOrigin]=useState(null);
+ const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else{if(id==='settings')setSettingsOrigin('screen');setSecondary(id);}};
  const SECONDARY_TITLES={inventory:'Backpack',settings:'Settings',help:'Help',exchange:'Trade Hub','account-details':'Account Details'};
  const activeGroup=tabGroupOf(tab);
  const [groupMemory,setGroupMemory]=useState({});
@@ -1417,8 +1429,13 @@ export function PuppyApp({betaMode=false}){
   if(group.id==='more'){if(target&&target!==tab)setTab(target);setSecondary(null);setMoreMenuOpen(true);return;}
   if(target){setTab(target);setSecondary(null);}setMoreMenuOpen(false);};
  const openMoreItem=id=>{setMoreMenuOpen(false);setTab(id);setSecondary(null);};
- const openMoreSettings=()=>{setMoreMenuOpen(false);setSecondary('settings');};
+ const openMoreSettings=()=>{setMoreMenuOpen(false);setSettingsOrigin('more');setSecondary('settings');};
  const backToMoreMenu=()=>{if(secondary==='gacha'||secondary==='casino')setTab(secondary);else if(tabGroupOf(tab)?.id!=='more')setTab('care');setSecondary(null);setMoreMenuOpen(true);};
+ // Settings back button, resolved from the recorded origin: from the More
+ // menu it returns to the menu; from Pup Care (Settings opened while Care
+ // is the active screen) it names and returns to Care; from anywhere else
+ // it is a plain back to the screen underneath.
+ const settingsBack=settingsOrigin==='more'?{label:'← More menu',onPress:backToMoreMenu}:tab==='care'?{label:'← Back to Care',onPress:()=>setSecondary(null)}:{label:'← Back',onPress:()=>setSecondary(null)};
  const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']];
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
@@ -1516,7 +1533,7 @@ export function PuppyApp({betaMode=false}){
   </View>:null}
   {state.ready&&g.onboardingComplete&&!secondary&&tab==='play'?<View testID="play-viewport" onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={{flex:1,minHeight:0,minWidth:0,padding:8}}>{main()}</View>:<>
   <ScrollView key={secondary||tab} onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={styles.scroll} contentContainerStyle={[styles.content,(secondary==='settings'||['play','care','roster'].includes(tab)&&!secondary)&&{paddingTop:2,paddingBottom:0,paddingHorizontal:secondary==='settings'?16:tab==='roster'?12:14,gap:0},{maxWidth:desktop?1680:width>650?700:undefined,paddingHorizontal:desktop?24:14,paddingVertical:desktop?18:12}]} keyboardShouldPersistTaps="handled">
-   {secondary&&secondary!=='exchange'&&secondary!=='account-details'?<View style={styles.back}><Button compact secondary onPress={()=>setSecondary(null)}>← Back to {TABS.find(x=>x[0]===tab)?.[2]}</Button></View>:null}
+   {secondary&&secondary!=='exchange'&&secondary!=='account-details'?<View style={styles.back}>{secondary==='settings'?<Button compact secondary onPress={settingsBack.onPress}>{settingsBack.label}</Button>:<Button compact secondary onPress={()=>setSecondary(null)}>← Back to {TABS.find(x=>x[0]===tab)?.[2]}</Button>}</View>:null}
    {!state.ready?<WebLoading stage="startup" compact/>:!g.onboardingComplete?<OnboardingScreen g={saved} act={act} notifications={notifications}/>:<>{(secondary==='casino'||tab==='casino'&&!secondary)&&!moreMenuOpen?<Wallet game={g}/>:null}{moreMenuOpen&&activeGroup?.id==='more'&&!secondary?moreMenuView:main()}</>}
   </ScrollView>
   </>}
@@ -1525,7 +1542,7 @@ export function PuppyApp({betaMode=false}){
   </View>:null}
     </View>
    </View>
-  <Modal visible={profileMenuOpen} transparent animationType="fade" onRequestClose={()=>setProfileMenuOpen(false)}><Pressable style={{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'flex-start',alignItems:'flex-end',padding:12,paddingTop:insets.top+52}} onPress={()=>setProfileMenuOpen(false)}><Pressable onPress={()=>{}} style={{width:260,maxWidth:'100%',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:14,padding:14,gap:12,boxShadow:C.glow}}><Txt style={{fontWeight:'800'}}>{account?.status==='VERIFIED'?(account?.email||account?.handle||'Pup Account'):'Not signed in'}</Txt>{account?.status!=='VERIFIED'?<Txt style={{color:C.warning||C.text,fontSize:12}}>No active save. Sign in with the Pup Account linked to your Android save to enable web gameplay.</Txt>:null}<Pressable accessibilityRole="button" accessibilityLabel={account?.status==='VERIFIED'?'Sign out':'Sign in'} onPress={()=>{setProfileMenuOpen(false);if(account?.status==='VERIFIED'){void webClient.auth.signOut().then(()=>refreshAccount());}else{openAccount('signin');}}}><Txt>{account?.status==='VERIFIED'?'Sign out':'Sign in'}</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>{setProfileMenuOpen(false);setSecondary('settings');}}><Txt>Settings</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Backpack" onPress={()=>{setProfileMenuOpen(false);setSecondary('inventory');}}><Txt>Backpack</Txt></Pressable></Pressable></Pressable></Modal>
+  <Modal visible={profileMenuOpen} transparent animationType="fade" onRequestClose={()=>setProfileMenuOpen(false)}><Pressable style={{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'flex-start',alignItems:'flex-end',padding:12,paddingTop:insets.top+52}} onPress={()=>setProfileMenuOpen(false)}><Pressable onPress={()=>{}} style={{width:260,maxWidth:'100%',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:14,padding:14,gap:12,boxShadow:C.glow}}><Txt style={{fontWeight:'800'}}>{account?.status==='VERIFIED'?(account?.email||account?.handle||'Pup Account'):'Not signed in'}</Txt>{account?.status!=='VERIFIED'?<Txt style={{color:C.warning||C.text,fontSize:12}}>No active save. Sign in with the Pup Account linked to your Android save to enable web gameplay.</Txt>:null}<Pressable accessibilityRole="button" accessibilityLabel={account?.status==='VERIFIED'?'Sign out':'Sign in'} onPress={()=>{setProfileMenuOpen(false);if(account?.status==='VERIFIED'){void webClient.auth.signOut().then(()=>refreshAccount());}else{openAccount('signin');}}}><Txt>{account?.status==='VERIFIED'?'Sign out':'Sign in'}</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>{setProfileMenuOpen(false);setSettingsOrigin('profile');setSecondary('settings');}}><Txt>Settings</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Backpack" onPress={()=>{setProfileMenuOpen(false);setSecondary('inventory');}}><Txt>Backpack</Txt></Pressable></Pressable></Pressable></Modal>
   <NotificationInbox visible={inboxOpen} g={inboxGame} act={act} onClose={()=>setInboxOpen(false)} onNavigate={openScreen} serverBacked={betaMode} syncStatus={syncStatus} claimNotice={state.notice} onRetrySync={retryPendingActions}/>
   {betaMode?<BetaAccountEntry visible={accountOpen} initialMode={accountEntryMode} onVerified={refreshAccount} onClose={()=>setAccountOpen(false)}/>:null}
  </PuppyPointer>;
