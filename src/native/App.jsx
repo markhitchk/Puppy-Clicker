@@ -290,7 +290,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
   </View>}
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
-   <PuppyPlatform name={g.puppyName} desktop={desktop} reducedMotion={!g.idleAnimationsEnabled} onSwitch={!desktop?()=>onOpen?.('roster'):undefined}>
+   <PuppyPlatform name={g.puppyName} desktop={desktop} portraitSize={layout.portrait} reducedMotion={!g.idleAnimationsEnabled} onSwitch={!desktop?()=>onOpen?.('roster'):undefined}>
     <Pressable accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
      <Animated.View style={{transform:[{scale:tapScale},{rotate:rotation.interpolate({inputRange:[-4,4],outputRange:['-4deg','4deg']})},{translateY:lift}]}}>
       <GirlPortrait puppy={pup} size={layout.portrait} accessory={g.accessory}/>
@@ -1435,7 +1435,10 @@ export function PuppyApp({betaMode=false}){
  // menu it returns to the menu; from Pup Care (Settings opened while Care
  // is the active screen) it names and returns to Care; from anywhere else
  // it is a plain back to the screen underneath.
- const settingsBack=settingsOrigin==='more'?{label:'← More menu',onPress:backToMoreMenu}:tab==='care'?{label:'← Back to Care',onPress:()=>setSecondary(null)}:{label:'← Back',onPress:()=>setSecondary(null)};
+ // The active Care tab is the authoritative return destination. A stale
+ // 'more' origin can survive a tab change, so it must never redirect a
+ // visible 'Back to Care' control into the More menu.
+ const settingsBack=tab==='care'?{label:'← Back to Care',onPress:()=>setSecondary(null)}:settingsOrigin==='more'?{label:'← More menu',onPress:backToMoreMenu}:{label:'← Back',onPress:()=>setSecondary(null)};
  const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']];
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
