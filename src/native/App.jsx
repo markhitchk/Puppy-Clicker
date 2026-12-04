@@ -290,6 +290,9 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
   </View>}
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
+   {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
+    <Txt style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent}}>CURRENT PUPPY</Txt>
+   </View>:null}
    <PuppyPlatform name={g.puppyName} desktop={desktop} portraitSize={layout.portrait} reducedMotion={!g.idleAnimationsEnabled}>
     <Pressable accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
      <Animated.View style={{transform:[{scale:tapScale},{rotate:rotation.interpolate({inputRange:[-4,4],outputRange:['-4deg','4deg']})},{translateY:lift}]}}>
