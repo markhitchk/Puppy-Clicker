@@ -129,7 +129,7 @@ function Portrait({puppy,size=228,unlocked=true,accessory='None',lazy=false,imag
    {unlocked&&accArt&&accPlace?<Image pointerEvents="none" source={accArt} resizeMode="contain"
     style={{position:'absolute',left:accPlace.left,top:accPlace.top,width:accPlace.width,aspectRatio:accPlace.aspect,transform:[{rotate:accPlace.rotate}]}}/>:null}
   </View>
-  {puppy.emoji?<View pointerEvents="none" style={[styles.portraitBadge,{top:size*0.05,right:size*0.05}]}>
+  {puppy.emoji?<View pointerEvents="none" style={[styles.portraitBadge,{bottom:size*0.05,right:size*0.05}]}>
    <Txt style={{fontSize:Math.max(9,size*0.13)}}>{puppy.emoji}</Txt>
   </View>:null}
   {!unlocked?<View pointerEvents="none" style={styles.lockedPortraitOverlay}>
@@ -235,7 +235,12 @@ function DailyGoalCard({g,goal,act,clock,onOpen,readOnly=false,compact=false,pen
 
 function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pendingTaps=0,registry}){
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
- const layout={...revampedPlayLayout(viewportHeight),portrait:desktop?260:220};
+ // Use the height-fitted portrait from revampedPlayLayout on mobile: a
+ // fixed 220 portrait is taller than the stage on short viewports, and
+ // PuppyPlatform's flex-end alignment then spills the portrait (and its
+ // emoji badge) out of the top of the stage, over the wallet bar.
+ const layout={...revampedPlayLayout(viewportHeight)};
+ if(desktop)layout.portrait=260;
  const next=nextPlayReward(g,schedule,clock,{serverDay:Platform.OS==='web'}),cooldown=v6CooldownSeconds(g,clock),bonus=careTapBonus(g);
  const animate=g.animatedUi!==false&&g.tapAnimationsEnabled!==false;
  const tapScale=useRef(new Animated.Value(1)).current;
@@ -1547,7 +1552,7 @@ const styles=themedStyles(()=>({
  playRootDesktop:{flex:1.37,borderWidth:1,borderColor:'#263944',borderRadius:18,paddingTop:16,paddingHorizontal:18,paddingBottom:30,overflow:'hidden',backgroundColor:'#0A0C12'},
  playYard:{position:'absolute',top:0,left:0,right:0,bottom:0},
  playYardShade:{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(5,10,18,0.28)'},
- playStage:{flex:1,minHeight:0,borderWidth:1,borderColor:C.glassLine,borderRadius:24,backgroundColor:C.glass,paddingTop:8,paddingHorizontal:12,paddingBottom:14,gap:6,boxShadow:C.glow,...C.glowShadow},
+ playStage:{flex:1,minHeight:0,overflow:'hidden',borderWidth:1,borderColor:C.glassLine,borderRadius:24,backgroundColor:C.glass,paddingTop:8,paddingHorizontal:12,paddingBottom:14,gap:6,boxShadow:C.glow,...C.glowShadow},
  playStageDesktop:{borderWidth:0,backgroundColor:'transparent',paddingTop:0,paddingHorizontal:58,paddingBottom:0,overflow:'visible'},
  playEnergy:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:16,paddingHorizontal:12,paddingVertical:7},
  playEnergyDesktop:{backgroundColor:'transparent',borderWidth:0,paddingHorizontal:0,paddingVertical:0,minHeight:26,gap:5},
