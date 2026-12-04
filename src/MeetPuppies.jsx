@@ -51,8 +51,8 @@ const girlImageFor=p=>{
 };
 const displayImage=p=>girlImageFor(p)||transparentImage(p);
 
-function PuppyCard({p,onSelect}){
- return <PuppyCollectionCard puppy={p} name={p.name} image={displayImage(p)} group={groupLabel(p)}
+function PuppyCard({p,onSelect,artVersion=0}){
+ return <PuppyCollectionCard puppy={p} name={p.name} image={displayImage(p)} group={groupLabel(p)} artVersion={artVersion}
   rarity={p.rarity} unlock={unlockText(p)}
   statuses={p.collectionStatus?[{text:p.collectionStatus,className:'meet-puppy-badge-status'}]:[]}
   href={puppyDetailsHref(p)} label={'View '+p.name+' puppy details'} onSelect={event=>onSelect?.(event,p)}/>;
@@ -91,6 +91,12 @@ export default function MeetPuppies({preview=false}){
   return {...art,...row,collectionStatus};
  }),[catalogState.rows,items,owned]);
  const [tier,setTier]=useState('all'),[order,setOrder]=useState('roster');
+ // Grid cards read the Boy/Girl choice from localStorage at render time,
+ // which is not reactive: bump a tick (forwarded as the cards' artVersion,
+ // remounting their artwork) whenever the details dialog changes the
+ // choice, so the grid swaps art immediately instead of on a later render.
+ const [girlTick,setGirlTick]=useState(0);
+ useEffect(()=>{const bump=()=>setGirlTick(t=>t+1);window.addEventListener('pup-girl-version-change',bump);window.addEventListener('storage',bump);return()=>{window.removeEventListener('pup-girl-version-change',bump);window.removeEventListener('storage',bump);};},[]);
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState("all");
  const [selectedId,setSelectedId]=useState(()=>!preview&&typeof window!=="undefined"
@@ -152,7 +158,7 @@ export default function MeetPuppies({preview=false}){
    </div>
   </div>:null}
   <div className="meet-puppy-grid">
-   {puppies.map(p=><PuppyCard key={p.id} p={p} onSelect={selectPuppy}/>)}
+   {puppies.map(p=><PuppyCard key={p.id} p={p} artVersion={girlTick} onSelect={selectPuppy}/>)}
    {catalogState.loading&&!publicPuppies.length&&Array.from({length:preview?featuredIds.length:8},(_,i)=>
     <div key={"skeleton-"+i} className="meet-puppy-card meet-puppy-skeleton" aria-hidden="true"/>)}
   </div>
