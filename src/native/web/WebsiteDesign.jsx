@@ -85,9 +85,6 @@ export function PuppyPlatform({children,name,desktop=false,reducedMotion=false,o
   </View>
   {!desktop?<View style={{alignItems:'center',gap:6,zIndex:1,width:'100%'}}>
    <Text numberOfLines={1} style={{fontSize:20,fontWeight:'700',color:C.text,textAlign:'center',lineHeight:23}}>{name}</Text>
-   <View pointerEvents="none" style={{position:'absolute',top:8,right:8,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5,alignSelf:'flex-end'}}>
-    <Text style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent,lineHeight:13}}>CURRENT PUPPY</Text>
-   </View>
   </View>:null}
  </View>;
 }
