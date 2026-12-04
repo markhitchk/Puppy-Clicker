@@ -39,6 +39,13 @@ const artworkUri=p=>{
  const image=PUPPY_IMAGES[p.id]?.uri||p.image||'';
  return image.replace(/^\/assets\/(v1|v2)\//,'/assets/transparent/$1/');
 };
+// Girl variant on inventory cards, same device-local choice as the details
+// dialog (localStorage 'pup-girl-version' map by puppy id, default Boy).
+// The details dialog keeps receiving artworkUri (boy) and swaps itself.
+const girlArtworkUri=p=>{
+ if(!p.girlImage)return null;
+ try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');return m[p.id]==='girl'?p.girlImage:null;}catch{return null;}
+};
 const safeRarity=p=>rarityLabels[p.rarity]||'Rarity unavailable';
 
 function InventoryPuppyDetails({puppy,name,onClose}){
@@ -51,7 +58,7 @@ function OwnedPuppyCard({puppy,game,onInspect}){
  const name=puppyDisplay(puppy,game);
  const current=game.puppyStyle===puppy.id;
  const favorite=Array.isArray(game.favoritePuppies)&&game.favoritePuppies.includes(puppy.id);
- return <PuppyCollectionCard area="inventory" puppy={puppy} name={name} image={artworkUri(puppy)} group={puppyGroup(puppy)}
+ return <PuppyCollectionCard area="inventory" puppy={puppy} name={name} image={girlArtworkUri(puppy)||artworkUri(puppy)} group={puppyGroup(puppy)}
   rarity={puppy.rarity||'unknown'} unlock={unlockText(puppy.rarity?puppy:null)}
   statuses={[{text:'Owned',className:'meet-puppy-badge-status'},...(current?[{text:'Current',className:'pup-inventory-current-badge'}]:[])]}
   favorite={favorite} cardClass="pup-inventory-puppy" contentClass="pup-inventory-card-content"

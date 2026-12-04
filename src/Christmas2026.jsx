@@ -76,6 +76,9 @@ export default function Christmas2026({winterEffects=true}){
  }
  const [theme,setTheme]=useState(()=>loadWebPreferences().seasonalTheme==='winter');
  const [decor,setDecor]=useState(true);
+ // Frost has a girl version: honor the same device-local Boy/Girl choice
+ // ('pup-girl-version' map by puppy id) as PupDex and the game roster.
+ const [girlFrost]=useState(()=>{try{return JSON.parse(localStorage.getItem('pup-girl-version')||'{}')['v2_frost']==='girl';}catch{return false;}});
  useEffect(()=>{
   const sync=()=>setTheme(loadWebPreferences().seasonalTheme==='winter');
   window.addEventListener('puppy-clicker:web-preferences-changed',sync);
@@ -118,7 +121,7 @@ export default function Christmas2026({winterEffects=true}){
     </aside>
    </div>
    <section className="xmas26-collection"><div><span className="xmas26-kicker">PUPDEX COLLECTION</span><h2>Winter puppies</h2><p>Meet the seasonal catalog. Selected winter puppies can be awarded by opening Advent doors and claiming the notification.</p></div><div className="xmas26-pups">
-    {puppies.map(p=><article className="xmas26-pup" key={p.id}><PuppyArtwork id={p.id} name={p.name} uri={'/assets/transparent/'+p.group+'/'+p.asset+'.png'} size={140} lazy/><h3>{p.name}</h3><p>{p.description}</p><button className="xmas26-secondary" type="button" onClick={()=>window.location.assign('/pupdex?pup='+encodeURIComponent(p.asset))}>View in PupDex</button></article>)}
+    {puppies.map(p=><article className="xmas26-pup" key={p.id}><PuppyArtwork id={p.id} name={p.name} uri={p.id==='v2_frost'&&girlFrost?'/assets/girl/v2_frost_girl.png':'/assets/transparent/'+p.group+'/'+p.asset+'.png'} size={140} lazy/><h3>{p.name}</h3><p>{p.description}</p><button className="xmas26-secondary" type="button" onClick={()=>window.location.assign('/pupdex?pup='+encodeURIComponent(p.asset))}>View in PupDex</button></article>)}
    </div></section>
    <div className="xmas26-actions"><button className="xmas26-secondary" type="button" onClick={()=>window.location.assign('/play')}>Back to Puppy Clicker</button></div>
  </div>;

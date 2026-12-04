@@ -1,5 +1,6 @@
-import React,{useState} from 'react';
-import {Image,Modal,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import React,{useEffect,useState} from 'react';
+import {Image,Modal,Platform,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors as C,themedStyles} from '../theme.js';
 import NeonButton from './NeonButton.jsx';
@@ -42,9 +43,22 @@ const puppyGroup=p=>p.groupTitle||(p.groupId==='creator'?'Community Creations':p
  p.id==='v2_discord_pup'?'Community':'V1 Puppies');
 const puppyDisplay=(p,game)=>game.puppyNames?.[p.id]||(p.id===game.puppyStyle?game.puppyName:p.name);
 const nativeId=p=>p.assetId||(p.groupId==='v1'?'v1_'+p.id:p.id);
-const artworkUri=p=>{
+const artworkUri=(p,girlMap={})=>{
+ // Girl variant: same device-local choice as the details dialogs
+ // ('pup-girl-version' map by puppy id, default Boy). Girl PNGs are
+ // already transparent, so no transparent rewrite applies to them.
+ if(p.girlImage&&girlMap[p.id]==='girl')return p.girlImage;
  const image=PUPPY_IMAGES[p.id]?.uri||p.image||'';
  return image.replace(/^\/assets\/(v1|v2)\//,'/assets/transparent/$1/');
+};
+const loadGirlMap=()=>{
+ try{if(Platform.OS==='web'&&typeof localStorage!=='undefined')return JSON.parse(localStorage.getItem('pup-girl-version')||'{}');}catch{}
+ return {};
+};
+const saveGirlChoice=(id,version)=>{
+ const apply=m=>{m[id]=version;return JSON.stringify(m);};
+ try{if(Platform.OS==='web'&&typeof localStorage!=='undefined'){localStorage.setItem('pup-girl-version',apply(loadGirlMap()));return;}}catch{}
+ AsyncStorage.getItem('pup-girl-version').then(raw=>{let m={};try{m=JSON.parse(raw||'{}');}catch{}return AsyncStorage.setItem('pup-girl-version',apply(m));}).catch(()=>{});
 };
 
 function FilterSelect({label,value,options,onSelect}){
@@ -61,13 +75,13 @@ function FilterSelect({label,value,options,onSelect}){
  </>;
 }
 
-function PuppyArtwork({puppy,size}){
- const uri=artworkUri(puppy);
+function PuppyArtwork({puppy,size,girlMap}){
+ const uri=artworkUri(puppy,girlMap);
  if(!uri)return <Text style={{fontSize:size*0.5}}>🐾</Text>;
  return <Image source={{uri}} resizeMode="contain" accessibilityLabel={puppy.name+' artwork'} style={{width:size,height:size}}/>;
 }
 
-function InventoryPuppyDetails({puppy,game,onClose}){
+function InventoryPuppyDetails({puppy,game,onClose,girlMap,onPickGirl}){
  const insets=useSafeAreaInsets();
  if(!puppy)return null;
  const name=puppyDisplay(puppy,game);
@@ -82,7 +96,7 @@ function InventoryPuppyDetails({puppy,game,onClose}){
       <Text style={s.cross}>×</Text></Pressable></View>
     <ScrollView contentContainerStyle={s.panelContent} keyboardShouldPersistTaps="handled">
      <View style={s.identity}>
-      <PuppyArtwork puppy={puppy} size={104}/>
+      <PuppyArtwork puppy={puppy} size={104} girlMap={girlMap}/>
       <View style={{flex:1,gap:5,minWidth:0}}>
        <Text style={s.name}>{name}</Text>
        <Text style={s.muted}>{nativeId(puppy)}</Text>
@@ -95,6 +109,12 @@ function InventoryPuppyDetails({puppy,game,onClose}){
       </View>
      </View>
      <Text style={s.sectionBody}>{unlockText(puppy.rarity?puppy:null)}</Text>
+     {puppy.girlImage?<View style={s.badges}>
+      {['boy','girl'].map(v=><Pressable key={v} accessibilityRole="button" accessibilityState={{selected:(girlMap?.[puppy.id]==='girl')===(v==='girl')}}
+       accessibilityLabel={'Show '+v+' version'} onPress={()=>onPickGirl?.(puppy.id,v)}
+       style={[s.pill,(girlMap?.[puppy.id]==='girl')===(v==='girl')&&s.pillSelected]}>
+       <Text style={s.pillText}>{v==='girl'?'Girl':'Boy'}</Text></Pressable>)}
+     </View>:null}
      {puppy.description?<View style={s.section}><Text style={s.sectionHeading}>About</Text>
       <Text style={s.sectionBody}>{puppy.description}</Text></View>:null}
      {personality?<View style={s.section}><Text style={s.sectionHeading}>Personality</Text>
@@ -117,6 +137,11 @@ export default function GameInventoryScreen({game,registry}){
  const [rarityFilter,setRarityFilter]=useState('all');
  const [sort,setSort]=useState('roster');
  const [detailsId,setDetailsId]=useState(null);
+ const [girlMap,setGirlMap]=useState(loadGirlMap);
+ useEffect(()=>{if(Platform.OS==='web')return;let alive=true;
+  AsyncStorage.getItem('pup-girl-version').then(v=>{if(alive&&v){try{setGirlMap(JSON.parse(v));}catch{}}}).catch(()=>{});
+  return()=>{alive=false;};},[]);
+ const pickGirl=(id,version)=>{saveGirlChoice(id,version);setGirlMap(m=>({...m,[id]:version}));};
  const catalog=usePuppyRarity();
  if(!game)return null;
  const roster=registry?.items||[];
@@ -170,7 +195,7 @@ export default function GameInventoryScreen({game,registry}){
      const name=puppyDisplay(pup,game),current=game.puppyStyle===pup.id;
      return <Pressable key={pup.id} accessibilityRole="button" accessibilityLabel={'View '+name+' puppy details'}
       onPress={()=>setDetailsId(pup.id)} style={s.card}>
-      <PuppyArtwork puppy={pup} size={76}/>
+      <PuppyArtwork puppy={pup} size={76} girlMap={girlMap}/>
       <Text numberOfLines={1} style={s.cardName}>{name}</Text>
       <Text numberOfLines={1} style={s.cardMeta}>{puppyGroup(pup)}</Text>
       <Text style={s.cardMeta}>{rarityLabels[pup.rarity]||'Rarity unavailable'}</Text>
@@ -242,7 +267,7 @@ export default function GameInventoryScreen({game,registry}){
    </View>
   </>:null}
   <Text style={s.footer}>🔒 Read-only inventory · Your protected cloud save remains the source of truth.</Text>
-  {inspectedPuppy?<InventoryPuppyDetails puppy={inspectedPuppy} game={game} onClose={()=>setDetailsId(null)}/>:null}
+  {inspectedPuppy?<InventoryPuppyDetails puppy={inspectedPuppy} game={game} onClose={()=>setDetailsId(null)} girlMap={girlMap} onPickGirl={pickGirl}/>:null}
  </View>;
 }
 
@@ -296,6 +321,7 @@ const s=themedStyles(()=>({
  muted:{fontSize:13,color:C.muted},
  pills:{flexDirection:'row',flexWrap:'wrap',gap:5},
  pill:{borderRadius:22,backgroundColor:C.dark?'#4A4556':'#E6E0EE',paddingHorizontal:10,paddingVertical:5},
+ pillSelected:{backgroundColor:C.accentSoft||'#FF5C9D',borderWidth:2,borderColor:C.accent||'#FF5C9D'},
  pillText:{color:C.text,fontSize:12,fontWeight:'800'},
  section:{backgroundColor:C.dark?'#172B35':C.accentSoft,borderRadius:18,padding:15,gap:8},
  sectionHeading:{color:C.muted,fontSize:16,fontWeight:'900'},

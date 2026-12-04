@@ -42,9 +42,17 @@ const categories=[
 const specialPuppy=p=>p.redeemOnly||p.id.includes("dev_pup")||p.group==="discord";
 const groupLabel=p=>p.group==="v1"?"V1 Puppies":p.group==="v2"?"V2 Puppies":p.group==="creator"?"Community Creations":p.group==="discord"?"Community":p.group==="test"?"Test Puppies":"Special Puppies";
 const transparentImage=p=>(p.image||'').replace(/^\/assets\/(v1|v2)\//,"/assets/transparent/$1/");
+// Girl variant on PupDex cards, same device-local choice as the details
+// dialog (localStorage 'pup-girl-version' map by puppy id, default Boy).
+// Girl PNGs are already transparent, so no transparent rewrite applies.
+const girlImageFor=p=>{
+ if(!p.girlImage)return null;
+ try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');return m[p.id]==='girl'?p.girlImage:null;}catch{return null;}
+};
+const displayImage=p=>girlImageFor(p)||transparentImage(p);
 
 function PuppyCard({p,onSelect}){
- return <PuppyCollectionCard puppy={p} name={p.name} image={transparentImage(p)} group={groupLabel(p)}
+ return <PuppyCollectionCard puppy={p} name={p.name} image={displayImage(p)} group={groupLabel(p)}
   rarity={p.rarity} unlock={unlockText(p)}
   statuses={p.collectionStatus?[{text:p.collectionStatus,className:'meet-puppy-badge-status'}]:[]}
   href={puppyDetailsHref(p)} label={'View '+p.name+' puppy details'} onSelect={event=>onSelect?.(event,p)}/>;

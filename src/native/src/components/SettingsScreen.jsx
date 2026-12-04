@@ -6,6 +6,7 @@ import {ACCENT_PRESETS} from '../engine/settings.js';
 import {guestLevel} from '../engine/progression.js';
 import {validBirthday} from '../engine/onboarding.js';
 import PuppyArtwork from '../../web/PuppyArtwork.jsx';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import ConfirmSignOut from '../../../ConfirmSignOut.jsx';
 import LanguagePicker from '../../../LanguagePicker.jsx';
 import {suggestDisplayName} from '../../../nameSuggestions.js';
@@ -40,6 +41,14 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
  const [fullscreen,setFullscreen]=useState(()=>web&&typeof document!=='undefined'?Boolean(document.fullscreenElement):false);
  const [confirmSignOut,setConfirmSignOut]=useState(false),[signOutError,setSignOutError]=useState(''),[signOutBusy,setSignOutBusy]=useState(false);
  useEffect(()=>setHex(g.accentHex),[g.accentHex]);
+ // Identity artwork honors the same device-local Boy/Girl choice as the
+ // puppy details dialogs ('pup-girl-version' map by puppy id, default Boy).
+ const stylePup=registry?.items?.find(p=>p.id===g.puppyStyle);
+ const [girlIdentity,setGirlIdentity]=useState(false);
+ useEffect(()=>{if(!stylePup?.girlImage){setGirlIdentity(false);return;}
+  try{if(web&&typeof localStorage!=='undefined'){setGirlIdentity(JSON.parse(localStorage.getItem('pup-girl-version')||'{}')[g.puppyStyle]==='girl');return;}}catch{}
+  let alive=true;AsyncStorage.getItem('pup-girl-version').then(v=>{if(alive){try{setGirlIdentity(JSON.parse(v||'{}')[g.puppyStyle]==='girl');}catch{setGirlIdentity(false);}}}).catch(()=>{});
+  return()=>{alive=false;};},[web,g.puppyStyle,stylePup?.girlImage]);
  useEffect(()=>{if(!profileBusy)setName(g.guestName);},[g.guestName,profileBusy]);
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!expanded)return false;setExpanded(null);return true;});return ()=>sub.remove();},[expanded]);
  useEffect(()=>{if(!web)return;const change=()=>setFullscreen(Boolean(document.fullscreenElement));document.addEventListener('fullscreenchange',change);return()=>document.removeEventListener('fullscreenchange',change);},[web]);
@@ -181,7 +190,7 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
   <View><T muted style={s.description}>Everything in one place. Tap a card to expand its settings.</T></View>
   {web?<View style={s.webTools}><LanguagePicker/><a className="cyber-button secondary" href="/settings">⚙ Browser & graphics settings</a></View>:null}
   <View style={s.identity}>
-   <PuppyArtwork id={g.puppyStyle} name={g.puppyName} size={76}/>
+   <PuppyArtwork id={g.puppyStyle} name={g.puppyName} size={76} uri={girlIdentity&&stylePup?.girlImage?stylePup.girlImage:undefined}/>
    <View style={{flex:1,gap:8}}><T numberOfLines={1} style={s.identityName}>{g.guestName}</T><View style={s.choices}><T style={s.badge}>Lv {guestLevel(g)}</T><T style={s.badge}>{g.xp} XP</T></View>{(betaMode||webMode)?<T style={s.identityStatus}>{connected?'Connected to Pup Account':'Check your cloud connection'}</T>:null}</View>
   </View>
   <View style={s.searchBox}><TextInput accessibilityLabel="Find a setting" placeholder="Search settings" placeholderTextColor={C.muted} value={searchTerm} onChangeText={updateSearch} style={s.input}/>{searchTerm?<Action onPress={()=>updateSearch('')}>Clear Search</Action>:null}</View>

@@ -31,6 +31,7 @@ import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
 import NotificationInbox from './src/components/NotificationInbox.jsx';
 import PuppyDetailsDialog from './src/components/PuppyDetailsDialog.jsx';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import GameIcon from './src/components/GameIcon.jsx';
 import PuppyExchangeScreen from './src/components/PuppyExchangeScreen.jsx';
 import PuppyPointer from './src/components/PuppyPointer.jsx';
@@ -135,6 +136,21 @@ function Portrait({puppy,size=228,unlocked=true,accessory='None',lazy=false,imag
    <Txt style={{fontSize:size*0.22}}>🔒</Txt>
   </View>:null}
  </View>;
+}
+// Girl variant wrapper: follows the same device-local Boy/Girl choice as
+// the puppy details dialogs (localStorage / AsyncStorage key
+// 'pup-girl-version', a JSON map by puppy id; Boy is the default). When
+// Girl was picked for a puppy that has a girl version (same model), the
+// regular Portrait is rendered with the girl artwork, so Play, Care, the
+// roster, the in-game PupDex collection and other portrait surfaces show
+// the chosen version instead of always showing the boy artwork.
+function GirlPortrait({puppy,...rest}){
+ const [girl,setGirl]=useState(false);
+ useEffect(()=>{if(!puppy?.girlImage){setGirl(false);return;}
+  try{if(Platform.OS==='web'&&typeof localStorage!=='undefined'){setGirl(JSON.parse(localStorage.getItem('pup-girl-version')||'{}')[puppy.id]==='girl');return;}}catch{}
+  let alive=true;AsyncStorage.getItem('pup-girl-version').then(v=>{if(alive){try{setGirl(JSON.parse(v||'{}')[puppy.id]==='girl');}catch{setGirl(false);}}}).catch(()=>{});
+  return()=>{alive=false;};},[puppy?.id,puppy?.girlImage]);
+ return <Portrait puppy={puppy} imageUri={girl&&puppy?.girlImage?puppy.girlImage:null} {...rest}/>;
 }
 // Visual structure follows V6Play/V6Wallet/V6NeedPill in the Kotlin launcher.
 function PageHeader({subtitle,action}){
@@ -256,7 +272,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
    <View pointerEvents="none" style={styles.playYardShade}/>
   </>:null}
   {!desktop?<Wallet game={g}/>:<View pointerEvents="box-none" style={styles.playIdentity}>
-   <View style={styles.playIdentityPortrait}><Portrait puppy={pup} size={64} accessory={g.accessory}/></View>
+   <View style={styles.playIdentityPortrait}><GirlPortrait puppy={pup} size={64} accessory={g.accessory}/></View>
    <View style={{flex:1,minWidth:0}}>
     <Txt numberOfLines={1} style={styles.playIdentityName}>{g.puppyName}</Txt>
     <Txt style={styles.playIdentityMeta}>{pup.assetId||(pup.id.startsWith('v2_')?pup.id:'v1_'+pup.id)} · {pup.id.startsWith('v2_')?'V2':'V1'} Puppies</Txt>
@@ -272,7 +288,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
    <PuppyPlatform name={g.puppyName} desktop={desktop} reducedMotion={!g.idleAnimationsEnabled} onSwitch={!desktop?()=>onOpen?.('roster'):undefined}>
     <Pressable accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
      <Animated.View style={{transform:[{scale:tapScale},{rotate:rotation.interpolate({inputRange:[-4,4],outputRange:['-4deg','4deg']})},{translateY:lift}]}}>
-      <Portrait puppy={pup} size={layout.portrait} accessory={g.accessory}/>
+      <GirlPortrait puppy={pup} size={layout.portrait} accessory={g.accessory}/>
      </Animated.View>
     </Pressable>
    </PuppyPlatform>
@@ -331,7 +347,7 @@ function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTa
      <Button compact secondary onPress={()=>onOpen('care')}>Go to Care →</Button>
     </View>
     <View style={styles.playCareContent}>
-     <Portrait puppy={pup} size={76} accessory={g.accessory}/>
+     <GirlPortrait puppy={pup} size={76} accessory={g.accessory}/>
      <View style={{flex:1,minWidth:0,gap:4}}>
       <Txt style={styles.playCareName}>{g.puppyName}</Txt>
       <Txt muted style={styles.playCareCaption}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt>
@@ -372,7 +388,7 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
  return <View style={[styles.restoredCare,{gap:tiny?5:8}]}>
   <PageHeader title="Pup Care" subtitle={compact?'Care is separate for each puppy.':'Care for your active puppy. Every puppy keeps its own needs and bond.'}/>
   <View style={[styles.restoredCareIdentity,{paddingVertical:tiny?7:9,position:'relative'},careWide]}>
-   <Portrait puppy={pup} size={portraitSize} accessory={g.accessory}/>
+   <GirlPortrait puppy={pup} size={portraitSize} accessory={g.accessory}/>
    <View style={{flex:1,gap:4}}><Txt style={{fontSize:16,fontWeight:'900'}}>{g.puppyName}</Txt><Txt muted style={{fontSize:12}}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt></View>
    {careBurst?<CelebrationBurst key={careBurst.key} icon={CARE_FA_ICONS[careBurst.kind]}/>:null}
   </View>
@@ -577,7 +593,7 @@ function RosterScreen({g,act,registry,onUse}){
      accessibilityLabel={p.name+(owned?', unlocked':', locked')}
      onPress={()=>onUse?onUse(p.id):act({type:'switch',id:p.id,now:Date.now()})}
      style={[styles.rosterCollectionRow,selected&&styles.rosterSelected]}>
-     <Portrait puppy={p} size={86} unlocked={owned} lazy
+     <GirlPortrait puppy={p} size={86} unlocked={owned} lazy
       accessory={selected?g.accessory:'None'}/>
      <View style={{flex:1,gap:5}}>
       <Txt style={styles.itemName}>{p.name}</Txt>
@@ -648,7 +664,7 @@ function RosterScreen({g,act,registry,onUse}){
   <Txt muted style={styles.small}>{matches.length} shown · {available.filter(p=>g.unlockedPuppies.includes(p.id)).length} unlocked</Txt>
   <View testID="current-puppy-hero" dataSet={Platform.OS==='web'?{pupHero:'true',rarity:selected.rarity||'common'}:undefined} style={[styles.restoredSelectedPanel,rosterViewport>=960&&{maxWidth:820}]}>
    <View style={styles.restoredSelectedRow}>
-    <Portrait key={selected.id+':'+(retries[selected.id]||0)} puppy={selected} size={112} unlocked={selectedOwned} accessory={selected.id===g.puppyStyle?g.accessory:'None'}/>
+    <GirlPortrait key={selected.id+':'+(retries[selected.id]||0)} puppy={selected} size={112} unlocked={selectedOwned} accessory={selected.id===g.puppyStyle?g.accessory:'None'}/>
     <View style={{flex:1,gap:2,minWidth:0}}><Txt numberOfLines={1} style={styles.rosterSelectedName}>{displayName(selected)}</Txt><Txt numberOfLines={1} style={styles.rosterMeta}>{nativeId(selected)} · {selected.groupTitle}</Txt>
      {selected.id===g.puppyStyle?<Txt style={styles.rosterCurrent}>Current Puppy</Txt>:selectedOwned?<Pressable accessibilityRole="button" accessibilityLabel={'Use '+puppyName(selected)} onPress={()=>onUse?onUse(selected.id):act({type:'switch',id:selected.id,now:Date.now()})}><Txt style={styles.rosterCurrent}>Use Puppy</Txt></Pressable>:<Txt style={styles.rosterMeta}>Locked</Txt>}
     </View>
@@ -673,7 +689,7 @@ function RosterScreen({g,act,registry,onUse}){
     onRetry={retry}/>;
    return <View key={p.id} style={[styles.restoredRosterTile,inspected===p.id&&{borderColor:C.accent}]}>
     <Pressable accessibilityRole="button" accessibilityLabel={'Inspect '+puppyName(p)} onPress={()=>{setInspected(p.id);setDetailsId(p.id);}} style={{width:'100%',alignItems:'center',gap:6}}>
-    <Portrait key={p.id+':'+(retries[p.id]||0)} puppy={p} size={rosterViewport<400?104:116} unlocked={owned} lazy/>
+    <GirlPortrait key={p.id+':'+(retries[p.id]||0)} puppy={p} size={rosterViewport<400?104:116} unlocked={owned} lazy/>
     <Txt numberOfLines={1} style={styles.rosterTileName}>{displayName(p)}</Txt><Txt style={styles.rosterMeta}>{rarityLabels[p.rarity]}</Txt><Txt numberOfLines={1} style={styles.rosterMeta}>{nativeId(p)}</Txt><View style={styles.rosterGroupBadge}><Txt numberOfLines={1} style={styles.rosterMeta}>{p.groupTitle}</Txt></View><Txt style={styles.rosterMeta}>{p.id===g.puppyStyle?'Current':owned?'Unlocked':'🔒 Locked'}</Txt>
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={(fav?'Remove ':'Add ')+displayName(p)+(fav?' from favorites':' to favorites')} disabled={!owned} onPress={e=>{e.stopPropagation?.();act({type:'favorite',id:p.id});}} style={[styles.rosterHeart,{position:'absolute',right:0,top:0}]}><Txt style={[styles.rosterHeartText,fav&&{color:'#FF5C9D'}]}>{fav?'♥':'♡'}</Txt></Pressable>
@@ -834,7 +850,7 @@ function GachaScreen({g,act,state,registry,onBack,viewportHeight=0}){
      <Txt style={styles.gachaRevealHeading}><><GameIcon name="fa-star" size={13}/> CAPSULE OPENED! <GameIcon name="fa-star" size={13}/></></Txt>
      <Txt style={[styles.itemName,{color:C.accentInk}]}>{result?.isNewUnlock?'NEW PUPPY!':'PUPPY REVEALED!'}</Txt>
      <View style={styles.gachaRevealPortrait}>
-      {selected?<Portrait puppy={selected} size={188} unlocked/>:null}
+      {selected?<GirlPortrait puppy={selected} size={188} unlocked/>:null}
      </View>
      <Txt style={styles.heading}>{selected?.emoji||'🐶'} {result?.puppyName||'Puppy'}</Txt>
      <Txt muted>{result?.isNewUnlock?'Added to your Puppy Roster.':'Already in your Puppy Roster.'}</Txt>
