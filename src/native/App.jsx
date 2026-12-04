@@ -1352,11 +1352,13 @@ export function PuppyApp({betaMode=false}){
  // Keep the browser's in-game history separate from site navigation.
  const readPlayRoute=entry=>{
   const route=entry?.puppyPlayRoute;
-  return {tab:TABS.some(item=>item[0]===route?.tab)?route.tab:'play',
-   secondary:['help','inventory','achievements','settings','account-details','prestige','exchange','roster','rewards','gacha','casino'].includes(route?.secondary)?route.secondary:null};
+  const tab=TABS.some(item=>item[0]===route?.tab)?route.tab:'play';
+  const secondary=['help','inventory','achievements','settings','account-details','prestige','exchange','roster','rewards','gacha','casino'].includes(route?.secondary)?route.secondary:null;
+  return {tab,secondary,menu:route?.menu===true&&!secondary&&tabGroupOf(tab)?.id==='more'};
  };
  const [tab,setTab]=useState(()=>Platform.OS==='web'?readPlayRoute(window.history.state).tab:'play');
  const [secondary,setSecondary]=useState(()=>Platform.OS==='web'?readPlayRoute(window.history.state).secondary:null);
+ const [moreMenuOpen,setMoreMenuOpen]=useState(()=>Platform.OS==='web'&&readPlayRoute(window.history.state).menu);
  useEffect(()=>{
   if(Platform.OS!=='web'||window.location.pathname!=='/play')return;
   const onPopState=event=>{
@@ -1365,7 +1367,7 @@ export function PuppyApp({betaMode=false}){
    if(!event.state?.puppyPlayRoute){
     window.history.replaceState({...event.state,puppyPlayRoute:route},'',window.location.href);
    }
-   setTab(route.tab);setSecondary(route.secondary);
+   setTab(route.tab);setSecondary(route.secondary);setMoreMenuOpen(route.menu);
   };
   window.addEventListener('popstate',onPopState);
   return ()=>window.removeEventListener('popstate',onPopState);
@@ -1373,17 +1375,16 @@ export function PuppyApp({betaMode=false}){
  useEffect(()=>{
   if(Platform.OS!=='web'||window.location.pathname!=='/play')return;
   const previous=window.history.state;
-  const route={tab,secondary};
+  const route={tab,secondary,menu:moreMenuOpen&&!secondary&&tabGroupOf(tab)?.id==='more'};
   if(!previous?.puppyPlayRoute){
    window.history.replaceState({...previous,puppyPlayRoute:route},'',window.location.href);
-  }else if(previous.puppyPlayRoute.tab!==tab||previous.puppyPlayRoute.secondary!==secondary){
+  }else if(previous.puppyPlayRoute.tab!==tab||previous.puppyPlayRoute.secondary!==secondary||Boolean(previous.puppyPlayRoute.menu)!==route.menu){
    window.history.pushState({...previous,puppyPlayRoute:route},'',window.location.href);
   }
- },[tab,secondary]);
+ },[tab,secondary,moreMenuOpen]);
  const [bet,setBet]=useState(20);
  const [clock,setClock]=useState(Date.now());
  const [contentHeight,setContentHeight]=useState(600);
- useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!secondary)return false;setSecondary(null);return true;});return ()=>sub.remove();},[secondary]);
  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),1000);return ()=>clearInterval(timer);},[]);
  const saved=betaMode?{...gameForDisplay,...Object.fromEntries(Object.keys(DEFAULT_PREFERENCES).map(name=>[name,onboarding.setup[name]??state.game[name]])),birthdayMonth:onboarding.setup.birthdayMonth,birthdayDay:onboarding.setup.birthdayDay}:state.game;
  const appearance=applyAppearance(saved,systemDark);
@@ -1418,13 +1419,14 @@ export function PuppyApp({betaMode=false}){
  // notification inbox, other screens). Account Details' back returns to
  // Settings without touching this, so the original origin survives that
  // detour; a history-restored Settings (web popstate) leaves it null and
- // falls back to the tab-based label below.
+ // falls back to the tab-based label below. ANDROID APP ONLY: the web
+ // edition's back rule is platform-fixed (see settingsBack) and ignores
+ // the recorded origin; the origin machinery stays for the app.
  const [settingsOrigin,setSettingsOrigin]=useState(null);
  const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else{if(id==='settings')setSettingsOrigin('screen');setSecondary(id);}};
  const SECONDARY_TITLES={inventory:'Backpack',settings:'Settings',help:'Help',exchange:'Trade Hub','account-details':'Account Details'};
  const activeGroup=tabGroupOf(tab);
  const [groupMemory,setGroupMemory]=useState({});
- const [moreMenuOpen,setMoreMenuOpen]=useState(false);
  useEffect(()=>{if(activeGroup)setGroupMemory(memory=>memory[activeGroup.id]===tab?memory:{...memory,[activeGroup.id]:tab});},[tab]);
  useEffect(()=>{if(activeGroup?.id!=='more')setMoreMenuOpen(false);},[tab]);
  const openGroup=group=>{
@@ -1434,14 +1436,25 @@ export function PuppyApp({betaMode=false}){
  const openMoreItem=id=>{setMoreMenuOpen(false);setTab(id);setSecondary(null);};
  const openMoreSettings=()=>{setMoreMenuOpen(false);setSettingsOrigin('more');setSecondary('settings');};
  const backToMoreMenu=()=>{if(secondary==='gacha'||secondary==='casino')setTab(secondary);else if(tabGroupOf(tab)?.id!=='more')setTab('care');setSecondary(null);setMoreMenuOpen(true);};
- // Settings back button, resolved from the recorded origin: from the More
- // menu it returns to the menu; from Pup Care (Settings opened while Care
- // is the active screen) it names and returns to Care; from anywhere else
- // it is a plain back to the screen underneath.
- // The active Care tab is the authoritative return destination. A stale
- // 'more' origin can survive a tab change, so it must never redirect a
- // visible 'Back to Care' control into the More menu.
- const settingsBack=tab==='care'?{label:'← Back to Care',onPress:()=>setSecondary(null)}:settingsOrigin==='more'?{label:'← More menu',onPress:backToMoreMenu}:{label:'← Back',onPress:()=>setSecondary(null)};
+ // Settings back button. WEB (More-menu fix): Settings lives under More,
+ // so on phones its back button always lands on the More menu; desktop web
+ // has side navigation instead of a More menu, so it stays a plain back to
+ // the screen underneath. ANDROID APP (unchanged): resolved from the
+ // recorded origin — from the More menu it returns to the menu; from Pup
+ // Care (Settings opened while Care is the active screen) it names and
+ // returns to Care; from anywhere else it is a plain back to the screen
+ // underneath. The active Care tab is the authoritative return destination
+ // on native: a stale 'more' origin can survive a tab change, so it must
+ // never redirect a visible 'Back to Care' control into the More menu.
+ const inSettings=secondary==='settings'||secondary==='account-details';
+ const settingsBack=Platform.OS==='web'
+  ?(desktop?{label:'← Back',onPress:()=>setSecondary(null)}:{label:'← More menu',onPress:backToMoreMenu})
+  :(tab==='care'?{label:'← Back to Care',onPress:()=>setSecondary(null)}:settingsOrigin==='more'?{label:'← More menu',onPress:backToMoreMenu}:{label:'← Back',onPress:()=>setSecondary(null)});
+ // Hardware back: the web branch mirrors the on-screen Settings back above
+ // (BackHandler itself is inert in the browser — browser Back follows the
+ // history route state instead); on Android it keeps the long-standing
+ // behavior of simply closing the secondary screen.
+ useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!secondary)return false;if(secondary==='settings'&&Platform.OS==='web')settingsBack.onPress();else setSecondary(null);return true;});return ()=>sub.remove();},[secondary,tab,desktop]);
  const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']];
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
@@ -1451,7 +1464,9 @@ export function PuppyApp({betaMode=false}){
    <Txt style={{fontSize:22,color:C.muted}}>›</Txt>
   </Pressable>)}
  </View>;
- const headerTitle=moreMenuOpen&&activeGroup?.id==='more'?'More':secondary?(SECONDARY_TITLES[secondary]||secondary.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):(TABS.find(item=>item[0]===tab)?.[2]||'Play');
+ const headerTitle=Platform.OS==='web'
+  ?(secondary?(SECONDARY_TITLES[secondary]||secondary.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):moreMenuOpen&&activeGroup?.id==='more'?'More':(TABS.find(item=>item[0]===tab)?.[2]||'Play'))
+  :(moreMenuOpen&&activeGroup?.id==='more'?'More':secondary?(SECONDARY_TITLES[secondary]||secondary.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())):(TABS.find(item=>item[0]===tab)?.[2]||'Play'));
  // One header action cluster for both bars: the desktop top bar used to
  // render only the level/streak header, leaving Notifications (and the
  // backpack/help shortcuts) unreachable on desktop even though the
@@ -1522,7 +1537,7 @@ export function PuppyApp({betaMode=false}){
   {state.ready&&saved.onboardingComplete?<View testID="game-top-bar" style={[styles.topBar,!desktop&&{height:50,minHeight:50,maxHeight:50,paddingHorizontal:12,paddingVertical:3}]}>
    {desktop?<><View style={{flex:1,minWidth:0,alignSelf:'stretch'}}><GameProgressHeader game={g}/></View>{headerActions}</>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>{headerTitle}</Txt></View></View></View>{headerActions}</>}
   </View>:null}
-  {!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&!moreMenuOpen&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
+  {Platform.OS!=='web'&&!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&!moreMenuOpen&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
    {activeGroup.id==='more'?<Pressable accessibilityRole="button" accessibilityLabel="Open the More menu" onPress={()=>setMoreMenuOpen(true)} style={styles.groupSwitchChip}><GameIcon name="fa-list" size={13} color={C.muted}/><Txt style={styles.groupSwitchLabel}>Menu</Txt></Pressable>:null}
    {activeGroup.tabs.map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><GameIcon name={SCREEN_FA_ICONS[id]||'fa-paw'} size={13} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.groupSwitchLabel,{flexShrink:1},selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
   </View>:null}
@@ -1543,8 +1558,8 @@ export function PuppyApp({betaMode=false}){
    {!state.ready?<WebLoading stage="startup" compact/>:!g.onboardingComplete?<OnboardingScreen g={saved} act={act} notifications={notifications}/>:<>{(secondary==='casino'||tab==='casino'&&!secondary)&&!moreMenuOpen?<Wallet game={g}/>:null}{moreMenuOpen&&activeGroup?.id==='more'&&!secondary?moreMenuView:main()}</>}
   </ScrollView>
   </>}
-  {!desktop&&state.ready&&g.onboardingComplete&&!secondary?<View testID="game-bottom-bar" style={styles.bottomBar}>
-   {TAB_GROUPS.map(group=>{const selected=!secondary&&activeGroup?.id===group.id;return <Pressable key={group.id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>openGroup(group)} style={[styles.tab,{minWidth:0,paddingHorizontal:0},selected&&styles.tabSelected]}><GameIcon name={group.icon} size={19} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.tabLabel,width<420&&{fontSize:9},selected&&{color:C.accentInk}]}>{group.label}</Txt></Pressable>;})}
+  {!desktop&&state.ready&&g.onboardingComplete&&(!secondary||(Platform.OS==='web'&&inSettings))?<View testID="game-bottom-bar" style={styles.bottomBar}>
+   {TAB_GROUPS.map(group=>{const selected=Platform.OS==='web'&&inSettings?group.id==='more':!secondary&&activeGroup?.id===group.id;return <Pressable key={group.id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>openGroup(group)} style={[styles.tab,{minWidth:0,paddingHorizontal:0},selected&&styles.tabSelected]}><GameIcon name={group.icon} size={19} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.tabLabel,width<420&&{fontSize:9},selected&&{color:C.accentInk}]}>{group.label}</Txt></Pressable>;})}
   </View>:null}
     </View>
    </View>
