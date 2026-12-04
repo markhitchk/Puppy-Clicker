@@ -64,8 +64,8 @@ export function PuppyPlatform({children,name,desktop=false,reducedMotion=false,o
  // dimensions on some mobile browsers, making large puppy assets overlap the
  // wallet area. The explicit responsive frame clips no artwork: it uses
  // contain sizing and lets the puppy shrink with the available stage.
- const portraitFrame=portraitSize|| (desktop?260:185);
- return <View style={{position:'relative',flex:1,minHeight:desktop?408:220,minWidth:0,alignItems:'center',justifyContent:'flex-end',paddingTop:4,paddingBottom:8,gap:6,overflow:'hidden'}}>
+ const portraitFrame=desktop?360:(portraitSize||185);
+ return <View style={{position:'relative',flex:1,minHeight:desktop?408:220,minWidth:0,alignItems:'center',justifyContent:'flex-end',paddingTop:4,paddingBottom:8,gap:6}}>
   {!desktop?<View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,overflow:'hidden'}}>
    <PlatformPaw style={{left:'15%',top:'15%'}} duration={7000} reducedMotion={reducedMotion}/>
    <PlatformPaw style={{right:'16%',top:'24%'}} duration={8200} reducedMotion={reducedMotion}/>
