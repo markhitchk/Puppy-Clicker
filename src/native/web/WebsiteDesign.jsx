@@ -58,8 +58,14 @@ function PlatformPaw({style,duration,reducedMotion}){
  return <Animated.Text style={[{position:'absolute',fontSize:35,opacity:0.18},style,{transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-10]})}]}]}>🐾</Animated.Text>;
 }
 
-export function PuppyPlatform({children,name,desktop=false,reducedMotion=false,onSwitch}){
- return <View style={{position:'relative',flex:1,minHeight:desktop?408:220,alignItems:'center',justifyContent:'flex-end',paddingTop:4,paddingBottom:8,gap:6}}>
+export function PuppyPlatform({children,name,desktop=false,reducedMotion=false,onSwitch,portraitSize}){
+ // Keep the artwork inside a real, square viewport. The previous flex-only
+ // wrapper allowed the nested image to size itself from its intrinsic
+ // dimensions on some mobile browsers, making large puppy assets overlap the
+ // wallet area. The explicit responsive frame clips no artwork: it uses
+ // contain sizing and lets the puppy shrink with the available stage.
+ const portraitFrame=desktop?360:(portraitSize||185);
+ return <View style={{position:'relative',flex:1,minHeight:desktop?408:220,minWidth:0,alignItems:'center',justifyContent:'flex-end',paddingTop:4,paddingBottom:8,gap:6}}>
   {!desktop?<View pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,bottom:0,overflow:'hidden'}}>
    <PlatformPaw style={{left:'15%',top:'15%'}} duration={7000} reducedMotion={reducedMotion}/>
    <PlatformPaw style={{right:'16%',top:'24%'}} duration={8200} reducedMotion={reducedMotion}/>
@@ -69,11 +75,13 @@ export function PuppyPlatform({children,name,desktop=false,reducedMotion=false,o
   {desktop?<View pointerEvents="none" style={{position:'absolute',left:0,right:0,bottom:4,alignItems:'center'}}>
    <View style={{width:'95%',maxWidth:390,height:44,borderRadius:999,borderWidth:4,borderColor:C.accent,backgroundColor:C.accentSoft,boxShadow:'0 0 12px rgba(0,229,255,0.9),0 7px 0 #07536C,0 13px 0 #0C2030,0 16px 20px rgba(0,229,255,0.27)'}}/>
   </View>:null}
-  <View style={{zIndex:1,alignItems:'center',justifyContent:'center',position:'relative',width:'100%'}}>
+  <View style={{zIndex:1,alignItems:'center',justifyContent:'center',position:'relative',width:'100%',minWidth:0,flexShrink:1}}>
    {!desktop?<View pointerEvents="none" style={{position:'absolute',left:0,right:0,bottom:14,alignItems:'center'}}>
     <View style={{width:'72%',maxWidth:310,height:34,borderRadius:999,borderWidth:3,borderColor:C.accent,backgroundColor:C.accentSoft,boxShadow:'0 0 12px rgba(0,229,255,0.9),0 7px 0 #07536C,0 13px 0 #0C2030,0 16px 20px rgba(0,229,255,0.27)'}}/>
    </View>:null}
-   {children}
+   <View testID="puppy-artwork-frame" style={{width:portraitFrame,height:portraitFrame,maxWidth:'100%',maxHeight:'100%',aspectRatio:1,flexShrink:1,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+    {children}
+   </View>
   </View>
   {!desktop?<View style={{alignItems:'center',gap:6,zIndex:1,width:'100%'}}>
    <Text numberOfLines={1} style={{fontSize:20,fontWeight:'700',color:C.text,textAlign:'center',lineHeight:23}}>{name}</Text>
