@@ -6,14 +6,14 @@ body:has(.meet-puppy-dialog[open]){overflow:hidden}
  box-shadow:0 25px 90px #000a;scrollbar-width:thin;scrollbar-color:#406273 #132f3b
 }
 .meet-puppy-dialog::backdrop{background:rgba(1,5,12,.78);backdrop-filter:blur(3px)}
-.meet-puppy-dialog-inner{padding:22px 24px 25px;display:flex;flex-direction:column;gap:18px}
+.meet-puppy-dialog-inner{padding:18px 20px 20px;display:flex;flex-direction:column;gap:13px}
 .meet-detail-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .meet-detail-heading h2{margin:0;color:#f7fbff;font-size:clamp(23px,3.5vw,28px);font-weight:900;letter-spacing:-.03em}
 .meet-detail-close{width:44px;height:44px;border:0;background:transparent;color:#fff;border-radius:12px;
  font-size:37px;font-weight:500;line-height:1;display:grid;place-items:center;cursor:pointer}
 .meet-detail-close:hover{background:#25495b}
-.meet-detail-identity{background:#172b35;border-radius:22px;padding:16px;display:grid;
- grid-template-columns:170px minmax(0,1fr);align-items:center;gap:14px;min-width:0}
+.meet-detail-identity{background:#172b35;border-radius:22px;padding:13px;display:grid;
+ grid-template-columns:170px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
 .meet-detail-artwork{display:flex;justify-content:center;align-items:center;min-width:0}
 .meet-detail-artwork img{max-width:100%;height:auto!important;filter:drop-shadow(0 9px 10px #0005)}
 .meet-detail-artwork .puppy-art-unavailable{font-size:64px}
@@ -23,13 +23,13 @@ body:has(.meet-puppy-dialog[open]){overflow:hidden}
 .meet-detail-pills{display:flex;gap:6px;flex-wrap:wrap}
 .meet-detail-pills span{display:inline-block;padding:6px 11px;background:#4a4556;
  border-radius:999px;color:#f8f6fc;font-size:12px;font-weight:800}
-.meet-detail-about{background:#172b35;border-radius:20px;padding:19px 20px}
-.meet-detail-about h3{margin:0 0 14px;font-size:18px;font-weight:850;color:#a0a9be}
-.meet-detail-about p{font-size:17px;line-height:1.65;color:#f7fbff;margin:0;overflow-wrap:anywhere}
-.meet-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.meet-detail-about{background:#172b35;border-radius:20px;padding:15px 17px}
+.meet-detail-about h3{margin:0 0 9px;font-size:18px;font-weight:850;color:#a0a9be}
+.meet-detail-about p{font-size:17px;line-height:1.5;color:#f7fbff;margin:0;overflow-wrap:anywhere}
+.meet-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-auto-rows:1fr}
 .meet-detail-secondary,.meet-detail-primary{font:800 16px/1.2 Inter,system-ui,sans-serif;
  text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;
- border-radius:999px;min-height:52px;cursor:pointer;padding:12px 15px}
+ border-radius:999px;min-height:46px;cursor:pointer;padding:10px 12px}
 .meet-detail-secondary{background:transparent;color:#00e5ff;border:1px solid #8ca8b8}
 .meet-detail-secondary:hover{background:#183e4f;border-color:#00e5ff}
 .meet-detail-primary{background:#00dced;border:1px solid #00e5ff;color:#07252d}
@@ -60,10 +60,10 @@ body:has(.meet-puppy-dialog[open]){overflow:hidden}
 .meet-detail-pills span{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .meet-detail-actions{width:100%;align-items:stretch}
 .meet-detail-actions .meet-detail-secondary{min-width:0;width:100%;border-radius:14px}
-.meet-detail-main-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.meet-detail-main-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
 .meet-detail-main-actions>*{min-width:0;width:100%;margin:0}
 .meet-detail-done,.meet-detail-retry{
- min-height:50px;border-radius:14px;border:1px solid #64879a;
+ min-height:46px;border-radius:14px;border:1px solid #64879a;
  background:#173847;color:#e4faff;font:800 15px/1.25 Inter,system-ui,sans-serif;
  display:flex;justify-content:center;align-items:center;gap:7px;
  padding:12px 16px;text-align:center;cursor:pointer;
@@ -72,3 +72,10 @@ body:has(.meet-puppy-dialog[open]){overflow:hidden}
 .meet-detail-main-actions .meet-detail-primary{border-radius:14px}
 .meet-detail-disclaimer{margin:0}
 .meet-puppy-dialog :is(.meet-detail-done,.meet-detail-retry):focus-visible{outline:3px solid #fff;outline-offset:3px}
+.meet-detail-version{display:flex;gap:3px;padding:3px;background:#0d2230;border:1px solid #64879a;border-radius:999px}
+.meet-detail-version-option{flex:1;min-height:36px;border:0;border-radius:999px;background:transparent;color:#9fc6d8;
+ font:800 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;padding:7px 10px}
+.meet-detail-version-option:hover{background:#183e4f}
+.meet-detail-version-option.is-active{background:#00dced;color:#07252d}
+.meet-detail-version-option.is-active:hover{background:#52edfa}
+.meet-detail-actions>*:last-child:nth-child(odd){grid-column:1/-1}

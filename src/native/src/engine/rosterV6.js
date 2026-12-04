@@ -303,7 +303,7 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
   {
     "id": "v2_dev_pup",
     "name": "Dev Pup",
-    "emoji": "💻",
+    "emoji": "🐾",
     "description": "V2 developer pup with a black hoodie, mask, cyan accents, and coding theme.",
     "redeemOnly": true,
     "group": "v2",

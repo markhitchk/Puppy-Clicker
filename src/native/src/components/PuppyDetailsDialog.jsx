@@ -59,9 +59,9 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlP
        </View>
       </View>
      </View>
-     {puppy.girlImage&&girlPortrait?<View style={s.row}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Show boy version" accessibilityState={{selected:!girl}} onPress={()=>pickGirl(false)} style={[s.secondary,!girl&&s.primary]}><Text style={!girl?s.primaryText:s.secondaryText}>Boy</Text></Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Show girl version" accessibilityState={{selected:girl}} onPress={()=>pickGirl(true)} style={[s.secondary,girl&&s.primary]}><Text style={girl?s.primaryText:s.secondaryText}>Girl</Text></Pressable>
+     {puppy.girlImage&&girlPortrait?<View style={s.versionToggle}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Show boy version" accessibilityState={{selected:!girl}} onPress={()=>pickGirl(false)} style={[s.versionOption,!girl&&s.versionOptionActive]}><Text style={!girl?s.versionOptionActiveText:s.versionOptionText}>Boy</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Show girl version" accessibilityState={{selected:girl}} onPress={()=>pickGirl(true)} style={[s.versionOption,girl&&s.versionOptionActive]}><Text style={girl?s.versionOptionActiveText:s.versionOptionText}>Girl</Text></Pressable>
      </View>:null}
      <Text style={s.sectionBody}>{puppy.unlockSource} · {puppy.transfer}</Text>
      {mode==='preview'&&unlocked?<>
@@ -118,29 +118,34 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlP
 const s=themedStyles(()=>({
  scrim:{flex:1,justifyContent:'center',paddingHorizontal:16,backgroundColor:'rgba(0,0,0,0.70)'},
  panel:{width:'100%',maxWidth:460,maxHeight:'95%',alignSelf:'center',borderRadius:28,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,boxShadow:C.glow,...C.glowShadow,overflow:'hidden'},
- header:{paddingHorizontal:20,paddingTop:18,paddingBottom:8,flexDirection:'row',alignItems:'center'},
+ header:{paddingHorizontal:20,paddingTop:14,paddingBottom:6,flexDirection:'row',alignItems:'center'},
  heading:{flex:1,color:C.text,fontWeight:'900',fontSize:23},
  close:{width:40,height:40,alignItems:'center',justifyContent:'center'},
  cross:{fontSize:34,color:C.text},
- content:{paddingHorizontal:18,paddingBottom:24,gap:14},
- identity:{backgroundColor:C.dark?'#172B35':C.accentSoft,borderRadius:20,padding:12,flexDirection:'row',alignItems:'center',gap:12},
+ content:{paddingHorizontal:16,paddingBottom:18,gap:11},
+ identity:{backgroundColor:C.dark?'#172B35':C.accentSoft,borderRadius:20,padding:10,flexDirection:'row',alignItems:'center',gap:11},
  portrait:{width:116,alignItems:'center',justifyContent:'center'},
  name:{fontSize:23,fontWeight:'900',color:C.text},
  muted:{fontSize:13,color:C.muted},
  pills:{flexDirection:'row',flexWrap:'wrap',gap:5},
  pill:{borderRadius:22,backgroundColor:C.dark?'#4A4556':'#E6E0EE',paddingHorizontal:10,paddingVertical:5},
  pillText:{color:C.text,fontSize:12,fontWeight:'800'},
- section:{backgroundColor:C.dark?'#172B35':C.accentSoft,borderRadius:18,padding:15,gap:8},
+ section:{backgroundColor:C.dark?'#172B35':C.accentSoft,borderRadius:18,padding:12,gap:7},
  sectionHeading:{color:C.muted,fontSize:16,fontWeight:'900'},
  sectionBody:{color:C.text,fontSize:17,lineHeight:25},
  row:{flexDirection:'row',gap:8,alignItems:'stretch'},
- secondary:{flex:1,minHeight:46,borderWidth:1,borderColor:C.accent,borderRadius:24,alignItems:'center',justifyContent:'center',padding:8},
- neonPrimary:{borderRadius:24,minHeight:48,paddingVertical:9,paddingHorizontal:12},
+ secondary:{flex:1,minHeight:42,borderWidth:1,borderColor:C.accent,borderRadius:24,alignItems:'center',justifyContent:'center',padding:7},
+ neonPrimary:{borderRadius:24,minHeight:44,paddingVertical:8,paddingHorizontal:12},
  neonPrimaryText:{fontSize:16,fontWeight:'900'},
  neonSecondary:{borderRadius:24,minHeight:46,flex:1,paddingVertical:8,paddingHorizontal:8},
  neonSecondaryText:{fontSize:15,fontWeight:'800'},
  secondaryText:{color:C.accentInk,fontWeight:'800',fontSize:15},
  primary:{minHeight:48,backgroundColor:C.accent,borderRadius:24,alignItems:'center',justifyContent:'center',padding:9},
  primaryText:{color:C.dark?'#071C25':'#FFFFFF',fontSize:16,fontWeight:'900'},
- input:{color:C.text,borderColor:C.glassLine,borderWidth:1,borderRadius:13,minHeight:48,paddingHorizontal:14}
+ input:{color:C.text,borderColor:C.glassLine,borderWidth:1,borderRadius:13,minHeight:48,paddingHorizontal:14},
+ versionToggle:{flexDirection:'row',gap:3,padding:3,borderRadius:999,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.dark?'#0F2230':C.accentSoft},
+ versionOption:{flex:1,minHeight:36,borderRadius:999,alignItems:'center',justifyContent:'center',paddingVertical:7,paddingHorizontal:8},
+ versionOptionActive:{backgroundColor:C.accent},
+ versionOptionText:{color:C.accentInk,fontWeight:'800',fontSize:14},
+ versionOptionActiveText:{color:C.dark?'#071C25':'#FFFFFF',fontWeight:'900',fontSize:14}
 }));

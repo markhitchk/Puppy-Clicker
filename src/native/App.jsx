@@ -172,7 +172,7 @@ function Wallet({game,bare=false}){
     <Txt style={styles.walletEmoji}>{icon}</Txt>
     <Txt numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.52}
      style={styles.walletNumber}>{v6WalletFormat(value,game.compactNumbers!==false)}</Txt>
-    <Txt numberOfLines={1} style={styles.walletLabel}>{label}</Txt>
+    <Txt numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} style={styles.walletLabel}>{label}</Txt>
    </Pressable>)}
  </View>;
 }
@@ -1412,11 +1412,12 @@ export function PuppyApp({betaMode=false}){
   if(group.id==='more'){if(target&&target!==tab)setTab(target);setSecondary(null);setMoreMenuOpen(true);return;}
   if(target){setTab(target);setSecondary(null);}setMoreMenuOpen(false);};
  const openMoreItem=id=>{setMoreMenuOpen(false);setTab(id);setSecondary(null);};
+ const openMoreSettings=()=>{setMoreMenuOpen(false);setSecondary('settings');};
  const backToMoreMenu=()=>{if(secondary==='gacha'||secondary==='casino')setTab(secondary);else if(tabGroupOf(tab)?.id!=='more')setTab('care');setSecondary(null);setMoreMenuOpen(true);};
- const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.']];
+ const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']];
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
-  {MORE_MENU_ITEMS.map(([id,fa,title,detail])=><Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>openMoreItem(id)} style={styles.moreMenuItem}>
+  {MORE_MENU_ITEMS.map(([id,fa,title,detail])=><Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>id==='settings'?openMoreSettings():openMoreItem(id)} style={styles.moreMenuItem}>
    <View style={styles.moreMenuIcon}><GameIcon name={fa} size={20} color={C.accentInk}/></View>
    <View style={{flex:1,gap:2}}><Txt style={styles.moreMenuTitle}>{title}</Txt><Txt muted style={styles.small}>{detail}</Txt></View>
    <Txt style={{fontSize:22,color:C.muted}}>›</Txt>
@@ -1759,11 +1760,11 @@ const styles=themedStyles(()=>({
  scroll:{flex:1},content:{padding:14,paddingBottom:30,width:'100%',alignSelf:'center',gap:12},
  card:{backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:20,padding:15,gap:10},
  cardTitle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'},
- wallet:{flexDirection:'row',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:20,paddingHorizontal:8,paddingVertical:11,alignItems:'center'},
- walletCell:{flex:1,minWidth:0,alignItems:'center',justifyContent:'center',gap:4},
- walletEmoji:{fontSize:18},
- walletLabel:{fontSize:11,color:C.muted,textAlign:'center'},
- walletNumber:{fontSize:16,fontWeight:'900',color:C.text,textAlign:'center'},
+ wallet:{flexDirection:'row',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:20,paddingHorizontal:6,paddingVertical:9,alignItems:'center'},
+ walletCell:{flex:1,minWidth:0,alignItems:'center',justifyContent:'center',gap:3,paddingHorizontal:2},
+ walletEmoji:{fontSize:17,lineHeight:21,textAlign:'center'},
+ walletLabel:{fontSize:11,color:C.muted,textAlign:'center',flexShrink:1},
+ walletNumber:{fontSize:15,fontWeight:'900',color:C.text,textAlign:'center',flexShrink:1},
  bigTap:{alignItems:'center',justifyContent:'center',backgroundColor:C.accentSoft,borderRadius:26,minHeight:286,padding:12,gap:8,borderWidth:1,borderColor:'#23516A'},
  portrait:{backgroundColor:'transparent',alignItems:'center',justifyContent:'center'},
  tapCaption:{fontSize:13,color:C.accentInk,fontWeight:'800',letterSpacing:0.5},
@@ -1816,7 +1817,7 @@ const styles=themedStyles(()=>({
  moreMenuItem:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:16,padding:14,boxShadow:C.glow},
  moreMenuIcon:{width:44,height:44,borderRadius:22,backgroundColor:C.accentSoft,alignItems:'center',justifyContent:'center'},
  moreMenuTitle:{fontSize:16,fontWeight:'900',color:C.text},
- wallet:{flexDirection:'row',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:22,paddingHorizontal:8,paddingVertical:16,alignItems:'center',boxShadow:C.glow},walletEmoji:{fontSize:25},walletNumber:{fontSize:20,fontWeight:'700',color:C.text,textAlign:'center'},walletLabel:{fontSize:12,color:C.muted,textAlign:'center'},
+ wallet:{flexDirection:'row',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:22,paddingHorizontal:6,paddingVertical:12,alignItems:'center',boxShadow:C.glow},walletEmoji:{fontSize:20,lineHeight:24,textAlign:'center'},walletNumber:{fontSize:17,fontWeight:'700',color:C.text,textAlign:'center',flexShrink:1},walletLabel:{fontSize:11,color:C.muted,textAlign:'center',flexShrink:1},
  shopUpgradeCard:{backgroundColor:C.glass,borderRadius:22,padding:16,gap:10,borderWidth:1,borderColor:C.glassLine,boxShadow:C.glow},gamePage:{gap:16},dailyGoalCard:{flexDirection:'row',gap:10,padding:14,borderRadius:18,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,alignItems:'flex-start'},
  shopDiscountLabel:{color:C.green,fontWeight:'600',fontSize:13,backgroundColor:'rgba(52,211,153,0.1)',padding:10,borderRadius:12},careMeter:{paddingVertical:5,gap:5},
  filterChip:{flex:1,minWidth:0,borderRadius:14,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,paddingHorizontal:6,paddingVertical:14,alignItems:'center',justifyContent:'center'},input:{borderWidth:1,borderColor:C.glassLine,backgroundColor:C.card,borderRadius:18,padding:14,fontSize:15,color:C.text}

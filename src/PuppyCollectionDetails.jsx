@@ -59,6 +59,10 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
     </div>
     <div className="meet-detail-aside">
      {stage==='preview'?<>
+      {girlImage&&<div className="meet-detail-version" role="group" aria-label="Puppy version">
+       <button type="button" className={"meet-detail-version-option"+(version==='boy'?' is-active':'')} aria-pressed={version==='boy'} aria-label="Show boy version" onClick={()=>pickVersion('boy')}>Boy</button>
+       <button type="button" className={"meet-detail-version-option"+(version==='girl'?' is-active':'')} aria-pressed={version==='girl'} aria-label="Show girl version" onClick={()=>pickVersion('girl')}>Girl</button>
+      </div>}
       <section className="meet-detail-about"><h3>About</h3><p id={aboutId}>{puppy.description||'No additional puppy details are available yet.'}</p>
        {puppy.personality&&<p><em>{puppy.personality}</em></p>}
        {puppy.funFact&&<p>✨ <strong>Fun fact:</strong> {puppy.funFact}</p>}
@@ -71,10 +75,6 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
        {caps.copyLink&&<button type="button" className="meet-detail-secondary" onClick={()=>void copyLink()}>Copy Link</button>}
        {(area==='pupdex'||area==='roster')&&creatorTemplateHref(puppy.id)&&<a className="meet-detail-secondary" href={creatorTemplateHref(puppy.id)}>Create from this puppy</a>}
        {caps.viewAsset&&<button type="button" className="meet-detail-secondary" onClick={()=>setAssetOpen(true)}>View Asset</button>}
-       {girlImage&&<>
-        <button type="button" className="meet-detail-secondary" aria-pressed={version==='boy'} aria-label="Show boy version" style={version==='boy'?{fontWeight:900,boxShadow:'inset 0 0 0 2px currentColor'}:undefined} onClick={()=>pickVersion('boy')}>Boy</button>
-        <button type="button" className="meet-detail-secondary" aria-pressed={version==='girl'} aria-label="Show girl version" style={version==='girl'?{fontWeight:900,boxShadow:'inset 0 0 0 2px currentColor'}:undefined} onClick={()=>pickVersion('girl')}>Girl</button>
-       </>}
       </div>
       {artFailed&&<button type="button" className="meet-detail-retry" onClick={()=>{setArtVersion(v=>v+1);setArtFailed(false);}}>↻ Retry Art</button>}
       {copyStatus&&<p className="meet-detail-copy-status" role="status">{copyStatus}</p>}
