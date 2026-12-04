@@ -1,8 +1,10 @@
-// The public demo lives at /play?demo=1. The legacy /play?=demo link
-// (empty query key) is still accepted so old shared links keep working.
+// The public demo lives at /demo — just the path, no query needed.
+// The older /play?demo=1 link and the legacy /play?=demo link (empty
+// query key) are still accepted so old shared links keep working.
 // This only selects the isolated sample component; it never relaxes the
 // authentication gate for the real /play app.
 export function isPlayDemoRoute(pathname, search = "") {
+ if(pathname==="/demo"||pathname==="/demo/")return true;
  if(pathname!=="/play")return false;
  const params=new URLSearchParams(search);
  const demo=params.getAll("demo");

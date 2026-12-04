@@ -46,13 +46,13 @@ test("homepage demo changes puppies, restores energy, and resets without an acco
  assert.equal(game.treats,20);
 });
 
-test("the demo exists only on /play?=demo and is not embedded in the homepage",()=>{
+test("the demo lives at /demo and is not embedded in the homepage",()=>{
  const app=read("src/App.jsx"),demo=read("src/HomePlayDemo.jsx");
  const state=read("src/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
  const home=app.slice(app.indexOf("function Home(){"),app.indexOf("const accountRole="));
  assert.match(app,/import HomePlayDemo from "\.\/HomePlayDemo\.jsx"/);
  assert.match(app,/function TryDemoLink\(\)/);
- assert.match(app,/access==="guest"\?<a className="cta cta-secondary" href="\/play\?demo=1"/);
+ assert.match(app,/access==="guest"\?<a className="cta cta-secondary" href="\/demo"/);
  assert.match(app,/function DemoPage\(\)/);
  assert.match(app,/page==="demo"\?<DemoPage\/>/);
  assert.match(app,/window.location.replace\("\/play"\)/);
@@ -70,7 +70,11 @@ test("the demo exists only on /play?=demo and is not embedded in the homepage",(
  }
 });
 
-test("only the explicit /play?=demo query (or the legacy /play?=demo link) opens the public demo",()=>{
+test("only /demo (or the older /play demo links) opens the public demo",()=>{
+ assert.equal(isPlayDemoRoute("/demo",""),true);
+ assert.equal(isPlayDemoRoute("/demo/",""),true);
+ assert.equal(isPlayDemoRoute("/demo","?source=home"),true);
+ assert.equal(isPlayDemoRoute("/play","?demo=1"),true);
  assert.equal(isPlayDemoRoute("/play","?=demo"),true);
  assert.equal(isPlayDemoRoute("/play","?=demo&source=home"),true);
  for(const [path,search] of [
@@ -87,8 +91,8 @@ test("explicit demo route bypasses only its own frontend screen, never the live 
  assert.match(app,/demo\?"demo":path==="\/play"\?"play"/);
  assert.match(app,/page==="demo"\?<DemoPage\/>/);
  assert.match(app,/page==="error"\?<WebErrorPage[^\n]+:<NativeApp\/>/);
- assert.match(app,/href="\/play\?demo=1"/);
+ assert.match(app,/href="\/demo"/);
  assert.match(demo,/standalone=false/);
- assert.match(demo,/href="\/play\?demo=1"/);
+ assert.match(demo,/href="\/demo"/);
  assert.doesNotMatch(read("src/playDemoRoute.js"),/(?:import .*AccountGate|verifyPuppySession|signInPupUsername|functions\.invoke)/i);
 });

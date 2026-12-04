@@ -259,7 +259,7 @@ export default function BrowserSettings(){
     <div className="browser-settings-transfer">
      <a className="pup-link-button" href="/account?mode=register"><i className="fas fa-user-plus" aria-hidden="true"/> Create a Pup Account</a>
      <a className="pup-link-button" href="/account"><i className="fas fa-right-to-bracket" aria-hidden="true"/> Sign in</a>
-     <a className="pup-link-button" href="/play?demo=1"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a>
+     <a className="pup-link-button" href="/demo"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a>
     </div>
    </div>:null}
   {account?<div className="browser-settings-audience">
@@ -373,7 +373,7 @@ export default function BrowserSettings(){
      }}>Confirm reset</button><button className="browser-settings-action secondary" onClick={()=>setConfirmReset(false)}>Cancel</button>
     </div>}
     <CookiePrivacySettings/>
-    <nav className="browser-settings-links" aria-label="Related pages"><a className="pup-link-button" href="/play"><i className="fas fa-paw" aria-hidden="true"/> Play</a><a className="pup-link-button" href="/play?demo=1"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a><a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> Pup Account</a><a className="pup-link-button" href="/legal/privacy">Privacy policy</a></nav>
+    <nav className="browser-settings-links" aria-label="Related pages"><a className="pup-link-button" href="/play"><i className="fas fa-paw" aria-hidden="true"/> Play</a><a className="pup-link-button" href="/demo"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a><a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> Pup Account</a><a className="pup-link-button" href="/legal/privacy">Privacy policy</a></nav>
    </section>
   </div>
   {message?<p className="browser-settings-feedback" role="status">{message}</p>:null}
