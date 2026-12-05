@@ -18,8 +18,15 @@ export function collectionStats(rows,owned){
  const count=items=>items.filter(p=>owned.includes(p.puppy_id)).length;
  const regular=rows.filter(p=>p.rarity!=='unobtainable');
  const special=rows.filter(p=>p.rarity==='unobtainable');
- return (regular.length?Math.round(100*count(regular)/regular.length)+'% complete':'No collectible puppies')+
-  ' · '+count(regular)+' / '+regular.length+' collectible · '+count(special)+' / '+special.length+' Unobtainable';
+ // Headline completion covers the full published catalog the page displays
+ // (including Unobtainable puppies, which some players do own); the
+ // collectible/Unobtainable split stays as the breakdown so the figures
+ // cannot read as contradicting the "N of N puppies" count beside them.
+ if(!rows.length)return 'No puppies in the catalog yet';
+ return Math.round(100*count(rows)/rows.length)+'% complete'+
+  ' · '+count(rows)+' / '+rows.length+' collected'+
+  ' · '+count(regular)+' / '+regular.length+' collectible'+
+  ' · '+count(special)+' / '+special.length+' Unobtainable';
 }
 export function poolOdds(pool){
  const present=Object.entries(puppyWeights).filter(([tier])=>pool.some(p=>p.rarity===tier));
