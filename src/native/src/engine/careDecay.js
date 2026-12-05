@@ -1,5 +1,6 @@
 // Source parity: PuppyCareSystem.kt. Each puppy owns its own offline care clock.
 import {switchPuppy} from './game.js';
+import {getParentalSettings} from './parentalSettings.js';
 const FIELDS=['happiness','fullness','energy','cleanliness','bond'];
 const clamp=n=>Math.min(100,Math.max(0,Number.isFinite(n)?Math.trunc(n):0));
 export function decayCareProfile(profile,elapsedMinutes){
@@ -18,6 +19,8 @@ const lastFor=(g,id,now)=> {
 };
 export function applyOfflineCare(g,now=Date.now()){
  if(!Number.isFinite(now)||now<=0)return;
+ // Parental Settings noWaiting: puppies never come back sad or hungry.
+ if(getParentalSettings().noWaiting){g.lastActiveAt=now;return;}
  const id=g.puppyStyle,then=lastFor(g,id,now);
  const elapsed=Math.max(0,Math.floor((now-then)/60000));
  const original=Object.fromEntries(FIELDS.map(k=>[k,g[k]]));

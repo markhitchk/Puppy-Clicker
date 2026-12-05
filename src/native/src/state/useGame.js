@@ -11,6 +11,7 @@ import {projectPendingTapDisplay} from './optimisticTaps.js';
 import {summarizeTapRegularity} from '../../../webFairplaySignals.js';
 import {readNotificationUiState,applyNotificationUiState,saveNotificationUiAction} from './notificationUiState.js';
 import {normalizeSystemNotifications,mergeSystemNotifications,systemNotificationMarkAction} from './systemNotifications.js';
+import {normalizeParentalSettings,setParentalSettings as setEngineParentalSettings} from '../engine/parentalSettings.js';
 
 // The browser is now a Pup Account companion, not a separate economy.
 // Never read or write puppy_web_saves, never forge a PupEye signed envelope.
@@ -82,6 +83,19 @@ export function useGame(){
  },[refreshFairplay]);
  const [pendingActions,setPendingActions]=useState(0);
  const [queuedTaps,setQueuedTaps]=useState(0);
+ // Parental Settings are account state from the server (status /
+ // cloud-save-read), mirrored into the engine as runtime-only state.
+ // They are never written into the game save.
+ const [parentalSettings,setParentalSettingsState]=useState(null);
+ const [parentalPinSet,setParentalPinSet]=useState(false);
+ const applyParental=useCallback(accountLike=>{
+  if(!accountLike||accountLike.parentalSettings===undefined)return;
+  const normalized=normalizeParentalSettings(accountLike.parentalSettings);
+  setParentalSettingsState(normalized);
+  setEngineParentalSettings(normalized);
+  setParentalPinSet(accountLike.parentalPinSet===true);
+ },[]);
+ useEffect(()=>{applyParental(pupAccount);},[pupAccount,applyParental]);
  const [serverInbox,setServerInbox]=useState({accountId:null,rows:[]});
  const [notificationUiRevision,setNotificationUiRevision]=useState(0);
  const serverInboxRef=useRef({accountId:null,rows:[]});
@@ -154,6 +168,7 @@ export function useGame(){
    const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"cloud-save-read"},timeout:15000});
    if(error||!data?.verified||data.account?.id!==pupAccount.id)
     throw new Error(error?await functionError(error):"PUP_ACCOUNT_VERIFICATION_FAILED");
+   applyParental(data.account);
    if(superseded())return false;
    if(!data.cloud?.exists){
     // Never seed a blank website save over a pre-existing Kotlin player.
@@ -181,7 +196,7 @@ export function useGame(){
    if(!loaded.current){setCloudState("CONNECTION_ERROR");}
    return false;
   }
- },[client,pupAccount.id,decorateGame]);
+ },[client,pupAccount.id,decorateGame,applyParental]);
  useEffect(()=>{
   void reload();
   return()=>{generation.current++;loaded.current=false;clearTimeout(retryTimer.current);};
@@ -192,13 +207,14 @@ export function useGame(){
   try{
    const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"cloud-save-read"},timeout:15000});
    if(error||!data?.verified||data.account?.id!==pupAccount.id||!data.cloud?.exists)return false;
+   applyParental(data.account);
    if(!Number.isSafeInteger(Number(data.cloud.revision))||Number(data.cloud.revision)<revision.current)return false;
    revision.current=Number(data.cloud.revision);
    dispatch({type:"hydrate",game:decorateGame(projectKotlinCloudSave(data.cloud.saveJson,data.account.displayName)),now:Date.now(),readOnly:true});
    setCloudState("LIVE_SYNCED");
    return true;
   }catch{return false;}
- },[client,pupAccount.id,decorateGame]);
+ },[client,pupAccount.id,decorateGame,applyParental]);
  const drain=useCallback(async()=>{
   if(draining.current||!loaded.current)return;
   const captured=generation.current,accountId=pupAccount.id;
@@ -283,6 +299,7 @@ export function useGame(){
       "EXCHANGE_NOT_AFFORDABLE","GACHA_NO_PUPPIES","PUPPY_LOCKED",
       "FREE_TEST_PUPPY_INVALID","FREE_TEST_PUPPY_UNAVAILABLE","FREE_TEST_PUPPY_ALREADY_OWNED",
       "PUP_NEEDS_REST","CARE_ACTION_UNAVAILABLE","PUPEYE_COOLDOWN",
+      "PARENTAL_FEATURE_LOCKED",
       "PUPEYE_FAIRPLAY_HOLD",
       "PRESTIGE_NOT_UNLOCKED","SKILL_UNAVAILABLE","FINISH_CASINO_FIRST",
       "PUPPY_NAME_REQUIRED","AFK_REWARD_NOT_FOUND","BETA_ACTION_NOT_PORTED"
@@ -475,6 +492,23 @@ export function useGame(){
   dispatch({type:"hydrate",game:decorateGame({...latest.current.game,guestName:data.displayName}),now:Date.now(),readOnly:true});
   return true;
  },[client,decorateGame]);
+ // Parental Settings writes go through their own action (never
+ // account-update, which would clear every other session). The server
+ // verifies the Parental PIN whenever one is set; errors surface as the
+ // catalog codes PARENTAL_PIN_REQUIRED / _INCORRECT / _INVALID.
+ const updateParentalSettings=useCallback(async(settings,{pin,newPin}={})=>{
+  const body={action:"parental-settings-update"};
+  if(settings!==undefined)body.settings=settings;
+  if(pin)body.pin=pin;
+  if(newPin)body.newPin=newPin;
+  const {data,error}=await client.functions.invoke("pup-web-auth",{body});
+  if(error||!data?.verified)throw new Error(error?await functionError(error):"PARENTAL_SETTINGS_UPDATE_FAILED");
+  const normalized=normalizeParentalSettings(data.parentalSettings);
+  setParentalSettingsState(normalized);
+  setEngineParentalSettings(normalized);
+  setParentalPinSet(data.parentalPinSet===true);
+  return normalized;
+ },[client]);
  // Predict pending tap rewards for responsiveness; authoritative values only
  // come from the acknowledged server save and can correct this prediction.
  const gameForDisplay=useMemo(()=>{
@@ -488,9 +522,10 @@ export function useGame(){
  const account={status:"VERIFIED",username:pupAccount?.username,
   displayName:pupAccount?.displayName||pupAccount?.username,
   discordUserId:pupAccount?.discordUserId||null,
-  id:pupAccount?.id,authUserId:user.id,gameplayWritable:loaded.current};
+  id:pupAccount?.id,authUserId:user.id,gameplayWritable:loaded.current,
+  parentalSettings,parentalPinSet};
  return {state,gameForDisplay,queuedTaps,notificationInbox,act,account,cloudState,
-  fairplay,refreshFairplay,
+  fairplay,refreshFairplay,parentalSettings,parentalPinSet,updateParentalSettings,
   gameplayBusy:pendingActions>queuedTaps,
   careBusy:inFlight.current.has("care")||pendingActions>queuedTaps,
   startupError:syncStatus.errorCode?{code:syncStatus.errorCode}:null,syncStatus,
@@ -533,6 +568,7 @@ function gameplayMessage(code){
   EXCHANGE_NOT_AFFORDABLE:'Not enough resources for that exchange.',
   GACHA_NO_PUPPIES:'There are no eligible puppies left in this Gacha pool.',
   PUPPY_LOCKED:'This puppy is not unlocked yet.',
+  PARENTAL_FEATURE_LOCKED:'This feature is turned off by Parental Settings on this account.',
   PUP_NEEDS_REST:'Your puppy is tired. Rest in Pup Care before tapping again.',
   CARE_ACTION_UNAVAILABLE:'This care action is unavailable with your current resources or care meters.',
   PUPEYE_COOLDOWN:'Fair-play cooldown is active. Try again when it ends.',

@@ -876,6 +876,30 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "The publication action requires the submission owner.",
   "user": "Only the owner can do that."
  },
+ "PARENTAL_FEATURE_LOCKED": {
+  "category": "account",
+  "plain": "Feature locked by Parental Settings",
+  "support": "A parent locked this feature (Casino or Gacha) in Parental Settings. It unlocks only from Parental Settings with the Parental PIN.",
+  "user": "This feature is turned off by Parental Settings on this account."
+ },
+ "PARENTAL_PIN_INCORRECT": {
+  "category": "account",
+  "plain": "Parental PIN incorrect",
+  "support": "The Parental PIN entered does not match the one stored for this account. The parent can retry; settings were not changed.",
+  "user": "That Parental PIN is not correct. Try again."
+ },
+ "PARENTAL_PIN_INVALID": {
+  "category": "user",
+  "plain": "Parental PIN must be 4 digits",
+  "support": "The PIN supplied was not exactly 4 digits, so it was rejected before any check or change.",
+  "user": "A Parental PIN is exactly 4 digits."
+ },
+ "PARENTAL_PIN_REQUIRED": {
+  "category": "account",
+  "plain": "Parental PIN required",
+  "support": "Parental Settings changes need the account's Parental PIN. Ask the parent to enter it; there is no bypass.",
+  "user": "Enter the Parental PIN to change Parental Settings."
+ },
  "PLAYER_NOT_FOUND": {
   "category": "account",
   "support": "Player lookup found no matching account.",

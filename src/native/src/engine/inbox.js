@@ -8,10 +8,13 @@ export const DEVELOPER_SUPPORT_MESSAGE=Object.freeze({
  url:'https://ko-fi.com/harleytg_'
 });
 // Permanent notices are presented from source, not player save data.
-export function visibleInboxItems(inbox,filter='all'){
+// Parental Settings can hide the developer/donation message per account
+// (hideDeveloperMessages); the stored inbox is never touched either way.
+export function visibleInboxItems(inbox,filter='all',options={}){
  const stored=(Array.isArray(inbox)?inbox:[])
   .filter(n=>n.id!==DEVELOPER_SUPPORT_MESSAGE.id&&(filter==='all'||n.category===filter))
   .slice().sort((a,b)=>b.createdAt-a.createdAt);
+ if(options?.hideDeveloperMessages===true)return stored;
  if(filter!=='all'&&filter!=='system')return stored;
  return [{...DEVELOPER_SUPPORT_MESSAGE,createdAt:0,read:true,action:null,pinned:true},...stored];
 }

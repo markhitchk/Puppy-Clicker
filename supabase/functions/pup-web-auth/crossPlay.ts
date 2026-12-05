@@ -5,6 +5,7 @@ import {createHash} from "node:crypto";
 import {applyBetaLiveGameplay} from "../_shared/beta-live-gameplay.ts";
 import {applyBetaEconomy} from "../_shared/beta-economy.ts";
 import {applyBetaBlackjack} from "../_shared/beta-blackjack.ts";
+import {normalizeParentalSettings,isParentalPinFormat,hashParentalPin,verifyParentalPin} from "../_shared/parental-settings.ts";
 
 // Web and native players share ONE authoritative pup_account_saves row.
 // No browser-generated Kotlin saves, arbitrary balances, or client RNG.
@@ -123,15 +124,56 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
   if(error)reject(503,"PUP_ACCOUNT_UPDATE_FAILED");
   return {updated:true,displayName:data.display_name};
  }
+ if(body.action==="parental-settings-update"){
+  // Parental Settings live on the account row. The Parental PIN hash is
+  // checked here and never leaves the server; only parentalPinSet is
+  // reported. While no PIN is set, writes are ungated so the parent can
+  // create the first PIN (and so the one-time PIN popup can record that
+  // it was seen). Once a PIN exists, every change requires it.
+  const storedPin=typeof account.parental_pin==="string"&&account.parental_pin?account.parental_pin:null;
+  const pin=body.pin===undefined||body.pin===null?null:body.pin;
+  const newPin=body.newPin===undefined||body.newPin===null?null:body.newPin;
+  if(pin!==null&&!isParentalPinFormat(pin))reject(400,"PARENTAL_PIN_INVALID");
+  if(newPin!==null&&!isParentalPinFormat(newPin))reject(400,"PARENTAL_PIN_INVALID");
+  if(storedPin){
+   if(pin===null)reject(403,"PARENTAL_PIN_REQUIRED");
+   if(!(await verifyParentalPin(pin as string,storedPin)))reject(403,"PARENTAL_PIN_INCORRECT");
+  }
+  const hasSettings=body.settings!==undefined&&body.settings!==null;
+  if(hasSettings&&(typeof body.settings!=="object"||Array.isArray(body.settings)))
+   reject(400,"PUP_GAMEPLAY_ACTION_INVALID");
+  const nextSettings=hasSettings?normalizeParentalSettings(body.settings)
+   :normalizeParentalSettings(account.parental_settings);
+  const updates:Dict={updated_at:new Date().toISOString()};
+  if(hasSettings)updates.parental_settings=nextSettings;
+  if(newPin!==null)updates.parental_pin=await hashParentalPin(newPin as string);
+  if(hasSettings||newPin!==null){
+   const {error}=await admin.from("pup_accounts").update(updates)
+    .eq("id",account.id).eq("status","active");
+   if(error)reject(503,"PUP_ACCOUNT_UPDATE_FAILED");
+  }
+  return {updated:hasSettings||newPin!==null,verified:true,
+   parentalSettings:nextSettings,parentalPinSet:newPin!==null||!!storedPin};
+ }
  const current=await authoritativeSave(admin,account);
  if(body.action==="cloud-save-read")return {
   verified:true,account:{id:account.id,username:account.username,
-   displayName:account.display_name||account.username},
+   displayName:account.display_name||account.username,
+   parentalSettings:normalizeParentalSettings(account.parental_settings),
+   parentalPinSet:typeof account.parental_pin==="string"&&!!account.parental_pin},
   cloud:publicCloudSnapshot(current)
  };
  if(body.action!=="gameplay")reject(400,"PUP_ACTION_INVALID");
  if(!current)reject(409,"CLOUD_SAVE_REQUIRED");
  const intent=validatedIntent(body.intent);
+ // Parental Settings content locks are enforced server-side so a stale or
+ // modified client cannot bypass them. Casino intents include the
+ // treats->chips exchange, which exists only to fund the Casino.
+ const parental=normalizeParentalSettings(account.parental_settings);
+ if(parental.lockCasino&&(/^(slots|roulette|plinko|scratch|wheel|blackjack)/.test(intent.type)||intent.type==="exchange"))
+  reject(409,"PARENTAL_FEATURE_LOCKED");
+ if(parental.lockGacha&&intent.type==="gacha")
+  reject(409,"PARENTAL_FEATURE_LOCKED");
  // Every modern browser operation has a stable UUID, including when the HTTP
  // response is lost. The ledger is checked before revision conflicts to
  // recognize successful older operations without applying a reward twice.
@@ -203,10 +245,10 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
  let next;
  try{
   next=intent.type==="casinoRecoverLegacy"?recoverLegacyCasino(current.save_data):intent.type==="tap"||intent.type==="care"
-   ?applyBetaLiveGameplay(current.save_data,intent)
+   ?applyBetaLiveGameplay(current.save_data,intent,Date.now(),account.parental_settings)
    :intent.type.startsWith("blackjack")
     ?await applyBetaBlackjack(current.save_data,intent,Date.now(),catalog)
-    :await applyBetaEconomy(current.save_data,intent,Date.now(),catalog);
+    :await applyBetaEconomy(current.save_data,intent,Date.now(),catalog,account.parental_settings);
  }catch(e){
   const code=String((e as Error)?.message||"");
   if(code==="PUP_TAP_RATE_LIMIT"){

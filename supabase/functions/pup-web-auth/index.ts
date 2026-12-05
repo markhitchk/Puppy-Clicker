@@ -7,6 +7,7 @@ import {sanitizeDiscordIdentity} from "./discordSignup.ts";
 import {auditAuthResponse} from "../_shared/web-activity.ts";
 import {notifyAuthResponse} from "../_shared/auth-discord-webhook.ts";
 import {parseJoinSource,recordJoinSource} from "./joinSource.ts";
+import {normalizeParentalSettings} from "../_shared/parental-settings.ts";
 
 // This is Puppy Clicker's own public OAuth2 application (same client ID as
 // the Android DiscordSignupAuth). Do not use shared Supabase Discord OAuth.
@@ -170,7 +171,7 @@ async function currentSession(req,allowSanctioned=false){
  if(le)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!link)throw new PublicError(403,"PUP_ACCOUNT_SESSION_REQUIRED");
  const {data:account,error:ae}=await admin.from("pup_accounts").select(
-  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,contact_email,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,origin_platform,updated_at"
+  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,contact_email,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,origin_platform,updated_at,parental_settings,parental_pin"
  ).eq("id",link.account_uuid).maybeSingle();
  if(ae)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  const sanction=await accountAllowed(account,allowSanctioned);
@@ -402,6 +403,10 @@ async function handleAuthRequest(req,auditContext){
     passwordLoginEnabled:credentials?.auth_user_id===user.id,
     recoveryEmail:confirmedEmail,
     contactEmail:account.contact_email||null,
+    // Parental Settings are account state; only the sanitized settings and
+    // a boolean PIN flag are exposed — the PIN hash never leaves the server.
+    parentalSettings:normalizeParentalSettings(account.parental_settings),
+    parentalPinSet:typeof account.parental_pin==="string"&&!!account.parental_pin,
     discordProfile:account.discord_user_id?{
      id:account.discord_user_id,
      username:player?.discord_username||null,
@@ -535,7 +540,7 @@ async function handleAuthRequest(req,auditContext){
    if(error||!data)throw new PublicError(503,"PUPEYE_FAIRPLAY_UNAVAILABLE");
    return json(200,{accepted:true,fairplay:data},origin);
   }
-  if(["cloud-save-read","gameplay","account-update"].includes(body.action)){
+  if(["cloud-save-read","gameplay","account-update","parental-settings-update"].includes(body.action)){
    const {account,token}=await currentSession(req);
    await enforceWebPupEye(account,body.action==='gameplay'?'gameplay':'profile');
    const outcome=await crossPlay(admin,account,body);

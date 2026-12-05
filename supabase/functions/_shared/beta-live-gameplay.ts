@@ -1,5 +1,6 @@
 import {awardBetaXp,rollBetaDay,settleBetaAchievements} from "./beta-economy.ts";
 import {MAX_UPGRADES_PER_ITEM,cappedTapReward,cappedActiveBonus} from "./beta-progression.ts";
+import {DEFAULT_PARENTAL_SETTINGS,normalizeParentalSettings,parentalDiscountedPrice,type ParentalSettings} from "./parental-settings.ts";
 /**
  * Server-authoritative subset of the Kotlin V6 economy. The client submits
  * intent only. Never accept client-provided balances, RNG, XP or save data.
@@ -40,7 +41,8 @@ function careWrite(v:Dict,t:Dict,now:number){
  }
  setLong(v,t,"care_profile_v1_"+id+"_updated_at",now);
 }
-export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now()):Dict{
+export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now(),parentalInput?:unknown):Dict{
+ const parental:ParentalSettings=parentalInput===undefined?DEFAULT_PARENTAL_SETTINGS:normalizeParentalSettings(parentalInput);
  const source=object(raw);
  if(source.format!=="puppy-clicker-cloud-save"||source.version!==1)throw new Error("UNSUPPORTED_KOTLIN_SAVE");
  const stores=object(source.stores),main=object(stores.puppy_clicker_save);
@@ -53,7 +55,7 @@ export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now
   const last=int(values,"beta_last_tap_at_v1",0);
   if(now-last<65)throw new Error("PUP_TAP_RATE_LIMIT");
   if(int(values,"fair_play_cooldown_until",0)>now)throw new Error("PUPEYE_COOLDOWN");
-  if(int(values,"energy",100)<=10)throw new Error("PUP_NEEDS_REST");
+  if(!parental.noWaiting&&int(values,"energy",100)<=10)throw new Error("PUP_NEEDS_REST");
   const total=add(int(values,"total_taps"),1);
   const legitimate=add(int(values,"legitimate_taps_v7",int(values,"total_taps")),1);
   const tapSkill=int(values,"prestige_skill_tap_training_v6");
@@ -69,7 +71,7 @@ export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now
   }
   const wellness=Math.floor((int(values,"happiness",100)+int(values,"fullness",100)+int(values,"energy",100)+int(values,"cleanliness_v5",100))/4);
   const bonus=wellness>=85&&int(values,"bond_v5",10)>=50?2:wellness>=70?1:0;
-  const payout=cappedTapReward(clickPower+bonus+(legitimate%10===0?cappedActiveBonus(activeBonus):0));
+  const payout=cappedTapReward(clickPower+bonus+(legitimate%10===0?cappedActiveBonus(activeBonus):0))*parental.earningsMultiplier;
   if(!Number.isSafeInteger(payout)||payout<1)throw new Error("INVALID_TAP_REWARD");
   setLong(values,types,"treats",add(int(values,"treats"),payout));
   setLong(values,types,"lifetime_treats",add(int(values,"lifetime_treats"),payout));
@@ -77,7 +79,7 @@ export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now
   setLong(values,types,"legitimate_taps_v7",legitimate);
   if(legitimate%20===0)setLong(values,types,"bones_v7",add(int(values,"bones_v7"),1));
   if(legitimate%250===0)setLong(values,types,"pup_coins_v7",add(int(values,"pup_coins_v7"),1));
-  if(total%12===0)setInt(values,types,"energy",Math.max(0,int(values,"energy",100)-1));
+  if(!parental.noWaiting&&total%12===0)setInt(values,types,"energy",Math.max(0,int(values,"energy",100)-1));
   if(total%15===0)setInt(values,types,"happiness",floor100(int(values,"happiness",100)+1));
   const combo=now-last<=900?Math.min(50,int(values,"beta_combo_v1")+1):1;
   setInt(values,types,"beta_combo_v1",combo);
@@ -100,14 +102,16 @@ export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now
   let h=int(values,"happiness",100),f=int(values,"fullness",100),e=int(values,"energy",100),
       c=int(values,"cleanliness_v5",100),b=int(values,"bond_v5",10);
   if(kind==="feed"){
-   if(treats<20||f>=100)throw new Error("CARE_ACTION_UNAVAILABLE");
-   treats-=20;f=floor100(f+25);h=floor100(h+5);b=floor100(b+1);c=floor100(c-1);
+   const feedCost=parentalDiscountedPrice(20,parental);
+   if(treats<feedCost||f>=100)throw new Error("CARE_ACTION_UNAVAILABLE");
+   treats-=feedCost;f=floor100(f+25);h=floor100(h+5);b=floor100(b+1);c=floor100(c-1);
   }else if(kind==="play"){
    if(bones<1||e<12||(h>=100&&b>=100))throw new Error("CARE_ACTION_UNAVAILABLE");
    bones--;h=floor100(h+20);f=floor100(f-4);e=floor100(e-12);c=floor100(c-3);b=floor100(b+3);
   }else if(kind==="wash"){
-   if(treats<10||c>=100)throw new Error("CARE_ACTION_UNAVAILABLE");
-   treats-=10;c=floor100(c+35);h=floor100(h+4);b=floor100(b+2);
+   const washCost=parentalDiscountedPrice(10,parental);
+   if(treats<washCost||c>=100)throw new Error("CARE_ACTION_UNAVAILABLE");
+   treats-=washCost;c=floor100(c+35);h=floor100(h+4);b=floor100(b+2);
   }else if(kind==="rest"){
    if(e>=100)throw new Error("CARE_ACTION_UNAVAILABLE");
    e=floor100(e+30);h=floor100(h+3);

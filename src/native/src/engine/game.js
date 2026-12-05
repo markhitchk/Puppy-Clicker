@@ -10,6 +10,7 @@ import {validPendingPlinko} from './plinkoV6.js';
 import {validPendingWheel} from './wheelV6.js';
 import {localEpochDay} from './monthlyRewards.js';
 import {DEFAULT_PREFERENCES,sanitizePreferences} from './settings.js';
+import {getParentalSettings,parentalDiscountedPrice} from './parentalSettings.js';
 import {BUNDLED_ROSTER} from './bundledRoster.js';
 // Kotlin PuppyCasinoRewardEngine.MAX_TICKETS_PER_RARITY.
 export const MAX_TICKETS_PER_RARITY=9999;
@@ -131,10 +132,11 @@ export const wellness=g=>Math.floor((g.happiness+g.fullness+g.energy+g.cleanline
 export const careTapBonus=g=>wellness(g)>=85&&g.bond>=50?2:wellness(g)>=70?1:0;
 export const mood=g=>wellness(g)>=90&&g.bond>=70?'Best friend':wellness(g)>=85?'Thrilled':wellness(g)>=65?'Happy':wellness(g)>=40?'Okay':wellness(g)>=20?'Needs care':'Very tired';
 export const format=n=>new Intl.NumberFormat('en-US',{notation:Math.abs(n)>=10000?'compact':'standard',maximumFractionDigits:1}).format(Math.floor(n||0));
-export function withGain(g,amount){const gain=cap(amount);g.treats=cap(g.treats+gain);g.lifetimeTreats=cap(g.lifetimeTreats+gain);}
+export function withGain(g,amount){const gain=cap(amount*getParentalSettings().earningsMultiplier);g.treats=cap(g.treats+gain);g.lifetimeTreats=cap(g.lifetimeTreats+gain);}
 export function tap(g,now=Date.now(),rng=Math.random){
   // Android refuses tired-puppy taps. Browser fair play is not PupEye attestation.
-  if(g.energy<=10||now<(g.cooldownUntilMs||0))return null;
+  // Parental Settings noWaiting lifts the tired-puppy gate (server mirrors this).
+  if((!getParentalSettings().noWaiting&&g.energy<=10)||now<(g.cooldownUntilMs||0))return null;
   const next=g.totalTaps=cap(g.totalTaps+1);g.legitimateTaps=cap(g.legitimateTaps+1);
   g.combo=now-g.lastTapMs<=900?Math.min(50,g.combo+1):1;
   g.bestCombo=Math.max(g.bestCombo,g.combo);g.lastTapMs=now;
@@ -142,7 +144,7 @@ export function tap(g,now=Date.now(),rng=Math.random){
   withGain(g,cappedTapReward(g.clickPower+careTapBonus(g)+bonus));
   if(g.legitimateTaps%20===0)g.bones=cap(g.bones+1);
   if(g.legitimateTaps%250===0)g.pupCoins=cap(g.pupCoins+1);
-  if(next%12===0)g.energy=Math.max(0,g.energy-1);
+  if(!getParentalSettings().noWaiting&&next%12===0)g.energy=Math.max(0,g.energy-1);
   if(next%15===0)g.happiness=Math.min(100,g.happiness+1);
   if(Math.floor(rng()*500)===0){
     const roll=Math.floor(rng()*10000);
@@ -168,7 +170,10 @@ export function cost(g,u){
     grown=(grown*rate+99n)/100n;
   }
   const discount=BigInt(100-5*cap(g.prestigeSkills?.SMART_SHOPPER,0,5));
-  const adjusted=grown>LONG_MAX/discount?LONG_MAX:grown*discount/100n;
+  let adjusted=grown>LONG_MAX/discount?LONG_MAX:grown*discount/100n;
+  // Parental Settings discount stacks after Smart Shopper, floor 1 treat.
+  const parentalDiscount=getParentalSettings().priceDiscountPercent;
+  if(parentalDiscount>0)adjusted=adjusted*BigInt(100-parentalDiscount)/100n;
   // The React guest wallet can hold only safe JS integers. An unpurchasable
   // Kotlin Long price may be approximated for display, but never charged.
   return Number(adjusted>0n?adjusted:1n);
@@ -199,16 +204,18 @@ const CARE_COSTS={feed:20,play:1,wash:10,rest:0,cuddle:0};
 export function care(g,kind){
   if(!(kind in CARE_COSTS))return false;
   if(kind==='feed'){
-    if(g.treats<20||g.fullness>=100)return false;
-    g.treats-=20;g.fullness=Math.min(100,g.fullness+25);g.happiness=Math.min(100,g.happiness+5);
+    const feedCost=parentalDiscountedPrice(CARE_COSTS.feed);
+    if(g.treats<feedCost||g.fullness>=100)return false;
+    g.treats-=feedCost;g.fullness=Math.min(100,g.fullness+25);g.happiness=Math.min(100,g.happiness+5);
     g.bond=Math.min(100,g.bond+1);g.cleanliness=Math.max(0,g.cleanliness-1);
   }else if(kind==='play'){
     if(g.bones<1||g.energy<12||(g.happiness>=100&&g.bond>=100))return false;
     g.bones--;g.happiness=Math.min(100,g.happiness+20);g.fullness=Math.max(0,g.fullness-4);
     g.energy-=12;g.cleanliness=Math.max(0,g.cleanliness-3);g.bond=Math.min(100,g.bond+3);
   }else if(kind==='wash'){
-    if(g.treats<10||g.cleanliness>=100)return false;
-    g.treats-=10;g.cleanliness=Math.min(100,g.cleanliness+35);
+    const washCost=parentalDiscountedPrice(CARE_COSTS.wash);
+    if(g.treats<washCost||g.cleanliness>=100)return false;
+    g.treats-=washCost;g.cleanliness=Math.min(100,g.cleanliness+35);
     g.happiness=Math.min(100,g.happiness+4);g.bond=Math.min(100,g.bond+2);
   }else if(kind==='rest'){
     if(g.energy>=100)return false;
@@ -242,7 +249,7 @@ export function casinoPayout(g,chips){g.casinoChips=cap(g.casinoChips+cap(chips)
 export const ticketShopCost=(rarity,purchased)=>{
   const base={COMMON:250,UNCOMMON:750,RARE:2500,EPIC:7500,LEGENDARY:25000}[rarity];
   if(!base)return null;
-  return Math.floor(base*Math.min(24,4+Math.max(0,Math.floor(purchased)))/4);
+  return parentalDiscountedPrice(Math.floor(base*Math.min(24,4+Math.max(0,Math.floor(purchased)))/4));
 };
 export function buyUpgradeTicket(g,rarity){
   const price=ticketShopCost(rarity,g.ticketShopPurchases[rarity]||0);
@@ -254,8 +261,9 @@ export function buyAccessory(g,name){
   if(name==='None')return true;
   if(!(name in accessoryPrices))return false;
   if(g.ownedAccessories.includes(name))return true;
-  if(g.pupCoins<accessoryPrices[name])return false;
-  g.pupCoins-=accessoryPrices[name];g.ownedAccessories.push(name);return true;
+  const price=parentalDiscountedPrice(accessoryPrices[name]);
+  if(g.pupCoins<price)return false;
+  g.pupCoins-=price;g.ownedAccessories.push(name);return true;
 }
 export function claimDailyReward(g,epochDay=Math.floor(Date.now()/86400000)){
   if(g.lastDailyClaimDay===epochDay)return false;
@@ -267,10 +275,10 @@ export function claimDailyReward(g,epochDay=Math.floor(Date.now()/86400000)){
 }
 export function startPark(g,now=Date.now()){
   if(g.parkActive||g.energy<20)return false;
-  g.parkActive=true;g.parkReadyAtMs=now+60000;g.energy-=20;return true;
+  g.parkActive=true;g.parkReadyAtMs=getParentalSettings().noWaiting?now:now+60000;g.energy-=20;return true;
 }
 export function claimPark(g,now=Date.now()){
-  if(!g.parkActive||now<g.parkReadyAtMs)return false;
+  if(!g.parkActive||(!getParentalSettings().noWaiting&&now<g.parkReadyAtMs))return false;
   withGain(g,250+level(g)*50);
   g.happiness=Math.min(100,g.happiness+12);
   g.fullness=Math.max(0,g.fullness-5);g.cleanliness=Math.max(0,g.cleanliness-5);

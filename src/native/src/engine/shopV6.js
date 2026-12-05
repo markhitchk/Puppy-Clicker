@@ -3,6 +3,7 @@ import {MAX_UPGRADES_PER_ITEM} from "./balancedProgression.js";
 // and guest-only transaction guards. Source: PuppyClickerV6Activity.kt,
 // PuppyMainScreensRevamp.kt, PuppyEconomyV7.kt, PuppyClickerV6ViewModel.kt.
 import {MAX_TICKETS_PER_RARITY,UPGRADES,RARITIES,accessoryPrices,cost,boneCost,ticketCost,ticketShopCost,prestigePointsAvailable,skillCost} from './game.js';
+import {parentalDiscountedPrice} from './parentalSettings.js';
 
 export const TICKET_RARITY_PRESENTATION=Object.freeze({
  COMMON:{emoji:'🎟️',name:'Common'},
@@ -40,7 +41,7 @@ export function ticketShopOffer(g,rarity){
 }
 export function accessoryOffer(g,name){
  if(name==='None')return {name,owned:true,equipped:g.accessory==='None',price:null,canBuy:g.accessory!=='None'};
- const price=accessoryPrices[name];
+ const price=accessoryPrices[name]===undefined?undefined:parentalDiscountedPrice(accessoryPrices[name]);
  if(price===undefined)return null;
  const owned=g.ownedAccessories.includes(name);
  return {name,price,owned,equipped:g.accessory===name,canBuy:(owned||g.pupCoins>=price)&&g.accessory!==name};

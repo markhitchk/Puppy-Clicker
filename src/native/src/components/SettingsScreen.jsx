@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import ConfirmSignOut from '../../../ConfirmSignOut.jsx';
 import LanguagePicker from '../../../LanguagePicker.jsx';
 import {suggestDisplayName} from '../../../nameSuggestions.js';
+import {PARENTAL_EASY_PRESET} from '../engine/parentalSettings.js';
 
 // The one in-game settings screen for both platforms. It replaces the former
 // split between the DOM WebSettings (web) and this React Native screen
@@ -30,7 +31,7 @@ function LegalLink({path,children}){
  if(Platform.OS==='web')return <a className="cyber-button secondary" href={path}>{children}</a>;
  return <Action onPress={()=>Linking.openURL('https://puppy-clicker.vercel.app'+path)}>{children}</Action>;
 }
-export default function SettingsScreen({g,act,onOpen,registry,notifications,diagnostics,betaMode=false,account,onConnectAccount,onUpdateAccountName,onUpdateBirthday,cloudState,syncStatus,gameplayBusy=false,queuedTaps=0,onRefreshAccount,webMode=false}){
+export default function SettingsScreen({g,act,onOpen,registry,notifications,diagnostics,betaMode=false,account,onConnectAccount,onUpdateAccountName,onUpdateBirthday,cloudState,syncStatus,gameplayBusy=false,queuedTaps=0,onRefreshAccount,webMode=false,parentalSettings=null,parentalPinSet=false,onUpdateParentalSettings,focusSection=null}){
  const web=Platform.OS==='web';
  const [expanded,setExpanded]=useState(null),[danger,setDanger]=useState(false),[dangerAction,setDangerAction]=useState(null);
  const [name,setName]=useState(g.guestName),[puppy,setPuppy]=useState(g.puppyName);
@@ -40,6 +41,28 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
  const [searchTerm,setSearchTerm]=useState(''),[message,setMessage]=useState(''),[refreshing,setRefreshing]=useState(false);
  const [fullscreen,setFullscreen]=useState(()=>web&&typeof document!=='undefined'?Boolean(document.fullscreenElement):false);
  const [confirmSignOut,setConfirmSignOut]=useState(false),[signOutError,setSignOutError]=useState(''),[signOutBusy,setSignOutBusy]=useState(false);
+ // Parental Settings + Parental PIN (server-verified). The PIN itself is
+ // kept only in this screen's state for the current settings session;
+ // the server stores a salted hash and checks it on every save.
+ const [parentalBusy,setParentalBusy]=useState(false),[parentalMessage,setParentalMessage]=useState('');
+ const [pinUnlocked,setPinUnlocked]=useState(false),[sessionPin,setSessionPin]=useState('');
+ const [pinCreatedHere,setPinCreatedHere]=useState(false);
+ const [pinEntry,setPinEntry]=useState(''),[pinConfirm,setPinConfirm]=useState('');
+ const [changePinOpen,setChangePinOpen]=useState(false),[newPinEntry,setNewPinEntry]=useState(''),[newPinConfirm,setNewPinConfirm]=useState('');
+ const pinIsSet=parentalPinSet||pinCreatedHere;
+ const parentalCanEdit=!!parentalSettings&&!!onUpdateParentalSettings&&pinIsSet&&pinUnlocked;
+ const parentalErrorText=e=>{const code=String(e?.message||'');
+  if(code.includes('PARENTAL_PIN_INCORRECT'))return 'That Parental PIN is not correct. Try again.';
+  if(code.includes('PARENTAL_PIN_REQUIRED'))return 'Enter the Parental PIN to change Parental Settings.';
+  if(code.includes('PARENTAL_PIN_INVALID'))return 'A Parental PIN is exactly 4 digits.';
+  return 'Unable to save Parental Settings. Reconnect and retry.';};
+ const runParental=(promise,okText)=>{setParentalBusy(true);setParentalMessage('');
+  Promise.resolve(promise).then(()=>setParentalMessage(okText)).catch(e=>setParentalMessage(parentalErrorText(e))).finally(()=>setParentalBusy(false));};
+ const saveParentalSettings=next=>runParental(onUpdateParentalSettings(next,{pin:sessionPin||undefined}),'✓ Parental Settings saved.');
+ const saveParentalField=patch=>{if(!parentalSettings)return;const next={...parentalSettings,...patch};
+  next.easyMode=next.hideDonationMessages===true&&next.earningsMultiplier===PARENTAL_EASY_PRESET.earningsMultiplier&&next.priceDiscountPercent===PARENTAL_EASY_PRESET.priceDiscountPercent&&next.noWaiting===true&&next.lockCasino===true&&next.lockGacha===false;
+  saveParentalSettings(next);};
+ useEffect(()=>{if(focusSection)setExpanded(focusSection);},[focusSection]);
  useEffect(()=>setHex(g.accentHex),[g.accentHex]);
  // Identity artwork honors the same device-local Boy/Girl choice as the
  // puppy details dialogs ('pup-girl-version' map by puppy id, default Boy).
@@ -85,6 +108,42 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
     {!web&&betaMode?<><Action onPress={()=>onOpen('account-details')}>View Account Details</Action><Action onPress={onConnectAccount}>Manage Pup Account Sign-in</Action></>:null}
     {web?<Action disabled={signOutBusy||gameplayBusy} onPress={()=>{setSignOutError('');setConfirmSignOut(true);}}>Sign Out / Switch Account</Action>:webMode?<Action onPress={onConnectAccount}>Sign Out / Switch Account</Action>:null}
    </>}]:[]),
+  ...((parentalSettings&&onUpdateParentalSettings)?[{group:'ACCOUNT',id:'parental',icon:'🧒',title:'Parental Settings',subtitle:'Easy mode and content locks for young players',keywords:'parental kids easy mode family child casino gacha donations pin multiplier discount',body:<>
+   <T muted>Parental Settings are saved to this Pup Account and follow it on every device. A 4-digit Parental PIN keeps them from being changed without a parent. The PIN is stored safely on the server — never write it here for anyone else to see.</T>
+   {!pinIsSet?<>
+    <T style={s.bold}>Create a Parental PIN</T>
+    <T muted>First, a parent creates the PIN. It is needed for every Parental Settings change from now on.</T>
+    <TextInput accessibilityLabel="New Parental PIN" placeholder="4-digit PIN" placeholderTextColor={C.muted} keyboardType="number-pad" secureTextEntry maxLength={4} value={pinEntry} onChangeText={setPinEntry} style={s.input}/>
+    <TextInput accessibilityLabel="Confirm Parental PIN" placeholder="Enter the PIN again" placeholderTextColor={C.muted} keyboardType="number-pad" secureTextEntry maxLength={4} value={pinConfirm} onChangeText={setPinConfirm} style={s.input}/>
+    <Action disabled={parentalBusy||!/^\d{4}$/.test(pinEntry)||pinEntry!==pinConfirm} onPress={()=>{
+     runParental(onUpdateParentalSettings(undefined,{newPin:pinEntry}).then(()=>{setSessionPin(pinEntry);setPinCreatedHere(true);setPinUnlocked(true);setPinEntry('');setPinConfirm('');}),'✓ Parental PIN created. Parental Settings are unlocked for this visit.');
+    }}>{parentalBusy?'Saving…':'Create Parental PIN'}</Action>
+   </>:!pinUnlocked?<>
+    <T style={s.bold}>Enter the Parental PIN</T>
+    <T muted>A parent enters the PIN once to change Parental Settings during this visit.</T>
+    <TextInput accessibilityLabel="Parental PIN" placeholder="4-digit PIN" placeholderTextColor={C.muted} keyboardType="number-pad" secureTextEntry maxLength={4} value={pinEntry} onChangeText={setPinEntry} style={s.input}/>
+    <Action disabled={parentalBusy||!/^\d{4}$/.test(pinEntry)} onPress={()=>{
+     runParental(onUpdateParentalSettings(undefined,{pin:pinEntry}).then(()=>{setSessionPin(pinEntry);setPinUnlocked(true);setPinEntry('');}),'✓ Parental Settings unlocked for this visit.');
+    }}>{parentalBusy?'Checking…':'Unlock Parental Settings'}</Action>
+   </>:<>
+    <Toggle title="Easy Mode for Kids" detail="The full easy preset: 10× Treats, 90% off prices, no waiting, donation messages hidden and the Casino locked. Gacha stays open." value={parentalSettings.easyMode} disabled={parentalBusy||!parentalCanEdit} onChange={v=>{if(v)saveParentalSettings({...PARENTAL_EASY_PRESET,pinPromptSeen:parentalSettings.pinPromptSeen});else saveParentalField({easyMode:false});}}/>
+    <Choices label="TREATS MULTIPLIER" value={parentalSettings.earningsMultiplier} items={[[1,'1× Normal'],[2,'2×'],[5,'5×'],[10,'10×'],[20,'20×']]} onChange={v=>{if(!parentalBusy&&parentalCanEdit)saveParentalField({earningsMultiplier:v});}}/>
+    <Choices label="PRICE DISCOUNT" value={parentalSettings.priceDiscountPercent} items={[[0,'0% off'],[50,'50% off'],[75,'75% off'],[90,'90% off'],[95,'95% off']]} onChange={v=>{if(!parentalBusy&&parentalCanEdit)saveParentalField({priceDiscountPercent:v});}}/>
+    <Toggle title="No waiting" detail="No tired-puppy tap blocks, no Dog Park timer, and care meters do not drop while away." value={parentalSettings.noWaiting} disabled={parentalBusy||!parentalCanEdit} onChange={v=>saveParentalField({noWaiting:v})}/>
+    <Toggle title="Hide donation messages" detail="Hides the pinned Developer Message asking for Ko-fi support." value={parentalSettings.hideDonationMessages} disabled={parentalBusy||!parentalCanEdit} onChange={v=>saveParentalField({hideDonationMessages:v})}/>
+    <Toggle title="Lock the Casino" detail="Slots, roulette, blackjack, plinko, scratchers and the lucky wheel are closed, including exchanging Treats for chips." value={parentalSettings.lockCasino} disabled={parentalBusy||!parentalCanEdit} onChange={v=>saveParentalField({lockCasino:v})}/>
+    <Toggle title="Lock Gacha" detail="Capsule pulls are closed. Gacha always wins a puppy, so it is left open in the Easy Mode preset." value={parentalSettings.lockGacha} disabled={parentalBusy||!parentalCanEdit} onChange={v=>saveParentalField({lockGacha:v})}/>
+    <Action disabled={parentalBusy} onPress={()=>setChangePinOpen(!changePinOpen)}>{changePinOpen?'Cancel PIN change':'Change Parental PIN'}</Action>
+    {changePinOpen?<>
+     <TextInput accessibilityLabel="New Parental PIN" placeholder="New 4-digit PIN" placeholderTextColor={C.muted} keyboardType="number-pad" secureTextEntry maxLength={4} value={newPinEntry} onChangeText={setNewPinEntry} style={s.input}/>
+     <TextInput accessibilityLabel="Confirm new Parental PIN" placeholder="Enter the new PIN again" placeholderTextColor={C.muted} keyboardType="number-pad" secureTextEntry maxLength={4} value={newPinConfirm} onChangeText={setNewPinConfirm} style={s.input}/>
+     <Action disabled={parentalBusy||!/^\d{4}$/.test(newPinEntry)||newPinEntry!==newPinConfirm} onPress={()=>{
+      runParental(onUpdateParentalSettings(undefined,{pin:sessionPin,newPin:newPinEntry}).then(()=>{setSessionPin(newPinEntry);setNewPinEntry('');setNewPinConfirm('');setChangePinOpen(false);}),'✓ Parental PIN changed.');
+     }}>{parentalBusy?'Saving…':'Save New PIN'}</Action>
+    </>:null}
+   </>}
+   {parentalMessage?<T accessibilityRole="alert" muted>{parentalMessage}</T>:null}
+  </>}]:[]),
   {group:'ACCOUNT',id:'discord',icon:'◉',title:'Discord',subtitle:'Connect or manage your Discord account',keywords:'discord connect account link',body:betaMode?<><Action onPress={onConnectAccount}>Connect Pup Account with Discord</Action><T muted>Discord sign-in and account management remain available in Settings.</T></>:pending},
   {group:'APP & EXPERIENCE',id:'appearance',icon:'🎨',title:'Appearance',subtitle:'Theme, accent color, scale, contrast and motion',keywords:'appearance accessibility theme dark light system color accent hex size compact contrast reduced motion',body:<>
    <Choices label="THEME" value={g.themeMode} items={[["light","Light"],["dark","Dark"],["system","Follow System"]]} onChange={v=>pref('themeMode',v)}/>

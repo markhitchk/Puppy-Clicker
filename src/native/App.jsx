@@ -46,7 +46,8 @@ import {ROSTER,UPGRADES,RARITIES,PRESTIGE_SKILLS,format,level,wellness,mood,care
 import {SCRATCHERS} from './src/engine/casinoV7.js';
 import {ACHIEVEMENTS,achievementStatuses,guestLevel} from './src/engine/progression.js';
 import {MAX_PLAYER_LEVEL,MAX_PLAYER_XP,MAX_UPGRADES_PER_ITEM,MAX_REWARD_STREAK_DAYS,levelXp,nextXpTarget} from './src/engine/balancedProgression.js';
-import {gachaPool,GACHA_TREAT_COST} from './src/engine/gacha.js';
+import {gachaPool,GACHA_TREAT_COST,gachaTreatCost} from './src/engine/gacha.js';
+import {getParentalSettings,parentalSettingsActive} from './src/engine/parentalSettings.js';
 import {cardLabel,handTotal,canHit,canStand,canDouble,canSplit} from './src/engine/blackjack.js';
 import {blackjackTable,blackjackFan,blackjackSharedCardWidth} from './src/engine/blackjackLayout.js';
 import {BLACKJACK_V6,blackjackViewportWidth,blackjackActions,canDealBlackjack,blackjackHandSummaries,blackjackDealerCaption,blackjackDisplayRound} from './src/engine/blackjackV6.js';
@@ -769,8 +770,8 @@ function GachaScreen({g,act,state,registry,onBack,viewportHeight=0}){
  const reset=()=>{setStage(0);setMessage('');act({type:'dismissGacha'});};
  const pull=payment=>{
   if(!purchasesAllowed)return;
-  const affordable=payment==='TREATS'?g.treats>=GACHA_TREAT_COST:(g.ticketInventory.COMMON||0)>=1;
-  if(!affordable){setMessage(payment==='TREATS'?'You need 2500 Treats.':'You need 1 Common Ticket.');return;}
+  const affordable=payment==='TREATS'?g.treats>=gachaTreatCost():(g.ticketInventory.COMMON||0)>=1;
+  if(!affordable){setMessage(payment==='TREATS'?'You need '+gachaTreatCost().toLocaleString('en-US')+' Treats.':'You need 1 Common Ticket.');return;}
   setMessage('');
   act({type:'gacha',payment});
  };
@@ -821,12 +822,12 @@ function GachaScreen({g,act,state,registry,onBack,viewportHeight=0}){
   </View>
   <View style={styles.gachaPurchaseRow}>
    <Pressable accessibilityRole="button"
-    disabled={!purchasesAllowed||g.treats<GACHA_TREAT_COST}
+    disabled={!purchasesAllowed||g.treats<gachaTreatCost()}
     onPress={()=>pull('TREATS')}
     style={[styles.gachaPurchaseButton,{backgroundColor:'#FFB51B',borderColor:'#D89500'},
-     (!purchasesAllowed||g.treats<GACHA_TREAT_COST)&&styles.buttonDisabled]}>
+     (!purchasesAllowed||g.treats<gachaTreatCost())&&styles.buttonDisabled]}>
     <Txt style={styles.gachaPurchaseTitle}><><GameIcon name="fa-cookie" size={13}/> </>{"Pull with Treats"}</Txt>
-    <Txt style={styles.gachaPurchaseSubtitle}>2,500 Treats</Txt>
+    <Txt style={styles.gachaPurchaseSubtitle}>{gachaTreatCost().toLocaleString('en-US')} Treats</Txt>
    </Pressable>
    <Pressable accessibilityRole="button"
     disabled={!purchasesAllowed||(g.ticketInventory.COMMON||0)<1}
@@ -949,8 +950,8 @@ function RewardsScreen({g,act,clock,schedule,onOpen,onPrestige,readOnly=false,pe
   </RewardsGroup>
   <RewardsGroup title={"🌳 "+tr("adventures")} description={tr("adventuresDetail")} >
   <View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>🌳</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Dog Park Adventure</Txt><Txt muted style={styles.small}>{park.detail}</Txt></View><Button compact disabled={readOnly||park.disabled} onPress={()=>act({type:park.ready?'parkClaim':'parkStart',now:Date.now()})}>{readOnly?'View only':park.label}</Button></View>
-  <View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>🎲</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Puppy Gacha</Txt><Txt muted style={styles.small}>Earn and unlock eligible puppies</Txt></View><Button compact secondary onPress={()=>onOpen('gacha')}>Open</Button></View>
-  <View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>🎰</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Puppy Casino</Txt><Txt muted style={styles.small}>Slots · Roulette · Blackjack · Plinko · Scratchers · Lucky Wheel</Txt></View><Button compact secondary onPress={()=>onOpen('casino')}>Open</Button></View>
+  {getParentalSettings().lockGacha?null:<View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>🎲</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Puppy Gacha</Txt><Txt muted style={styles.small}>Earn and unlock eligible puppies</Txt></View><Button compact secondary onPress={()=>onOpen('gacha')}>Open</Button></View>}
+  {getParentalSettings().lockCasino?null:<View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>🎰</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Puppy Casino</Txt><Txt muted style={styles.small}>Slots · Roulette · Blackjack · Plinko · Scratchers · Lucky Wheel</Txt></View><Button compact secondary onPress={()=>onOpen('casino')}>Open</Button></View>}
   </RewardsGroup>
   <RewardsGroup title={"✨ "+tr("progression")} description={tr("progressDetail")} >
   <View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>⭐</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Prestige</Txt><Txt muted style={styles.small}>{g.prestigeCount} prestiges · {g.skillPoints} skill points</Txt></View><Button compact secondary onPress={onPrestige}>Open</Button></View>
@@ -1291,7 +1292,11 @@ function GameHelpScreen({onOpen}){
 export function PuppyApp({betaMode=false}){
  const insets=useSafeAreaInsets();
  const systemDark=useColorScheme()==='dark';
- const {state,gameForDisplay,queuedTaps,notificationInbox,act:gameAct,account,cloudState,startupError,syncStatus,gameplayBusy,refreshAccount,updateAccountName,fairplay,refreshFairplay,retryPendingActions,careBusy}=useGame({mode:betaMode?'beta':'guest'});
+ const {state,gameForDisplay,queuedTaps,notificationInbox,act:gameAct,account,cloudState,startupError,syncStatus,gameplayBusy,refreshAccount,updateAccountName,fairplay,refreshFairplay,retryPendingActions,careBusy,parentalSettings,parentalPinSet,updateParentalSettings}=useGame({mode:betaMode?'beta':'guest'});
+ // Parental Settings content locks (server-enforced as well): a locked
+ // feature disappears from navigation and its routes bounce to More.
+ const casinoLocked=parentalSettings?.lockCasino===true;
+ const gachaLocked=parentalSettings?.lockGacha===true;
  const onboarding=useAccountOnboarding({enabled:betaMode,account,activateAccount:refreshAccount});
  const act=useCallback(action=>{
   gameAct(action);
@@ -1327,6 +1332,8 @@ export function PuppyApp({betaMode=false}){
   }).catch(()=>{/* Keep marker visible until it has been acknowledged. */})
    .finally(()=>setStartupRetryBusy(false));
  };
+ const [settingsFocus,setSettingsFocus]=useState(null);
+ const [pinPopupDismissed,setPinPopupDismissed]=useState(false);
  const [accountOpen,setAccountOpen]=useState(false);
  const [profileMenuOpen,setProfileMenuOpen]=useState(false);
  const [accountEntryMode,setAccountEntryMode]=useState('signin');
@@ -1423,7 +1430,20 @@ export function PuppyApp({betaMode=false}){
  // edition's back rule is platform-fixed (see settingsBack) and ignores
  // the recorded origin; the origin machinery stays for the app.
  const [settingsOrigin,setSettingsOrigin]=useState(null);
- const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else{if(id==='settings')setSettingsOrigin('screen');setSecondary(id);}};
+ const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else{if(id==='settings'){setSettingsOrigin('screen');setSettingsFocus(null);}setSecondary(id);}};
+ // One-time post-login popup: accounts with Parental Settings applied but
+ // no Parental PIN set yet. Dismissing records pinPromptSeen through
+ // parental-settings-update (server state, ungated while no PIN exists),
+ // so it never shows again on any device. Normal accounts (empty
+ // settings) and accounts with a PIN never see it.
+ const showPinPopup=!pinPopupDismissed&&!!account?.id&&!!parentalSettings&&
+  parentalSettingsActive(parentalSettings)&&!parentalPinSet&&!parentalSettings.pinPromptSeen&&
+  state.ready&&saved.onboardingComplete;
+ const dismissPinPopup=goSetPin=>{
+  setPinPopupDismissed(true);
+  if(parentalSettings)void updateParentalSettings({...parentalSettings,pinPromptSeen:true},{}).catch(()=>{});
+  if(goSetPin){setSettingsFocus('parental');setSettingsOrigin('screen');setSecondary('settings');}
+ };
  const SECONDARY_TITLES={inventory:'Backpack',settings:'Settings',help:'Help',exchange:'Trade Hub','account-details':'Account Details'};
  const activeGroup=tabGroupOf(tab);
  const [groupMemory,setGroupMemory]=useState({});
@@ -1431,11 +1451,19 @@ export function PuppyApp({betaMode=false}){
  useEffect(()=>{if(activeGroup?.id!=='more')setMoreMenuOpen(false);},[tab]);
  const openGroup=group=>{
   const target=group.tabs.includes(groupMemory[group.id])?groupMemory[group.id]:group.tabs.find(id=>TABS.some(item=>item[0]===id));
+  if((casinoLocked&&target==='casino')||(gachaLocked&&target==='gacha')){setSecondary(null);setMoreMenuOpen(true);return;}
   if(group.id==='more'){if(target&&target!==tab)setTab(target);setSecondary(null);setMoreMenuOpen(true);return;}
   if(target){setTab(target);setSecondary(null);}setMoreMenuOpen(false);};
  const openMoreItem=id=>{setMoreMenuOpen(false);setTab(id);setSecondary(null);};
- const openMoreSettings=()=>{setMoreMenuOpen(false);setSettingsOrigin('more');setSecondary('settings');};
+ const openMoreSettings=()=>{setMoreMenuOpen(false);setSettingsOrigin('more');setSettingsFocus(null);setSecondary('settings');};
  const backToMoreMenu=()=>{if(secondary==='gacha'||secondary==='casino')setTab(secondary);else if(tabGroupOf(tab)?.id!=='more')setTab('care');setSecondary(null);setMoreMenuOpen(true);};
+ // Parental lock guard: a stale route or deep link into a locked feature
+ // lands back on the More menu instead of rendering the locked screen.
+ useEffect(()=>{
+  if((casinoLocked&&(tab==='casino'||secondary==='casino'))||(gachaLocked&&(tab==='gacha'||secondary==='gacha'))){
+   setSecondary(null);if(tabGroupOf(tab)?.id!=='more')setTab('care');setMoreMenuOpen(true);
+  }
+ },[casinoLocked,gachaLocked,tab,secondary]);
  // Settings back button. WEB (More-menu fix): Settings lives under More,
  // so on phones its back button always lands on the More menu; desktop web
  // has side navigation instead of a More menu, so it stays a plain back to
@@ -1455,7 +1483,7 @@ export function PuppyApp({betaMode=false}){
  // history route state instead); on Android it keeps the long-standing
  // behavior of simply closing the secondary screen.
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!secondary)return false;if(secondary==='settings'&&Platform.OS==='web')settingsBack.onPress();else setSecondary(null);return true;});return ()=>sub.remove();},[secondary,tab,desktop]);
- const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']];
+ const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']].filter(([id])=>!(casinoLocked&&id==='casino')&&!(gachaLocked&&id==='gacha'));
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
   {MORE_MENU_ITEMS.map(([id,fa,title,detail])=><Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>id==='settings'?openMoreSettings():openMoreItem(id)} style={styles.moreMenuItem}>
@@ -1481,7 +1509,7 @@ export function PuppyApp({betaMode=false}){
   // settings model renders on both platforms; the few platform-only extras
   // (browser fullscreen and the sign-out dialog on web, haptics and the
   // release hub on Android) are gated inside the component.
-  if(secondary==='settings')return <SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode={Platform.OS==='web'} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount}/>;
+  if(secondary==='settings')return <SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode={Platform.OS==='web'} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount} parentalSettings={parentalSettings} parentalPinSet={parentalPinSet} onUpdateParentalSettings={updateParentalSettings} focusSection={settingsFocus}/>;
   if(secondary==='account-details')return <AccountDetailsScreen account={account} cloudState={cloudState}
    onBack={()=>setSecondary('settings')} onManage={()=>openAccount('signin')} onRefresh={refreshAccount}/>;
   if(secondary==='prestige')return <PrestigeScreen g={g} act={act} activeCasinoRound={Boolean(state.blackjack||g.nativeCasinoPending||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)}/>;
@@ -1539,7 +1567,7 @@ export function PuppyApp({betaMode=false}){
   </View>:null}
   {Platform.OS!=='web'&&!desktop&&state.ready&&saved.onboardingComplete&&!secondary&&!moreMenuOpen&&activeGroup&&activeGroup.tabs.length>1?<View testID="game-group-switch" style={styles.groupSwitch}>
    {activeGroup.id==='more'?<Pressable accessibilityRole="button" accessibilityLabel="Open the More menu" onPress={()=>setMoreMenuOpen(true)} style={styles.groupSwitchChip}><GameIcon name="fa-list" size={13} color={C.muted}/><Txt style={styles.groupSwitchLabel}>Menu</Txt></Pressable>:null}
-   {activeGroup.tabs.map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><GameIcon name={SCREEN_FA_ICONS[id]||'fa-paw'} size={13} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.groupSwitchLabel,{flexShrink:1},selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
+   {activeGroup.tabs.filter(id=>!(casinoLocked&&id==='casino')&&!(gachaLocked&&id==='gacha')).map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><GameIcon name={SCREEN_FA_ICONS[id]||'fa-paw'} size={13} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.groupSwitchLabel,{flexShrink:1},selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
   </View>:null}
 
 {gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
@@ -1564,7 +1592,19 @@ export function PuppyApp({betaMode=false}){
     </View>
    </View>
   <Modal visible={profileMenuOpen} transparent animationType="fade" onRequestClose={()=>setProfileMenuOpen(false)}><Pressable style={{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'flex-start',alignItems:'flex-end',padding:12,paddingTop:insets.top+52}} onPress={()=>setProfileMenuOpen(false)}><Pressable onPress={()=>{}} style={{width:260,maxWidth:'100%',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:14,padding:14,gap:12,boxShadow:C.glow}}><Txt style={{fontWeight:'800'}}>{account?.status==='VERIFIED'?(account?.email||account?.handle||'Pup Account'):'Not signed in'}</Txt>{account?.status!=='VERIFIED'?<Txt style={{color:C.warning||C.text,fontSize:12}}>No active save. Sign in with the Pup Account linked to your Android save to enable web gameplay.</Txt>:null}<Pressable accessibilityRole="button" accessibilityLabel={account?.status==='VERIFIED'?'Sign out':'Sign in'} onPress={()=>{setProfileMenuOpen(false);if(account?.status==='VERIFIED'){void webClient.auth.signOut().then(()=>refreshAccount());}else{openAccount('signin');}}}><Txt>{account?.status==='VERIFIED'?'Sign out':'Sign in'}</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>{setProfileMenuOpen(false);setSettingsOrigin('profile');setSecondary('settings');}}><Txt>Settings</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Backpack" onPress={()=>{setProfileMenuOpen(false);setSecondary('inventory');}}><Txt>Backpack</Txt></Pressable></Pressable></Pressable></Modal>
-  <NotificationInbox visible={inboxOpen} g={inboxGame} act={act} onClose={()=>setInboxOpen(false)} onNavigate={openScreen} serverBacked={betaMode} syncStatus={syncStatus} claimNotice={state.notice} onRetrySync={retryPendingActions}/>
+  <NotificationInbox visible={inboxOpen} g={inboxGame} act={act} onClose={()=>setInboxOpen(false)} onNavigate={openScreen} serverBacked={betaMode} syncStatus={syncStatus} claimNotice={state.notice} onRetrySync={retryPendingActions} hideDeveloperMessages={parentalSettings?.hideDonationMessages===true}/>
+  {showPinPopup?<Modal visible transparent statusBarTranslucent navigationBarTranslucent animationType={saved.reducedMotion?'none':'fade'} onRequestClose={()=>dismissPinPopup(false)}>
+   <PuppyPointer enabled={saved.puppyPointerEnabled} style={styles.gachaModalScreen}>
+    <View style={[styles.gachaRevealCard,{gap:10}]}>
+     <Txt style={styles.gachaRevealHeading}>🧒 New: Parental Controls</Txt>
+     <Txt style={{fontSize:26,textAlign:'center'}}>🐶</Txt>
+     <Txt style={styles.heading}>Parents — this account has Easy Mode ready</Txt>
+     <Txt muted style={{textAlign:'center'}}>Parental Controls are turned on for this account to make Puppy Clicker easier for young players: 10× Treats, 90% off prices and no waiting. Set a Parental PIN to lock in these settings, hide donation messages and keep the Casino closed — so they can't be changed without you.</Txt>
+     <Button onPress={()=>dismissPinPopup(true)}>Set a Parental PIN</Button>
+     <Button secondary onPress={()=>dismissPinPopup(false)}>Later</Button>
+    </View>
+   </PuppyPointer>
+  </Modal>:null}
   {betaMode?<BetaAccountEntry visible={accountOpen} initialMode={accountEntryMode} onVerified={refreshAccount} onClose={()=>setAccountOpen(false)}/>:null}
  </PuppyPointer>;
 }

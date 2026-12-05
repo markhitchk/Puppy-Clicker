@@ -28,7 +28,7 @@ const faIcon=(name,size,color)=><GameIcon name={name} size={size} color={color}/
 function CatIcon({category,variant}){
  return faIcon(category==='reward'?'fa-gift':category==='pup'?'fa-dog':'fa-gear',variant==='v2'?16:22,variant==='v2'?C.accentInk:'#8A6D1F');
 }
-export default function NotificationInbox({visible,g,act,onClose,onNavigate,serverBacked=false,syncStatus,claimNotice,onRetrySync}){
+export default function NotificationInbox({visible,g,act,onClose,onNavigate,serverBacked=false,syncStatus,claimNotice,onRetrySync,hideDeveloperMessages=false}){
  const [filter,setFilter]=useState('all');
  const [panelVersion,setPanelVersion]=useState(readPanelVersion);
  // Native only: AsyncStorage reads are async, so the stored choice is
@@ -42,7 +42,7 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
  const pickPanel=v=>{setPanelVersion(v);savePanelVersion(v);};
  const insets=useSafeAreaInsets(),{height}=useWindowDimensions();
  const short=height-insets.top-insets.bottom<700;
- const items=visibleInboxItems(g.notificationInbox,filter);
+ const items=visibleInboxItems(g.notificationInbox,filter,{hideDeveloperMessages});
  const today=dayStart(Date.now()),yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
  const groups=[['📌 Permanent message','Permanent',items.filter(n=>n.pinned)],['Today','Today',items.filter(n=>!n.pinned&&n.createdAt>=today)],['Yesterday','Yesterday',items.filter(n=>!n.pinned&&n.createdAt>=yesterday.getTime()&&n.createdAt<today)],['Earlier','Earlier',items.filter(n=>!n.pinned&&n.createdAt<yesterday.getTime())]];
  const unread=g.notificationInbox.filter(n=>n.id!==DEVELOPER_SUPPORT_MESSAGE.id&&!n.read).length;

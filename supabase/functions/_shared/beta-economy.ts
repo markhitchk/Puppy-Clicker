@@ -1,6 +1,7 @@
 import {eligibleIds, weightedChoice, secureInt, type RarityRow} from "./puppy-rarity.ts";
 import {MAX_PLAYER_XP,MAX_UPGRADES_PER_ITEM,MAX_REWARD_STREAK_DAYS,xpLevel,addBoundedXp,boundedXp} from "./beta-progression.ts";
 import {grantCasinoBonuses,canWheelUnlock,unownedCasinoPuppies} from "./beta-casino-rewards.ts";
+import {DEFAULT_PARENTAL_SETTINGS,normalizeParentalSettings,parentalDiscountedPrice,type ParentalSettings} from "./parental-settings.ts";
 /**
  * Server-owned Puppy Clicker economy for signed beta intentions.
  * This is NOT the guest reducer: never trust prices, winnings, XP, randomness,
@@ -123,7 +124,7 @@ function write(v:Dict,t:Dict,k:string,x:number|string|boolean|string[],type?:str
 const setLong=(v:Dict,t:Dict,k:string,x:number)=>write(v,t,k,x,"long");
 const setInt=(v:Dict,t:Dict,k:string,x:number)=>write(v,t,k,x,"int");
 const addLong=(v:Dict,t:Dict,k:string,amount:number)=>setLong(v,t,k,inc(num(v,k),amount));
-const earned=(v:Dict,t:Dict,amount:number)=>{addLong(v,t,"treats",amount);addLong(v,t,"lifetime_treats",amount);};
+const earned=(v:Dict,t:Dict,amount:number,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS)=>{const boosted=amount*parental.earningsMultiplier;addLong(v,t,"treats",boosted);addLong(v,t,"lifetime_treats",boosted);};
 const uuid=()=>crypto.randomUUID();
 function own(v:Dict,k:string):string[]{const x=v[k];return Array.isArray(x)?x.filter(y=>typeof y==="string") as string[]:[];}
 const level=(v:Dict)=>xpLevel(num(v,"player_xp_v1",num(v,"lifetime_treats")));
@@ -233,7 +234,7 @@ export function shopVisitMaxedEligible(values:Dict):boolean{
   num(values,"upgrade_"+upgrade.id)>=MAX_UPGRADES_PER_ITEM);
 }
 function ticketTotal(v:Dict){return rarities.reduce((n,k)=>n+num(v,ticketKey(k)),0);}
-function priceUpgrade(u:typeof defs[number],owned:number,shopper:number):number{
+function priceUpgrade(u:typeof defs[number],owned:number,shopper:number,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS):number{
  // Kotlin PuppyEconomyV7.growCost: exact ceil at every ownership level,
  // saturating at Long.MAX_VALUE before applying the Smart Shopper discount.
  const longMax=(1n<<63n)-1n;
@@ -244,17 +245,19 @@ function priceUpgrade(u:typeof defs[number],owned:number,shopper:number):number{
   grown=(grown*rate+99n)/100n;
  }
  const discount=BigInt(100-Math.min(5,shopper)*5);
- const total=grown>longMax/discount?longMax:grown*discount/100n;
+ let total=grown>longMax/discount?longMax:grown*discount/100n;
+ // Parental Settings discount stacks after Smart Shopper, floor 1 treat.
+ if(parental.priceDiscountPercent>0)total=total*BigInt(100-parental.priceDiscountPercent)/100n;
  const price=total>0n?total:1n;
  // The signed React bridge cannot faithfully serialize Kotlin Long
  // balances above Number.MAX_SAFE_INTEGER: never round them into a cheap buy.
  return price>BigInt(MAX)?MAX:Number(price);
 }
-function shopUpgrade(v:Dict,t:Dict,intent:BetaEconomyIntent){
+function shopUpgrade(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS){
  const u=defs.find(x=>x.id===intent.upgradeId);expect(u,"UNKNOWN_UPGRADE");
  const owned=num(v,"upgrade_"+u.id),treats=num(v,"treats"),bones=num(v,"bones_v7");
  expect(owned<MAX_UPGRADES_PER_ITEM,"UPGRADE_MAXED");
- const treatPrice=priceUpgrade(u,owned,Math.min(5,num(v,skillKey("smart_shopper"))));
+ const treatPrice=priceUpgrade(u,owned,Math.min(5,num(v,skillKey("smart_shopper"))),parental);
  const boneBase=u.power>=100?12:u.power>=25?7:u.power>=5?3:1;
  const bonePrice=boneBase*(u.type==="TICKET"?2:1);
  expect(treats>=treatPrice&&bones>=bonePrice,"UPGRADE_NOT_AFFORDABLE");
@@ -270,24 +273,24 @@ function shopUpgrade(v:Dict,t:Dict,intent:BetaEconomyIntent){
  addLong(v,t,"total_shop_purchases_v5",1);
  setInt(v,t,"happiness",cap100(num(v,"happiness",100)+2));
 }
-function ticketShop(v:Dict,t:Dict,intent:BetaEconomyIntent){
+function ticketShop(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS){
  const rarity=String(intent.rarity||"").toLowerCase();
  expect(rarities.includes(rarity),"UNKNOWN_RARITY");
  const base=({common:250,uncommon:750,rare:2500,epic:7500,legendary:25000} as Record<string,number>)[rarity];
  const purchases=num(v,"ticket_shop_purchase_"+rarity+"_v7");
- const price=Math.floor(base*Math.min(24,4+purchases)/4);
+ const price=parentalDiscountedPrice(Math.floor(base*Math.min(24,4+purchases)/4),parental);
  expect(num(v,"pup_coins_v7")>=price,"TICKET_NOT_AFFORDABLE");
  const key=ticketKey(rarity),owned=num(v,key);
  expect(owned<9999,"TICKET_CAP");
  setLong(v,t,"pup_coins_v7",num(v,"pup_coins_v7")-price);
  setInt(v,t,key,owned+1);setInt(v,t,"ticket_shop_purchase_"+rarity+"_v7",purchases+1);
 }
-function accessories(v:Dict,t:Dict,intent:BetaEconomyIntent){
+function accessories(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS){
  const name=String(intent.name||""),owned=new Set([...own(v,"owned_accessories_v7"),"None"]);
  const prices:Record<string,number>={Bandana:150,Bow:250,Crown:1000};
  expect(name==="None"||Object.hasOwn(prices,name),"UNKNOWN_ACCESSORY");
  if(intent.type==="accessory"&&!owned.has(name)){
-  const cost=prices[name];expect(num(v,"pup_coins_v7")>=cost,"ACCESSORY_NOT_AFFORDABLE");
+  const cost=parentalDiscountedPrice(prices[name],parental);expect(num(v,"pup_coins_v7")>=cost,"ACCESSORY_NOT_AFFORDABLE");
   setLong(v,t,"pup_coins_v7",num(v,"pup_coins_v7")-cost);owned.add(name);
   write(v,t,"owned_accessories_v7",[...owned],"string_set");
  }
@@ -395,7 +398,8 @@ export function applyBetaSyncProbe(raw:unknown,now=Date.now()):Dict{
  return {...source,savedAtEpochMs:now,stores:{...stores,puppy_clicker_save:{...main,values,types}}};
 }
 /** Handles rewards, shops and casino using *only* the stored server-signed Kotlin save. */
-export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=Date.now(),catalog:RarityRow[]=[]):Promise<Dict>{
+export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=Date.now(),catalog:RarityRow[]=[],parentalInput?:unknown):Promise<Dict>{
+ const parental:ParentalSettings=parentalInput===undefined?DEFAULT_PARENTAL_SETTINGS:normalizeParentalSettings(parentalInput);
  const source=requireObj(raw);expect(source.format==="puppy-clicker-cloud-save"&&source.version===1,"UNSUPPORTED_KOTLIN_SAVE");
  const stores=requireObj(source.stores),main=requireObj(stores.puppy_clicker_save);
  const v={...requireObj(main.values)},t={...requireObj(main.types)};
@@ -403,9 +407,9 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
  const nowDate=new Date(now),today=day(now),dayOfMonth=nowDate.getUTCDate();
  // Do not permit a client-controlled timestamp, balance, randomness or price.
  switch(intent.type){
-  case "purchase":rollDay(v,t,today);shopUpgrade(v,t,intent);careWrite(v,t,now);break;
-  case "ticket":ticketShop(v,t,intent);break;
-  case "accessory":case "equip":accessories(v,t,intent);break;
+  case "purchase":rollDay(v,t,today);shopUpgrade(v,t,intent,parental);careWrite(v,t,now);break;
+  case "ticket":ticketShop(v,t,intent,parental);break;
+  case "accessory":case "equip":accessories(v,t,intent,parental);break;
   case "exchange":{
    const amount=intent.amount;expect(typeof amount==="number"&&Number.isSafeInteger(amount)&&amount>0&&amount%10===0,"INVALID_EXCHANGE");
    expect(num(v,"treats")>=amount,"EXCHANGE_NOT_AFFORDABLE");
@@ -434,8 +438,9 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    const pool=missing.length?missing:eligible;
    expect(pool.length>0,"GACHA_NO_PUPPIES");
    if(payment==="TREATS"){
-    expect(num(v,"treats")>=2500,"GACHA_INSUFFICIENT_TREATS");
-    setLong(v,t,"treats",num(v,"treats")-2500);
+    const gachaCost=parentalDiscountedPrice(2500,parental);
+    expect(num(v,"treats")>=gachaCost,"GACHA_INSUFFICIENT_TREATS");
+    setLong(v,t,"treats",num(v,"treats")-gachaCost);
    }else{
     const key=ticketKey("common");
     expect(num(v,key)>=1,"GACHA_INSUFFICIENT_TICKET");
@@ -513,7 +518,7 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    // Return signed current state without crediting Treats a second time.
    expect(item,"AFK_REWARD_NOT_FOUND");
    if(item.claimed)break;
-   earned(v,t,item.amount);
+   earned(v,t,item.amount,parental);
    write(v,t,"beta_afk_notifications_v1",JSON.stringify(history.map(n=>n.id===id?{...n,claimed:true,read:true}:n)),"string");
    break;
   }
@@ -591,7 +596,7 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    expect(Number(v.daily_claim_day??0)!==today&&Number(v.daily_claim_day??0)<today,"DAILY_ALREADY_CLAIMED");
    const last=Number(v.daily_claim_day??0),streak=last===today-1?Math.min(365,num(v,"daily_streak_v5")+1):1;
    const gameLevel=level(v),reward=150+Math.min(MAX_REWARD_STREAK_DAYS,streak)*25+gameLevel*10;
-   earned(v,t,reward);addLong(v,t,"bones_v7",2);addLong(v,t,"pup_coins_v7",3);
+   earned(v,t,reward,parental);addLong(v,t,"bones_v7",2);addLong(v,t,"pup_coins_v7",3);
    setLong(v,t,"daily_claim_day",today);setInt(v,t,"daily_streak_v5",streak);
    setInt(v,t,"happiness",cap100(num(v,"happiness",100)+8));setInt(v,t,"bond_v5",cap100(num(v,"bond_v5",10)+1));
    careWrite(v,t,now);break;
@@ -613,7 +618,7 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    if(goal.metric==="bond")progress=num(v,"bond_v5",10);
    if(goal.metric==="tickets")progress=ticketTotal(v);
    expect(progress>=goal.target,"GOAL_NOT_COMPLETE");
-   earned(v,t,goal.reward);addLong(v,t,"bones_v7",1);addLong(v,t,"pup_coins_v7",1);
+   earned(v,t,goal.reward,parental);addLong(v,t,"bones_v7",1);addLong(v,t,"pup_coins_v7",1);
    awardXp(v,t,25);
    write(v,t,"daily_tasks_v5",[...claims,String(intent.goalId)],"string_set");break;
   }
@@ -623,8 +628,8 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    setInt(v,t,"energy",num(v,"energy",100)-20);careWrite(v,t,now);break;
   }
   case "parkClaim":{
-   expect(v.park_active===true&&num(v,"park_ready_at")<=now,"PARK_NOT_READY");
-   earned(v,t,250+level(v)*50);
+   expect(v.park_active===true&&(parental.noWaiting||num(v,"park_ready_at")<=now),"PARK_NOT_READY");
+   earned(v,t,250+level(v)*50,parental);
    setInt(v,t,"happiness",cap100(num(v,"happiness",100)+12));
    setInt(v,t,"fullness",cap100(num(v,"fullness",100)-5));
    setInt(v,t,"cleanliness_v5",cap100(num(v,"cleanliness_v5",100)-5));
