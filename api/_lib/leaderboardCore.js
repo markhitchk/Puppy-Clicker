@@ -19,6 +19,20 @@ export function scoreFromVerifiedSave(save,metric){
  if(typeof raw!=="number"||!Number.isSafeInteger(raw)||raw<0||raw>(metric==="xp"?250000:MAX_TREATS))return null;
  return raw;
 }
+// Parental Settings economy advantages (Easy Mode for Kids, a treats
+// multiplier above 1x, or any price discount) are not comparable with
+// normal play: accounts carrying one are never ranked or listed on any
+// leaderboard. They can still view the board; their self row simply
+// comes back null, like any non-ranked player.
+export function isLeaderboardExcludedByParental(parentalSettings){
+ if(!parentalSettings||typeof parentalSettings!=="object"||Array.isArray(parentalSettings))return false;
+ if(parentalSettings.easyMode===true)return true;
+ const multiplier=parentalSettings.earningsMultiplier;
+ if(typeof multiplier==="number"&&Number.isFinite(multiplier)&&multiplier>1)return true;
+ const discount=parentalSettings.priceDiscountPercent;
+ if(typeof discount==="number"&&Number.isFinite(discount)&&discount>0)return true;
+ return false;
+}
 export function rankEligible(rows){
  const sorted=[...rows].sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
  let last=null,lastRank=0;

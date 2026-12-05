@@ -30,3 +30,33 @@ test("unified leaderboard keeps all three scores while changing rank order",()=>
  assert.equal(publicUnifiedLeaderboard(rows,"private-a","treats").top[0].username,"a");
  assert.ok(!JSON.stringify(out).includes("private-"));
 });
+
+test("easy-mode advantaged accounts are excluded from ranking",async ()=>{
+ const {isLeaderboardExcludedByParental}=await import("../api/_lib/leaderboardCore.js");
+ // The exclusion rule: easyMode OR multiplier > 1 OR discount > 0.
+ assert.equal(isLeaderboardExcludedByParental({easyMode:true,earningsMultiplier:10,priceDiscountPercent:90}),true);
+ assert.equal(isLeaderboardExcludedByParental({easyMode:false,earningsMultiplier:2,priceDiscountPercent:0}),true);
+ assert.equal(isLeaderboardExcludedByParental({easyMode:false,earningsMultiplier:1,priceDiscountPercent:50}),true);
+ // Non-economy parental settings alone do not exclude.
+ assert.equal(isLeaderboardExcludedByParental({easyMode:false,earningsMultiplier:1,priceDiscountPercent:0,lockCasino:true,hideDonationMessages:true,noWaiting:true}),false);
+ assert.equal(isLeaderboardExcludedByParental({}),false);
+ assert.equal(isLeaderboardExcludedByParental(null),false);
+ assert.equal(isLeaderboardExcludedByParental(undefined),false);
+ // The row-building filter used by the leaderboard action drops a boosted
+ // row before ranking: it is absent from top, total and its own self row,
+ // while a normal row is untouched.
+ const accounts=[
+  {key:"kid",username:"laurenbear",displayName:"Lauren",parental_settings:{easyMode:true,earningsMultiplier:10,priceDiscountPercent:90},scores:{treats:667,xp:10,puppies:7}},
+  {key:"dev",username:"harleytg",displayName:"HarleyTG",parental_settings:{},scores:{treats:9000000013202787,xp:250000,puppies:101}},
+  {key:"plain",username:"plainpup",displayName:"Plain",parental_settings:{earningsMultiplier:1,priceDiscountPercent:0},scores:{treats:50,xp:5,puppies:4}}
+ ];
+ const eligible=accounts.filter(a=>!isLeaderboardExcludedByParental(a.parental_settings));
+ const out=publicLeaderboard(eligible.filter(a=>a.scores.treats!==null).map(a=>({...a,score:a.scores.treats})),"kid",100);
+ assert.deepEqual(out.top.map(r=>r.username),["harleytg","plainpup"]);
+ assert.equal(out.self,null);
+ assert.equal(out.total,2);
+ const unified=publicUnifiedLeaderboard(eligible,"kid","treats",100);
+ assert.equal(unified.self,null);
+ assert.equal(unified.top[0].username,"harleytg");
+ assert.equal(publicUnifiedLeaderboard(eligible,"dev","treats",100).self.rank,1);
+});

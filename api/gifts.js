@@ -3,7 +3,7 @@ import {randomUUID,createHash} from "node:crypto";
 import {dbClient,ensure,validateRequest,getPupIdentity,PupError,fail,isStaff} from "./_lib/pupIdentity.js";
 import {createClient} from "@supabase/supabase-js";
 import {normalizeAvatarUrl} from "../src/avatarUrl.js";
-import {LEADERBOARD_METRICS,scoreFromVerifiedSave,publicLeaderboard,publicUnifiedLeaderboard} from "./_lib/leaderboardCore.js";
+import {LEADERBOARD_METRICS,scoreFromVerifiedSave,publicLeaderboard,publicUnifiedLeaderboard,isLeaderboardExcludedByParental} from "./_lib/leaderboardCore.js";
 import {isLeaderboardActionAllowed,leaderboardParticipation,isRankedAccountEligible} from "./_lib/leaderboardAccess.js";
 
 // ===== avatar (merged) =====
@@ -100,7 +100,7 @@ async function list(db,account,metric,unified=false){
  const participation=leaderboardParticipation({reason:account.leaderboardReason,optedIn:mine?.opted_in,excluded:mine?.excluded});
  if(!ids.length)return {metric,...participation,top:[],self:null,total:0};
  const accounts=need(await db.from("pup_accounts")
-  .select("id,player_uuid,discord_user_id,username,display_name,status").in("id",ids))||[];
+  .select("id,player_uuid,discord_user_id,username,display_name,status,parental_settings").in("id",ids))||[];
  const players=need(await db.from("pupeye_players")
   .select("id,guild_role,status").in("id",accounts.map(a=>a.player_uuid)))||[];
  const pmap=new Map(players.map(p=>[p.id,p]));
@@ -115,6 +115,7 @@ async function list(db,account,metric,unified=false){
  const activeBans=new Set(bans.filter(b=>!b.revoked_at&&(!b.expires_at||Date.parse(b.expires_at)>Date.now())).map(b=>b.id));
  const excludedPlayers=new Set(targets.filter(t=>activeBans.has(t.ban_uuid)).map(t=>t.player_uuid));
  const eligible=accounts.filter(a=>isRankedAccountEligible(a,pmap.get(a.player_uuid),excludedPlayers))
+  .filter(a=>!isLeaderboardExcludedByParental(a.parental_settings))
   .filter(a=>typeof a.username==="string")
   .map(a=>({key:a.id,username:a.username,displayName:a.display_name||a.username,scores:Object.fromEntries(LEADERBOARD_METRICS.map(key=>[key,scoreFromVerifiedSave(saves.get(a.id),key)]))}));
  return {metric,...participation,...(unified?publicUnifiedLeaderboard(eligible,account.id,metric,100):
