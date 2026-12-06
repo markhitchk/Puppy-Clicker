@@ -58,10 +58,10 @@ body>.xmas26-snow-overlay{position:fixed;inset:0;overflow:hidden;z-index:60;poin
 body>.xmas26-snow-overlay *{pointer-events:none!important}
 .xmas26-snow-overlay .xmas26-snow-layer{position:absolute;inset:0;overflow:hidden;animation:xmas26-snow-layer-sway 12s ease-in-out infinite alternate}
 .xmas26-snow-overlay .xmas26-snow-layer-b{animation-duration:17s;animation-direction:alternate-reverse}
-.xmas26-flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:var(--flake-opacity);box-shadow:0 0 5px #b8eaffb0;animation:xmas26-flake-fall var(--flake-duration) var(--flake-delay) linear infinite;will-change:transform}
-@keyframes xmas26-flake-fall{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(var(--flake-drift),calc(100vh + 24px),0)}}
+.xmas26-flake{position:absolute;top:-24px;color:#fff;font-family:Arial,sans-serif;line-height:1;text-shadow:0 0 1px #000;opacity:var(--flake-opacity);user-select:none;animation:xmas26-flake-fall var(--flake-duration) var(--flake-delay) linear infinite;will-change:transform}
+@keyframes xmas26-flake-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--flake-drift),calc(100vh + 48px),0)}}
 @keyframes xmas26-snow-layer-sway{from{transform:translate3d(-3px,0,0)}to{transform:translate3d(3px,0,0)}}
-@supports(height:100dvh){@keyframes xmas26-flake-fall{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(var(--flake-drift),calc(100dvh + 24px),0)}}}
+@supports(height:100dvh){@keyframes xmas26-flake-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--flake-drift),calc(100dvh + 48px),0)}}}
 /* Slim title card: never stack a tall hero image beneath the heading. */
 .xmas26-page .xmas26-hero{grid-template-columns:minmax(0,1fr) 132px;gap:10px;padding:12px 15px;border-radius:15px;min-height:0}
 .xmas26-page .xmas26-hero-copy{gap:5px}
@@ -84,4 +84,4 @@ html[data-puppy-reduced-motion="true"] .xmas26-snow-overlay .xmas26-flake{top:ca
 @media(min-width:960px){.xmas26-layout{grid-template-columns:minmax(0,1fr) minmax(230px,290px);gap:14px}.xmas26-side{gap:8px}.xmas26-side .xmas26-panel{padding:12px;gap:7px;border-radius:12px}.xmas26-side h2{font-size:17px}.xmas26-side p{font-size:12px;line-height:1.4}.xmas26-side button{width:100%;min-height:38px;font-size:12px}.xmas26-rules-list{font-size:12px}}
 
 /* Keep snowfall on phones but reduce compositor layers and GPU pressure. */
-@media (pointer:coarse){.xmas26-snow-overlay .xmas26-flake:nth-child(n+11){display:none}.xmas26-snow-overlay .xmas26-flake{will-change:auto;box-shadow:none}.xmas26-snow-overlay .xmas26-snow-layer{animation:none}}
+@media (pointer:coarse){.xmas26-snow-overlay .xmas26-flake:nth-child(n+11){display:none}.xmas26-snow-overlay .xmas26-flake{will-change:auto;text-shadow:none}.xmas26-snow-overlay .xmas26-snow-layer{animation:none}}

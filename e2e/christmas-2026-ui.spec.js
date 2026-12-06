@@ -8,6 +8,9 @@ for(const width of [320,360,412,1366]){
   await expect(hub.getByRole('heading',{name:'Santa Paws Christmas 2026'})).toBeVisible();
   await expect(hub.locator('.xmas26-tree')).toHaveCount(2);
   await expect(page.locator('.xmas26-flake')).toHaveCount(42);
+  await expect(page.locator('.xmas26-flake').first()).toHaveText('❅');
+  await expect(page.locator('.xmas26-flake').nth(2)).toHaveText('❆');
+  await expect(page.locator('.xmas26-flake').nth(3)).toHaveText('❄');
   await expect(page.locator('.xmas26-snow-overlay')).toHaveCSS('position','fixed');
   expect((await hub.locator('.xmas26-hero').boundingBox()).height).toBeLessThan(215);
   await expect(page.locator('.xmas26-snow-overlay .xmas26-snow-layer')).toHaveCount(2);

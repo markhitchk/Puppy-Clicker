@@ -26,14 +26,17 @@ function ChristmasTree({className}){
  </svg>;
 }
 // Fixed viewport overlay bypasses scroll containers and stacking contexts.
+// Snowflake glyphs adapted from justoverclockl/christmas-snow-effect (MIT).
+const snowflakeGlyphs=['❅','❅','❆','❄','❅','❆','❄','❅','❆','❄'];
 const snowFlakes=Array.from({length:42},(_,i)=>({
- left:((i*37+13)%101)+'%',size:3+(i%5),duration:7+(i*3%10),
- delay:-(i*19%170)/10,drift:(i%2?1:-1)*(14+i%22),opacity:.46+(i%5)*.12
+ left:((i*37+13)%101)+'%',size:10+(i%5)*2,duration:7+(i*3%10),
+ delay:-(i*19%170)/10,drift:(i%2?1:-1)*(14+i%22),opacity:.46+(i%5)*.12,
+ glyph:snowflakeGlyphs[i%snowflakeGlyphs.length]
 }));
 export function WinterSnow(){
  if(typeof document==='undefined')return null;
  return createPortal(<div className="xmas26-snow-overlay" aria-hidden="true" data-testid="winter-snow">
-  {[0,1].map(layer=><div key={layer} className={'xmas26-snow-layer'+(layer?' xmas26-snow-layer-b':'')}>{snowFlakes.slice(layer*21,(layer+1)*21).map((f,i)=><span key={i} className="xmas26-flake" style={{left:f.left,width:f.size,height:f.size,'--flake-duration':f.duration+'s','--flake-delay':f.delay+'s','--flake-drift':f.drift+'px','--flake-opacity':f.opacity}}/>)}</div>)}
+  {[0,1].map(layer=><div key={layer} className={'xmas26-snow-layer'+(layer?' xmas26-snow-layer-b':'')}>{snowFlakes.slice(layer*21,(layer+1)*21).map((f,i)=><span key={i} className="xmas26-flake" style={{left:f.left,fontSize:f.size,'--flake-duration':f.duration+'s','--flake-delay':f.delay+'s','--flake-drift':f.drift+'px','--flake-opacity':f.opacity}}>{f.glyph}</span>)}</div>)}
  </div>,document.body);
 }
 function WinterDecor(){
