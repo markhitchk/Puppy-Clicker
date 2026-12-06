@@ -99,3 +99,15 @@ for(const width of [360,1440]){
   }
  });
 }
+
+test('site footer is system-wide on website routes, absent from the game',async({page})=>{
+ for(const route of ['/','/pupdex','/support','/donate','/pupeye','/pupeye/status','/redeem','/rewards','/leaderboard','/chat','/account','/settings','/privacy','/legal/privacy','/legal/terms','/press','/26xmas','/recovery','/creator','/404']){
+  await page.goto(route);
+  await expect(page.locator('footer.site-footer'),route).toHaveCount(1);
+  await expect(page.locator('footer.site-footer .site-footer-brandmark'),route).toHaveCount(3);
+ }
+ for(const route of ['/play','/demo']){
+  await page.goto(route);
+  await expect(page.locator('footer.site-footer'),route).toHaveCount(0);
+ }
+});
