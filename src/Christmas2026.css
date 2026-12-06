@@ -85,3 +85,25 @@ html[data-puppy-reduced-motion="true"] .xmas26-snow-overlay .xmas26-flake{top:ca
 
 /* Keep snowfall on phones but reduce compositor layers and GPU pressure. */
 @media (pointer:coarse){.xmas26-snow-overlay .xmas26-flake:nth-child(n+11){display:none}.xmas26-snow-overlay .xmas26-flake{will-change:auto;text-shadow:none}.xmas26-snow-overlay .xmas26-snow-layer{animation:none}}
+
+/* Snow piled on the footer while winter snowfall is on: drifts sit on the
+   footer's top edge and in its bottom corners, behind the content, so the
+   logos, copyright and clocks stay readable. Gated on the snow overlay
+   itself, so the winter-effects/event toggles remove the pile too. */
+body:has(>.xmas26-snow-overlay) .site-footer{position:relative}
+body:has(>.xmas26-snow-overlay) .site-footer>:not(dialog){position:relative;z-index:1}
+body:has(>.xmas26-snow-overlay) .site-footer::before,body:has(>.xmas26-snow-overlay) .site-footer::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
+body:has(>.xmas26-snow-overlay) .site-footer::before{top:-11px;height:23px;background:
+ radial-gradient(ellipse 150px 19px at 6% 100%,#f7fcff 62%,transparent 63%),
+ radial-gradient(ellipse 190px 25px at 24% 100%,#ffffff 62%,transparent 63%),
+ radial-gradient(ellipse 160px 17px at 43% 100%,#eef8ff 62%,transparent 63%),
+ radial-gradient(ellipse 210px 27px at 62% 100%,#ffffff 62%,transparent 63%),
+ radial-gradient(ellipse 170px 19px at 80% 100%,#f2faff 62%,transparent 63%),
+ radial-gradient(ellipse 190px 23px at 95% 100%,#ffffff 62%,transparent 63%),
+ linear-gradient(to top,#eaf7ff 0 7px,transparent 7px);
+ filter:drop-shadow(0 2px 2px #9fd4ee55)}
+body:has(>.xmas26-snow-overlay) .site-footer::after{bottom:0;height:28px;background:
+ radial-gradient(ellipse 190px 30px at 0% 115%,#eef8ffcc 62%,transparent 63%),
+ radial-gradient(ellipse 150px 24px at 12% 118%,#ffffffb8 62%,transparent 63%),
+ radial-gradient(ellipse 190px 30px at 100% 115%,#eef8ffcc 62%,transparent 63%),
+ radial-gradient(ellipse 150px 24px at 88% 118%,#ffffffb8 62%,transparent 63%)}

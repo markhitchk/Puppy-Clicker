@@ -104,3 +104,14 @@ test('master switch disables Christmas and sitewide snow',async({page})=>{
 test('footer shows both clocks',async({page})=>{
  await page.goto('/');const footer=page.getByRole('contentinfo');await expect(footer.getByText('System time (UTC)')).toBeVisible();await expect(footer.getByText('Your local time')).toBeVisible();await expect(footer.locator('time')).toHaveCount(2);
 });
+test('snow piles on the footer while snowfall is on, and clears with it',async({page})=>{
+ await page.goto('/');
+ await expect(page.locator('.xmas26-snow-overlay')).toHaveCount(1);
+ const pile=()=>page.evaluate(()=>{const f=document.querySelector('.site-footer');const before=getComputedStyle(f,'::before');return{content:before.content,background:before.backgroundImage,pointerEvents:before.pointerEvents};});
+ const on=await pile();
+ expect(on.content).not.toBe('none');expect(on.background).toContain('radial-gradient');expect(on.pointerEvents).toBe('none');
+ await expect(page.getByRole('contentinfo').getByText('System time (UTC)')).toBeVisible();
+ await page.goto('/?eventsoff=1');
+ await expect(page.locator('.xmas26-snow-overlay')).toHaveCount(0);
+ expect((await pile()).content).toBe('none');
+});
