@@ -9,7 +9,7 @@ test('/donate embeds the Ko-fi checkout in an iframe with a direct fallback',()=
  const app=read('src/App.jsx');
  assert.ok(app.includes(String.raw`/^\/donate\/?$/.test(path)?"donate"`));
  assert.match(app,/page==="donate"\?<DonatePage\/>/);
- assert.match(app,/<iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https:\/\/ko-fi\.com\/harleytg_#checkoutModal"/);
+ assert.match(app,/<iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https:\/\/ko-fi\.com\/harleytg_\/\?hidefeed=true&widget=true&embed=true&preview=true"/);
  assert.match(app,/href="https:\/\/ko-fi\.com\/harleytg_#checkoutModal" target="_blank" rel="noopener noreferrer"/);
  assert.match(read('middleware.js'),/"\/donate"/);
  assert.equal(pagePreviewFor('/donate').title,'Donate | Puppy Clicker');
