@@ -95,13 +95,33 @@ test("registration is blocked from IP-banned addresses on both signup paths",()=
  assert.match(edge,/PublicError\(503,"PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE"\)/);
  // Password signup checks before any Auth user is created.
  const register=edge.slice(edge.indexOf("async function registerWebAccount"));
- assert.ok(register.indexOf("assertRegistrationIpAllowed(req)")>=0);
- assert.ok(register.indexOf("assertRegistrationIpAllowed(req)")<
+ assert.ok(register.indexOf("assertIpAllowed(req)")>=0);
+ assert.ok(register.indexOf("assertIpAllowed(req)")<
   register.indexOf("admin.auth.admin.createUser"));
  // Discord signup receives the same gate and checks before creating a user.
- assert.match(edge,/registerDiscordWebAccount\(\{[^}]*assertRegistrationIpAllowed/);
+ assert.match(edge,/registerDiscordWebAccount\(\{[^}]*assertIpAllowed/);
  const discordRegister=discord.slice(discord.indexOf("registerDiscordWebAccount"));
- assert.ok(discordRegister.indexOf("assertRegistrationIpAllowed(req)")>=0);
- assert.ok(discordRegister.indexOf("assertRegistrationIpAllowed(req)")<
+ assert.ok(discordRegister.indexOf("assertIpAllowed(req)")>=0);
+ assert.ok(discordRegister.indexOf("assertIpAllowed(req)")<
   discordRegister.indexOf("admin.auth.admin.createUser"));
+});
+
+test("IP-banned addresses cannot sign in or play, standing notice stays readable",()=>{
+ const edge=read("supabase/functions/pup-web-auth/index.ts");
+ // Signed-in actions gate through currentSession; the sanction-tolerant
+ // status read is exempt so a banned player can see their standing.
+ const session=edge.slice(edge.indexOf("async function currentSession"),
+  edge.indexOf("async function registerWebAccount"));
+ assert.match(session,/if\(!allowSanctioned\)await assertIpAllowed\(req\)/);
+ // Password sign-in checks the IP before issuing a session, unless the
+ // account itself is sanctioned (standing-notice sign-in).
+ const login=edge.slice(edge.indexOf('body.action==="password-login"'));
+ assert.ok(login.indexOf("if(!account.sanction)await assertIpAllowed(req)")>=0);
+ assert.ok(login.indexOf("if(!account.sanction)await assertIpAllowed(req)")<
+  login.indexOf("auth.auth.signInWithPassword"));
+ // Discord sign-in checks before minting the magic-link session.
+ const exchange=edge.slice(edge.indexOf("accountForDiscord(discordId)"));
+ assert.ok(exchange.indexOf("if(!account.sanction)await assertIpAllowed(req)")>=0);
+ assert.ok(exchange.indexOf("if(!account.sanction)await assertIpAllowed(req)")<
+  exchange.indexOf("admin.auth.admin.generateLink"));
 });

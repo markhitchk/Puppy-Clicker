@@ -105,7 +105,7 @@ async function accountForDiscord(discordId){
  ).eq("discord_user_id",discordId).maybeSingle();
  if(error)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!data)throw new PublicError(403,"PUP_ACCOUNT_LINK_REQUIRED");
- await accountAllowed(data,true);
+ data.sanction=await accountAllowed(data,true);
  return data;
 }
 async function accountForCredentials(login,detail){
@@ -114,7 +114,7 @@ async function accountForCredentials(login,detail){
  ).ilike("username",login).maybeSingle();
  if(error)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!data){if(detail)detail.signinDetail="no_such_account";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
- await accountAllowed(data,true);
+ data.sanction=await accountAllowed(data,true);
  return data;
 }
 async function linkedAuthUser(account){
@@ -160,11 +160,11 @@ async function enforceWebPupEye(account,action){
  if(error)throw new PublicError(503,'PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE');
  if(data!==true)throw new PublicError(429,'PUPEYE_WEB_RATE_LIMIT');
 }
-// IP bans must stop a banned player minting a fresh account, not only gate
-// signed-in API routes. Uses the same clientIp derivation the auth webhook
-// records, so the ban matches the address staff saw. Fail closed if the
-// ban list cannot be read.
-async function assertRegistrationIpAllowed(req){
+// IP bans stop a banned player minting a fresh account, signing in to an
+// existing alt, or playing from the banned address. Uses the same clientIp
+// derivation the auth webhook records, so the ban matches the address staff
+// saw. Fail closed if the ban list cannot be read.
+async function assertIpAllowed(req){
  const ip=clientIp(req);
  if(!ip)return;
  const {data,error}=await admin.from("pup_web_ip_bans")
@@ -188,6 +188,10 @@ async function currentSession(req,allowSanctioned=false){
  ).eq("id",link.account_uuid).maybeSingle();
  if(ae)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  const sanction=await accountAllowed(account,allowSanctioned);
+ // Status reads (allowSanctioned) stay available so a banned player can
+ // still see their standing notice; every other signed-in action is
+ // blocked from an IP-banned address.
+ if(!allowSanctioned)await assertIpAllowed(req);
  return {account,user:data.user,sanction,token};
 }
 
@@ -228,7 +232,7 @@ async function clearSessionsOnChange(req,account,token){
 
 // Web signup is for NEW identities only: never claim Android installations.
 async function registerWebAccount(req,body,origin){
- await assertRegistrationIpAllowed(req);
+ await assertIpAllowed(req);
  const username=required(body.username,/^[A-Za-z0-9_-]{3,20}$/,"PUP_USERNAME_INVALID");
  const password=required(body.password,/^[\s\S]{8,128}$/,"PUP_PASSWORD_INVALID");
  if(body.termsAccepted!==true||body.privacyAccepted!==true)
@@ -297,7 +301,7 @@ async function handleAuthRequest(req,auditContext){
   if(body.action==="register")return await registerWebAccount(req,body,origin);
    if(body.action==="discord-register")return await registerDiscordWebAccount({
     req,body,origin,admin,json,PublicError,key,newBetaKotlinSave,
-    assertRegistrationIpAllowed
+    assertIpAllowed
    });
    if(body.action==="referral-status"||body.action==="referral-claim"){
     const {account}=await currentSession(req);
@@ -568,6 +572,9 @@ async function handleAuthRequest(req,auditContext){
    const login=required(body.login,/^[A-Za-z0-9_-]{3,20}$/,"PUP_SIGNIN_INVALID");
    const password=required(body.password,/^[\s\S]{1,128}$/,"PUP_SIGNIN_INVALID");
    const account=await accountForCredentials(login,auditContext);
+   // Sanctioned accounts may still sign in to read their standing notice;
+   // clean accounts cannot sign in from an IP-banned address.
+   if(!account.sanction)await assertIpAllowed(req);
    const {data:link,error:le}=await admin.from("pup_credential_links")
     .select("auth_user_id,email").eq("account_uuid",account.id).maybeSingle();
    if(le||!link){auditContext.signinDetail="no_password_login";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
@@ -659,6 +666,7 @@ async function handleAuthRequest(req,auditContext){
   });
   if(offer)return offer;
   const account=await accountForDiscord(discordId);
+  if(!account.sanction)await assertIpAllowed(req);
   const authId=await linkedAuthUser(account);
   const {data:user,error:ue}=await admin.auth.admin.getUserById(authId);
   if(ue||!user?.user?.email)throw new PublicError(503,"PUP_WEB_ACCOUNT_SETUP_FAILED");

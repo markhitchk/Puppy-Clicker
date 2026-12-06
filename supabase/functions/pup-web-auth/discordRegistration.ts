@@ -34,8 +34,8 @@ export async function offerDiscordRegistration({profile,origin,admin,json,Public
  }},origin);
 }
 
-export async function registerDiscordWebAccount({req,body,origin,admin,json,PublicError,key,newBetaKotlinSave,assertRegistrationIpAllowed}:any){
- await assertRegistrationIpAllowed(req);
+export async function registerDiscordWebAccount({req,body,origin,admin,json,PublicError,key,newBetaKotlinSave,assertIpAllowed}:any){
+ await assertIpAllowed(req);
  if(typeof body.username!=="string"||!/^[A-Za-z0-9_-]{3,20}$/.test(body.username))
   throw new PublicError(400,"PUP_USERNAME_INVALID");
  if(body.termsAccepted!==true||body.privacyAccepted!==true)
