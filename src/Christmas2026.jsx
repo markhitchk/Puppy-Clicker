@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import WebAccountGate from './native/web/AccountGate.jsx';
 import {useGame} from './native/src/state/useGame.js';
@@ -27,16 +27,134 @@ function ChristmasTree({className}){
 }
 // Fixed viewport overlay bypasses scroll containers and stacking contexts.
 // Snowflake glyphs adapted from justoverclockl/christmas-snow-effect (MIT).
+// Canvas physics: flakes sway as they fall, land on the site footer's top
+// edge when it is in view, and accumulate into a heightmap pile that
+// avalanches toward its angle of repose, settles, and slowly melts. The pile
+// is capped and sits above the footer border, so footer content stays clear.
 const snowflakeGlyphs=['❅','❅','❆','❄','❅','❆','❄','❅','❆','❄'];
-const snowFlakes=Array.from({length:42},(_,i)=>({
- left:((i*37+13)%101)+'%',size:10+(i%5)*2,duration:7+(i*3%10),
- delay:-(i*19%170)/10,drift:(i%2?1:-1)*(14+i%22),opacity:.46+(i%5)*.12,
- glyph:snowflakeGlyphs[i%snowflakeGlyphs.length]
-}));
+const PILE_STEP=6,PILE_MAX=22;
 export function WinterSnow(){
+ const canvasRef=useRef(null);
+ useEffect(()=>{
+  const canvas=canvasRef.current;if(!canvas)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.puppyReducedMotion==='true';
+  const coarse=window.matchMedia('(pointer: coarse)').matches;
+  const count=coarse?20:42;
+  canvas.dataset.flakes=String(count);
+  canvas.dataset.motion=reduced?'reduced':'full';
+  let width=0,height=0,pile=new Float32Array(0);
+  const makeFlake=(i,initial)=>({
+   baseX:Math.random()*width,y:initial?Math.random()*height:-24,
+   size:10+(i%5)*2,speed:34+((i*13)%56),drift:(i%2?1:-1)*(2+(i%5)),
+   swayAmp:8+(i%4)*5,swaySpeed:.5+(i%5)*.17,phase:i*1.37,
+   opacity:.46+(i%5)*.12,glyph:snowflakeGlyphs[i%snowflakeGlyphs.length],x:0
+  });
+  let flakes=[];
+  const resize=()=>{
+   width=window.innerWidth;height=window.innerHeight;
+   const dpr=Math.min(window.devicePixelRatio||1,coarse?1.25:1.5);
+   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+   const columns=Math.ceil(width/PILE_STEP)+1;
+   if(pile.length!==columns){
+    const next=new Float32Array(columns);
+    for(let i=0;i<columns;i++)next[i]=pile[i]??(3.5+1.5*Math.sin(i*.35)+Math.sin(i*.11));
+    pile=next;
+   }
+   if(!flakes.length)flakes=Array.from({length:count},(_,i)=>makeFlake(i,true));
+  };
+  const pileAt=x=>pile[Math.max(0,Math.min(pile.length-1,Math.round(x/PILE_STEP)))]||0;
+  const accumulate=(x,size,footerWidth)=>{
+   const center=Math.round(x/PILE_STEP);
+   const amount=(7+size*.25)*Math.max(.45,Math.min(1,footerWidth/1100));
+   const weights=[1,2,3,4,5,4,3,2,1],total=25;
+   for(let k=0;k<weights.length;k++){
+    const i=center+k-4;if(i<0||i>=pile.length)continue;
+    pile[i]=Math.min(PILE_MAX,pile[i]+amount*weights[k]/total);
+   }
+  };
+  const settle=dt=>{
+   for(let i=0;i<pile.length;i++){
+    pile[i]=Math.max(0,pile[i]-dt*(.02+pile[i]*.008));
+    if(i+1<pile.length){
+     const diff=pile[i]-pile[i+1];
+     if(Math.abs(diff)>2.2){
+      const move=(Math.abs(diff)-2.2)*Math.min(1,dt*7)*Math.sign(diff);
+      pile[i]-=move;pile[i+1]+=move;
+     }
+    }
+   }
+  };
+  let raf=0,last=performance.now(),lastReport=0;
+  const frame=now=>{
+   const dt=Math.min(.05,(now-last)/1000);last=now;
+   ctx.clearRect(0,0,width,height);
+   const footer=document.querySelector('.site-footer');
+   const rect=footer?footer.getBoundingClientRect():null;
+   const footerVisible=!!rect&&rect.width>0&&rect.top>40&&rect.top<height;
+   if(!reduced)settle(dt);
+   for(const flake of flakes){
+    const prevY=flake.y;
+    if(!reduced){
+     flake.y+=flake.speed*dt;
+     flake.baseX+=flake.drift*dt;
+     if(flake.baseX<-30)flake.baseX=width+30;
+     if(flake.baseX>width+30)flake.baseX=-30;
+    }
+    flake.x=flake.baseX+Math.sin(now/1000*flake.swaySpeed+flake.phase)*flake.swayAmp;
+    if(footerVisible&&flake.x>=rect.left+2&&flake.x<=rect.right-2){
+     const surface=rect.top-pileAt(flake.x);
+     if(prevY<surface&&flake.y>=surface){
+      accumulate(flake.x,flake.size,rect.width);
+      Object.assign(flake,makeFlake(flakes.indexOf(flake),false));
+      continue;
+     }
+    }
+    if(flake.y>height+24)Object.assign(flake,makeFlake(flakes.indexOf(flake),false));
+   }
+   if(footerVisible){
+    const gradient=ctx.createLinearGradient(0,rect.top-PILE_MAX,0,rect.top+2);
+    gradient.addColorStop(0,'rgba(255,255,255,.97)');
+    gradient.addColorStop(1,'rgba(207,238,255,.94)');
+    ctx.beginPath();
+    ctx.moveTo(rect.left,rect.top+2);
+    for(let x=rect.left;x<=rect.right;x+=PILE_STEP)ctx.lineTo(x,rect.top-pileAt(x));
+    ctx.lineTo(rect.right,rect.top-pileAt(rect.right));
+    ctx.lineTo(rect.right,rect.top+2);
+    ctx.closePath();
+    ctx.fillStyle=gradient;ctx.fill();
+    ctx.strokeStyle='rgba(159,212,238,.55)';ctx.lineWidth=1;ctx.stroke();
+   }
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=1;
+   for(const flake of flakes){
+    ctx.font=flake.size+'px Arial,sans-serif';
+    ctx.fillStyle='rgba(255,255,255,'+flake.opacity+')';
+    ctx.fillText(flake.glyph,flake.x,flake.y);
+   }
+   ctx.shadowBlur=0;
+   if(now-lastReport>500){
+    lastReport=now;
+    let max=0;for(const value of pile)if(value>max)max=value;
+    canvas.dataset.pileMax=max.toFixed(2);
+   }
+   if(!reduced)raf=requestAnimationFrame(frame);
+  };
+  const redraw=()=>{resize();if(reduced){last=performance.now();frame(last);}};
+  resize();
+  frame(performance.now());
+  window.addEventListener('resize',redraw);
+  if(reduced)window.addEventListener('scroll',redraw,{passive:true});
+  return()=>{
+   cancelAnimationFrame(raf);
+   window.removeEventListener('resize',redraw);
+   window.removeEventListener('scroll',redraw);
+  };
+ },[]);
  if(typeof document==='undefined')return null;
  return createPortal(<div className="xmas26-snow-overlay" aria-hidden="true" data-testid="winter-snow">
-  {[0,1].map(layer=><div key={layer} className={'xmas26-snow-layer'+(layer?' xmas26-snow-layer-b':'')}>{snowFlakes.slice(layer*21,(layer+1)*21).map((f,i)=><span key={i} className="xmas26-flake" style={{left:f.left,fontSize:f.size,'--flake-duration':f.duration+'s','--flake-delay':f.delay+'s','--flake-drift':f.drift+'px','--flake-opacity':f.opacity}}>{f.glyph}</span>)}</div>)}
+  <canvas ref={canvasRef} className="xmas26-snow-canvas"/>
  </div>,document.body);
 }
 function WinterDecor(){

@@ -7,13 +7,10 @@ for(const width of [320,360,412,1366]){
   const hub=page.locator('.xmas26-page');
   await expect(hub.getByRole('heading',{name:'Santa Paws Christmas 2026'})).toBeVisible();
   await expect(hub.locator('.xmas26-tree')).toHaveCount(2);
-  await expect(page.locator('.xmas26-flake')).toHaveCount(42);
-  await expect(page.locator('.xmas26-flake').first()).toHaveText('❅');
-  await expect(page.locator('.xmas26-flake').nth(2)).toHaveText('❆');
-  await expect(page.locator('.xmas26-flake').nth(3)).toHaveText('❄');
+  await expect(page.locator('.xmas26-snow-canvas')).toHaveCount(1);
+  await expect(page.locator('.xmas26-snow-canvas')).toHaveAttribute('data-flakes','42');
   await expect(page.locator('.xmas26-snow-overlay')).toHaveCSS('position','fixed');
   expect((await hub.locator('.xmas26-hero').boundingBox()).height).toBeLessThan(215);
-  await expect(page.locator('.xmas26-snow-overlay .xmas26-snow-layer')).toHaveCount(2);
   await expect(hub.locator('.pup-advent-door')).toHaveCount(25);
   await expect(hub.locator('.pup-advent-door svg')).toHaveCount(25);
   await expect(hub.locator('.pup-advent-door.finale')).toHaveCount(1);
@@ -27,7 +24,7 @@ for(const width of [320,360,412,1366]){
   await dialog.getByRole('button',{name:'Close gift details'}).click();
   await expect(dialog).toHaveCount(0);
   await hub.getByRole('button',{name:/Hide winter effects/}).click();
-  await expect(page.locator('.xmas26-snow-overlay .xmas26-snow-layer')).toHaveCount(0);
+  await expect(page.locator('.xmas26-snow-overlay')).toHaveCount(0);
   await expect(hub.locator('.xmas26-tree')).toHaveCount(0);
   await hub.getByRole('button',{name:/Show winter effects/}).click();
   await expect(hub.locator('.xmas26-tree')).toHaveCount(2);
@@ -36,8 +33,7 @@ for(const width of [320,360,412,1366]){
 test('reduced-motion preference stops falling snow',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/26xmas');
- const snow=page.locator('.xmas26-snow-layer').first();
- await expect(snow).toHaveCSS('animation-name','none');
+ await expect(page.locator('.xmas26-snow-canvas')).toHaveAttribute('data-motion','reduced');
 });
 
 test('snowfall is visible by default on every website route without enabling winter colors',async({page})=>{
@@ -47,13 +43,13 @@ test('snowfall is visible by default on every website route without enabling win
   await expect(snow).toHaveCount(1);
   await expect(snow).toBeVisible();
   await expect(snow).toHaveCSS('pointer-events','none');
-  await expect(snow.locator('.xmas26-flake')).toHaveCount(42);
+  await expect(snow.locator('.xmas26-snow-canvas')).toHaveAttribute('data-flakes','42');
  }
 });
 test('sitewide snowfall respects reduced motion',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/');
- await expect(page.locator('.xmas26-flake').first()).toHaveCSS('animation-name','none');
+ await expect(page.locator('.xmas26-snow-canvas')).toHaveAttribute('data-motion','reduced');
 });
 
 // The fixture starts signed in unless the signedout query parameter is present.
@@ -104,14 +100,17 @@ test('master switch disables Christmas and sitewide snow',async({page})=>{
 test('footer shows both clocks',async({page})=>{
  await page.goto('/');const footer=page.getByRole('contentinfo');await expect(footer.getByText('System time (UTC)')).toBeVisible();await expect(footer.getByText('Your local time')).toBeVisible();await expect(footer.locator('time')).toHaveCount(2);
 });
-test('snow piles on the footer while snowfall is on, and clears with it',async({page})=>{
+test('snowflakes land and pile up on the footer, and clear with snowfall',async({page})=>{
  await page.goto('/');
  await expect(page.locator('.xmas26-snow-overlay')).toHaveCount(1);
- const pile=()=>page.evaluate(()=>{const f=document.querySelector('.site-footer');const before=getComputedStyle(f,'::before');return{content:before.content,background:before.backgroundImage,pointerEvents:before.pointerEvents};});
- const on=await pile();
- expect(on.content).not.toBe('none');expect(on.background).toContain('radial-gradient');expect(on.pointerEvents).toBe('none');
+ const canvas=page.locator('.xmas26-snow-canvas');
+ await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
  await expect(page.getByRole('contentinfo').getByText('System time (UTC)')).toBeVisible();
+ const pileMax=async()=>Number(await canvas.getAttribute('data-pile-max'));
+ await expect.poll(pileMax).toBeGreaterThan(0);
+ const before=await pileMax();
+ await expect.poll(pileMax,{timeout:20000}).toBeGreaterThan(before+.3);
+ expect(await pileMax()).toBeLessThanOrEqual(22);
  await page.goto('/?eventsoff=1');
  await expect(page.locator('.xmas26-snow-overlay')).toHaveCount(0);
- expect((await pile()).content).toBe('none');
 });
