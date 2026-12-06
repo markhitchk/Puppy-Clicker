@@ -43,7 +43,7 @@ export function searchEntries(entries,query,limit=12){
  const q=normalizeText(query);if(!q)return entries.slice(0,limit);
  const terms=q.split(' ');
  return entries.map(entry=>{
-  const title=normalizeText(entry.title),hay=normalizeText([entry.title,entry.subtitle,entry.keywords].join(' '));
+  const title=normalizeText(entry.title),hay=normalizeText([entry.title,entry.subtitle,entry.kind,entry.keywords].join(' '));
   if(!terms.every(t=>hay.includes(t)))return null;
   let score=title===q?100:title.startsWith(q)?80:title.includes(q)?60:20;
   if(entry.kind==='Puppy'&&title.startsWith(q))score+=5;
@@ -58,6 +58,7 @@ export const SITE_PAGES=Object.freeze([
  ['Browser Settings','/settings','Page','theme winter snow accessibility performance notifications pointer'],
  ['Leaderboard','/leaderboard','Page','rankings players'],['Community Chat','/chat','Page','messages'],
  ['Pup Creator','/creator','Page','design artwork'],['Donate','/donate','Page','ko-fi support'],
+ ['Help & Support','/help','Help','help support sign in recovery cloud saves rewards parental controls pupeye browser settings'],
  ['Account Recovery','/recovery','Help','forgot password sign in locked'],
  ['PupEye','/pupeye','Help','fair play ban appeal status safety'],
  ['Privacy','/legal/privacy','Help','policy data'],['Terms','/legal/terms','Help','policy rules'],
@@ -69,7 +70,7 @@ export function puppySearchEntries(roster=[]){
   subtitle:[p.group,p.rarity].filter(Boolean).join(' · ')||'PupDex',keywords:[p.id,p.assetId,p.description,p.group,p.rarity].filter(Boolean).join(' ')
  }));
 }
-const ALIASES=Object.freeze({'/puppies':'/pupdex','/puppy':'/pupdex','/roster':'/pupdex','/codes':'/redeem','/code':'/redeem','/reward':'/rewards','/browser/settings':'/settings','/browser-settings':'/settings','/signin':'/account','/sign-in':'/account','/login':'/account','/help':'/pupeye','/presskit':'/press'});
+const ALIASES=Object.freeze({'/puppies':'/pupdex','/puppy':'/pupdex','/roster':'/pupdex','/codes':'/redeem','/code':'/redeem','/reward':'/rewards','/browser/settings':'/settings','/browser-settings':'/settings','/signin':'/account','/sign-in':'/account','/login':'/account','/presskit':'/press'});
 export function routeAlias(pathname){
  const clean=String(pathname||'/').replace(/\/+$/,'')||'/';
  return ALIASES[clean]||null;

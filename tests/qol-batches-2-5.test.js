@@ -6,6 +6,8 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const mem=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
 
 test('global search finds pages, settings topics and puppies',()=>{
+ assert.equal(searchEntries(SITE_PAGES,'help')[0].href,'/help');
+ assert.equal(searchEntries(SITE_PAGES,'help & support')[0].href,'/help');
  assert.equal(searchEntries(SITE_PAGES,'winter snow')[0].href,'/settings');
  assert.equal(searchEntries(SITE_PAGES,'forgot password')[0].href,'/recovery');
  const pups=puppySearchEntries([{id:'v2_frost',name:'Frost',group:'v2',rarity:'rare'}]);
@@ -17,6 +19,8 @@ test('global search finds pages, settings topics and puppies',()=>{
 test('route aliases and smart 404 suggestions',()=>{
  assert.equal(routeAlias('/puppies/'),'/pupdex');assert.equal(routeAlias('/login'),'/account');
  assert.equal(routeAlias('/support'),null);
+ assert.equal(routeAlias('/help'),null);assert.equal(routeAlias('/help/'),null);
+ assert.equal(routeAlias('/pupeye'),null);
  assert.ok(notFoundSuggestions('/rewardz').length>=1);
  assert.match(read('src/WebErrorPage.jsx'),/notFoundSuggestions/);
  assert.match(read('src/App.jsx'),/skip-link/);assert.match(read('src/App.jsx'),/rememberViewState\(key/);
@@ -39,6 +43,9 @@ test('redeem cleanup, number formatting, performance offer',()=>{
 });
 test('help, PWA, metadata and discovery files',()=>{
  assert.match(read('src/App.jsx'),/path==="\/help"\?"help"/);
+ assert.match(read('src/App.jsx'),/\["\/help","fa-circle-question","Help & Support",page==="help"\]/);
+ assert.match(read('src/App.jsx'),/page==="help"\?<HelpPage\/>/);
+ assert.match(read('src/App.jsx'),/page==="pupeye"\?<PupEyeOverview\/>/);
  assert.match(read('src/HelpPage.jsx'),/Parental Controls \(for parents\)/);
  assert.match(read('src/HelpPage.jsx'),/Android App/);
  const manifest=JSON.parse(read('public/manifest.webmanifest'));
