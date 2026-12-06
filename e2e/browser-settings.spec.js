@@ -17,8 +17,14 @@ test('guest can open browser settings without logging in and preferences survive
  const reduce=page.getByRole('switch',{name:'Reduced motion'});
  await reduce.check();
  await expect(reduce).toBeChecked();
+ const winter=page.getByRole('switch',{name:'❄ Winter theme'});
+ await winter.check();
+ await expect(winter).toBeChecked();
+ await expect(page.locator('html')).toHaveAttribute('data-puppy-seasonal','winter');
  await page.reload();
  await expect(page.getByRole('switch',{name:'Reduced motion'})).toBeChecked();
+ await expect(page.getByRole('switch',{name:'❄ Winter theme'})).toBeChecked();
+ await expect(page.locator('html')).toHaveAttribute('data-puppy-seasonal','winter');
  await page.getByRole('button',{name:'Reset browser preferences'}).click();
  await page.getByRole('button',{name:'Confirm reset'}).click();
  await expect(page.getByRole('switch',{name:'Reduced motion'})).not.toBeChecked();

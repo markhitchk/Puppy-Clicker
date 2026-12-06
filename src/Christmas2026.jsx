@@ -195,20 +195,10 @@ export default function Christmas2026({winterEffects=true}){
   window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
   setCollect(true);
  }
- const [theme,setTheme]=useState(()=>loadWebPreferences().seasonalTheme==='winter');
  const [decor,setDecor]=useState(true);
  // Frost has a girl version: honor the same device-local Boy/Girl choice
  // ('pup-girl-version' map by puppy id) as PupDex and the game roster.
  const [girlFrost]=useState(()=>{try{return JSON.parse(localStorage.getItem('pup-girl-version')||'{}')['v2_frost']==='girl';}catch{return false;}});
- useEffect(()=>{
-  const sync=()=>setTheme(loadWebPreferences().seasonalTheme==='winter');
-  window.addEventListener('puppy-clicker:web-preferences-changed',sync);
-  return()=>window.removeEventListener('puppy-clicker:web-preferences-changed',sync);
- },[]);
- function toggleTheme(){
-  const next=updateWebPreference(loadWebPreferences(),'seasonalTheme',theme?'default':'winter');
-  saveWebPreferences(next);setTheme(next.seasonalTheme==='winter');
- }
  return <div className="xmas26-page" data-winter-decor={decor&&winterEffects}>
    {decor&&winterEffects&&<WinterDecor/>}
    <header className="xmas26-hero">
@@ -237,7 +227,6 @@ export default function Christmas2026({winterEffects=true}){
     </div>
     <aside className="xmas26-side">
      <section className="xmas26-panel"><span className="xmas26-kicker">DECEMBER 25</span><h2>🎁 Christmas jackpot</h2><div className="xmas26-jackpot-rewards"><div><strong>🐶</strong><span>Special puppy or Treats fallback</span></div></div><p>Open the final gift on Christmas Day and claim it from game notifications.</p></section>
-     <section className="xmas26-panel"><h2>❄ Winter theme</h2><p>{winterEffects?"Snow is sitewide. Trees and lights are exclusive to this event.":"Winter effects are currently disabled."} The optional winter theme changes website colors.</p><button type="button" className="xmas26-secondary" aria-pressed={theme} onClick={toggleTheme}>{theme?'Winter theme enabled · turn off':'Enable winter theme'}</button></section>
      <section className="xmas26-panel"><h2>Event rules</h2><ul className="xmas26-rules-list"><li>Doors unlock at 00:00 UTC.</li><li>Catch up through December 25 (UTC).</li><li>One reward per door, claimed individually from game notifications.</li></ul></section>
     </aside>
    </div>
