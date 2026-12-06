@@ -107,7 +107,7 @@ function Header({page,eventSettings}){
   if(!menuOpen)return;
   const originalOverflow=document.body.style.overflow;
   document.body.style.overflow='hidden';
-  if(window.matchMedia("(hover: hover) and (pointer: fine)").matches)navRef.current?.querySelector('a[href]')?.focus({preventScroll:true});
+  if(window.matchMedia("(hover: hover) and (pointer: fine)").matches)navRef.current?.querySelector('.site-nav-search,a[href]')?.focus({preventScroll:true});
   return()=>{document.body.style.overflow=originalOverflow;};
  },[menuOpen]);
  const navLink=([href,icon,label,current])=><a key={href} className="nav-link" href={href} aria-current={current?"page":undefined}><i className={"nav-ico fas "+icon} aria-hidden="true"/>{label}</a>;
@@ -135,6 +135,20 @@ function Header({page,eventSettings}){
    ["/settings","fa-gear","Browser Settings",page==="browser-settings"]]},
  ];
  const renderMenuGroups=()=>menuGroups.map(group=><div className="site-nav-group" key={group.label}><p className="site-nav-group-label">{group.label}</p>{group.links.map(navLink)}</div>);
+ // Search lives at the top of the Menu itself: a full-width tile in the
+ // drawer menu, and the first entry of the desktop More list. Only one is
+ // visible at a given width; both open the same SiteSearch dialog and
+ // close the menu first, returning focus to the Menu/More control.
+ const openSiteSearch=returnFocus=>{
+  setMenuOpen(false);
+  if(moreRef.current)moreRef.current.open=false;
+  window.dispatchEvent(new CustomEvent("puppy-open-site-search",{detail:{returnFocus}}));
+ };
+ const menuSearch=(className,returnFocus)=><button type="button" className={"site-search-trigger "+className}
+  aria-label="Search Puppy Clicker" aria-haspopup="dialog"
+  onClick={()=>openSiteSearch(returnFocus())}>
+  <i className="nav-ico fas fa-magnifying-glass" aria-hidden="true"/><span>Search Puppy Clicker</span><kbd>Ctrl K</kbd>
+ </button>;
  return <header className="site-header">
   <a className="site-brand" href="/" aria-label="Puppy Clicker home">
    <img src={logo} alt="" /><span><strong>Puppy Clicker</strong><small>Harley's Studios</small></span>
@@ -142,10 +156,14 @@ function Header({page,eventSettings}){
   {menuOpen?<div className="site-nav-scrim" aria-hidden="true" onClick={()=>setMenuOpen(false)}/>:null}
   <nav ref={navRef} id={navId} className={"site-nav"+(menuOpen?" is-open":"")} aria-label="Website"
    onClick={event=>{if(event.target.closest("a[href]"))setMenuOpen(false);}}>
+   {menuSearch("site-nav-search",()=>menuButton.current)}
    {mainLinks.map(navLink)}
    <details className="site-nav-more" ref={moreRef}>
     <summary>More <span aria-hidden="true">▾</span></summary>
-    <div className="site-nav-more-list">{renderMenuGroups()}</div>
+    <div className="site-nav-more-list">
+     {menuSearch("site-nav-search-more",()=>moreRef.current?.querySelector("summary"))}
+     {renderMenuGroups()}
+    </div>
    </details>
    <div className="site-nav-mobile-extras">{renderMenuGroups()}</div>
    <LanguagePicker compact/>
@@ -158,8 +176,9 @@ function Header({page,eventSettings}){
     <span className="site-nav-toggle-icon" aria-hidden="true">{menuOpen?"✕":"☰"}</span>
     <span className="site-nav-toggle-text">{tr("menu")}</span>
    </button>
-   <SiteSearch/><SiteAccountMenu active={page==="account"||page==="pupeye-status"}/>
+   <SiteAccountMenu active={page==="account"||page==="pupeye-status"}/>
   </div>
+  <SiteSearch/>
  </header>;
 }
 // Event settings stay null while loading and when the lookup fails, so show a

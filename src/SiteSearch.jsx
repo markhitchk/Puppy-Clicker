@@ -16,10 +16,10 @@ export default function SiteSearch(){
  useEffect(()=>{
   const onKey=event=>{
    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!isTyping(event.target)){
-    event.preventDefault();setOpen(true);
+    event.preventDefault();triggerRef.current=null;setOpen(true);
    }
   };
-  const onOpen=()=>setOpen(true);
+  const onOpen=event=>{triggerRef.current=event.detail?.returnFocus||null;setOpen(true);};
   window.addEventListener("keydown",onKey);
   window.addEventListener("puppy-open-site-search",onOpen);
   return()=>{window.removeEventListener("keydown",onKey);window.removeEventListener("puppy-open-site-search",onOpen);};
@@ -38,11 +38,10 @@ export default function SiteSearch(){
   rememberRecent(QOL_KEYS.recentSearches,entry.href,8);
   window.location.assign(entry.href);
  };
+ // Dialog only: the Search entry lives at the top of the Menu (drawer on
+ // narrow screens, More list on desktop) and opens this via the
+ // puppy-open-site-search event; Ctrl/Cmd+K works from anywhere.
  return <>
-  <button type="button" className="site-search-trigger" ref={triggerRef}
-   aria-label="Search Puppy Clicker" aria-haspopup="dialog" onClick={()=>setOpen(true)}>
-   <i className="fas fa-magnifying-glass" aria-hidden="true"/><span>Search</span><kbd>Ctrl K</kbd>
-  </button>
   {open?<dialog ref={dialogRef} className="site-search-dialog" aria-label="Search Puppy Clicker"
    onCancel={event=>{event.preventDefault();close();}}
    onClick={event=>{if(event.target===event.currentTarget)close();}}>

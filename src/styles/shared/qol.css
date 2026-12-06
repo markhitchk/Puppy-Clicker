@@ -1,9 +1,18 @@
 /* Sitewide QoL: search, notices, skip link, focus, touch targets. */
 .skip-link{position:absolute;left:12px;top:-60px;z-index:200;background:var(--surface,#101828);color:var(--text,#fff);padding:10px 14px;border-radius:10px}
 .skip-link:focus{top:12px}
-.site-search-trigger{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:inherit;cursor:pointer}
-.site-search-trigger kbd{font-size:.72em;opacity:.75}
-@media (width<720px){.site-search-trigger span,.site-search-trigger kbd{display:none}}
+/* Search entry at the top of the Menu, styled as a menu tile. The drawer
+   tile shows below 1280px; the More-list entry shows at desktop widths,
+   where the drawer tile is hidden, so only one search control is visible. */
+.site-search-trigger{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:11px;border:1px solid #406477;background:#1b3243;color:#eef8ff;font:inherit;font-size:14px;font-weight:750;text-align:left;cursor:pointer}
+.site-search-trigger:hover{background:#244759;border-color:#72d4e9}
+.site-search-trigger kbd{margin-left:auto;font-size:.72em;opacity:.75}
+@media (width<1280px){.site-search-trigger kbd{display:none}
+ .site-header .site-nav.is-open>.site-nav-search{grid-column:1/-1}}
+@media (min-width:1280px){.site-header .site-nav>.site-nav-search{display:none}
+ .site-nav-more-list>.site-nav-search-more{min-height:42px;margin-bottom:4px}}
+html[data-puppy-theme="light"] .site-search-trigger{background:#edf5fa;border-color:#a6c1cf;color:#234457}
+html[data-puppy-theme="light"] .site-search-trigger:hover{background:#d7f1fa;border-color:#4b9db6}
 .site-search-dialog{border:0;border-radius:18px;padding:0;max-width:min(620px,92vw);width:100%;background:var(--surface,#101828);color:var(--text,#fff);box-shadow:0 24px 70px rgba(0,0,0,.5)}
 .site-search-dialog::backdrop{background:rgba(3,6,14,.68)}
 .site-search-box{padding:20px;display:grid;gap:12px}

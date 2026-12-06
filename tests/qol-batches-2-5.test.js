@@ -14,7 +14,20 @@ test('global search finds pages, settings topics and puppies',()=>{
  assert.equal(searchEntries(pups,'frost')[0].href,'/pupdex?pup=v2_frost');
  const search=read('src/SiteSearch.jsx');
  assert.match(search,/ctrlKey\|\|event\.metaKey/);assert.match(search,/ArrowDown/);assert.match(search,/recentSearches/);
- assert.match(read('src/App.jsx'),/<SiteSearch\/>/);
+ const app=read('src/App.jsx');
+ assert.match(app,/<SiteSearch\/>/);
+ // Search lives in the Menu itself, not as a separate header button:
+ // drawer tile + desktop More-list entry, one dialog, menu closes on open.
+ assert.match(app,/menuSearch\("site-nav-search"/);
+ assert.match(app,/menuSearch\("site-nav-search-more"/);
+ assert.match(app,/Search Puppy Clicker<\/span><kbd>Ctrl K<\/kbd>/);
+ assert.match(app,/puppy-open-site-search/);
+ assert.doesNotMatch(app,/site-header-tools">[\s\S]{0,400}<SiteSearch\/>/);
+ assert.doesNotMatch(search,/site-search-trigger/);
+ assert.match(search,/returnFocus/);
+ const qolCss=read('src/styles/shared/qol.css');
+ assert.match(qolCss,/\.site-nav\.is-open>\.site-nav-search\{grid-column:1\/-1\}/);
+ assert.match(qolCss,/@media \(min-width:1280px\)\{\.site-header \.site-nav>\.site-nav-search\{display:none\}/);
 });
 test('route aliases and smart 404 suggestions',()=>{
  assert.equal(routeAlias('/puppies/'),'/pupdex');assert.equal(routeAlias('/login'),'/account');
