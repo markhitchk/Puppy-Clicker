@@ -31,7 +31,7 @@ test('remaining website text links use action-shaped anchors; footer only has lo
  for(const p of paths)assert.match(read(p),/pup-link-button/,p);
  const homepage=read('src/App.jsx');
  const footer=homepage.slice(homepage.indexOf('<footer className="site-footer"'),homepage.indexOf('</footer>',homepage.indexOf('<footer className="site-footer"')));
- assert.doesNotMatch(footer,/<a\b/);
+ assert.match(footer,/site-footer-logo-link/);
  assert.equal((footer.match(/<button\b/g)||[]).length,2,'only brandmark and modal close controls');
  assert.match(footer,/FOOTER_BRANDS\.map/);
  assert.match(footer,/aria-haspopup="dialog"/);

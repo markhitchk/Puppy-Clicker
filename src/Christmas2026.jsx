@@ -215,9 +215,9 @@ export default function Christmas2026({winterEffects=true}){
    </header>
    <section className="xmas26-stats" aria-label="Event rewards">
     <div><strong>25</strong><span>Gift doors</span></div>
-    <div><strong>🐶</strong><span>Puppies</span></div>
-    <div><strong>🎟️</strong><span>Upgrade tickets</span></div>
-    <div><strong>🪙</strong><span>Currency gifts</span></div>
+    <div><strong>3</strong><span>Winter puppies</span></div>
+    <div><strong>🎟️</strong><span>Upgrade tickets in doors</span></div>
+    <div><strong>🪙</strong><span>Currency gifts in doors</span></div>
    </section>
    <div className="xmas26-layout">
     <div className="xmas26-calendar" id="xmas26-calendar">
@@ -226,8 +226,8 @@ export default function Christmas2026({winterEffects=true}){
      </WebAccountGate>
     </div>
     <aside className="xmas26-side">
-     <section className="xmas26-panel"><span className="xmas26-kicker">DECEMBER 25</span><h2>🎁 Christmas jackpot</h2><div className="xmas26-jackpot-rewards"><div><strong>🐶</strong><span>Special puppy or Treats fallback</span></div></div><p>Open the final gift on Christmas Day and claim it from game notifications.</p></section>
-     <section className="xmas26-panel"><h2>Event rules</h2><ul className="xmas26-rules-list"><li>Doors unlock at 00:00 UTC.</li><li>Catch up through December 25 (UTC).</li><li>One reward per door, claimed individually from game notifications.</li></ul></section>
+     <section className="xmas26-panel"><span className="xmas26-kicker">DECEMBER 25</span><h2>🎁 Christmas jackpot</h2><div className="xmas26-jackpot-rewards"><div><strong>🐶</strong><span>Special puppy or Treats fallback</span></div></div><p>Open the final gift on Christmas Day, then claim it from game notifications.</p><p><a href="/play?notifications=1">Open game notifications</a> · <a href="/rewards">Rewards HQ</a></p></section>
+     <section className="xmas26-panel"><h2>Event rules</h2><ul className="xmas26-rules-list"><li>Doors unlock at 00:00 UTC (midnight UTC — that can be the evening before in your local time; each door shows your local unlock time).</li><li>Catch up through December 25 (UTC).</li><li>One reward per door, claimed individually from game notifications.</li></ul></section>
     </aside>
    </div>
    <section className="xmas26-collection"><div><span className="xmas26-kicker">PUPDEX COLLECTION</span><h2>Winter puppies</h2><p>Meet the seasonal catalog. Selected winter puppies can be awarded by opening Advent doors and claiming the notification.</p></div><div className="xmas26-pups">

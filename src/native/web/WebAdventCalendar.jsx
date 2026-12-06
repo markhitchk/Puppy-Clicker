@@ -78,11 +78,11 @@ export default function WebAdventCalendar({game,act,clock,readOnly,guest=false})
    <span className="pup-advent-clock">{phase==='upcoming'?'Opens in '+countdown(ADVENT_START-now):phase==='active'?'Next reset in '+countdown(next-now):'Event ended'}</span>
   </header>
   <div className="pup-advent-summary">
-   <strong>{claims.length} / 25 opened</strong><span>{available} ready</span>
+   <strong>{claims.length} / 25 opened</strong><span>{guest?available+' ready to open after sign-in':available+' ready'}</span>
    <progress value={claims.length} max={25} aria-label="Advent gift collection progress"/>
   </div>
   <p className="pup-advent-note">December 1–25 · UTC. Missed days remain available until the event ends. One reward per door. Open gifts here, then claim each reward individually in game notifications.</p>
-  {readOnly&&<p className="pup-advent-note">{guest?"Sign in to collect your gifts when the event opens.":"Connect your Pup Account cloud save to collect gifts."}</p>}
+  {readOnly&&<p className="pup-advent-note">{guest?(phase==="active"?"The event is open. Doors unlock at midnight UTC, which may be the evening before in your local time. Sign in to open ready doors and claim rewards from game notifications.":"Sign in to collect your gifts when the event opens."):"Connect your Pup Account cloud save to collect gifts."}</p>}
   <div className="pup-advent-grid">
    {ADVENT_REWARDS.map(r=>{
     const state=adventDoorState(r,claims,now);

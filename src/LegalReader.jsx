@@ -3,6 +3,23 @@ import privacyMarkdown from "./legal/privacy-policy.md?raw";
 import termsMarkdown from "./legal/terms-of-use.md?raw";
 import {LEGAL_DOCS,parseLegalMarkdown,safeLegalHref} from "./legalMarkdown.js";
 import {useLanguage} from "./LanguagePicker.jsx";
+import {copyText} from "./qol/qol.js";
+
+// Plain-language paraphrases of the documents below. Summary only:
+// no new rules, rights or promises beyond the legal text itself.
+const SUMMARIES={
+ privacy:[
+  "We handle account, game, security and website-activity information to run Puppy Clicker, protect accounts, and answer support and privacy requests.",
+  "Leaderboard participation is opt-in. Community chat is screened and is not end-to-end encrypted.",
+  "Website activity records are kept for a limited time — the policy below gives the periods — and you can use the Privacy Center to exercise your privacy rights.",
+  "Asking for erasure starts a reviewed process; it does not delete your account automatically, and some records may be kept where the law allows or requires it."],
+ terms:[
+  "Keep your Pup Account sign-in details secure. One verified account can be used on the website and the linked Android app.",
+  "Play fair: PupEye protects the game economy, and suspicious transactions may be rejected.",
+  "Chat is screened and is not end-to-end encrypted. Do not share other people's personal information.",
+  "Use the Privacy Center for data requests. Erasure is reviewed and does not instantly delete your account."]
+};
+const EFFECTIVE_DATE="Effective October 31, 2026";
 
 // No raw HTML injection. Markdown source text is always rendered through React escaping.
 function Inline({value}){
@@ -23,13 +40,16 @@ function Inline({value}){
  if(cursor<source.length)parts.push(source.slice(cursor));
  return <>{parts}</>;
 }
-function RenderBlock({block}){
+function RenderBlock({block,copied,onCopyLink}){
  if(block.kind==="heading"){
   const content=<Inline value={block.title}/>;
   if(block.level===1)return <h1 id={block.id}>{content}</h1>;
-  if(block.level===2)return <h2 id={block.id}>{content}</h2>;
-  if(block.level===3)return <h3 id={block.id}>{content}</h3>;
-  return <h4 id={block.id}>{content}</h4>;
+  const copyButton=<button type="button" className="legal-copy-link"
+   aria-label={"Copy link to section: "+block.title}
+   onClick={()=>onCopyLink(block)}>{copied===block.id?"Link copied":copied==="fallback-"+block.id?"Link in address bar":"🔗 Copy link"}</button>;
+  if(block.level===2)return <h2 id={block.id}>{content} {copyButton}</h2>;
+  if(block.level===3)return <h3 id={block.id}>{content} {copyButton}</h3>;
+  return <h4 id={block.id}>{content} {copyButton}</h4>;
  }
  if(block.kind==="quote")return <blockquote><Inline value={block.text}/></blockquote>;
  if(block.kind==="rule")return <hr/>;
@@ -45,9 +65,15 @@ export default function LegalReader({type="privacy"}){
  const kind=Object.hasOwn(LEGAL_DOCS,type)?type:"privacy";
  const doc=LEGAL_DOCS[kind];
  const [contentsOpen,setContentsOpen]=useState(false);
+ const [copied,setCopied]=useState("");
+ const copySectionLink=async block=>{
+  const url=window.location.origin+window.location.pathname+"#"+block.id;
+  if(await copyText(url))setCopied(block.id);
+  else{window.location.hash=block.id;setCopied("fallback-"+block.id);}
+ };
  const parsed=useMemo(()=>parseLegalMarkdown(kind==="terms"?termsMarkdown:privacyMarkdown),[kind]);
- return <div className="legal-shell">
-  <div className="legal-hero"><p className="eyebrow">🐾 PUPPY CLICKER · LEGAL</p><h1>{tr("legalTitle")}</h1>
+ return <div className="legal-shell" id="legal-top">
+  <div className="legal-hero"><p className="eyebrow">🐾 PUPPY CLICKER · LEGAL</p><p className="legal-hero-title">{tr("legalTitle")}</p>
    <p>{tr("legalIntro")}</p>
    <nav aria-label="Legal documents" className="legal-tabs">
     <a className="pup-link-button" href="/legal/privacy" aria-current={kind==="privacy"?"page":undefined}>🔒 {tr("privacy")}</a>
@@ -64,12 +90,24 @@ export default function LegalReader({type="privacy"}){
     </aside>
     <article className="legal-article" aria-label={doc.title}>
      <p className="legal-language">{tr("documentLanguage")}</p>
-     {parsed.blocks.map((block,i)=><RenderBlock key={block.id||i} block={block}/>)}
+     <nav className="legal-jump-chips" aria-label="Jump to a section">
+      {parsed.headings.filter(h=>h.level===2).map(h=><a key={h.id} className="pup-link-button" href={"#"+h.id}>{h.title}</a>)}
+     </nav>
+     {parsed.blocks.map((block,i)=><React.Fragment key={block.id||i}>
+      <RenderBlock block={block} copied={copied} onCopyLink={copySectionLink}/>
+      {block.kind==="heading"&&block.level===1?<section className="legal-summary" aria-labelledby="legal-summary-title">
+       <h2 id="legal-summary-title">The short version</h2>
+       <p className="legal-summary-date">{EFFECTIVE_DATE}</p>
+       <ul>{SUMMARIES[kind].map(line=><li key={line}>{line}</li>)}</ul>
+       <p>This summary is here to help you read the document below; it does not replace it.</p>
+      </section>:null}
+     </React.Fragment>)}
      <footer className="legal-document-footer">
       <span className="legal-document-brand">🐾 Puppy Clicker · Harley's Studios</span>
       <nav aria-label="Document actions" className="legal-document-actions">
        <a className="pup-link-button" href={kind==="terms"?"/legal/privacy":"/legal/terms"}>{kind==="terms"?tr("privacy"):tr("terms")}</a>
        <a className="pup-link-button" href="/account/privacy">Privacy Center</a>
+       <a className="pup-link-button" href="#legal-top">↑ Back to top</a>
        <button className="pup-link-button is-primary" type="button" onClick={()=>window.print()}>{tr("print")}</button>
       </nav>
      </footer>

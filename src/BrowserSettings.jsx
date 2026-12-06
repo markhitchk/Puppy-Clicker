@@ -22,10 +22,10 @@ function pointerPreviewSource(prefs,state,systemDark){
  const appearance=pointerThemeFor(prefs,systemDark);
  return `/assets/pointers/themes/puppy_pointer_${appearance}_${state}_${size}.png`;
 }
-function BrowserOption({label,detail,checked,onChange}){
+function BrowserOption({label,detail,checked,onChange,disabled=false}){
  return <label className="browser-settings-option">
   <span><strong>{label}</strong>{detail?<small>{detail}</small>:null}</span>
-  <input type="checkbox" role="switch" aria-label={label} checked={Boolean(checked)} onChange={event=>onChange(event.target.checked)}/>
+  <input type="checkbox" role="switch" aria-label={label} checked={Boolean(checked)} disabled={disabled} onChange={event=>onChange(event.target.checked)}/>
  </label>;
 }
 function BrowserChoices({label,value,choices,onChange}){
@@ -239,7 +239,10 @@ export default function BrowserSettings(){
  const anyMatch=categoryKeywords.some(matches);
  const size=bytes=>{
   if(bytes<1024*1024/10)return 'less than 0.1 MB';
-  return (Math.round(bytes/1024/1024*10)/10).toLocaleString()+' MB';
+  const mb=bytes/1024/1024;
+  if(mb>=1024)return (Math.round(mb/102.4)/10).toLocaleString()+' GB';
+  if(mb>=100)return Math.round(mb).toLocaleString()+' MB';
+  return (Math.round(mb*10)/10).toLocaleString()+' MB';
  };
  return <div className="browser-settings-page">
   <header className="browser-settings-intro"><div><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · WEB</p><h1>Browser Settings</h1>
@@ -298,7 +301,7 @@ export default function BrowserSettings(){
    </section>
    <section className="browser-settings-panel browser-pointer-panel" id="puppy-pointer-settings" aria-labelledby="browser-pointer-heading" hidden={!matches(categoryKeywords[1])}>
     <h2 id="browser-pointer-heading"><i className="fas fa-computer-mouse" aria-hidden="true"/> Puppy mouse pointer</h2>
-    <p className="browser-settings-detail">Customize the actual mouse or trackpad cursor. Changes apply across Puppy Clicker immediately and remain on this browser.</p>
+    <p className="browser-settings-detail">Mouse and trackpad only — touch input is unchanged. Customize the actual mouse or trackpad cursor. Changes apply across Puppy Clicker immediately and remain on this browser.</p>
     <BrowserChoices label="Mouse pointer" value={prefs.puppyPointerEnabled?'puppy':'system'} choices={[["system","System pointer"],["puppy","Original Puppy pointer"]]} onChange={value=>change('puppyPointerEnabled',value==='puppy')}/>
     <details className="browser-settings-help"><summary>How pointers work</summary><p>System pointer uses your operating system's cursor, including its exact size and color. Match system size keeps the Puppy pointer and detects the right size for your device — on Android it converts the native pointer size using your display density, so the Puppy pointer appears the same size as the system pointer. Touch input is unchanged.</p></details>
     {prefs.puppyPointerEnabled?<div className="browser-pointer-controls">
@@ -335,7 +338,7 @@ export default function BrowserSettings(){
     <BrowserOption label="Highlight mouse clicks" detail="Show a brief accent-color ring at each mouse click (on by default). Disabled with Reduced motion." checked={prefs.puppyPointerClickHighlight} onChange={value=>change('puppyPointerClickHighlight',value)}/>
    </section>
    <section className="browser-settings-panel" aria-labelledby="browser-performance" hidden={!matches(categoryKeywords[2])}><h2 id="browser-performance"><i className="fas fa-gamepad" aria-hidden="true"/> Graphics & performance</h2>
-    <p className="browser-settings-detail"><strong>Automatic graphics:</strong> WebGPU → WebGL 2 → WebGL 1 → Canvas 2D → CSS. The browser chooses Vulkan, Metal, or Direct3D when supported.</p>
+    <p className="browser-settings-detail"><strong>Automatic graphics:</strong> the game picks the fastest drawing method your browser supports (WebGPU, WebGL, Canvas, or plain CSS) — you do not need to change anything here. The browser chooses Vulkan, Metal, or Direct3D when supported.</p>
     <p className="browser-settings-detail">Supported on this browser: {supports.join(' · ')}</p>
     <p className="browser-settings-detail" role="status">Play screen renderer: {renderer}</p>
     <BrowserChoices label="Effects quality" value={prefs.performancePreset} choices={qualityOptions} onChange={value=>change('performancePreset',value)}/>
@@ -368,7 +371,7 @@ export default function BrowserSettings(){
      try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
      catch{setMessage('Fullscreen is unavailable in this browser.');}
     }}>{fullscreen?'Exit fullscreen':'Enter fullscreen'}</button>:<p className="browser-settings-detail">Fullscreen is controlled by your browser.</p>}
-    {NOTIFICATION_CATEGORIES.map(cat=><BrowserOption key={cat} label={cat[0].toUpperCase()+cat.slice(1)+' notifications'} detail="This browser only" checked={notifCats[cat]} onChange={value=>toggleNotifCat(cat,value)}/>)}
+    {NOTIFICATION_CATEGORIES.map(cat=><BrowserOption key={cat} label={cat[0].toUpperCase()+cat.slice(1)+' notifications'} detail={permission==='granted'?'This browser only':'Off until browser notification permission is allowed'} checked={permission==='granted'&&notifCats[cat]} disabled={permission!=='granted'} onChange={value=>toggleNotifCat(cat,value)}/>)}
     {sectionReset(['dailyRewardNotifications','gameEventNotifications'],'Notification preferences reset.')}
    </section>
    <section className="browser-settings-panel" aria-labelledby="browser-storage" hidden={!matches(categoryKeywords[5])}><h2 id="browser-storage"><i className="fas fa-floppy-disk" aria-hidden="true"/> Browser storage & privacy</h2>
@@ -389,7 +392,7 @@ export default function BrowserSettings(){
      <button className="browser-settings-action secondary" type="button" onClick={()=>importRef.current?.click()}><i className="fas fa-upload" aria-hidden="true"/> Import settings file</button>
      <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importPrefs}/>
     </div>
-    {!confirmReset?<button className="browser-settings-action" type="button" onClick={()=>setConfirmReset(true)}>Reset browser preferences</button>:<div className="browser-settings-reset">
+    {!confirmReset?<button className="browser-settings-action is-danger" type="button" onClick={()=>setConfirmReset(true)}>Reset browser preferences</button>:<div className="browser-settings-reset">
      <p>Reset appearance and performance preferences? Game progress is not changed.</p>
      <button className="browser-settings-action" onClick={()=>{
       if(saveWebPreferences(WEB_PREFERENCE_DEFAULTS)){setUndoPrefs(prefs);setPrefs(loadWebPreferences());setMessage('Browser preferences reset.');}

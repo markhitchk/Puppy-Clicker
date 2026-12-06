@@ -65,4 +65,4 @@ function LeaderboardBody(){
    </section>:null}
  </div></div>;
 }
-export default function Leaderboard(){return <WebAccountGate><LeaderboardBody/></WebAccountGate>;}
+export default function Leaderboard(){return <WebAccountGate guestTitle="Leaderboard"><LeaderboardBody/></WebAccountGate>;}

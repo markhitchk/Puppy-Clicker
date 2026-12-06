@@ -13,8 +13,8 @@ test("public roster uses published roster metadata rather than hardcoded placeho
  assert.doesNotMatch(gallery,/\.filter\(p=>p\.group!=="test"\)/);
  assert.match(gallery,/Object\.keys\(PUPPY_IMAGES\)/);
  assert.match(gallery,/\["test","Test puppies"\]/);
- assert.match(gallery,/test_v1_crash_dummy/);
- assert.match(gallery,/test_v2_crash_dummy/);
+ // Test puppies stay in the full roster (not filtered); home preview features obtainable pups.
+ assert.doesNotMatch(gallery,/featuredIds=\[[^\]]*(dev_pup|crash_dummy)/);
  const card=read("src/PuppyCollectionCard.jsx");
  assert.match(gallery,/<PuppyCollectionCard puppy=\{p\}/);
  assert.match(card,/import PuppyArtwork from ['"]\.\/native\/web\/PuppyArtwork\.jsx['"]/);

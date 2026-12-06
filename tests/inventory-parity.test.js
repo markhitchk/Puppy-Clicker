@@ -25,7 +25,7 @@ test('owned puppy cards use catalog rarity, foil, separated badges and full artw
  assert.match(card,/className="meet-puppy-badge meet-puppy-badge-rarity"/);
  assert.match(details,/PuppyAssetViewer/);
  assert.match(details,/Copy Link/);
- assert.match(details,/View Asset/);
+ assert.match(details,/View full artwork/);
  assert.match(details,/Open in PupDex/);
  assert.match(css,/pup-inventory-puppy/);
  assert.match(css,/rarity-rgb/);

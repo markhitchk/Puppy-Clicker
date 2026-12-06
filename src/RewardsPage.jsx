@@ -35,13 +35,14 @@ export default function RewardsPage(){
   </div>
   <section className="portal-card">
    <h2><i className="fas fa-bolt" aria-hidden="true"/> Quick actions</h2>
-   <p><a className="cta" href="/redeem">Redeem a Puppy Code</a> <a className="cta cta-secondary" href="/play">Play &amp; claim rewards</a> <a className="cta cta-secondary" href="/pupdex">Open the PupDex</a></p>
+   <p><a className="cta cta-primary" href="/redeem">Redeem a Puppy Code</a> <a className="cta cta-secondary" href="/play">Play &amp; claim rewards</a> <a className="cta cta-secondary" href="/pupdex">Open the PupDex</a></p>
   </section>
   {state.loading?<section className="portal-card"><p role="status">Loading your rewards…</p></section>:
    state.signedOut?<section className="portal-card">
     <h2><i className="fas fa-paw" aria-hidden="true"/> Sign in to see your rewards</h2>
-    <p>Rewards HQ shows the inbox and history for your Pup Account.</p>
-    <p><a className="cta" href="/account">Sign in</a> <a className="cta cta-secondary" href="/register">Create account</a></p>
+    <p>Rewards HQ shows the inbox and history for your Pup Account. Rewards can include puppies, Treats, upgrade tickets and event gifts — pending claims wait here until you claim them in the game.</p>
+    <p><a className="cta cta-primary" href="/account">Sign in</a> <a className="cta cta-secondary" href="/register">Create account</a></p>
+    <p>After signing in, come back to Rewards HQ to see anything waiting for you. <a href="/help?topic=rewards">How rewards and Puppy Codes work</a></p>
    </section>:
    state.error?<section className="portal-card"><p className="portal-message" role="alert">{state.error}</p><p><button type="button" className="cta" onClick={retry}>Try again</button></p></section>:
    <>

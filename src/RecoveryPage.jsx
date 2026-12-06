@@ -125,10 +125,10 @@ export default function RecoveryPage(){
     emailRedirectTo:"https://puppy-clicker.vercel.app/recovery"
    });
    if(error)throw error;
-   setEmailMessage("Email verification requested. Follow the Supabase confirmation email, then return here. Recovery will only use the address after it is verified.");
+   setEmailMessage("Email verification requested. Follow the confirmation email, then return here. Recovery will only use the address after it is verified.");
    setRecoveryEmailInput("");
   }catch{
-   setEmailMessage("Could not start email verification. Supabase may require confirmation at your original email; older Pup Accounts use a non-deliverable internal address. Contact support if confirmation cannot be completed.");
+   setEmailMessage("Could not start email verification. Confirmation at your original email may be required; older Pup Accounts use a non-deliverable internal address. Contact support if confirmation cannot be completed.");
   }finally{setEmailEnrollBusy(false);}
  };
  const requestEmailReset=async event=>{
@@ -144,9 +144,9 @@ export default function RecoveryPage(){
     redirectTo:"https://puppy-clicker.vercel.app/recovery"
    });
    // Do not reveal whether a user or verified email exists.
-   setEmailResetMessage("If this address is a verified authentication email, Supabase will send a recovery link. Check your inbox and spam folder.");
+   setEmailResetMessage("If this address is a verified recovery email, we will send a password-reset link. Check your inbox and spam folder.");
   }catch{
-   setEmailResetMessage("If this address is a verified authentication email, a recovery link may be sent. If you receive nothing, use Discord or request manual recovery.");
+   setEmailResetMessage("If this address is a verified recovery email, a password-reset link may be sent. If you receive nothing, use Discord or request manual recovery.");
   }finally{setEmailBusy(false);}
  };
  const submitRequest=async event=>{
@@ -200,8 +200,17 @@ export default function RecoveryPage(){
    <h1>Recover your Pup Account</h1>
    <p>Restore account access without creating a new player or losing your linked Android game progress.</p>
   </div>
+  <section className="portal-card" aria-label="What do you need?" style={{marginBottom:20}}>
+   <h2>What do you need?</h2>
+   <div className="account-actions">
+    <a className="cta cta-secondary" href="#recovery-email">Forgot password</a>
+    <a className="cta cta-secondary" href="#recovery-discord">Forgot username</a>
+    <a className="cta cta-secondary" href="#recovery-status">Check my request</a>
+   </div>
+   <p className="recovery-footnote">Forgot your password? Use a verified recovery email, or sign in with linked Discord below and reset it there. Forgot your username? Signing in with your linked Discord shows it. Already sent a manual request? Check it with your reference — staff review each request, and you can check its status any time.</p>
+  </section>
   <div className="recovery-grid">
-   <section className="portal-card">
+   <section className="portal-card" id="recovery-discord">
     <div className="recovery-step">01 · FASTEST OPTION</div>
     <h2>🐾 Recover with Discord</h2>
     {checking?<p role="status">Checking your current Pup Account session…</p>:
@@ -211,10 +220,11 @@ export default function RecoveryPage(){
       <div className="recovery-email-enrollment">
        <h3>📨 Verified recovery email</h3>
        <p>{account.recoveryEmail
-        ?"Verified with Supabase Auth: "+account.recoveryEmail
+        ?"Verified recovery email: "+account.recoveryEmail
         :"No verified recovery email is connected. A support contact email alone cannot receive a password reset."}</p>
        <form className="profile-form" onSubmit={enrollEmail}>
-        <label htmlFor="pupRecoveryEmail">Add or update recovery email</label>
+        <label htmlFor="pupRecoveryEmail">Recovery email to verify (for password-reset links)</label>
+        <p className="recovery-footnote">This address must be verified before it can receive password-reset links. It is not the same as a support contact email.</p>
         <input id="pupRecoveryEmail" type="email" autoComplete="email"
          value={recoveryEmailInput} onChange={e=>setRecoveryEmailInput(e.target.value)}
          maxLength={254} placeholder="your-email@example.com" required/>
@@ -222,7 +232,7 @@ export default function RecoveryPage(){
          type="submit">{emailEnrollBusy?"Requesting verification…":"Send email verification"}</button>
        </form>
        {emailMessage?<p className="portal-message" role="status">{emailMessage}</p>:null}
-       <p className="recovery-footnote">Your new email must be confirmed before recovery links work. Supabase settings may require confirmation from the prior address too.</p>
+       <p className="recovery-footnote">Your new email must be confirmed before recovery links work. Confirmation from the prior address may be required too.</p>
       </div>
       {account.passwordLoginEnabled?
        <form className="profile-form" onSubmit={resetPassword}>
@@ -252,12 +262,13 @@ export default function RecoveryPage(){
      </>}
     {authMessage?<p className="portal-message" role="alert">{authMessage}</p>:null}
    </section>
-   <section className="portal-card">
+   <section className="portal-card" id="recovery-email">
     <div className="recovery-step">02 · VERIFIED EMAIL</div>
     <h2>✉️ Recover with email</h2>
-    <p>Already linked and verified an email through Supabase Auth? Request a one-time password-reset link. Your previous support contact email is not automatically eligible.</p>
+    <p>Already linked and verified a recovery email on your account? Request a one-time password-reset link. A support contact email from an earlier request is not automatically eligible.</p>
     <form className="profile-form" onSubmit={requestEmailReset}>
-     <label htmlFor="pupRecoveryResetEmail">Verified authentication email</label>
+     <label htmlFor="pupRecoveryResetEmail">Verified recovery email (already linked to your account)</label>
+     <p className="recovery-footnote">Use the address you previously verified for password resets — not a support contact email from a manual request.</p>
      <input id="pupRecoveryResetEmail" type="email" autoComplete="email"
       value={emailResetAddress} onChange={e=>setEmailResetAddress(e.target.value)}
       maxLength={254} placeholder="verified-email@example.com" required/>
@@ -266,9 +277,9 @@ export default function RecoveryPage(){
      </button>
     </form>
     {emailResetMessage?<p className="portal-message" role="status">{emailResetMessage}</p>:null}
-    <p className="recovery-footnote">Only verified Auth email addresses can recover passwords. Supabase manages link expiration and request limits. A reset link never transfers game ownership.</p>
+    <p className="recovery-footnote">Only verified recovery email addresses can recover passwords. Reset links expire and requests are limited. A reset link never transfers game ownership.</p>
    </section>
-   <section className="portal-card">
+   <section className="portal-card" id="recovery-manual">
     <div className="recovery-step">03 · NO ACCESS TO DISCORD OR EMAIL?</div>
     <h2>🛟 Request manual recovery</h2>
     <p>Can't access your password or linked Discord account? Submit a private support request. Staff must independently verify account ownership before making changes.</p>
@@ -282,6 +293,7 @@ export default function RecoveryPage(){
      <input id="recoverUsername" value={username} onChange={e=>setUsername(e.target.value)}
       required maxLength={20} autoCapitalize="none" autoComplete="username" placeholder="Your previous or current username"/>
      <label htmlFor="recoverContactEmail">Contact email for a manual staff response</label>
+     <p className="recovery-footnote">Staff use this only to reply about this request. It cannot receive password-reset links and does not prove account ownership.</p>
      <input id="recoverContactEmail" type="email" value={contactEmail}
       onChange={e=>setContactEmail(e.target.value)} required maxLength={254}
       autoComplete="email" placeholder="you@example.com"/>
@@ -306,7 +318,7 @@ export default function RecoveryPage(){
     <p className="recovery-footnote">A contact email is not proof of ownership. No automated reset links or support emails are sent. Do not submit passwords, one-time codes, or private save files.</p>
    </section>
   </div>
-  <section className="portal-card recovery-status-card">
+  <section className="portal-card recovery-status-card" id="recovery-status">
    <div><div className="recovery-step">04 · REQUEST STATUS</div>
     <h2>Check recovery request</h2>
     <p>Use the reference provided when you submitted the request and the contact email you entered.</p></div>
@@ -315,7 +327,8 @@ export default function RecoveryPage(){
     <input id="recoveryReference" value={lookupReference}
      onChange={e=>setLookupReference(e.target.value)} placeholder="PUP-RC-…"
      autoCapitalize="characters" autoComplete="off" required/>
-    <label htmlFor="recoveryLookupEmail">Contact email</label>
+    <label htmlFor="recoveryLookupEmail">Contact email you used on the request</label>
+    <p className="recovery-footnote">The same contact email from your manual request — not your verified recovery email.</p>
     <input id="recoveryLookupEmail" type="email" value={lookupEmail}
      onChange={e=>setLookupEmail(e.target.value)} autoComplete="email" required/>
     <button className="cta cta-primary stretch" type="submit" disabled={lookupBusy}>

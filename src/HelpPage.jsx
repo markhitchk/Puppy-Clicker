@@ -8,7 +8,7 @@ export const HELP_TOPICS=[
  {id:"rewards",title:"Rewards and Puppy Codes",platform:"Web Edition",body:"Redeem codes land in your Reward Inbox. Rewards HQ shows pending claims and history; claim in the game to add rewards to your save.",href:"/rewards",action:"Open Rewards HQ"},
  {id:"parental",title:"Parental Controls (for parents)",platform:"Web + Android",body:"Easy Mode, multipliers, discounts, casino/gacha locks and donation-message hiding are enforced server-side. Ads only appear behind the optional AdViewer button. Chat and trade are account features parents can review in game Settings.",href:"/play",action:"Open game Settings"},
  {id:"ban",title:"Bans, suspensions and appeals",platform:"Web + Android",body:"Bans are global across web and Android. Temporary suspensions show as Account Suspended; permanent bans as Account Banned. Check PupEye status, then appeal through official Discord support with your support reference.",href:"/pupeye/status",action:"Check PupEye status"},
- {id:"android",title:"Android App help",platform:"Android App",body:"Android is the source of truth for gameplay. Use the same Pup Account to keep cloud progress. For app-only problems, choose Puppy Clicker Android App in Discord support so staff get the right details.",href:"/pupdex",action:"Meet the puppies"},
+ {id:"android",title:"Android App help",platform:"Android App",body:"Android is the source of truth for gameplay. Use the same Pup Account to keep cloud progress. For app-only problems, choose Puppy Clicker Android App in Discord support so staff get the right details.",href:"/account",action:"Use your Pup Account"},
  {id:"browser",title:"Browser comfort and performance",platform:"Web Edition",body:"Browser Settings controls theme, Winter snow, reduced motion, high contrast, interface size, pointer, notifications and Performance Mode presets for this browser only.",href:"/settings",action:"Open Browser Settings"},
 ];
 export default function HelpPage(){
@@ -29,7 +29,9 @@ export default function HelpPage(){
   <p>Web Edition and Android App help are separated below. Never share your password or Parental PIN with support.</p></div>
   <section className="portal-card">
    <label htmlFor="help-search">Search help</label>
-   <input id="help-search" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Sign-in, save, parental, ban…"/>
+   <input id="help-search" className="help-search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Sign-in, save, parental, ban…"/>
+   <nav className="help-jump-chips" aria-label="Help topics">{HELP_TOPICS.map(t=><a key={t.id} className="pup-link-button" href={"#help-"+t.id}>{t.title}</a>)}</nav>
+   <p>Still stuck? Copy safe diagnostics (page, browser, language, online status and time — no password or account data) and paste them into your support message to <a href="mailto:harleytg.hq@gmail.com">harleytg.hq@gmail.com</a> or official Discord support.</p>
    <button type="button" className="cta cta-secondary" onClick={diagnostics}>Copy safe diagnostics</button>
    {copied?<p role="status">{copied}</p>:null}
   </section>

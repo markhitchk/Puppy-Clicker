@@ -1,7 +1,8 @@
 import React from 'react';
 export default function WebPrivacy(){
  return <article className="pup-admin-container website-privacy-page"><section className="pup-admin-panel">
-  <p className="pup-admin-kicker">PUPPY CLICKER · WEBSITE PRIVACY</p><h1>Account security & website activity</h1>
+  <p className="pup-admin-kicker">PUPPY CLICKER · WEBSITE ACTIVITY NOTICE</p><h1>Website Activity Notice</h1>
+  <p>Last updated October 31, 2026. This notice explains the account-security and website-activity records described below; the full <a href="/legal/privacy">Privacy Policy</a> covers Puppy Clicker as a whole.</p>
   <p>We record website connections and account activity to support players, investigate errors, and protect Pup Accounts.</p>
   <h2>What is recorded</h2><p>Your browser sends a random tab identifier, the page name, and presence updates while the page is visible. Our servers record the IP address and browser information supplied with requests. When you sign in, the server links your activity to your registered Pup Account.</p>
   <p>Account security records include sign-in and registration outcomes, error codes, and staff moderation actions. A browser or device name is inferred from browser information; the website does not read hardware identifiers.</p>
@@ -13,6 +14,7 @@ export default function WebPrivacy(){
    <a href="/account/privacy" className="pup-link-button is-primary">Privacy Center</a>
    <a href="/legal/privacy" className="pup-link-button">Full Privacy Policy</a>
    <a href="/legal/terms" className="pup-link-button">Terms of Use</a>
+   <a href="/settings" className="pup-link-button">Browser Settings</a>
    <a href="/account" className="pup-link-button">Pup Account</a>
    <a href="/" className="pup-link-button">Return home</a>
   </nav>

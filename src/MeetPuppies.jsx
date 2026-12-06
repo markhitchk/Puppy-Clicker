@@ -36,7 +36,7 @@ const artworkCatalog=[...new Set([...roster.map(p=>p.id),...Object.keys(PUPPY_IM
    group:p.group==="discord_rewards"?"discord":p.group||details?.group||"special"
   };
  }).filter(p=>Boolean(p.image));
-const featuredIds=["classic","golden","poodle","spotty","v2_frost","v2_honey","v2_dev_pup","test_v1_crash_dummy","test_v2_crash_dummy"];
+const featuredIds=["classic","golden","poodle","spotty","v2_frost","v2_honey","v2_biscuit","v2_fox","v2_artist"];
 const categories=[
  ["all","All puppies"],["v1","V1 classics"],["v2","V2 puppies"],
  ["discord","Discord"],["creator","Community Creations"],["special","Special"],["test","Test puppies"]
@@ -163,7 +163,7 @@ export default function MeetPuppies({preview=false}){
    </label>
    <div className="meet-puppy-filters" role="group" aria-label="Puppy collection">
     {categories.map(([id,label])=><button key={id} type="button" className={category===id?"active":""}
-     aria-pressed={category===id} onClick={()=>setCategory(id)}>{label}</button>)}
+     aria-pressed={category===id} onClick={()=>setCategory(id)}>{label} <span className="meet-puppy-filter-count">{id==="all"?publicPuppies.length:publicPuppies.filter(p=>p.group===id||(id==="special"&&specialPuppy(p))).length}</span></button>)}
    </div>
    <div className="meet-puppy-sort-controls">
     <label>Rarity <select aria-label="Rarity" value={tier} onChange={e=>setTier(e.target.value)}><option value="all">All rarities</option>{rarityOrder.map(k=><option key={k} value={k}>{rarityLabels[k]}</option>)}</select></label>
@@ -182,7 +182,7 @@ export default function MeetPuppies({preview=false}){
   </div>
   {!puppies.length&&!catalogState.loading?<WebEmptyState title={catalogState.error?"PupDex unavailable":"No puppies match"} message={catalogState.error?"Please try again in a moment.":"Try clearing search and filters."} actionLabel="Clear filters" onAction={()=>{setQuery("");setCategory("all");setTier("all");setOwnedFilter("all");}}/>:null}
   {preview?<div className="meet-more"><a href="/pupdex" className="cta cta-secondary">See the full puppy roster →</a></div>:
-   <div className="meet-more"><p>Want to collect these puppies? Your unlocks are managed securely in the game.</p><a href="/play" className="cta cta-primary">🐾 Play Puppy Clicker</a></div>}
+   <div className="meet-more"><p>Want to collect these puppies? Your unlocks are managed securely in the game.</p><p><a href="/play" className="cta cta-primary">🐾 Play Puppy Clicker</a> <a href="/demo" className="cta cta-secondary">Try the demo</a> <button type="button" className="cta cta-secondary" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}>↑ Back to top</button></p></div>}
   {selectedPuppy?<PublicPuppyDetails key={selectedPuppy.id} puppy={selectedPuppy} onDismiss={dismissPuppy} onPrevious={selectedIndex>0?()=>stepPuppy(-1):null} onNext={selectedIndex>=0&&selectedIndex<puppies.length-1?()=>stepPuppy(1):null}/>:null}
  </section>;
 }

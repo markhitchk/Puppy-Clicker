@@ -130,4 +130,4 @@ function CommunityChatBody(){
   </div>:null}
  </div>;
 }
-export default function CommunityChat(){return <WebAccountGate><CommunityChatBody/></WebAccountGate>;}
+export default function CommunityChat(){return <WebAccountGate guestTitle="Community Chat"><CommunityChatBody/></WebAccountGate>;}

@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from "react";
 import {ONBOARDING_STEPS,QOL_KEYS,markWhatsNewSeen,onboardingState,readJson,shouldOfferPerformanceMode,shouldShowWhatsNew,writeJson} from "./qol/qol.js";
 import {loadWebPreferences,saveWebPreferences,updateWebPreference} from "./native/web/preferences.js";
+import {COOKIE_CHOICE_CHANGED,readCookieChoice} from "./privacy/cookiePreferences.js";
 
 // Dismissible, non-blocking website notices: What's New, getting-started
 // checklist, install prompt (only when the browser offers it and the player
@@ -10,6 +11,13 @@ export default function QolNotices(){
  const [onboarding,setOnboarding]=useState(()=>onboardingState());
  const [installEvent,setInstallEvent]=useState(null);
  const [perfOffer,setPerfOffer]=useState(false);
+ const [cookieChoiceMade,setCookieChoiceMade]=useState(()=>Boolean(readCookieChoice()));
+ useEffect(()=>{
+  const refresh=()=>setCookieChoiceMade(Boolean(readCookieChoice()));
+  window.addEventListener(COOKIE_CHOICE_CHANGED,refresh);
+  window.addEventListener("storage",refresh);
+  return()=>{window.removeEventListener(COOKIE_CHOICE_CHANGED,refresh);window.removeEventListener("storage",refresh);};
+ },[]);
  useEffect(()=>{
   // Delay so notices never compete with first paint or gameplay entry.
   const timer=setTimeout(()=>setWhatsNew(shouldShowWhatsNew()),2500);
@@ -29,13 +37,17 @@ export default function QolNotices(){
  },[]);
  const saveOnboarding=next=>{setOnboarding(next);writeJson(QOL_KEYS.onboarding,next);};
  const remaining=ONBOARDING_STEPS.filter(([id])=>!onboarding.done.includes(id));
+ // Overlay queue: cookie choice first, then one notice at a time.
+ if(!cookieChoiceMade)return null;
+ const activeNotice=whatsNew?"whats-new":(!onboarding.dismissed&&remaining.length)?"getting-started":installEvent?"install":perfOffer?"performance":null;
+ if(!activeNotice)return null;
  return <div className="qol-notices">
-  {whatsNew?<section className="qol-notice" aria-label="What's new">
+  {activeNotice==="whats-new"?<section className="qol-notice" aria-label="What's new">
    <strong>What's new</strong>
    <p>Search anywhere with Ctrl+K, clearer save/offline status, favorites and filters in PupDex, and comfort presets in Browser Settings.</p>
    <button type="button" onClick={()=>{markWhatsNewSeen();setWhatsNew(false);}}>Got it</button>
   </section>:null}
-  {!onboarding.dismissed&&remaining.length?<section className="qol-notice" aria-label="Getting started">
+  {activeNotice==="getting-started"?<section className="qol-notice" aria-label="Getting started">
    <strong>Getting started</strong>
    <ul>{ONBOARDING_STEPS.map(([id,label,href])=><li key={id}>
     <label><input type="checkbox" checked={onboarding.done.includes(id)}
@@ -43,12 +55,12 @@ export default function QolNotices(){
     <a href={href}>{label}</a></label></li>)}</ul>
    <button type="button" onClick={()=>saveOnboarding({...onboarding,dismissed:true})}>Dismiss checklist</button>
   </section>:null}
-  {installEvent?<section className="qol-notice" aria-label="Install Puppy Clicker">
+  {activeNotice==="install"?<section className="qol-notice" aria-label="Install Puppy Clicker">
    <strong>Install Puppy Clicker</strong><p>Add it to your home screen for faster launching.</p>
    <button type="button" onClick={async()=>{try{await installEvent.prompt();}catch{}setInstallEvent(null);}}>Install</button>
    <button type="button" onClick={()=>{writeJson(QOL_KEYS.installDismissed,true);setInstallEvent(null);}}>Not now</button>
   </section>:null}
-  {perfOffer?<section className="qol-notice" aria-label="Performance Mode">
+  {activeNotice==="performance"?<section className="qol-notice" aria-label="Performance Mode">
    <strong>Performance Mode available</strong>
    <p>This device or connection may run smoother with fewer effects. Nothing changes unless you choose it.</p>
    <button type="button" onClick={()=>{

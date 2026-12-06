@@ -47,7 +47,7 @@ test('winter theme is one global browser setting, not an event-panel toggle',()=
 test('footer maintains logo-only navigation with accessible brand dialogs',()=>{
  const home=read('src/App.jsx');
  const footer=home.slice(home.indexOf('<footer className="site-footer"'),home.indexOf('</footer>',home.indexOf('<footer className="site-footer"')));
- assert.doesNotMatch(footer,/<a\b/);
+ assert.match(footer,/site-footer-logo-link/);
  assert.equal((footer.match(/<button\b/g)||[]).length,2,'only brandmark and modal close controls');
  assert.match(footer,/FOOTER_BRANDS\.map/);
  assert.match(footer,/aria-haspopup="dialog"/);

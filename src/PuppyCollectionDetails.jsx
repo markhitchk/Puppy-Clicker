@@ -51,7 +51,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
     <div className="meet-detail-identity" data-rarity={puppy.rarity||'common'}>
      <div className="meet-detail-artwork"><PuppyArtwork key={puppy.id+':'+version+':'+artVersion} id={puppy.id} name={name+' puppy artwork'} uri={shownImage}
       size={164} fullResolution onUnavailable={()=>setArtFailed(true)}/></div>
-     <div className="meet-detail-name"><h3>{name}</h3><p className="meet-detail-asset-id">{assetId}</p>
+     <div className="meet-detail-name"><h3>{name}</h3>
       <div className="meet-detail-pills"><span>{group}</span><span className="meet-detail-rarity">{rarity}</span>
        <span>{unlock}</span>{transfer&&<span>{transfer}</span>}{status&&<span className={inventory?'pup-inventory-owned-pill':''}>{status}</span>}
        {current&&inventory&&<span>Current puppy</span>}{caps.showFavorites&&favorite&&<span>♥ Favorite</span>}
@@ -76,7 +76,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
        {onNext?<button type="button" className="meet-detail-secondary" onClick={onNext}>Next puppy →</button>:null}
        {caps.copyLink&&<button type="button" className="meet-detail-secondary" onClick={()=>void copyLink()}>Copy Link</button>}
        {(area==='pupdex'||area==='roster')&&creatorTemplateHref(puppy.id)&&<a className="meet-detail-secondary" href={creatorTemplateHref(puppy.id)}>Create from this puppy</a>}
-       {caps.viewAsset&&<button type="button" className="meet-detail-secondary" onClick={()=>setAssetOpen(true)}>View Asset</button>}
+       {caps.viewAsset&&<button type="button" className="meet-detail-secondary" onClick={()=>setAssetOpen(true)}>View full artwork</button>}
       </div>
       {artFailed&&<button type="button" className="meet-detail-retry" onClick={()=>{setArtVersion(v=>v+1);setArtFailed(false);}}>↻ Retry Art</button>}
       {copyStatus&&<p className="meet-detail-copy-status" role="status">{copyStatus}</p>}

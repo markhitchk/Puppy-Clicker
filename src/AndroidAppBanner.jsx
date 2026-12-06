@@ -8,6 +8,7 @@ import {
   isAndroidPhone,
   shouldShowAndroidBanner,
 } from "./androidBannerPolicy.js";
+import {COOKIE_CHOICE_CHANGED, readCookieChoice} from "./privacy/cookiePreferences.js";
 
 const androidUrl = getConfiguredAndroidUrl(
   import.meta.env.VITE_ANDROID_APP_URL ||
@@ -25,6 +26,12 @@ export default function AndroidAppBanner() {
     )) return;
     if (window.location.pathname === "/auth/discord/callback") return;
     if (!shouldShowAndroidBanner(window.localStorage)) return;
+    // Overlay queue: wait until the cookie choice is made so banners never stack.
+    if (!readCookieChoice()) {
+      const show = () => { if (readCookieChoice()) { window.removeEventListener(COOKIE_CHOICE_CHANGED, show); setVisible(true); } };
+      window.addEventListener(COOKIE_CHOICE_CHANGED, show);
+      return () => window.removeEventListener(COOKIE_CHOICE_CHANGED, show);
+    }
     setVisible(true);
     try { window.localStorage.setItem(ANDROID_BANNER_LAST_SEEN, String(Date.now())); } catch {}
   }, []);

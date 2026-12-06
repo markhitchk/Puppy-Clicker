@@ -48,7 +48,7 @@ export default function HomePlayDemo({standalone=false}){
       <div className="home-play-demo__orbit" aria-hidden="true"/>
      </div>
      <div className="home-play-demo__name">{game.puppyName}<small>{puppy.name} · Sample puppy</small></div>
-     <div className="home-play-demo__energy"><span>⚡ Energy <strong>{game.energy}%</strong></span><span>💖 Care bonus <strong>+{careTapBonus(game)} / tap</strong></span></div>
+     <div className="home-play-demo__energy"><span>💖 Care bonus <strong>+{careTapBonus(game)} / tap</strong></span></div>
      <button type="button" className="home-play-demo__tap" onClick={demoTap}>
       <span aria-hidden="true">🐾</span> Tap {game.puppyName} <strong>+{format(tapGain)} 🍪</strong>
      </button>
@@ -70,6 +70,7 @@ export default function HomePlayDemo({standalone=false}){
       <h4>🛍️ Upgrade shop</h4>
       <div className="home-play-demo__upgrade"><div><strong>{HOME_DEMO_UPGRADE.emoji} {HOME_DEMO_UPGRADE.name}</strong><small>{HOME_DEMO_UPGRADE.description} · Level {game.upgrades[HOME_DEMO_UPGRADE.id]}</small></div>
       <button type="button" onClick={()=>dispatch({type:"upgrade"})} disabled={!canUpgrade} aria-label={`Buy ${HOME_DEMO_UPGRADE.name} for ${upgradeTreats} Treats and ${upgradeBones} Bones`}>Buy · {format(upgradeTreats)} 🍪 + {upgradeBones} 🦴</button></div>
+      {!canUpgrade?<p className="home-play-demo__hint">Need {Math.max(0,upgradeTreats-game.treats)} more Treats{game.bones<upgradeBones?" and "+(upgradeBones-game.bones)+" more Bones":""} — keep tapping!</p>:null}
      </div>
      <div className="home-play-demo__panel home-play-demo__care">
       <h4>💖 Pup Care Status</h4>
@@ -91,12 +92,12 @@ export default function HomePlayDemo({standalone=false}){
       </button>
      )}</div>
     </div>
-    <button type="button" className="home-play-demo__reset" onClick={()=>dispatch({type:"reset"})}>↺ Reset demo</button>
+    <button type="button" className="home-play-demo__reset" title="Starts the demo over: Treats, upgrades, care and goals reset. Nothing outside the demo is affected." onClick={()=>dispatch({type:"reset"})}>↺ Reset demo</button>
    </div>
   </div>
   <div className="home-play-demo__footer">
    <p><strong>🔒 Demo only.</strong> All Treats, upgrades and puppy care here are temporary and stay on this page. No Pup Account is needed or changed, and demo progress is never saved.</p>
-   <div className="home-play-demo__footer-actions">{!standalone?<a href="/demo" className="cta cta-secondary">🎮 Open demo page</a>:<a href="/" className="cta cta-secondary">← Homepage</a>}<a href="/play" className="cta cta-primary">🐾 Play the full game</a><a href="/settings" className="cta cta-secondary">⚙ Browser settings</a></div>
+   <div className="home-play-demo__footer-actions">{!standalone?<a href="/demo" className="cta cta-secondary">🎮 Open demo page</a>:<a href="/" className="cta cta-secondary">← Homepage</a>}<a href="/play" className="cta cta-primary">🐾 Play the full game</a><a href="/settings" className="cta cta-secondary">⚙ Browser settings</a><a href="/pupdex" className="cta cta-secondary">🐶 PupDex</a><a href="/help" className="cta cta-secondary">Help</a></div>
   </div>
  </section>;
 }

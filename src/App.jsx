@@ -34,6 +34,7 @@ import AdminPrivacy from "./AdminPrivacy.jsx";
 import WebPrivacy from "./WebPrivacy.jsx";
 import PrivacyCenter from "./privacy/PrivacyCenter.jsx";
 import LegalReader from "./LegalReader.jsx";
+import PoliciesHub from "./PoliciesHub.jsx";
 import Leaderboard from "./Leaderboard.jsx";
 import CommunityChat from "./CommunityChat.jsx";
 import AdminChat from "./AdminChat.jsx";
@@ -131,7 +132,7 @@ function Header({page,eventSettings}){
    ["/press","fa-newspaper","Press Kit",page==="press"]]},
   {label:"Help & settings",links:[
    ["/help","fa-circle-question","Help & Support",page==="help"],
-   ["/legal/privacy","fa-file-contract",tr("policies"),page==="legal"],
+   ["/policies","fa-file-contract",tr("policies"),page==="policies"||page==="legal"],
    ["/settings","fa-gear","Browser Settings",page==="browser-settings"]]},
  ];
  const renderMenuGroups=()=>menuGroups.map(group=><div className="site-nav-group" key={group.label}><p className="site-nav-group-label">{group.label}</p>{group.links.map(navLink)}</div>);
@@ -201,9 +202,9 @@ function DemoPage(){
  return <div className="landing"><HomePlayDemo standalone/></div>;
 }
 const FOOTER_BRANDS=[
- {name:"Harley's Studios",asset:"harleys_studios.png",alt:"Harley's Studios logo",subtitle:"The studio",description:"Harley's Studios is the developer and publisher behind Puppy Clicker."},
- {name:"Puppy Clicker",asset:"puppy_clicker.png",alt:"Puppy Clicker game logo",subtitle:"The game",description:"Tap, collect and care for puppies, earn Treats and build your collection."},
- {name:"PupEye",asset:"PupEye.png",alt:"PupEye anti-cheat logo",subtitle:"Fair play & anti-cheat",description:"PupEye helps protect Puppy Clicker through verified accounts, server-side gameplay checks and fair-play review."}
+ {name:"Harley's Studios",href:"/press",hrefLabel:"Press Kit",asset:"harleys_studios.png",alt:"Harley's Studios logo",subtitle:"The studio",description:"Harley's Studios is the developer and publisher behind Puppy Clicker."},
+ {name:"Puppy Clicker",href:"/",hrefLabel:"Puppy Clicker home",asset:"puppy_clicker.png",alt:"Puppy Clicker game logo",subtitle:"The game",description:"Tap, collect and care for puppies, earn Treats and build your collection."},
+ {name:"PupEye",href:"/pupeye",hrefLabel:"About PupEye",asset:"PupEye.png",alt:"PupEye anti-cheat logo",subtitle:"Fair play & anti-cheat",description:"PupEye helps protect Puppy Clicker through verified accounts, server-side gameplay checks and fair-play review."}
 ];
 function BrandFooter(){
  const [brand,setBrand]=useState(null);
@@ -235,12 +236,13 @@ function BrandFooter(){
    <p className="site-footer-logo-subtitle">{brand.subtitle}</p>
    <h2 id={title}>{brand.name}</h2>
    <p id={description}>{brand.description}</p>
+   <a className="site-footer-logo-link pup-link-button" href={brand.href}>{brand.hrefLabel} →</a>
    <button ref={closeButton} type="button" className="site-footer-logo-close" onClick={close}>Close</button>
   </dialog>:null}
  </footer>;
 }
 function SupportPage(){
- return <div className="landing"><section className="portal-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h1>Support Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game.</p><p>Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p><a className="cta cta-primary" href="https://ko-fi.com/harleytg_" target="_blank" rel="noopener noreferrer">Support on Ko-fi ↗</a></section></div>;
+ return <div className="landing"><section className="portal-card"><p className="eyebrow">🐾 HELP & SUPPORT</p><h1>Support</h1><p>Find help, recover your account, or read the policies. Never share your password or Parental PIN with support.</p><p><a className="cta cta-primary" href="/help">Help &amp; Support topics</a> <a className="cta cta-secondary" href="/recovery">Account recovery</a> <a className="cta cta-secondary" href="/policies">Policies</a></p></section><section className="portal-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h2>Support Puppy Clicker</h2><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game.</p><p>Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p><a className="cta cta-secondary" href="/donate">Donate on Ko-fi</a></section></div>;
 }
 function DonatePage(){
  // Ko-fi's embed is cross-origin and accepts no prefill parameters, so the
@@ -272,7 +274,7 @@ function DonatePage(){
   catch{setCopied("");}
  };
  const prefillField=(label,value)=>value?<label className="donate-prefill-field"><span>{label}</span><input readOnly value={value} onFocus={event=>event.target.select()}/><button type="button" onClick={()=>copy(label,value)}>Copy</button></label>:null;
- return <div className="landing donate-page"><section className="portal-card donate-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h1>Donate to Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game. Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p>{checked&&account?<div className="donate-prefill"><label className="donate-prefill-toggle"><input type="checkbox" checked={includeAccount} onChange={event=>setIncludeAccount(event.target.checked)}/> Include my Pup Account info</label>{includeAccount?<><p>Ko-fi's form can't be prefilled from here, so copy these into its Display name and Your message fields:</p>{prefillField("Display name",displayName)}{prefillField("Your message",message)}{copied?<p role="status">Copied {copied}.</p>:null}</>:null}</div>:checked?<p className="donate-prefill"><a href="/account">Sign in to your Pup Account</a> and this page will show your account details ready to copy into Ko-fi's form.</p>:null}<iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https://ko-fi.com/harleytg_/?hidefeed=true&widget=true&embed=true&preview=true" loading="lazy" allow="payment *" referrerPolicy="strict-origin-when-cross-origin"/><p className="donate-fallback">Checkout not loading? <a href="https://ko-fi.com/harleytg_#checkoutModal" target="_blank" rel="noopener noreferrer">Open the Ko-fi checkout ↗</a></p></section></div>;
+ return <div className="landing donate-page"><section className="portal-card donate-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h1>Donate to Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game. Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p>{checked&&account?<div className="donate-prefill"><label className="donate-prefill-toggle"><input type="checkbox" checked={includeAccount} onChange={event=>setIncludeAccount(event.target.checked)}/> Include my Pup Account info</label>{includeAccount?<><p>Ko-fi's form can't be prefilled from here, so copy these into its Display name and Your message fields:</p>{prefillField("Display name",displayName)}{prefillField("Your message",message)}{copied?<p role="status">Copied {copied}.</p>:null}</>:null}</div>:checked?<p className="donate-prefill"><a href="/account">Sign in to your Pup Account</a> and this page will show your account details ready to copy into Ko-fi's form.</p>:null}<p className="donate-guidance">Choose a one-time or monthly amount in the Ko-fi form below — any amount helps, and donating is always optional. The Ko-fi page name is <strong>HARLEY-THE-GAMER</strong>, Harley's Studios' Ko-fi page.</p><p className="donate-fallback">Checkout not loading below? <a href="https://ko-fi.com/harleytg_#checkoutModal" target="_blank" rel="noopener noreferrer">Open the Ko-fi checkout ↗</a></p><div className="donate-frame-wrap"><iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https://ko-fi.com/harleytg_/?hidefeed=true&widget=true&embed=true&preview=true" loading="lazy" allow="payment *" referrerPolicy="strict-origin-when-cross-origin"/></div></section></div>;
 }
 function Home(){
  const {t:tr}=useLanguage();
@@ -283,6 +285,7 @@ function Home(){
     <h1>{tr("heroLine1")}<br/><span>{tr("heroLine2")}</span></h1>
     <p className="hero-lede">{tr("heroIntro")}</p>
     <div className="hero-actions"><a className="cta cta-primary" href="/play">🐶 {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Pup Account</a></div>
+    <p className="hero-note">Demo needs no account. Play uses your Pup Account so progress is saved.</p>
     <p className="hero-note">Already play on Android? Use your existing Pup Account to access your linked cloud progression. Gameplay access depends on your account's verified save.</p>
    </div>
    <div className="hero-art">
@@ -296,10 +299,10 @@ function Home(){
   <section className="home-section">
    <div className="section-intro"><p className="eyebrow">THE ADVENTURE</p><h2>More than a clicker game</h2><p>Discover every part of the Puppy Clicker experience.</p></div>
    <div className="feature-grid">
-    <article className="feature-card"><div className="feature-icon">🍪</div><h3>Tap &amp; upgrade</h3><p>Earn Treats, improve your tapping power and build your puppy's economy.</p></article>
-    <article className="feature-card"><div className="feature-icon">🐶</div><h3>Collect puppies</h3><p>Explore the roster, unlock companions and choose your active puppy.</p></article>
-    <article className="feature-card"><div className="feature-icon">💖</div><h3>Pup Care</h3><p>Feed, play, rest and bond with your puppy to keep them happy.</p></article>
-    <article className="feature-card"><div className="feature-icon">🎁</div><h3>Rewards &amp; minigames</h3><p>Complete goals, collect rewards and explore puppy-themed games.</p></article>
+    <a className="feature-card" href="/demo"><div className="feature-icon">🍪</div><h3>Tap &amp; upgrade</h3><p>Earn Treats, improve your tapping power and build your puppy's economy.</p><span className="feature-card-link">Try the demo →</span></a>
+    <a className="feature-card" href="/pupdex"><div className="feature-icon">🐶</div><h3>Collect puppies</h3><p>Explore the roster, unlock companions and choose your active puppy.</p><span className="feature-card-link">Open the PupDex →</span></a>
+    <a className="feature-card" href="/demo"><div className="feature-icon">💖</div><h3>Pup Care</h3><p>Feed, play, rest and bond with your puppy to keep them happy.</p><span className="feature-card-link">Try Pup Care in the demo →</span></a>
+    <a className="feature-card" href="/rewards"><div className="feature-icon">🎁</div><h3>Rewards &amp; minigames</h3><p>Complete goals, collect rewards and explore puppy-themed games.</p><span className="feature-card-link">Open Rewards HQ →</span></a>
    </div>
   </section>
   <section className="home-section split-cta" aria-labelledby="home-creator-title">
@@ -871,7 +874,7 @@ export default function App(){
  const callback=path==="/auth/discord/callback";
  const demo=isPlayDemoRoute(path,typeof window!=="undefined"?window.location.search:"");
  const errorRoute=path.match(/^\/(?:error\/)?(400|401|403|404|408|409|429|500|502|503|504)\/?$/);
-  const page=path==="/creator/submissions"?"creator-submissions":path==="/account/admin/creator"?"admin-creator":/^\/creator(?:\/v[12])?\/?$/.test(path)?"creator":/^\/26xmas\/?$/.test(path)?"xmas26":path==="/"?"home":path==="/pupeye"||path==="/pupeye/"?"pupeye":/^\/pupeye\/status\/?$/.test(path)?"pupeye-status":path==="/chat"?"chat":/^\/account\/admin\/rarity\/?$/.test(path)?"admin-rarity":path==="/account/admin/privacy"?"admin-privacy":path==="/account/admin/chat"?"admin-chat":path==="/leaderboard"?"leaderboard":path==="/account/privacy"?"privacy-center":path==="/privacy"?"privacy":/^\/legal\/(privacy|terms)\/?$/.test(path)?"legal":/^\/press(?:kit)?\/?$/.test(path)?"press":/^\/(?:pupdex|puppies)\/?$/.test(path)?"pupdex":
+  const page=path==="/creator/submissions"?"creator-submissions":path==="/account/admin/creator"?"admin-creator":/^\/creator(?:\/v[12])?\/?$/.test(path)?"creator":/^\/26xmas\/?$/.test(path)?"xmas26":path==="/"?"home":path==="/pupeye"||path==="/pupeye/"?"pupeye":/^\/pupeye\/status\/?$/.test(path)?"pupeye-status":path==="/chat"?"chat":/^\/account\/admin\/rarity\/?$/.test(path)?"admin-rarity":path==="/account/admin/privacy"?"admin-privacy":path==="/account/admin/chat"?"admin-chat":path==="/leaderboard"?"leaderboard":path==="/account/privacy"?"privacy-center":path==="/privacy"?"privacy":/^\/policies\/?$/.test(path)?"policies":/^\/legal\/(privacy|terms)\/?$/.test(path)?"legal":/^\/press(?:kit)?\/?$/.test(path)?"press":/^\/(?:pupdex|puppies)\/?$/.test(path)?"pupdex":
   (/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events))?\/?$/.test(path)||/^\/account\/bansys\/user=?\/?$/.test(path))?"admin":
   path==="/account/inventory"?"account-inventory":path==="/account"||path==="/register"?"account":path==="/support"?"support":/^\/donate\/?$/.test(path)?"donate":path==="/recovery"?"recovery":
   path==="/redeem"?"redeem":path==="/rewards"?"rewards":path==="/help"?"help":
@@ -890,7 +893,7 @@ export default function App(){
  // gets the standard site Header back at mobile widths only (desktop play
  // stays full-bleed — the desktop stylesheet also hides the header there
  // whenever the game's own desktop navigation is on screen).
- const showHeader=!gameRoute||(page==="play"&&mobileShell);
+ const showHeader=page!=="play"||mobileShell;
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
   {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
@@ -903,7 +906,7 @@ export default function App(){
     page==="browser-settings"?<BrowserSettings/>:
     page==="privacy"?<WebPrivacy/>:
     page==="privacy-center"?<PrivacyCenter/>:
-    page==="legal"?<LegalReader type={path.includes("/terms")?"terms":"privacy"}/>:
+    page==="policies"?<PoliciesHub/>:page==="legal"?<LegalReader type={path.includes("/terms")?"terms":"privacy"}/>:
     page==="help"?<HelpPage/>:
     page==="redeem"?<RedeemPage/>:
     page==="rewards"?<RewardsPage/>:
@@ -917,7 +920,7 @@ export default function App(){
     page==="callback"?<DiscordCallbackPage/>:
     page==="error"?<WebErrorPage code={errorRoute?Number(errorRoute[1]):404}/>:<NativeApp/>}
   </main>
-  {!gameRoute&&<BrandFooter/>}
+  {page!=="play"&&<BrandFooter/>}
   {!gameRoute&&<OfflineBanner/>}
   {!gameRoute&&<QolNotices/>}
   {page==="play"?<AdaptiveGraphics/>:null}

@@ -24,7 +24,8 @@ test('footer keeps three official logos as modal triggers and copyright',()=>{
  assert.match(footer,/<dialog\b/);
  assert.match(footer,/className="site-footer-bottom"/);
  assert.match(footer,/All rights reserved/);
- assert.doesNotMatch(footer,/<a\b|<nav\b|<form\b|href\s*=|site-footer-links|mailto:/i);
+ assert.match(footer,/site-footer-logo-link/); // QoL Round 2: brand dialogs link onward, no dead ends
+ assert.doesNotMatch(footer,/<nav\b|<form\b|site-footer-links|mailto:/i);
  assert.match(css,/\.site-footer-brandmark img\{/);
  assert.match(home,/className="home-account-recovery pup-link-button"/);
 });

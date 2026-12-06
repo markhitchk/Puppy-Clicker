@@ -16,8 +16,19 @@ export const useWebAccount=()=>useContext(C);
 const action={backgroundColor:"#00b8f0",padding:15,borderRadius:13,alignItems:"center",marginTop:10};
 const text={color:"#f5fcff",fontSize:14};
 
-export default function WebAccountGate({children,guestFallback=null,compact=false}){
+const GUEST_PAGES={
+ "/play":{label:"PLAY",title:"Play Puppy Clicker",why:"The full game saves to your Pup Account, so sign in to keep your puppies, Treats and progress. Just looking? The demo needs no account.",links:[["/demo","Try the free demo"],["/pupdex","Meet the puppies"]]},
+ "/leaderboard":{label:"LEADERBOARD",title:"Leaderboard",why:"Rankings are opt-in and tied to Pup Accounts, so sign in to see the board and choose whether you appear on it. Only your public name and game stats are ever shown.",links:[["/pupdex","Meet the puppies"],["/help?topic=parental","How ranking privacy works"]]},
+ "/chat":{label:"COMMUNITY CHAT",title:"Community Chat",why:"Chat is for signed-in players. Messages are screened by PupEye before they publish, staff can review and remove messages, and chat is not end-to-end encrypted — never share personal information.",links:[["/pupeye","How PupEye keeps chat safer"],["/legal/terms","Community terms"]]},
+ "/account/inventory":{label:"INVENTORY",title:"Your Inventory",why:"Your puppies and items belong to your Pup Account, so sign in to see them.",links:[["/pupdex","Browse the PupDex"]]},
+ "/pupeye/status":{label:"PUPEYE STATUS",title:"Your PupEye Status",why:"PupEye status is private to your account, so sign in to check your own standing. There is no public player lookup.",links:[["/pupeye","About PupEye"]]},
+ "/account":{label:"PUP ACCOUNT",title:"Pup Account",why:"One Pup Account for your puppies, rewards and linked progress across the website and Android.",links:[["/recovery","Forgot your login?"]]},
+ "/register":{label:"PUP ACCOUNT",title:"Create your Pup Account",why:"One Pup Account for your puppies, rewards and linked progress across the website and Android.",links:[["/demo","Try the demo first"]]},
+};
+export default function WebAccountGate({children,guestFallback=null,compact=false,guestTitle=null,guestWhy=null,guestLinks=null}){
  const recovery=globalThis.location?.pathname==="/recovery";
+ const guestBase=GUEST_PAGES[globalThis.location?.pathname]||{label:"PUP ACCOUNT",title:"Pup Account",why:"This page belongs to your Pup Account, so sign in to continue.",links:[["/help","Help & Support"]]};
+ const guestPage={...guestBase,title:guestTitle||guestBase.title,why:guestWhy||guestBase.why,links:guestLinks||guestBase.links};
  const [user,setUser]=useState(null),[pupAccount,setPupAccount]=useState(null);
  const panelRef=useRef(null);
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
@@ -166,8 +177,9 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   </aside>
   <section ref={panelRef} className="pup-auth-form" aria-label="Pup Account authentication" data-testid="pup-auth-form">
    <Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{height:85,width:110,alignSelf:"center"}}/>
-   <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · SET UP YOUR ACCOUNT</Text>
-   <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?"🔐 Pup Account Recovery":"🐶 Puppy Clicker · Pup Account"}</Text>
+   <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · {guestPage.label}</Text>
+   <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?"🔐 Pup Account Recovery":mode==="register"?"🐶 Create your Pup Account":"🐶 "+guestPage.title}</Text>
+   {!recovery?<div className="pup-auth-guest-why"><p>{guestPage.why}</p><p>After signing in you will stay on this page.</p>{guestPage.links?.length?<p>{guestPage.links.map(([href,label])=><a key={href} className="pup-link-button" href={href}>{label} →</a>)}</p>:null}</div>:null}
    {!recovery?<View style={{flexDirection:"row",backgroundColor:"#0d1e29",borderRadius:14,padding:4,gap:5}} accessibilityRole="tablist">
     <button type="button" role="tab" aria-selected={mode==="signin"}
      disabled={busy} onClick={()=>chooseMode("signin")}

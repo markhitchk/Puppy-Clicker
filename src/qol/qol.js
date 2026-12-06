@@ -61,7 +61,7 @@ export const SITE_PAGES=Object.freeze([
  ['Help & Support','/help','Help','help support sign in recovery cloud saves rewards parental controls pupeye browser settings'],
  ['Account Recovery','/recovery','Help','forgot password sign in locked'],
  ['PupEye','/pupeye','Help','fair play ban appeal status safety'],
- ['Privacy','/legal/privacy','Help','policy data'],['Terms','/legal/terms','Help','policy rules'],
+ ['Policies','/policies','Help','policy privacy terms rules'],['Privacy','/legal/privacy','Help','policy data'],['Terms','/legal/terms','Help','policy rules'],
  ['Press Kit','/press','Page','studio media'],
 ].map(([title,href,kind,keywords])=>({title,href,kind,keywords,subtitle:href})));
 export function puppySearchEntries(roster=[]){
