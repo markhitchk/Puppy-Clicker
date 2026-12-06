@@ -173,7 +173,7 @@ export default function BrowserSettings(){
   'User agent: '+navigator.userAgent,
   'Language: '+navigator.language,
   'Pointer: '+(nativePointer?'Android system pointer':effectivePointerSize(prefs)+' px Puppy pointer')+' / theme '+pointerThemeFor(prefs,systemDark),
-  'Theme: '+prefs.themeMode+' / Seasonal: '+prefs.seasonalTheme+' / Accent: '+prefs.accentHex+' / Interface size: '+prefs.uiScale,
+  'Theme: '+prefs.themeMode+' / Winter theme: '+(prefs.seasonalTheme==='winter'?'on':'off')+' / Accent: '+prefs.accentHex+' / Interface size: '+prefs.uiScale,
   'Graphics support: '+supports.join(', '),
   'Renderer: '+renderer+' / Effects quality: '+prefs.performancePreset,
   'Notifications: '+permission,
@@ -279,7 +279,7 @@ export default function BrowserSettings(){
       <span style={{background:color,borderRadius:99,width:23,height:23,display:'inline-block'}}/>{name}</label>)}
     </div></fieldset>
     <BrowserChoices label="Interface size" value={prefs.uiScale} choices={[["compact","Compact"],["default","Default"],["large","Large"]]} onChange={value=>change('uiScale',value)}/>
-    <BrowserOption label="❄ Winter theme" detail="Snow is sitewide. Trees and lights are exclusive to the Christmas event. The optional winter theme changes website colors." checked={prefs.seasonalTheme==='winter'} onChange={value=>change('seasonalTheme',value?'winter':'default')}/>
+    <BrowserOption label="❄ Winter theme" detail="Global website setting. Snow is sitewide. Trees and lights are exclusive to the Christmas event. The optional winter theme changes website colors." checked={prefs.seasonalTheme==='winter'} onChange={value=>change('seasonalTheme',value?'winter':'default')}/>
     <BrowserOption label="High contrast" checked={prefs.highContrast} onChange={value=>change('highContrast',value)}/>
     <BrowserOption label="Reduced motion" detail="Disable animated GPU effects and reduce other game movement." checked={prefs.reducedMotion} onChange={value=>change('reducedMotion',value)}/>
     {sectionReset(['themeMode','seasonalTheme','accentHex','uiScale','highContrast','reducedMotion'],'Appearance preferences reset.')}

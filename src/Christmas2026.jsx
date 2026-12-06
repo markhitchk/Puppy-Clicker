@@ -175,14 +175,14 @@ function GuestCalendar({onSignIn}){
   const next=updateWebPreference(preferences,action.name,action.value);
   saveWebPreferences(next);setPreferences(next);
  }
- return <><WebAdventCalendar game={{...preferences,adventClaims:[]}} act={act} clock={clock} readOnly showTheme={false} guest/>
+ return <><WebAdventCalendar game={{...preferences,adventClaims:[]}} act={act} clock={clock} readOnly guest/>
   <button className="xmas26-primary" type="button" onClick={onSignIn}>Sign in to collect gifts</button></>;
 }
 function AccountCalendar(){
  const clock=useClock();
  const {state,act,account,syncStatus,refreshAccount}=useGame();
  const game=state.game;
- return <><WebAdventCalendar game={game} act={act} clock={clock} showTheme={false} readOnly={account?.gameplayWritable!==true||!Number.isFinite(game.adventClockOffset)}/>
+ return <><WebAdventCalendar game={game} act={act} clock={clock} readOnly={account?.gameplayWritable!==true||!Number.isFinite(game.adventClockOffset)}/>
   {state.notice&&<p role="status">{state.notice}</p>}
   {syncStatus.errorCode&&<p role="status">Cloud sync: {syncStatus.errorCode}</p>}
   <button className="xmas26-secondary" type="button" onClick={()=>void refreshAccount()}>Refresh account rewards</button></>;

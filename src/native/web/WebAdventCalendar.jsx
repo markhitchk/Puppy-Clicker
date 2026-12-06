@@ -43,7 +43,7 @@ function GiftArt({reward,opened=false}){
   {opened&&<path d="m48 77 8 8 17-19" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>}
  </svg>;
 }
-export default function WebAdventCalendar({game,act,clock,readOnly,showTheme=true,guest=false}){
+export default function WebAdventCalendar({game,act,clock,readOnly,guest=false}){
  const now=clock+(Number.isFinite(game.adventClockOffset)?game.adventClockOffset:0);
  const phase=adventPhase(now),claims=adventClaims(game.adventClaims);
  const [selected,setSelected]=useState(null);
@@ -75,7 +75,6 @@ export default function WebAdventCalendar({game,act,clock,readOnly,showTheme=tru
    <span className="pup-advent-kicker">❄ WINTER EVENT · 2026</span>
    <h2>Santa Paws Advent Calendar</h2>
    <p>25 festive gifts. A special Christmas Day jackpot!</p>
-   {showTheme&&<button type="button" className="pup-advent-theme" aria-pressed={game.seasonalTheme==='winter'} onClick={()=>act({type:"setPreference",name:"seasonalTheme",value:game.seasonalTheme==='winter'?'default':'winter'})}>{game.seasonalTheme==='winter'?'Disable winter theme':'❄ Enable winter theme'}</button>}
    <span className="pup-advent-clock">{phase==='upcoming'?'Opens in '+countdown(ADVENT_START-now):phase==='active'?'Next reset in '+countdown(next-now):'Event ended'}</span>
   </header>
   <div className="pup-advent-summary">

@@ -26,14 +26,16 @@ test('browser settings has category search, shortcuts, undo and five independent
  assert.match(styles,/\.browser-settings-shortcuts/);
 });
 
-test('winter theme setting lives in browser settings, not the Christmas event panel',()=>{
+test('winter theme is one global browser setting, not an event-panel toggle',()=>{
  const settings=read('src/BrowserSettings.jsx');
  const christmas=read('src/Christmas2026.jsx');
+ const advent=read('src/native/web/WebAdventCalendar.jsx');
  assert.match(settings,/label="❄ Winter theme"/);
  assert.match(settings,/checked=\{prefs\.seasonalTheme==='winter'\}/);
  assert.match(settings,/change\('seasonalTheme',value\?'winter':'default'\)/);
- assert.match(settings,/Snow is sitewide\. Trees and lights are exclusive to the Christmas event\./);
- assert.doesNotMatch(christmas,/Enable winter theme|Winter theme enabled/);
+ assert.match(settings,/Global website setting\. Snow is sitewide\. Trees and lights are exclusive to the Christmas event\./);
+ assert.doesNotMatch(christmas,/Enable winter theme|Winter theme enabled|showTheme/);
+ assert.doesNotMatch(advent,/Enable winter theme|Disable winter theme|showTheme|pup-advent-theme/);
 });
 
 test('footer maintains logo-only navigation with accessible brand dialogs',()=>{
