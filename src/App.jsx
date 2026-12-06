@@ -110,6 +110,7 @@ function Header({page,eventSettings}){
   ["/pupdex","fa-dog",tr("puppies"),page==="pupdex"],
   ["/creator","fa-palette","Pup Creator",page==="creator"],
   ...(christmasEnabled(eventSettings)?[["/26xmas","fa-gift","Christmas 2026",page==="xmas26"]]:[]),
+  ["/donate","fa-heart","Donate",page==="donate"],
  ];
  const menuGroups=[
   {label:"Rewards",links:[
