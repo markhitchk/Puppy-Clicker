@@ -5,7 +5,7 @@ import {createHash} from "node:crypto";
 import {offerDiscordRegistration,registerDiscordWebAccount} from "./discordRegistration.ts";
 import {sanitizeDiscordIdentity} from "./discordSignup.ts";
 import {auditAuthResponse} from "../_shared/web-activity.ts";
-import {notifyAuthResponse} from "../_shared/auth-discord-webhook.ts";
+import {clientIp,notifyAuthResponse} from "../_shared/auth-discord-webhook.ts";
 import {parseJoinSource,recordJoinSource} from "./joinSource.ts";
 import {normalizeParentalSettings} from "../_shared/parental-settings.ts";
 
@@ -160,6 +160,19 @@ async function enforceWebPupEye(account,action){
  if(error)throw new PublicError(503,'PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE');
  if(data!==true)throw new PublicError(429,'PUPEYE_WEB_RATE_LIMIT');
 }
+// IP bans must stop a banned player minting a fresh account, not only gate
+// signed-in API routes. Uses the same clientIp derivation the auth webhook
+// records, so the ban matches the address staff saw. Fail closed if the
+// ban list cannot be read.
+async function assertRegistrationIpAllowed(req){
+ const ip=clientIp(req);
+ if(!ip)return;
+ const {data,error}=await admin.from("pup_web_ip_bans")
+  .select("id").eq("ip_address",ip).is("revoked_at",null)
+  .or("expires_at.is.null,expires_at.gt."+new Date().toISOString()).limit(1);
+ if(error)throw new PublicError(503,"PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE");
+ if(data?.length)throw new PublicError(403,"PUPEYE_WEB_IP_BANNED");
+}
 async function currentSession(req,allowSanctioned=false){
  const bearer=req.headers.get("Authorization")||"";
  if(!/^Bearer\s+\S+$/.test(bearer))throw new PublicError(401,"PUP_AUTH_REQUIRED");
@@ -215,6 +228,7 @@ async function clearSessionsOnChange(req,account,token){
 
 // Web signup is for NEW identities only: never claim Android installations.
 async function registerWebAccount(req,body,origin){
+ await assertRegistrationIpAllowed(req);
  const username=required(body.username,/^[A-Za-z0-9_-]{3,20}$/,"PUP_USERNAME_INVALID");
  const password=required(body.password,/^[\s\S]{8,128}$/,"PUP_PASSWORD_INVALID");
  if(body.termsAccepted!==true||body.privacyAccepted!==true)
@@ -282,7 +296,8 @@ async function handleAuthRequest(req,auditContext){
   if(!body||typeof body!=="object")throw new PublicError(400,"PUP_REQUEST_INVALID");
   if(body.action==="register")return await registerWebAccount(req,body,origin);
    if(body.action==="discord-register")return await registerDiscordWebAccount({
-    req,body,origin,admin,json,PublicError,key,newBetaKotlinSave
+    req,body,origin,admin,json,PublicError,key,newBetaKotlinSave,
+    assertRegistrationIpAllowed
    });
    if(body.action==="referral-status"||body.action==="referral-claim"){
     const {account}=await currentSession(req);

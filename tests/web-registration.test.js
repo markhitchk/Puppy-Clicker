@@ -84,3 +84,24 @@ test("web registration checks each Supabase password class and exposes rejection
  assert.match(edge,/PublicError\(422,"PUP_PASSWORD_COMPLEXITY_REQUIRED"\)/);
  assert.doesNotMatch(form,/SUPABASE_SERVICE_ROLE_KEY/);
 });
+
+test("registration is blocked from IP-banned addresses on both signup paths",()=>{
+ const edge=read("supabase/functions/pup-web-auth/index.ts");
+ const discord=read("supabase/functions/pup-web-auth/discordRegistration.ts");
+ // The gate reads the same ban list the admin panel writes, fails closed
+ // when it cannot be read, and uses the cataloged IP-ban error.
+ assert.match(edge,/from\("pup_web_ip_bans"\)/);
+ assert.match(edge,/PublicError\(403,"PUPEYE_WEB_IP_BANNED"\)/);
+ assert.match(edge,/PublicError\(503,"PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE"\)/);
+ // Password signup checks before any Auth user is created.
+ const register=edge.slice(edge.indexOf("async function registerWebAccount"));
+ assert.ok(register.indexOf("assertRegistrationIpAllowed(req)")>=0);
+ assert.ok(register.indexOf("assertRegistrationIpAllowed(req)")<
+  register.indexOf("admin.auth.admin.createUser"));
+ // Discord signup receives the same gate and checks before creating a user.
+ assert.match(edge,/registerDiscordWebAccount\(\{[^}]*assertRegistrationIpAllowed/);
+ const discordRegister=discord.slice(discord.indexOf("registerDiscordWebAccount"));
+ assert.ok(discordRegister.indexOf("assertRegistrationIpAllowed(req)")>=0);
+ assert.ok(discordRegister.indexOf("assertRegistrationIpAllowed(req)")<
+  discordRegister.indexOf("admin.auth.admin.createUser"));
+});
