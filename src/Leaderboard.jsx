@@ -12,29 +12,40 @@ function LeaderboardBody({guest=false}={}){
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const request=useCallback(async(method,action)=>{
-  const session=await client.auth.getSession();
-  const token=session.data?.session?.access_token;
-  if(!token)throw Error("Sign in again to continue.");
+  // Guests render outside the account context (no client/session) and the
+  // public board needs no Authorization header; only signed-in requests
+  // (and every POST join/leave) carry a token.
+  const headers={...(method==="POST"?{"Content-Type":"application/json"}:{})};
+  if(!guest){
+   const session=await client.auth.getSession();
+   const token=session.data?.session?.access_token;
+   if(!token)throw Object.assign(Error("Sign in again to continue."),{playerMessage:true});
+   headers.Authorization="Bearer "+token;
+  }else if(method!=="GET"){
+   throw Object.assign(Error("Sign in again to continue."),{playerMessage:true});
+  }
   const response=await fetch("/api/leaderboard"+(method==="GET"?"?view=unified&metric="+encodeURIComponent(metric):""),{
-   method,headers:{"Authorization":"Bearer "+token,...(method==="POST"?{"Content-Type":"application/json"}:{})},
+   method,headers,
    body:method==="POST"?JSON.stringify({action}):undefined,
-   credentials:"same-origin",cache:"no-store"
+   credentials:"same-origin",cache:guest?"default":"no-store"
   });
   const body=await response.json().catch(()=>null);
-  if(!response.ok||body?.ok!==true)throw Error(body?.error==="ACCOUNT_INELIGIBLE"?tr("eligibleError"):tr("rankingUnavailable"));
+  if(!response.ok||body?.ok!==true)throw Object.assign(Error(body?.error==="ACCOUNT_INELIGIBLE"?tr("eligibleError"):tr("rankingUnavailable")),{playerMessage:true});
   return body;
- },[client,metric,tr]);
+ },[client,guest,metric,tr]);
+ // Never show raw JS/network error text to players.
+ const showError=useCallback(e=>setError(e?.playerMessage?e.message:tr("rankingUnavailable")),[tr]);
  const load=useCallback(async()=>{
   setLoading(true);setError("");
-  try{setResult(await request("GET"));}catch(e){setError(e.message);}
+  try{setResult(await request("GET"));}catch(e){showError(e);}
   finally{setLoading(false);}
- },[request]);
+ },[request,showError]);
  useEffect(()=>{void load();},[load]);
  const setParticipation=async join=>{
   if(busy)return;
   setBusy(true);setError("");
   try{await request("POST",join?"join":"leave");await load();}
-  catch(e){setError(e.message);}
+  catch(e){showError(e);}
   finally{setBusy(false);}
  };
  const format=value=>typeof value==="number"?new Intl.NumberFormat(language==="es"?"es-ES":"en-US").format(value):"—";

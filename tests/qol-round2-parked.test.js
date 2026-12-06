@@ -9,8 +9,13 @@ test('terms carry age eligibility, chat rules and donations/virtual currency',()
  assert.match(terms,/below the age at which you can consent to online services where you live/);
  assert.match(terms,/parent or guardian must agree/);
  assert.match(terms,/Parental Controls/);
- // No invented minimum age.
+ // No invented minimum age — Mark chose parent permission where the
+ // law requires it, with no fixed age, in the terms and the summary.
  assert.doesNotMatch(terms,/\b(13|16|18) years (old|of age)\b/);
+ assert.doesNotMatch(terms,/\b13 or older\b|\bmust be 13\b/i);
+ const reader=read('src/LegalReader.jsx');
+ assert.doesNotMatch(reader,/\b13 or older\b|\bmust be 13\b/i);
+ assert.match(reader,/below the age where you can consent to online services where you live, a parent or guardian must agree and supervise/);
  assert.match(terms,/## 4\. Community chat rules/);
  for(const rule of [/harassment/,/personal information/,/spam, scams/,/impersonating/,/cheating, exploit or autoclicker/])
   assert.match(terms,rule);
@@ -64,4 +69,22 @@ test('leaderboard guest board serves only the opt-in public projection',()=>{
  const page=read('src/Leaderboard.jsx');
  assert.match(page,/guestFallback=\{<LeaderboardBody guest\/>\}/);
  assert.match(page,/Sign in to join the board/);
+});
+
+test('guest leaderboard loads without a session or Authorization header',()=>{
+ const page=read('src/Leaderboard.jsx');
+ // Regression: guests render outside the account context, so client is
+ // undefined; request() must not touch client.auth or demand a token
+ // before the guest GET (live bug: "Cannot read properties of undefined
+ // (reading 'auth')" instead of board rows).
+ assert.match(page,/if\(!guest\)\{\s*\n\s*const session=await client\.auth\.getSession\(\);/);
+ assert.doesNotMatch(page,/const request=useCallback\(async\(method,action\)=>\{\s*\n\s*const session=await client\.auth/);
+ assert.match(page,/headers\.Authorization="Bearer "\+token;/);
+ // Guests can never POST join/leave from the client either.
+ assert.match(page,/\}else if\(method!=="GET"\)\{/);
+ // Raw JS/network errors never reach players; only tagged plain-language
+ // messages do, everything else maps to rankingUnavailable.
+ assert.match(page,/playerMessage:true/);
+ assert.match(page,/e\?\.playerMessage\?e\.message:tr\("rankingUnavailable"\)/);
+ assert.doesNotMatch(page,/setError\(e\.message\)/);
 });
