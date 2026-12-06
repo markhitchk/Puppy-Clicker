@@ -55,7 +55,7 @@ export const SITE_PAGES=Object.freeze([
  ['PupDex','/pupdex','Page','puppies roster collection meet'],
  ['Rewards HQ','/rewards','Page','claim inbox history'],['Redeem a Code','/redeem','Page','puppy code ticket'],
  ['Pup Account','/account','Page','sign in profile username friend code sessions'],
- ['Browser Settings','/settings','Page','theme winter snow accessibility performance notifications pointer'],
+ ['Browser Settings','/settings','Page','theme winter snow accessibility performance notifications pointer sound volume mute audio'],
  ['Leaderboard','/leaderboard','Page','rankings players'],['Community Chat','/chat','Page','messages'],
  ['Pup Creator','/creator','Page','design artwork'],['Donate','/donate','Page','ko-fi support'],
  ['Help & Support','/help','Help','help support sign in recovery cloud saves rewards parental controls pupeye browser settings'],
@@ -113,8 +113,8 @@ export async function copyText(value,nav=globalThis.navigator,doc=globalThis.doc
  }catch{return false;}
 }
 export const QOL_PRESETS=Object.freeze({
- kid:{label:'Kid Friendly',patch:{uiScale:'large',reducedMotion:true,compactNumbers:false,buttonAnimations:false}},
- lowEnd:{label:'Low-End Phone',patch:{performancePreset:'battery_saver',animatedUi:false,animationsEnabled:false,buttonAnimations:false,reducedMotion:true,winterSnow:false,seasonalTheme:'default'}},
+ kid:{label:'Kid Friendly',patch:{uiScale:'large',reducedMotion:true,compactNumbers:false,buttonAnimations:false,soundEffectsVolume:35}},
+ lowEnd:{label:'Low-End Phone',patch:{performancePreset:'battery_saver',animatedUi:false,animationsEnabled:false,buttonAnimations:false,reducedMotion:true,winterSnow:false,seasonalTheme:'default',soundEffectsVolume:35}},
  motion:{label:'Motion Sensitive',patch:{reducedMotion:true,animatedUi:false,animationsEnabled:false,buttonAnimations:false,winterSnow:false,seasonalTheme:'default'}},
  contrast:{label:'High Contrast',patch:{highContrast:true,uiScale:'large',compactNumbers:false}},
 });

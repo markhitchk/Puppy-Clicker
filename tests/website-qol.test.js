@@ -13,14 +13,14 @@ test('content navigation keeps anchor semantics while buttonifying textual links
  assert.match(buttons,/prefers-reduced-motion:reduce/);
 });
 
-test('browser settings has category search, shortcuts, undo and five independently hideable panels',()=>{
+test('browser settings has category search, shortcuts, undo and six independently hideable panels',()=>{
  const settings=read('src/BrowserSettings.jsx');
  const styles=read('src/styles/shared/settings.css');
  assert.match(settings,/id="browser-settings-search" type="search"/);
  assert.match(settings,/aria-label="Jump to settings"/);
  assert.match(settings,/Undo last change/);
  assert.match(settings,/saveWebPreferences\(undoPrefs\)/);
- assert.equal((settings.match(/hidden=\{!matches\(categoryKeywords\[/g)||[]).length,5);
+ assert.equal((settings.match(/hidden=\{!matches\(categoryKeywords\[/g)||[]).length,6);
  assert.match(settings,/role="status"/);
  assert.match(styles,/\.browser-settings-panel\[hidden\]\{display:none!important\}/);
  assert.match(styles,/\.browser-settings-shortcuts/);

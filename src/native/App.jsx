@@ -9,6 +9,7 @@ import {suggestPuppyName} from '../nameSuggestions.js';
 import WebAccountGate from "./web/AccountGate.jsx";
 import WebLoading from "../WebLoading.jsx";
 import {saveStatusPresentation} from './web/saveStatus.js';
+import {playWebSound,gameActionSound,noticeSound} from './web/soundEffects.js';
 import GameInventoryScreen from './src/components/GameInventoryScreen.jsx';
 import GlassCard from './src/components/GlassCard.jsx';
 import WebErrorPage from "../WebErrorPage.jsx";
@@ -1300,10 +1301,20 @@ export function PuppyApp({betaMode=false}){
  const gachaLocked=parentalSettings?.lockGacha===true;
  const onboarding=useAccountOnboarding({enabled:betaMode,account,activateAccount:refreshAccount});
  const act=useCallback(action=>{
+  // Web-only feedback, fired from the player's own tap/press gesture.
+  // Android keeps haptics only; gameplay dispatch is never delayed by audio.
+  if(Platform.OS==='web'){const sound=gameActionSound(action);if(sound)playWebSound(sound,{fromGesture:true});}
   gameAct(action);
   if(betaMode&&action.type==='setPreference')void onboarding.update({[action.name]:action.value});
   if(betaMode&&action.type==='resetSettings')void onboarding.update(DEFAULT_PREFERENCES);
  },[gameAct,betaMode,onboarding.update]);
+ const lastNoticeSound=useRef('');
+ useEffect(()=>{
+  if(Platform.OS!=='web'||!state.notice||state.notice===lastNoticeSound.current)return;
+  lastNoticeSound.current=state.notice;
+  const sound=noticeSound(state.notice);
+  if(sound)playWebSound(sound);
+ },[state.notice]);
  const [crashChecked,setCrashChecked]=useState(!betaMode);
  const [previousCrash,setPreviousCrash]=useState(null);
  const [startupRetryBusy,setStartupRetryBusy]=useState(false);
@@ -1431,7 +1442,7 @@ export function PuppyApp({betaMode=false}){
  // edition's back rule is platform-fixed (see settingsBack) and ignores
  // the recorded origin; the origin machinery stays for the app.
  const [settingsOrigin,setSettingsOrigin]=useState(null);
- const openScreen=id=>{if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else{if(id==='settings'){setSettingsOrigin('screen');setSettingsFocus(null);}setSecondary(id);}};
+ const openScreen=id=>{if(Platform.OS==='web')playWebSound('nav',{fromGesture:true});if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else{if(id==='settings'){setSettingsOrigin('screen');setSettingsFocus(null);}setSecondary(id);}};
  // One-time post-login popup: accounts with Parental Settings applied but
  // no Parental PIN set yet. Dismissing records pinPromptSeen through
  // parental-settings-update (server state, ungated while no PIN exists),
@@ -1451,11 +1462,12 @@ export function PuppyApp({betaMode=false}){
  useEffect(()=>{if(activeGroup)setGroupMemory(memory=>memory[activeGroup.id]===tab?memory:{...memory,[activeGroup.id]:tab});},[tab]);
  useEffect(()=>{if(activeGroup?.id!=='more')setMoreMenuOpen(false);},[tab]);
  const openGroup=group=>{
+  if(Platform.OS==='web')playWebSound('nav',{fromGesture:true});
   const target=group.tabs.includes(groupMemory[group.id])?groupMemory[group.id]:group.tabs.find(id=>TABS.some(item=>item[0]===id));
   if((casinoLocked&&target==='casino')||(gachaLocked&&target==='gacha')){setSecondary(null);setMoreMenuOpen(true);return;}
   if(group.id==='more'){if(target&&target!==tab)setTab(target);setSecondary(null);setMoreMenuOpen(true);return;}
   if(target){setTab(target);setSecondary(null);}setMoreMenuOpen(false);};
- const openMoreItem=id=>{setMoreMenuOpen(false);setTab(id);setSecondary(null);};
+ const openMoreItem=id=>{if(Platform.OS==='web')playWebSound('nav',{fromGesture:true});setMoreMenuOpen(false);setTab(id);setSecondary(null);};
  const openMoreSettings=()=>{setMoreMenuOpen(false);setSettingsOrigin('more');setSettingsFocus(null);setSecondary('settings');};
  const backToMoreMenu=()=>{if(secondary==='gacha'||secondary==='casino')setTab(secondary);else if(tabGroupOf(tab)?.id!=='more')setTab('care');setSecondary(null);setMoreMenuOpen(true);};
  // Parental lock guard: a stale route or deep link into a locked feature

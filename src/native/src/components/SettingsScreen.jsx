@@ -7,6 +7,7 @@ import {guestLevel} from '../engine/progression.js';
 import {validBirthday} from '../engine/onboarding.js';
 import PuppyArtwork from '../../web/PuppyArtwork.jsx';
 import {saveStatusPresentation,formatLastSaved} from '../../web/saveStatus.js';
+import {playWebSound} from '../../web/soundEffects.js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ConfirmSignOut from '../../../ConfirmSignOut.jsx';
 import LanguagePicker from '../../../LanguagePicker.jsx';
@@ -159,9 +160,14 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
    {toggle('highContrast','High contrast','Strengthens separation between text, cards and controls.')}
    <Choices label="UI scale" value={g.uiScale} items={[["compact","Compact"],["default","Default"],["large","Large"]]} onChange={v=>pref('uiScale',v)}/>
   </>},
-  {group:'APP & EXPERIENCE',id:'play',icon:'🎮',title:'Play & Performance',subtitle:'Interaction, feedback, input and display',keywords:'play performance graphics mouse pointer cursor tap animations quality battery fullscreen compact numbers haptics vibration effects',body:<>
+  {group:'APP & EXPERIENCE',id:'play',icon:'🎮',title:'Play & Performance',subtitle:'Interaction, feedback, input and display',keywords:'play performance graphics mouse pointer cursor tap animations quality battery fullscreen compact numbers haptics vibration effects sound volume mute audio',body:<>
    {!web?toggle('hapticsEnabled','Haptic feedback','Android vibration feedback for supported interactions.'):null}
    {!web&&g.hapticsEnabled?<Action onPress={()=>Vibration.vibrate(30)}>Test Haptic</Action>:null}
+   {web?<>
+    {toggle('soundEffectsEnabled','Sound effects','Web only. Gentle tap, button, reward and casino sounds in this browser.')}
+    <Choices label="SOUND VOLUME" value={g.soundEffectsVolume??50} items={[[25,'Quiet'],[50,'Normal'],[75,'Loud'],[100,'Max']]} onChange={v=>pref('soundEffectsVolume',v)}/>
+    <Action disabled={g.soundEffectsEnabled===false} onPress={()=>playWebSound('success',{fromGesture:true})}>Test Sound</Action>
+   </>:null}
    {toggle('animationsEnabled','Tap animations','Puppy idle and tap motion.')}
    {toggle('compactNumbers','Compact numbers','Use K, M and B for large balances.')}
    {toggle('reducedMotion','Reduced visual effects','Uses the same reduced-motion preference as Appearance.')}

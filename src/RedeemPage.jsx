@@ -3,6 +3,7 @@ import {client} from "./supabase.js";
 import {pupRewardsApi} from "./pupWebApi.js";
 import {authErrorUser} from "./native/web/auth-errors.js";
 import {normalizeRedeemCode} from "./qol/qol.js";
+import {playWebSound} from "./native/web/soundEffects.js";
 
 export default function RedeemPage(){
  const [checking,setChecking]=useState(true);
@@ -29,10 +30,10 @@ export default function RedeemPage(){
   try{
    const cleaned=normalizeRedeemCode(code);setCode(cleaned);
    const data=await pupRewardsApi({action:"redeem",code:cleaned});
-   setResult(data);setCode("");
+   setResult(data);setCode("");playWebSound("reward");
   }catch(err){
    if(err?.message==="SIGN_IN_REQUIRED")setSignedIn(false);
-   else setError(authErrorUser(err?.message,"That Puppy Code could not be redeemed. Try again."));
+   else{setError(authErrorUser(err?.message,"That Puppy Code could not be redeemed. Try again."));playWebSound("error");}
   }finally{setBusy(false);}
  }
  return <div className="account-content">

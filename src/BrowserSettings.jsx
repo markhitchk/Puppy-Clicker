@@ -12,6 +12,7 @@ import {
 } from './native/web/preferences.js';
 import {GRAPHICS_BACKENDS} from './graphics/graphicsCapabilities.js';
 import {NOTIFICATION_CATEGORIES,QOL_KEYS,QOL_PRESETS,notificationPrefs,writeJson} from './qol/qol.js';
+import {playWebSound} from './native/web/soundEffects.js';
 
 const qualityOptions=[['automatic','Automatic'],['quality','Quality'],['battery_saver','Battery saver']];
 const themeOptions=[['system','Follow device'],['dark','Dark'],['light','Light']];
@@ -77,7 +78,7 @@ export default function BrowserSettings(){
   const observer=new IntersectionObserver(entries=>{
    for(const entry of entries)if(entry.isIntersecting)setActiveSection(entry.target.id);
   },{rootMargin:'-25% 0px -65% 0px'});
-  for(const id of ['browser-appearance','puppy-pointer-settings','browser-performance','browser-notifications','browser-storage']){
+  for(const id of ['browser-appearance','puppy-pointer-settings','browser-performance','browser-sound','browser-notifications','browser-storage']){
    const el=document.getElementById(id);if(el)observer.observe(el);
   }
   return()=>observer.disconnect();
@@ -223,6 +224,7 @@ export default function BrowserSettings(){
   ['browser-appearance','fa-palette','Appearance'],
   ['puppy-pointer-settings','fa-computer-mouse','Pointer'],
   ['browser-performance','fa-gamepad','Graphics'],
+  ['browser-sound','fa-volume-high','Sound'],
   ['browser-notifications','fa-bell','Notifications'],
   ['browser-storage','fa-floppy-disk','Storage']
  ];
@@ -230,6 +232,7 @@ export default function BrowserSettings(){
   'appearance accessibility theme winter snow christmas seasonal dark light device accent color cyan purple interface size compact large contrast reduced motion',
   'puppy pointer mouse cursor trackpad system theme light dark size custom highlight clicks preview',
   'graphics performance webgpu webgl canvas backend renderer effects quality battery saver automatic animation tap button compact numbers',
+  'sound effects volume mute audio tap button reward casino quiet loud test',
   'notifications display permissions reminders daily rewards events fullscreen account signed in guest',
   'storage privacy browser preferences reset data progress account clear sync usage quota persistent export import download diagnostics support device copy'
  ];
@@ -342,7 +345,18 @@ export default function BrowserSettings(){
     <BrowserOption label="Compact numbers" checked={prefs.compactNumbers} onChange={value=>change('compactNumbers',value)}/>
     {sectionReset(['performancePreset','animatedUi','animationsEnabled','buttonAnimations','compactNumbers'],'Graphics preferences reset.')}
    </section>
-   <section className="browser-settings-panel" aria-labelledby="browser-notifications" hidden={!matches(categoryKeywords[3])}><h2 id="browser-notifications"><i className="fas fa-bell" aria-hidden="true"/> Notifications & display</h2>
+   <section className="browser-settings-panel" aria-labelledby="browser-sound" hidden={!matches(categoryKeywords[3])}><h2 id="browser-sound"><i className="fas fa-volume-high" aria-hidden="true"/> Sound effects</h2>
+    <p className="browser-settings-detail">Web only, this browser only. Gentle synthesized tap, button, reward and casino sounds — nothing plays until you tap or click, and sounds are never the only feedback.</p>
+    <BrowserOption label="Sound effects" detail="Turn all website and web-game sounds on or off." checked={prefs.soundEffectsEnabled} onChange={value=>change('soundEffectsEnabled',value)}/>
+    <div className="browser-pointer-size-control">
+     <label htmlFor="sound-effects-volume">Volume <output htmlFor="sound-effects-volume">{prefs.soundEffectsVolume}%</output></label>
+     <input id="sound-effects-volume" type="range" min="0" max="100" step="5" value={prefs.soundEffectsVolume} disabled={!prefs.soundEffectsEnabled} onChange={event=>change('soundEffectsVolume',Number(event.target.value))}/>
+     <div className="browser-pointer-size-limits"><span>0% · Muted</span><span>100% · Max</span></div>
+    </div>
+    <button type="button" className="browser-settings-action secondary" disabled={!prefs.soundEffectsEnabled||prefs.soundEffectsVolume<=0} onClick={()=>playWebSound('success',{fromGesture:true})}>Test sound</button>
+    {sectionReset(['soundEffectsEnabled','soundEffectsVolume'],'Sound preferences reset.')}
+   </section>
+   <section className="browser-settings-panel" aria-labelledby="browser-notifications" hidden={!matches(categoryKeywords[4])}><h2 id="browser-notifications"><i className="fas fa-bell" aria-hidden="true"/> Notifications & display</h2>
     <p>Browser notification permission: <strong>{permission==='granted'?'Allowed':permission==='denied'?'Blocked':permission==='unsupported'?'Unavailable':'Not requested'}</strong></p>
     {permission==='default'?<button type="button" className="browser-settings-action" onClick={askNotifications}>Request notification permission</button>:null}
     {permission==='denied'?<p className="browser-settings-detail">Use your browser's website permissions to unblock notifications.</p>:null}
@@ -357,7 +371,7 @@ export default function BrowserSettings(){
     {NOTIFICATION_CATEGORIES.map(cat=><BrowserOption key={cat} label={cat[0].toUpperCase()+cat.slice(1)+' notifications'} detail="This browser only" checked={notifCats[cat]} onChange={value=>toggleNotifCat(cat,value)}/>)}
     {sectionReset(['dailyRewardNotifications','gameEventNotifications'],'Notification preferences reset.')}
    </section>
-   <section className="browser-settings-panel" aria-labelledby="browser-storage" hidden={!matches(categoryKeywords[4])}><h2 id="browser-storage"><i className="fas fa-floppy-disk" aria-hidden="true"/> Browser storage & privacy</h2>
+   <section className="browser-settings-panel" aria-labelledby="browser-storage" hidden={!matches(categoryKeywords[5])}><h2 id="browser-storage"><i className="fas fa-floppy-disk" aria-hidden="true"/> Browser storage & privacy</h2>
     <p>Local preferences are separate from your Pup Account cloud save. Saved login sessions use AES-GCM encryption in supported browsers, with a non-exportable key in IndexedDB. This reduces exposure from local-storage copies but does not prevent malicious website scripts from accessing active sessions.</p>
      <p className="browser-settings-detail">If encrypted storage is blocked, login sessions are memory-only and may expire when you close or reload this tab. Pending gameplay actions may also be stored in IndexedDB until Supabase confirms them.</p>
     {storage?<p className="browser-settings-detail">Estimated site storage used: {size(storage.usage)}. Browser-reported origin quota: {size(storage.quota)} (this is a limit, not free device space).</p>:null}

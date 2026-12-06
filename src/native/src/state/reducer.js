@@ -120,7 +120,12 @@ export function transition(state,action){
    if(!validBirthday(action.month,action.day))return {...state,notice:'Choose a valid month and day or skip'};
    g.birthdayMonth=action.month;g.birthdayDay=action.day;break;
   case 'setPreference':{
-   const value=action.name==='seasonalTheme'&&['default','winter'].includes(action.value)?action.value:preferenceValue(action.name,action.value);
+   // Web-only preferences (seasonal theme, sound) live in browser storage,
+   // not the shared Android preference model, so they validate here.
+   const value=action.name==='seasonalTheme'&&['default','winter'].includes(action.value)?action.value
+    :action.name==='soundEffectsEnabled'&&typeof action.value==='boolean'?action.value
+    :action.name==='soundEffectsVolume'&&Number.isInteger(action.value)&&action.value>=0&&action.value<=100?action.value
+    :preferenceValue(action.name,action.value);
    if(value===undefined)return no();
    g[action.name]=value;
    break;

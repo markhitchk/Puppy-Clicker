@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import {playWebSound} from "./native/web/soundEffects.js";
 
 // Compact sitewide connection banner for website pages outside the game
 // (the game has its own save-status banner). Shows only while offline, plus
@@ -10,7 +11,7 @@ export default function OfflineBanner(){
  useEffect(()=>{
   const goOffline=()=>{clearTimeout(timer.current);setReconnected(false);setOffline(true);};
   const goOnline=()=>{
-   setOffline(false);setReconnected(true);
+   setOffline(false);setReconnected(true);playWebSound("notification");
    clearTimeout(timer.current);
    timer.current=setTimeout(()=>setReconnected(false),4000);
   };

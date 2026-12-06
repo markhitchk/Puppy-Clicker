@@ -58,6 +58,7 @@ import SiteSearch from "./SiteSearch.jsx";
 import QolNotices from "./QolNotices.jsx";
 import HelpPage from "./HelpPage.jsx";
 import {routeAlias,rememberViewState,recallViewState} from "./qol/qol.js";
+import {installWebsiteSoundEffects} from "./native/web/soundEffects.js";
 
 const logo="/assets/logos/puppy_clicker.png";
 function Header({page,eventSettings}){
@@ -862,6 +863,10 @@ export default function App(){
  // game renders full-bleed under its own top bar. Every other route keeps
  // the header, banner, consent prompt and ad viewer exactly as before.
  const gameRoute=page==="play"||page==="demo";
+ // Website pages get one delegated UI/navigation sound listener. The game
+ // route makes its own specific sounds through the action dispatcher, so
+ // installing here too would double every tap/button sound.
+ useEffect(()=>gameRoute?undefined:installWebsiteSoundEffects(),[gameRoute]);
  // The demo route keeps the phase-6 full-bleed treatment; the play route
  // gets the standard site Header back at mobile widths only (desktop play
  // stays full-bleed — the desktop stylesheet also hides the header there
