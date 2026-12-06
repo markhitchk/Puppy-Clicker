@@ -1,5 +1,6 @@
 import {puppyReadFrom} from "../../src/dbSchemaLayout.js";
 import {createClient} from "@supabase/supabase-js";
+import {assertIpNotBanned,WebPupEyeError} from "./webPupEye.js";
 
 export class PupError extends Error {
  constructor(status,code){super(code);this.status=status;this.code=code;}
@@ -59,6 +60,14 @@ export async function getPupIdentity(req,db){
    .eq("status","active"))||[];
   if(active.some(x=>!x.revoked_at&&(!x.expires_at||Date.parse(x.expires_at)>Date.now())))
    throw new PupError(403,"ACCOUNT_BANNED");
+ }
+ // IP bans also block creator/gift identity resolution, not only routes
+ // that run the full web PupEye rate gate.
+ try{
+  await assertIpNotBanned(db,req.headers,{vercel:process.env.VERCEL==="1"});
+ }catch(error){
+  if(error instanceof WebPupEyeError)throw new PupError(error.status,error.code);
+  throw error;
  }
  return {uid,account,player,role:player.guild_role};
 }

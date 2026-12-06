@@ -5,6 +5,7 @@ import {publicAvatarUrl} from "./_lib/publicAvatar.js";
 import {getClientIp} from "./_lib/networkRisk.js";
 import {isBrowserSessionId,safeWebsitePath} from "./_lib/webPresence.js";
 import {dbClient as activityDbClient,ensure,validateRequest,fail} from './_lib/pupIdentity.js';
+import {assertIpNotBanned,WebPupEyeError} from "./_lib/webPupEye.js";
 import {normalizeBrowserEvent,activityIdentity} from './_lib/webActivity.js';
 
 // ===== presence (merged) =====
@@ -172,6 +173,13 @@ async function authenticate(db,req){
    .select("expires_at,revoked_at").in("id",ids).eq("status","active"))||[];
   if(bans.some(b=>!b.revoked_at&&(!b.expires_at||Date.parse(b.expires_at)>Date.now())))
    throw new ChatError(403,"ACCOUNT_BANNED");
+ }
+ // IP bans block chat too, including a pre-existing session token.
+ try{
+  await assertIpNotBanned(db,req.headers,{vercel:process.env.VERCEL==="1"});
+ }catch(error){
+  if(error instanceof WebPupEyeError)throw new ChatError(error.status,error.code);
+  throw error;
  }
  return {account,staff:["ADMIN","DEVELOPER"].includes(player.guild_role),role:player.guild_role};
 }

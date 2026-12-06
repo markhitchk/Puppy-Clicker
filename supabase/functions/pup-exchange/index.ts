@@ -3,6 +3,7 @@ import {
   errorResponse,json,verifyEnvelope
 } from "../_shared/pupeye.ts";
 import {assertGlobalEnforcementAllowed} from "../_shared/global-enforcement.ts";
+import {clientIp} from "../_shared/auth-discord-webhook.ts";
 
 // All requests are signed by the Android PupEye key and bound to its active
 // session. No account UUID, owner, balance or entitlement supplied by the app
@@ -67,6 +68,17 @@ const WEB_ORIGINS=new Set([
 async function identityFromWebSession(admin:any,req:Request){
  if(!WEB_ORIGINS.has(req.headers.get("origin")||""))
   throw new HttpError(403,"EXCHANGE_WEB_ORIGIN_INVALID","Unrecognized website origin.");
+ // IP bans block Trade Hub web sessions too, including a pre-existing
+ // session token. Same clientIp derivation the auth webhook records.
+ // Fail closed if the ban list cannot be read.
+ const ip=clientIp(req);
+ if(ip){
+  const {data:ipBans,error:ipError}=await admin.from("pup_web_ip_bans")
+   .select("id").eq("ip_address",ip).is("revoked_at",null)
+   .or("expires_at.is.null,expires_at.gt."+new Date().toISOString()).limit(1);
+  if(ipError)throw new HttpError(503,"PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE","Security check is temporarily unavailable. Try again shortly.");
+  if(ipBans?.length)throw new HttpError(403,"PUPEYE_WEB_IP_BANNED","This network address is blocked from Puppy Clicker.");
+ }
  const bearer=req.headers.get("authorization")||"";
  if(!/^Bearer\s+\S+$/.test(bearer))
   throw new HttpError(401,"EXCHANGE_WEB_SESSION_REQUIRED","Sign in to your Pup Account.");
