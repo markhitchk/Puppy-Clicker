@@ -11,6 +11,7 @@ import {
  loadWebPreferences,saveWebPreferences,updateWebPreference
 } from './native/web/preferences.js';
 import {GRAPHICS_BACKENDS} from './graphics/graphicsCapabilities.js';
+import {NOTIFICATION_CATEGORIES,QOL_KEYS,QOL_PRESETS,notificationPrefs,writeJson} from './qol/qol.js';
 
 const qualityOptions=[['automatic','Automatic'],['quality','Quality'],['battery_saver','Battery saver']];
 const themeOptions=[['system','Follow device'],['dark','Dark'],['light','Light']];
@@ -166,13 +167,15 @@ export default function BrowserSettings(){
  };
  const sectionReset=(keys,msg)=><button type="button" className="browser-settings-action secondary" onClick={()=>resetSection(keys,msg)}>Reset this section</button>;
  const applyPreset=name=>{
-  const patch=name==='battery'?{performancePreset:'battery_saver',animatedUi:false,animationsEnabled:false,buttonAnimations:false}
+  const patch=QOL_PRESETS[name]?.patch||(name==='battery'?{performancePreset:'battery_saver',animatedUi:false,animationsEnabled:false,buttonAnimations:false}
    :name==='visuals'?{performancePreset:'quality',animatedUi:true,animationsEnabled:true,buttonAnimations:true}
-   :{uiScale:'large',highContrast:true,compactNumbers:false,reducedMotion:true};
+   :{uiScale:'large',highContrast:true,compactNumbers:false,reducedMotion:true});
   let next=prefs;
   for(const [key,value] of Object.entries(patch))next=updateWebPreference(next,key,value);
-  applyPrefs(next,name==='battery'?'Battery saver preset applied.':name==='visuals'?'Best visuals preset applied.':'Easy reading preset applied.');
+  applyPrefs(next,(QOL_PRESETS[name]?.label||name)+' preset applied.');
  };
+ const [notifCats,setNotifCats]=useState(()=>notificationPrefs());
+ const toggleNotifCat=(cat,value)=>{const next={...notifCats,[cat]:value};setNotifCats(next);writeJson(QOL_KEYS.notificationPrefs,next);setMessage('Notification category saved on this browser.');};
  const diagnosticsText=()=>[
   'Puppy Clicker browser diagnostics',
   'User agent: '+navigator.userAgent,
@@ -237,7 +240,7 @@ export default function BrowserSettings(){
  };
  return <div className="browser-settings-page">
   <header className="browser-settings-intro"><div><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · WEB</p><h1>Browser Settings</h1>
-   <p>Customize this browser without changing your Pup Account, balances, or cloud saves.</p></div>
+   <p>Customize this browser without changing your Pup Account, balances, or cloud saves. Everything on this page is this-browser-only unless it says Pup Account.</p></div>
    <LanguagePicker/></header>
   <div className="browser-settings-toolbar" role="search" aria-label="Find browser settings">
    <label htmlFor="browser-settings-search">Find a setting
@@ -257,6 +260,7 @@ export default function BrowserSettings(){
    <button type="button" className="browser-settings-action secondary" onClick={()=>applyPreset('battery')}>Battery saver</button>
    <button type="button" className="browser-settings-action secondary" onClick={()=>applyPreset('visuals')}>Best visuals</button>
    <button type="button" className="browser-settings-action secondary" onClick={()=>applyPreset('reading')}>Easy reading</button>
+   {Object.entries(QOL_PRESETS).map(([id,preset])=><button key={id} type="button" className="browser-settings-action secondary" onClick={()=>applyPreset(id)}>{preset.label}</button>)}
   </div>:null}
   {search&&!anyMatch?<p className="browser-settings-no-results" role="status">No settings match “{searchTerm}”. Try another term or clear your search.</p>:null}
   {account===null?<div className="browser-settings-audience">
@@ -269,7 +273,7 @@ export default function BrowserSettings(){
    </div>:null}
   {account?<div className="browser-settings-audience">
     <p><i className="fas fa-circle-user" aria-hidden="true"/> <strong>Signed in as {account.displayName?.trim()||account.username||'Pup Member'}</strong> <span>@{account.username} · {({DEVELOPER:'Developer',ADMIN:'Administrator',PUP_MEMBER:'Pup Member',GUEST:'Guest'})[account.guildRole]||'Player'}</span></p>
-    <p className="browser-settings-detail">Account-only settings are unlocked below — reward and event reminders apply to your Pup Account.</p>
+    <p className="browser-settings-detail">Account-only settings are unlocked below — reward and event reminder choices are saved in this browser.</p>
     <div className="browser-settings-transfer">
      <a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> View Pup Account</a>
      {["ADMIN","DEVELOPER"].includes(account.guildRole)?<a className="pup-link-button" href="/account/admin"><i className="fas fa-shield-halved" aria-hidden="true"/> Administration</a>:null}
@@ -350,6 +354,7 @@ export default function BrowserSettings(){
      try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
      catch{setMessage('Fullscreen is unavailable in this browser.');}
     }}>{fullscreen?'Exit fullscreen':'Enter fullscreen'}</button>:<p className="browser-settings-detail">Fullscreen is controlled by your browser.</p>}
+    {NOTIFICATION_CATEGORIES.map(cat=><BrowserOption key={cat} label={cat[0].toUpperCase()+cat.slice(1)+' notifications'} detail="This browser only" checked={notifCats[cat]} onChange={value=>toggleNotifCat(cat,value)}/>)}
     {sectionReset(['dailyRewardNotifications','gameEventNotifications'],'Notification preferences reset.')}
    </section>
    <section className="browser-settings-panel" aria-labelledby="browser-storage" hidden={!matches(categoryKeywords[4])}><h2 id="browser-storage"><i className="fas fa-floppy-disk" aria-hidden="true"/> Browser storage & privacy</h2>

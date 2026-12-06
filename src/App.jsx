@@ -53,6 +53,11 @@ import useEventSettings from "./useEventSettings.js";
 import {christmasEnabled,winterEnabled} from "../supabase/functions/_shared/event-settings.js";
 
 import "./styles/index.css";
+import OfflineBanner from "./OfflineBanner.jsx";
+import SiteSearch from "./SiteSearch.jsx";
+import QolNotices from "./QolNotices.jsx";
+import HelpPage from "./HelpPage.jsx";
+import {routeAlias,rememberViewState,recallViewState} from "./qol/qol.js";
 
 const logo="/assets/logos/puppy_clicker.png";
 function Header({page,eventSettings}){
@@ -124,6 +129,7 @@ function Header({page,eventSettings}){
    ["/pupeye","fa-eye","PupEye",page==="pupeye"||page==="pupeye-status"],
    ["/press","fa-newspaper","Press Kit",page==="press"]]},
   {label:"Help & settings",links:[
+   ["/help","fa-circle-question","Help & Support",page==="help"],
    ["/legal/privacy","fa-file-contract",tr("policies"),page==="legal"],
    ["/settings","fa-gear","Browser Settings",page==="browser-settings"]]},
  ];
@@ -151,7 +157,7 @@ function Header({page,eventSettings}){
     <span className="site-nav-toggle-icon" aria-hidden="true">{menuOpen?"✕":"☰"}</span>
     <span className="site-nav-toggle-text">{tr("menu")}</span>
    </button>
-   <SiteAccountMenu active={page==="account"||page==="pupeye-status"}/>
+   <SiteSearch/><SiteAccountMenu active={page==="account"||page==="pupeye-status"}/>
   </div>
  </header>;
 }
@@ -753,6 +759,7 @@ export default function App(){
    root.dataset.puppySeasonal=prefs.seasonalTheme==='winter'?'winter':'default';
    root.dataset.puppyContrast=prefs.highContrast?'high':'normal';
    root.dataset.puppyReducedMotion=prefs.reducedMotion?'true':'false';
+   root.dataset.puppyPerformance=prefs.performancePreset||'automatic';
    root.style.setProperty('--site-accent',prefs.accentHex||'#00E5FF');
    root.style.setProperty('--site-scale',prefs.uiScale==='compact'?'0.94':prefs.uiScale==='large'?'1.08':'1');
   };
@@ -801,6 +808,7 @@ export default function App(){
    delete root.dataset.puppyTheme;
    delete root.dataset.puppyContrast;
    delete root.dataset.puppyReducedMotion;
+   delete root.dataset.puppyPerformance;
    root.style.removeProperty('--site-accent');
    root.style.removeProperty('--site-scale');
    for(const [property] of puppyCursorVariants)root.style.removeProperty(property);
@@ -821,6 +829,24 @@ export default function App(){
    globalThis.history?.replaceState?.(globalThis.history.state,"","/pupdex"+url.search+url.hash);
   }
  },[]);
+ useEffect(()=>{
+  const alias=routeAlias(globalThis.location?.pathname);
+  if(alias)globalThis.history?.replaceState?.(globalThis.history.state,"",alias+globalThis.location.search+globalThis.location.hash);
+ },[]);
+ // Remember scroll per website route and restore it on return/refresh.
+ useEffect(()=>{
+  if(typeof window==="undefined")return;
+  const key="scroll:"+window.location.pathname;
+  const saved=recallViewState(key,{}).y;
+  if(Number.isFinite(saved)&&saved>0&&!window.location.hash){
+   const t=setTimeout(()=>window.scrollTo(0,saved),60);
+   var cleanupRestore=()=>clearTimeout(t);
+  }
+  let ticking=false;
+  const onScroll=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;rememberViewState(key,{y:window.scrollY});});};
+  window.addEventListener("scroll",onScroll,{passive:true});
+  return()=>{window.removeEventListener("scroll",onScroll);cleanupRestore?.();};
+ },[]);
  const path=typeof window!=="undefined"?window.location.pathname:"/";
  const callback=path==="/auth/discord/callback";
  const demo=isPlayDemoRoute(path,typeof window!=="undefined"?window.location.search:"");
@@ -828,7 +854,7 @@ export default function App(){
   const page=path==="/creator/submissions"?"creator-submissions":path==="/account/admin/creator"?"admin-creator":/^\/creator(?:\/v[12])?\/?$/.test(path)?"creator":/^\/26xmas\/?$/.test(path)?"xmas26":path==="/"?"home":path==="/pupeye"||path==="/pupeye/"?"pupeye":/^\/pupeye\/status\/?$/.test(path)?"pupeye-status":path==="/chat"?"chat":/^\/account\/admin\/rarity\/?$/.test(path)?"admin-rarity":path==="/account/admin/privacy"?"admin-privacy":path==="/account/admin/chat"?"admin-chat":path==="/leaderboard"?"leaderboard":path==="/account/privacy"?"privacy-center":path==="/privacy"?"privacy":/^\/legal\/(privacy|terms)\/?$/.test(path)?"legal":/^\/press(?:kit)?\/?$/.test(path)?"press":/^\/(?:pupdex|puppies)\/?$/.test(path)?"pupdex":
   (/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events))?\/?$/.test(path)||/^\/account\/bansys\/user=?\/?$/.test(path))?"admin":
   path==="/account/inventory"?"account-inventory":path==="/account"||path==="/register"?"account":path==="/support"?"support":/^\/donate\/?$/.test(path)?"donate":path==="/recovery"?"recovery":
-  path==="/redeem"?"redeem":path==="/rewards"?"rewards":
+  path==="/redeem"?"redeem":path==="/rewards"?"rewards":path==="/help"?"help":
   path==="/settings"||path==="/browser/settings"?"browser-settings":
   callback?"callback":demo?"demo":path==="/play"?"play":"error";
  // The game presents its own UI (like the Android app): on the play and demo
@@ -842,8 +868,9 @@ export default function App(){
  // whenever the game's own desktop navigation is on screen).
  const showHeader=!gameRoute||(page==="play"&&mobileShell);
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
+  {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
   {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
-  <main className={page==="play"?"game-mount":"page-mount"}>
+  <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
    {page==="home"?<Home/>:page==="press"?<div className="landing"><PressKit/></div>:page==="support"?<SupportPage/>:page==="donate"?<DonatePage/>:page==="pupeye"?<PupEyeOverview/>:page==="pupeye-status"?<WebAccountGate><PupEyeAccountStatus/></WebAccountGate>:
     page==="xmas26"?(christmasEnabled(eventSettings)?<Christmas2026 winterEffects={winterEnabled(eventSettings)}/>:<div className="landing"><section className="portal-card" role="status"><h1>Christmas 2026</h1><p><EventAvailabilityMessage settings={eventSettings}/></p></section></div>):page==="demo"?<DemoPage/>:page==="pupdex"?<div className="landing"><MeetPuppies/></div>:
     page==="creator-submissions"?<CreatorSubmissions/>:page==="admin-creator"?<WebAccountGate><CreatorSubmissions admin/></WebAccountGate>:page==="creator"?<PupCreator initialGeneration={/^\/creator\/v2\/?$/.test(path)?"v2":"v1"}/>:
@@ -853,6 +880,7 @@ export default function App(){
     page==="privacy"?<WebPrivacy/>:
     page==="privacy-center"?<PrivacyCenter/>:
     page==="legal"?<LegalReader type={path.includes("/terms")?"terms":"privacy"}/>:
+    page==="help"?<HelpPage/>:
     page==="redeem"?<RedeemPage/>:
     page==="rewards"?<RewardsPage/>:
     page==="leaderboard"?<Leaderboard/>:
@@ -866,6 +894,8 @@ export default function App(){
     page==="error"?<WebErrorPage code={errorRoute?Number(errorRoute[1]):404}/>:<NativeApp/>}
   </main>
   {!gameRoute&&<BrandFooter/>}
+  {!gameRoute&&<OfflineBanner/>}
+  {!gameRoute&&<QolNotices/>}
   {page==="play"?<AdaptiveGraphics/>:null}
   {!/^\/creator(?:\/|$)/.test(path)&&winterEnabled(eventSettings)&&winterSnow&&<WinterSnow/>}
   {!gameRoute&&<>

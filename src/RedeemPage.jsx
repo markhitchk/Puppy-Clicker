@@ -2,6 +2,7 @@ import {useEffect,useState} from "react";
 import {client} from "./supabase.js";
 import {pupRewardsApi} from "./pupWebApi.js";
 import {authErrorUser} from "./native/web/auth-errors.js";
+import {normalizeRedeemCode} from "./qol/qol.js";
 
 export default function RedeemPage(){
  const [checking,setChecking]=useState(true);
@@ -26,7 +27,8 @@ export default function RedeemPage(){
   if(busy||!code)return;
   setBusy(true);setError("");setResult(null);
   try{
-   const data=await pupRewardsApi({action:"redeem",code});
+   const cleaned=normalizeRedeemCode(code);setCode(cleaned);
+   const data=await pupRewardsApi({action:"redeem",code:cleaned});
    setResult(data);setCode("");
   }catch(err){
    if(err?.message==="SIGN_IN_REQUIRED")setSignedIn(false);
@@ -49,10 +51,10 @@ export default function RedeemPage(){
     <form className="profile-form" onSubmit={submit}>
      <label htmlFor="pupRedeemCode">Puppy Code</label>
      <input id="pupRedeemCode" type="text" autoComplete="off" autoCapitalize="characters" spellCheck="false"
-      value={code} onChange={e=>setCode(e.target.value)} maxLength={64} placeholder="PUP-EMBER-2026" required/>
+      value={code} onChange={e=>setCode(e.target.value)} onBlur={e=>setCode(normalizeRedeemCode(e.target.value))} onPaste={e=>{const text=e.clipboardData?.getData("text");if(text){e.preventDefault();setCode(normalizeRedeemCode(text));}}} maxLength={64} placeholder="PUP-EMBER-2026" required/>
      <button className="cta stretch" disabled={busy||!code} type="submit">{busy?"Redeeming…":"Redeem code"}</button>
     </form>
-    <p className="recovery-footnote">Codes match exactly, including spaces and capitalization.</p>
+    <p className="recovery-footnote">Pasted codes are cleaned up automatically — extra spaces and lowercase are fixed for you.</p>
     {error?<p className="portal-message" role="alert">{error}</p>:null}
     {result?<div role="status">
      <p className="portal-message">✓ {result.message}</p>

@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {SITE_PAGES,filterNotifications,formatNumber,normalizeRedeemCode,notFoundSuggestions,puppySearchEntries,recallViewState,rememberViewState,routeAlias,searchEntries,shouldOfferPerformanceMode,shouldShowWhatsNew,toggleFavorite} from '../src/qol/qol.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const mem=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
+
+test('global search finds pages, settings topics and puppies',()=>{
+ assert.equal(searchEntries(SITE_PAGES,'winter snow')[0].href,'/settings');
+ assert.equal(searchEntries(SITE_PAGES,'forgot password')[0].href,'/recovery');
+ const pups=puppySearchEntries([{id:'v2_frost',name:'Frost',group:'v2',rarity:'rare'}]);
+ assert.equal(searchEntries(pups,'frost')[0].href,'/pupdex?pup=v2_frost');
+ const search=read('src/SiteSearch.jsx');
+ assert.match(search,/ctrlKey\|\|event\.metaKey/);assert.match(search,/ArrowDown/);assert.match(search,/recentSearches/);
+ assert.match(read('src/App.jsx'),/<SiteSearch\/>/);
+});
+test('route aliases and smart 404 suggestions',()=>{
+ assert.equal(routeAlias('/puppies/'),'/pupdex');assert.equal(routeAlias('/login'),'/account');
+ assert.equal(routeAlias('/support'),null);
+ assert.ok(notFoundSuggestions('/rewardz').length>=1);
+ assert.match(read('src/WebErrorPage.jsx'),/notFoundSuggestions/);
+ assert.match(read('src/App.jsx'),/skip-link/);assert.match(read('src/App.jsx'),/rememberViewState\(key/);
+});
+test('view state and favorites persist through shared helpers',()=>{
+ const s=mem();rememberViewState('pupdex',{query:'frost',category:'v2'},s);
+ assert.deepEqual(recallViewState('pupdex',{query:''},s),{query:'frost',category:'v2'});
+ assert.deepEqual(toggleFavorite('classic',s),['classic']);assert.deepEqual(toggleFavorite('classic',s),[]);
+ const meet=read('src/MeetPuppies.jsx');
+ assert.match(meet,/recallViewState\('pupdex'/);assert.match(meet,/Owned only/);assert.match(meet,/Missing only/);
+ assert.match(meet,/Recently viewed/);assert.match(meet,/V1 classics/);
+});
+test('redeem cleanup, number formatting, performance offer',()=>{
+ assert.equal(normalizeRedeemCode(' pup ember_2026 '),'PUP-EMBER-2026');
+ assert.match(read('src/RedeemPage.jsx'),/normalizeRedeemCode/);
+ assert.match(formatNumber(1500000,{compact:true}),/1\.5M/);
+ assert.equal(formatNumber(1500000),'1,500,000');
+ assert.equal(shouldOfferPerformanceMode({deviceMemory:2}),true);
+ assert.equal(shouldOfferPerformanceMode({deviceMemory:8,hardwareConcurrency:8}),false);
+});
+test('help, PWA, metadata and discovery files',()=>{
+ assert.match(read('src/App.jsx'),/path==="\/help"\?"help"/);
+ assert.match(read('src/HelpPage.jsx'),/Parental Controls \(for parents\)/);
+ assert.match(read('src/HelpPage.jsx'),/Android App/);
+ const manifest=JSON.parse(read('public/manifest.webmanifest'));
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/play');
+ const sw=read('public/sw.js');
+ assert.match(sw,/startsWith\("\/api\/"\)/);assert.match(sw,/mode==="navigate"/);
+ assert.match(read('index.html'),/manifest\.webmanifest/);
+ assert.match(read('src/main.jsx'),/serviceWorker\.register/);
+ assert.match(read('middleware.js'),/"\/redeem","\/rewards","\/demo","\/help"/);
+ assert.match(read('public/robots.txt'),/Sitemap:/);
+ assert.match(read('public/sitemap.xml'),/\/help/);
+});
+test('comfort presets, notification categories, whats new',()=>{
+ const settings=read('src/BrowserSettings.jsx');
+ assert.match(settings,/QOL_PRESETS/);assert.match(settings,/NOTIFICATION_CATEGORIES/);
+ assert.deepEqual(filterNotifications([{category:'reward'},{category:'pup'}],{reward:false,pup:true}).length,1);
+ assert.equal(shouldShowWhatsNew(mem()),true);
+ assert.match(read('src/QolNotices.jsx'),/beforeinstallprompt/);
+ assert.match(read('src/QolNotices.jsx'),/Getting started/);
+ assert.match(read('src/PasswordField.jsx'),/Caps Lock is on/);
+});

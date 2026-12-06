@@ -1,12 +1,17 @@
 import {useEffect,useState} from "react";
 import {pupRewardsApi} from "./pupWebApi.js";
+import WebEmptyState from "./WebEmptyState.jsx";
+import {formatLocalDateTime,normalizeText,timeUntilLabel} from "./qol/qol.js";
 
 const SOURCE_LABELS={advent:"Advent gift",referral:"Invite reward",admin:"System gift",player:"Player gift",redeem:"Puppy Code"};
-const when=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString();};
+const when=value=>formatLocalDateTime(value);
+const expiry=item=>item.expiresAt?" · "+timeUntilLabel(item.expiresAt)+" ("+when(item.expiresAt)+" your time)":"";
 
 export default function RewardsPage(){
  const [state,setState]=useState({loading:true,signedOut:false,error:"",pending:[],claimed:[],redemptions:[]});
  const [attempt,setAttempt]=useState(0);
+ const [filter,setFilter]=useState("");
+ const match=item=>!filter||normalizeText([item.label,item.message,item.source].filter(Boolean).join(" ")).includes(normalizeText(filter));
  useEffect(()=>{
   let live=true;
   (async()=>{
@@ -40,24 +45,25 @@ export default function RewardsPage(){
    </section>:
    state.error?<section className="portal-card"><p className="portal-message" role="alert">{state.error}</p><p><button type="button" className="cta" onClick={retry}>Try again</button></p></section>:
    <>
+    <section className="portal-card"><label htmlFor="rewards-filter">Filter rewards & history</label><input id="rewards-filter" type="search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Code, gift, Advent…"/></section>
     <section className="portal-card">
      <h2><i className="fas fa-inbox" aria-hidden="true"/> Waiting to claim ({state.pending.length})</h2>
      {state.pending.length?<ul>
-      {state.pending.map(item=><li key={item.id}><strong>{item.label}</strong> · {SOURCE_LABELS[item.source]||item.source} · {when(item.createdAt)}</li>)}
-     </ul>:<p>Nothing waiting right now. Redeem a Puppy Code or open an Advent door to earn a reward.</p>}
+      {state.pending.filter(match).map(item=><li key={item.id}><strong>{item.label}</strong> · {SOURCE_LABELS[item.source]||item.source} · {when(item.createdAt)}{expiry(item)}</li>)}
+     </ul>:<WebEmptyState icon="fa-inbox" title="Nothing waiting right now" detail="Redeem a Puppy Code or open an Advent door to earn a reward." actionHref="/redeem" actionLabel="Redeem a Puppy Code"/>}
      {state.pending.length?<p>Rewards are claimed in the game, where they are added straight to your collection and balances. <a href="/play">Open the game to claim</a>.</p>:null}
     </section>
     <section className="portal-card">
      <h2><i className="fas fa-ticket" aria-hidden="true"/> Redeemed Puppy Codes ({state.redemptions.length})</h2>
      {state.redemptions.length?<ul>
-      {state.redemptions.map((row,i)=><li key={i}>{row.message} · {when(row.redeemedAt)}</li>)}
-     </ul>:<p>No codes redeemed yet. <a href="/redeem">Redeem your first Puppy Code</a>.</p>}
+      {state.redemptions.filter(match).map((row,i)=><li key={i}>{row.message} · {when(row.redeemedAt)}</li>)}
+     </ul>:<WebEmptyState icon="fa-ticket" title="No codes redeemed yet" actionHref="/redeem" actionLabel="Redeem your first Puppy Code"/>}
     </section>
     <section className="portal-card">
      <h2><i className="fas fa-clock-rotate-left" aria-hidden="true"/> Recently claimed ({state.claimed.length})</h2>
      {state.claimed.length?<ul>
-      {state.claimed.map(item=><li key={item.id}><strong>{item.label}</strong> · {SOURCE_LABELS[item.source]||item.source} · {when(item.claimedAt)}</li>)}
-     </ul>:<p>Nothing claimed yet. Claimed rewards will show up here.</p>}
+      {state.claimed.filter(match).map(item=><li key={item.id}><strong>{item.label}</strong> · {SOURCE_LABELS[item.source]||item.source} · {when(item.claimedAt)}</li>)}
+     </ul>:<WebEmptyState icon="fa-clock-rotate-left" title="Nothing claimed yet" detail="Claimed rewards will show up here." actionHref="/play" actionLabel="Play & claim rewards"/>}
     </section>
    </>}
  </div>;

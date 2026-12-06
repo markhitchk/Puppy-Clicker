@@ -12,6 +12,8 @@ import roster from "./data/roster.js";
 import {LEGACY_V6_PUPPIES} from "./native/src/engine/rosterV6.js";
 import {PUPPY_IMAGES} from "./native/src/assets/puppies.js";
 import {matchPuppy,puppyAssetId,puppyDetailsHref,readPuppyQuery,withoutPuppyQuery} from "./puppyLinks.js";
+import {QOL_KEYS,favoriteIds,readJson,recallViewState,rememberRecent,rememberViewState,toggleFavorite} from "./qol/qol.js";
+import WebEmptyState from "./WebEmptyState.jsx";
 
 const info=new Map(LEGACY_V6_PUPPIES.map(p=>[p.id,p]));
 const catalog=new Map(roster.map(p=>[p.id,p]));
@@ -40,7 +42,7 @@ const categories=[
  ["discord","Discord"],["creator","Community Creations"],["special","Special"],["test","Test puppies"]
 ];
 const specialPuppy=p=>p.redeemOnly||p.id.includes("dev_pup")||p.group==="discord";
-const groupLabel=p=>p.group==="v1"?"V1 Puppies":p.group==="v2"?"V2 Puppies":p.group==="creator"?"Community Creations":p.group==="discord"?"Community":p.group==="test"?"Test Puppies":"Special Puppies";
+const groupLabel=p=>p.group==="v1"?"V1 classics":p.group==="v2"?"V2 puppies":p.group==="creator"?"Community Creations":p.group==="discord"?"Discord":p.group==="test"?"Test puppies":"Special";
 const transparentImage=p=>(p.image||'').replace(/^\/assets\/(v1|v2)\//,"/assets/transparent/$1/");
 // Girl variant on PupDex cards, same device-local choice as the details
 // dialog (localStorage 'pup-girl-version' map by puppy id, default Boy).
@@ -58,8 +60,8 @@ function PuppyCard({p,onSelect,artVersion=0}){
   href={puppyDetailsHref(p)} label={'View '+p.name+' puppy details'} onSelect={event=>onSelect?.(event,p)}/>;
 }
 
-function PublicPuppyDetails({puppy,onDismiss}){
- return <PuppyCollectionDetails area="pupdex" puppy={puppy} name={puppy.name}
+function PublicPuppyDetails({puppy,onDismiss,onPrevious,onNext}){
+ return <PuppyCollectionDetails area="pupdex" puppy={puppy} name={puppy.name} onPrevious={onPrevious} onNext={onNext}
   assetId={puppyAssetId(puppy)} image={transparentImage(puppy)} group={groupLabel(puppy)}
   collectionStatus={puppy.collectionStatus} onClose={onDismiss}/>;
 }
@@ -90,22 +92,31 @@ export default function MeetPuppies({preview=false}){
   const collectionStatus=owned?owned.includes(row.puppy_id)?'Unlocked':'Locked':row.rarity==='unobtainable'?'Locked':null;
   return {...art,...row,collectionStatus};
  }),[catalogState.rows,items,owned]);
- const [tier,setTier]=useState('all'),[order,setOrder]=useState('roster');
+ const savedView=recallViewState('pupdex',{tier:'all',order:'roster',query:'',category:'all',ownedFilter:'all'});
+ const [tier,setTier]=useState(savedView.tier),[order,setOrder]=useState(savedView.order);
+ const [ownedFilter,setOwnedFilter]=useState(savedView.ownedFilter);
+ const [favorites,setFavorites]=useState(()=>favoriteIds());
  // Grid cards read the Boy/Girl choice from localStorage at render time,
  // which is not reactive: bump a tick (forwarded as the cards' artVersion,
  // remounting their artwork) whenever the details dialog changes the
  // choice, so the grid swaps art immediately instead of on a later render.
  const [girlTick,setGirlTick]=useState(0);
  useEffect(()=>{const bump=()=>setGirlTick(t=>t+1);window.addEventListener('pup-girl-version-change',bump);window.addEventListener('storage',bump);return()=>{window.removeEventListener('pup-girl-version-change',bump);window.removeEventListener('storage',bump);};},[]);
- const [query,setQuery]=useState("");
- const [category,setCategory]=useState("all");
+ const [query,setQuery]=useState(savedView.query||"");
+ const [category,setCategory]=useState(savedView.category||"all");
+ useEffect(()=>{if(!preview)rememberViewState('pupdex',{tier,order,query,category,ownedFilter});},[preview,tier,order,query,category,ownedFilter]);
  const [selectedId,setSelectedId]=useState(()=>!preview&&typeof window!=="undefined"
   ?readPuppyQuery(window.location.search):null);
  const puppies=useMemo(()=>preview?
   featuredIds.map(id=>publicPuppies.find(p=>p.id===id)).filter(Boolean):
   publicPuppies.filter(p=>(tier==="all"||p.rarity===tier)&&(category==="all"||p.group===category||(category==="special"&&specialPuppy(p)))&&
-   (p.name+" "+p.description+" "+puppyAssetId(p)).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>order==="rarity"?rarityOrder.indexOf(b.rarity)-rarityOrder.indexOf(a.rarity):0),
- [preview,category,query,tier,order,publicPuppies]);
+   (ownedFilter==="all"||(ownedFilter==="favorites"&&favorites.includes(p.id))||(ownedFilter==="owned"&&owned?.includes(p.id))||(ownedFilter==="missing"&&owned&&!owned.includes(p.id)))&&
+   (p.name+" "+(p.number||"")+" "+p.description+" "+puppyAssetId(p)).toLowerCase().includes(query.trim().toLowerCase()))
+   .sort((a,b)=>order==="rarity"?rarityOrder.indexOf(b.rarity)-rarityOrder.indexOf(a.rarity)
+    :order==="name"?a.name.localeCompare(b.name)
+    :order==="number"?(a.number||999)-(b.number||999)
+    :order==="recent"?readJson(QOL_KEYS.recentPuppies,[]).indexOf(a.id)-readJson(QOL_KEYS.recentPuppies,[]).indexOf(b.id):0),
+ [preview,category,query,tier,order,ownedFilter,favorites,owned,publicPuppies]);
  const selectedPuppy=!preview?matchPuppy(publicPuppies,selectedId):null;
 
  useEffect(()=>{
@@ -123,6 +134,7 @@ export default function MeetPuppies({preview=false}){
   url.searchParams.set("pup",puppyAssetId(puppy));
   for(const key of ["puppy","id","asset",""])url.searchParams.delete(key);
   window.history.pushState(window.history.state,"",url.pathname+url.search+url.hash);
+  rememberRecent(QOL_KEYS.recentPuppies,puppy.id);
   setSelectedId(puppyAssetId(puppy));
  };
 
@@ -133,6 +145,11 @@ export default function MeetPuppies({preview=false}){
   setSelectedId(null);
  };
 
+ const selectedIndex=selectedPuppy?puppies.findIndex(p=>p.id===selectedPuppy.id):-1;
+ const stepPuppy=delta=>{const next=puppies[selectedIndex+delta];if(!next)return;
+  const url=new URL(window.location.href);url.searchParams.set("pup",puppyAssetId(next));
+  window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);
+  rememberRecent(QOL_KEYS.recentPuppies,next.id);setSelectedId(puppyAssetId(next));};
  return <section className={"meet-puppies "+(preview?"meet-puppies-preview":"meet-puppies-full")}>
   <div className="section-intro">
    <p className="eyebrow">🐶 OFFICIAL PUPPY ROSTER</p>
@@ -150,7 +167,8 @@ export default function MeetPuppies({preview=false}){
    </div>
    <div className="meet-puppy-sort-controls">
     <label>Rarity <select aria-label="Rarity" value={tier} onChange={e=>setTier(e.target.value)}><option value="all">All rarities</option>{rarityOrder.map(k=><option key={k} value={k}>{rarityLabels[k]}</option>)}</select></label>
-    <label>Sort <select aria-label="Sort puppies" value={order} onChange={e=>setOrder(e.target.value)}><option value="roster">Roster order</option><option value="rarity">Rarity</option></select></label>
+    <label>Show <select aria-label="Ownership filter" value={ownedFilter} onChange={e=>setOwnedFilter(e.target.value)}><option value="all">All</option><option value="favorites">Favorites</option>{owned?<><option value="owned">Owned only</option><option value="missing">Missing only</option></>:null}</select></label>
+    <label>Sort <select aria-label="Sort puppies" value={order} onChange={e=>setOrder(e.target.value)}><option value="roster">Roster order</option><option value="number">Number</option><option value="name">Name</option><option value="rarity">Rarity</option><option value="recent">Recently viewed</option></select></label>
    </div>
    <div className="meet-puppy-counts">
     {owned&&<p className="meet-count">{collectionStats(catalogState.rows,owned)}</p>}
@@ -158,13 +176,13 @@ export default function MeetPuppies({preview=false}){
    </div>
   </div>:null}
   <div className="meet-puppy-grid">
-   {puppies.map(p=><PuppyCard key={p.id} p={p} artVersion={girlTick} onSelect={selectPuppy}/>)}
+   {puppies.map(p=><div key={p.id} className="meet-puppy-wrap"><PuppyCard p={p} artVersion={girlTick} onSelect={selectPuppy}/>{!preview?<button type="button" className="meet-puppy-fav" aria-pressed={favorites.includes(p.id)} aria-label={(favorites.includes(p.id)?'Remove ':'Add ')+p.name+(favorites.includes(p.id)?' from favorites':' to favorites')} onClick={()=>setFavorites(toggleFavorite(p.id))}>{favorites.includes(p.id)?'♥ Favorite':'♡ Favorite'}</button>:null}</div>)}
    {catalogState.loading&&!publicPuppies.length&&Array.from({length:preview?featuredIds.length:8},(_,i)=>
     <div key={"skeleton-"+i} className="meet-puppy-card meet-puppy-skeleton" aria-hidden="true"/>)}
   </div>
-  {!puppies.length?<p role="status" className="meet-empty">{catalogState.loading?"Loading PupDex…":catalogState.error?"The PupDex is currently unavailable.":"No puppies match your filters."}</p>:null}
+  {!puppies.length&&!catalogState.loading?<WebEmptyState title={catalogState.error?"PupDex unavailable":"No puppies match"} message={catalogState.error?"Please try again in a moment.":"Try clearing search and filters."} actionLabel="Clear filters" onAction={()=>{setQuery("");setCategory("all");setTier("all");setOwnedFilter("all");}}/>:null}
   {preview?<div className="meet-more"><a href="/pupdex" className="cta cta-secondary">See the full puppy roster →</a></div>:
    <div className="meet-more"><p>Want to collect these puppies? Your unlocks are managed securely in the game.</p><a href="/play" className="cta cta-primary">🐾 Play Puppy Clicker</a></div>}
-  {selectedPuppy?<PublicPuppyDetails key={selectedPuppy.id} puppy={selectedPuppy} onDismiss={dismissPuppy}/>:null}
+  {selectedPuppy?<PublicPuppyDetails key={selectedPuppy.id} puppy={selectedPuppy} onDismiss={dismissPuppy} onPrevious={selectedIndex>0?()=>stepPuppy(-1):null} onNext={selectedIndex>=0&&selectedIndex<puppies.length-1?()=>stepPuppy(1):null}/>:null}
  </section>;
 }

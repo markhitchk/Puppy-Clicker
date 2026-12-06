@@ -82,6 +82,7 @@ export function useGame(){
   return()=>clearInterval(timer);
  },[refreshFairplay]);
  const [pendingActions,setPendingActions]=useState(0);
+ const [lastSavedAt,setLastSavedAt]=useState(null);
  const [queuedTaps,setQueuedTaps]=useState(0);
  // Parental Settings are account state from the server (status /
  // cloud-save-read), mirrored into the engine as runtime-only state.
@@ -184,6 +185,7 @@ export function useGame(){
    loaded.current=true;
    dispatch({type:"hydrate",game:decorateGame(game),now:Date.now(),readOnly:true});
    setCloudState("LIVE_SYNCED");
+   setLastSavedAt(Date.now());
    setSyncStatus({state:"READY",revision:revision.current,errorCode:null});
    // Rehydrate any unsent operations before accepting further cloud writes.
    setTimeout(()=>drainRef.current?.(),0);
@@ -231,6 +233,7 @@ export function useGame(){
     const op=entries[0];
     if(!op){
      retryAttempt.current=0;
+     setLastSavedAt(Date.now());
      setSyncStatus({state:"SAVED",revision:revision.current,errorCode:null});
      break;
     }
@@ -348,11 +351,16 @@ export function useGame(){
  useEffect(()=>{
   const wake=()=>{if(document.visibilityState==="visible")void drainRef.current?.();};
   const online=()=>void drainRef.current?.();
+  const offline=()=>setSyncStatus(old=>
+   ["QUEUED","SAVING","RETRYING"].includes(old.state)
+    ?{...old,state:"QUEUED_OFFLINE",errorCode:null}:old);
   window.addEventListener("online",online);
+  window.addEventListener("offline",offline);
   window.addEventListener("focus",wake);
   document.addEventListener("visibilitychange",wake);
   void drain();
   return()=>{window.removeEventListener("online",online);
+   window.removeEventListener("offline",offline);
    window.removeEventListener("focus",wake);
    document.removeEventListener("visibilitychange",wake);};
  },[drain]);
@@ -458,6 +466,16 @@ export function useGame(){
    pending.current=Math.max(0,pending.current-1);
   });
  },[pupAccount.id,reload]);
+ // Queued work lives in the durable outbox and survives a reload, but warn
+ // before leaving while it is still unsent so players do not assume it saved.
+ const hasUnsavedWork=pendingActions>0||queuedTaps>0||
+  ["QUEUED","SAVING","QUEUED_OFFLINE","RETRYING"].includes(syncStatus.state);
+ useEffect(()=>{
+  if(!hasUnsavedWork||typeof window==="undefined")return;
+  const warn=event=>{event.preventDefault();event.returnValue="";};
+  window.addEventListener("beforeunload",warn);
+  return()=>window.removeEventListener("beforeunload",warn);
+ },[hasUnsavedWork]);
  useEffect(()=>{
   const refresh=()=>{if(pending.current===0&&document.visibilityState==="visible")void reload();};
   const timer=setInterval(refresh,15000);
@@ -528,7 +546,7 @@ export function useGame(){
   fairplay,refreshFairplay,parentalSettings,parentalPinSet,updateParentalSettings,
   gameplayBusy:pendingActions>queuedTaps,
   careBusy:inFlight.current.has("care")||pendingActions>queuedTaps,
-  startupError:syncStatus.errorCode?{code:syncStatus.errorCode}:null,syncStatus,
+  startupError:syncStatus.errorCode?{code:syncStatus.errorCode}:null,syncStatus,lastSavedAt,pendingActions,
   retryPendingActions:()=>{void drainRef.current?.();},
   refreshAccount:reload,updateAccountName};
 }

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /account/admin
+Disallow: /account/inventory
+Disallow: /account/privacy
+Disallow: /pupeye/status
+Disallow: /creator/submissions
+Sitemap: https://puppy-clicker.vercel.app/sitemap.xml

@@ -9,7 +9,7 @@ import {suggestPuppyName} from './nameSuggestions.js';
 import './styles/puppy-details.css';
 
 export default function PuppyCollectionDetails({area='pupdex',puppy,name,originalName=name,assetId,image,group,
- onClose,owned=false,current=false,favorite=false,onUse,onRename,onFavorite,onClaim,collectionStatus}){
+ onClose,owned=false,current=false,favorite=false,onUse,onRename,onFavorite,onClaim,collectionStatus,onPrevious,onNext}){
  const ref=useRef(null),titleId=useId(),aboutId=useId();
  const [assetOpen,setAssetOpen]=useState(false),[artVersion,setArtVersion]=useState(0),[artFailed,setArtFailed]=useState(false);
  const [copyStatus,setCopyStatus]=useState(''),[stage,setStage]=useState('preview'),[draft,setDraft]=useState(name||'');
@@ -72,6 +72,8 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
        {roster&&name!==originalName&&<p>Original roster name: {originalName}</p>}
       </section>
       <div className="meet-detail-actions" aria-label="Puppy tools">
+       {onPrevious?<button type="button" className="meet-detail-secondary" onClick={onPrevious}>← Previous puppy</button>:null}
+       {onNext?<button type="button" className="meet-detail-secondary" onClick={onNext}>Next puppy →</button>:null}
        {caps.copyLink&&<button type="button" className="meet-detail-secondary" onClick={()=>void copyLink()}>Copy Link</button>}
        {(area==='pupdex'||area==='roster')&&creatorTemplateHref(puppy.id)&&<a className="meet-detail-secondary" href={creatorTemplateHref(puppy.id)}>Create from this puppy</a>}
        {caps.viewAsset&&<button type="button" className="meet-detail-secondary" onClick={()=>setAssetOpen(true)}>View Asset</button>}

@@ -1,4 +1,5 @@
 import React from "react";
+import {notFoundSuggestions} from "./qol/qol.js";
 
 export const WEB_ERROR_CATALOG=Object.freeze({
  400:{title:"Invalid request",subtitle:"That request couldn't be understood.",help:"Check the website address and try again."},
@@ -33,6 +34,11 @@ export default function WebErrorPage({code=404,title,description,help,onRetry,sh
     <a href="/account" className="cta cta-secondary">Pup Account</a>
     {showRecovery?<a href="/recovery" className="cta cta-secondary">Account Recovery</a>:null}
    </div>
+   {status===404?<nav className="web-error-suggestions" aria-label="Suggested pages">
+    {notFoundSuggestions(typeof window!=="undefined"?window.location.pathname:"").map(item=>
+     <a key={item.href} href={item.href} className="cta cta-secondary">{item.title}</a>)}
+    <button type="button" className="cta cta-secondary" onClick={()=>window.dispatchEvent(new Event("puppy-open-site-search"))}>Search the site</button>
+   </nav>:null}
    <p className="web-error-footnote">Error {status} · No private account data is displayed</p>
   </section>
  </div>;

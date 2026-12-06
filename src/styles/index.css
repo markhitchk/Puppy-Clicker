@@ -26,6 +26,7 @@
 @import "./shared/cursors.css";
 @import "./shared/cursor-sizes.css";
 @import "./shared/appearance.css";
+@import "./shared/qol.css";
 
 @import "./mobile/index.css" (width < 960px);
 @import "./desktop/index.css" (min-width: 960px);

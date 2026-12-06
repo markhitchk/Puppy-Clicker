@@ -14,3 +14,9 @@ createRoot(document.getElementById("root")).render(
     {inAppBrowser ? <InAppBrowserWall app={inAppBrowser} /> : <App />}
   </React.StrictMode>,
 );
+
+if(import.meta.env.PROD&&"serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("/sw.js").catch(()=>{});
+ });
+}

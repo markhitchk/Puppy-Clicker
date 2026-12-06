@@ -6,6 +6,7 @@ import {ACCENT_PRESETS} from '../engine/settings.js';
 import {guestLevel} from '../engine/progression.js';
 import {validBirthday} from '../engine/onboarding.js';
 import PuppyArtwork from '../../web/PuppyArtwork.jsx';
+import {saveStatusPresentation,formatLastSaved} from '../../web/saveStatus.js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ConfirmSignOut from '../../../ConfirmSignOut.jsx';
 import LanguagePicker from '../../../LanguagePicker.jsx';
@@ -31,7 +32,7 @@ function LegalLink({path,children}){
  if(Platform.OS==='web')return <a className="cyber-button secondary" href={path}>{children}</a>;
  return <Action onPress={()=>Linking.openURL('https://puppy-clicker.vercel.app'+path)}>{children}</Action>;
 }
-export default function SettingsScreen({g,act,onOpen,registry,notifications,diagnostics,betaMode=false,account,onConnectAccount,onUpdateAccountName,onUpdateBirthday,cloudState,syncStatus,gameplayBusy=false,queuedTaps=0,onRefreshAccount,webMode=false,parentalSettings=null,parentalPinSet=false,onUpdateParentalSettings,focusSection=null}){
+export default function SettingsScreen({g,act,onOpen,registry,notifications,diagnostics,betaMode=false,account,onConnectAccount,onUpdateAccountName,onUpdateBirthday,cloudState,syncStatus,lastSavedAt=null,pendingActions=0,gameplayBusy=false,queuedTaps=0,onRefreshAccount,webMode=false,parentalSettings=null,parentalPinSet=false,onUpdateParentalSettings,focusSection=null}){
  const web=Platform.OS==='web';
  const [expanded,setExpanded]=useState(null),[danger,setDanger]=useState(false),[dangerAction,setDangerAction]=useState(null);
  const [name,setName]=useState(g.guestName),[puppy,setPuppy]=useState(g.puppyName);
@@ -192,20 +193,17 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
   </>},
   {group:'GAME',id:'data',icon:'💾',title:'Data Management',subtitle:'Cloud backup, roster data and local preferences',keywords:'browser data storage cache reset preferences roster metadata backup cloud danger delete',body:<>
    <T style={s.bold}>CURRENT SAVE</T><T muted>{(betaMode||webMode)?'Your game progress is stored securely in Pup Account after confirmed actions.':'Local guest save. Your original Kotlin app and cloud progress are separate.'}</T>
-   {betaMode?<View style={{gap:7}}>
+   {(betaMode||webMode)?<View style={{gap:7}}>
     <T style={s.bold}>CLOUD BACKUP</T>
-    <T accessibilityRole="alert" style={[s.small,{color:['ERROR','BLOCKED','REJECTED','SAVED_DISPLAY_ERROR','VERIFYING_SAVE'].includes(syncStatus?.state)?C.danger:C.text}]}>
-     {syncStatus?.state==='SAVING'?'Saving your progress…':
-      syncStatus?.state==='SAVED'?'Cloud backup working.':
-      syncStatus?.state==='NO_CHANGE'?'No save was necessary for the last action.':
-      syncStatus?.state==='VERIFYING_SAVE'||syncStatus?.state==='RECONNECTING'?'Confirming your last cloud save…':
-      syncStatus?.state==='REJECTED'?'The last action was not applied.':
-      syncStatus?.state==='ERROR'||syncStatus?.state==='BLOCKED'||syncStatus?.state==='SAVED_DISPLAY_ERROR'?'Cloud progress needs attention.':
-      'Cloud backup available.'}
+    {(()=>{const save=saveStatusPresentation(syncStatus,{pendingActions,queuedTaps});const lastSaved=formatLastSaved(lastSavedAt);return <>
+    <T accessibilityRole="alert" style={[s.small,{color:save.tone==='danger'?C.danger:C.text}]}>
+     {save.kind==='saved'?'Cloud backup working. '+save.label+'.':save.label}{save.detail?' ('+save.detail+')':''}
     </T>
+    {lastSaved?<T muted style={s.small}>{lastSaved}</T>:null}
+    </>;})()}
     {syncStatus?.notice?<T muted style={s.small}>{syncStatus.notice}</T>:null}
-    <T muted style={s.small}>Check Cloud Backup verifies your save connection without spending Treats or changing XP.</T>
-    <Action disabled={syncStatus?.state==='SAVING'} onPress={()=>act({type:'syncProbe'})}>{syncStatus?.state==='SAVING'?'Checking…':'Check Cloud Backup'}</Action>
+    {betaMode?<><T muted style={s.small}>Check Cloud Backup verifies your save connection without spending Treats or changing XP.</T>
+    <Action disabled={syncStatus?.state==='SAVING'} onPress={()=>act({type:'syncProbe'})}>{syncStatus?.state==='SAVING'?'Checking…':'Check Cloud Backup'}</Action></>:null}
     <Action onPress={()=>{void onRefreshAccount?.();}}>Refresh Game Progress</Action>
    </View>:null}
    <T style={s.bold}>PUPPY ROSTER DATA</T>

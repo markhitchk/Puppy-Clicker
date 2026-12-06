@@ -12,6 +12,7 @@ import {rarityLabels,rarityOrder,unlockText,transferText} from './puppyRarity.js
 import {puppyDetailsHref,puppyAssetId} from './puppyLinks.js';
 import {useWebAccount} from './native/web/AccountGate.jsx';
 import {projectKotlinCloudSave} from './native/src/production/kotlinCloudPreview.js';
+import {recallViewState,rememberViewState} from './qol/qol.js';
 
 const numeric=value=>Number.isFinite(Number(value))?Math.max(0,Math.trunc(Number(value))):0;
 const number=value=>numeric(value).toLocaleString('en-US');
@@ -31,9 +32,9 @@ const sections=[
  ['wallet','🍪','Wallet']
 ];
 const puppyInfo=new Map(LEGACY_V6_PUPPIES.map(p=>[p.id,p]));
-const puppyGroup=p=>p.groupId==='creator'?'Community Creations':p.groupId==='test'||p.id.startsWith('test_')?'Test Puppies':
- p.groupId==='v2'||p.id.startsWith('v2_')&&p.id!=='v2_discord_pup'?'V2 Puppies':
- p.id==='v2_discord_pup'?'Community':'V1 Puppies';
+const puppyGroup=p=>p.groupId==='creator'?'Community Creations':p.groupId==='test'||p.id.startsWith('test_')?'Test puppies':
+ p.groupId==='v2'||p.id.startsWith('v2_')&&p.id!=='v2_discord_pup'?'V2 puppies':
+ p.id==='v2_discord_pup'?'Discord':'V1 classics';
 const puppyDisplay=(p,game)=>game.puppyNames?.[p.id]||(p.id===game.puppyStyle?game.puppyName:p.name);
 const artworkUri=p=>{
  const image=PUPPY_IMAGES[p.id]?.uri||p.image||'';
@@ -67,10 +68,12 @@ function OwnedPuppyCard({puppy,game,onInspect}){
 }
 
 export default function InventoryScreen({game,origin='account',onBack,updatedAt,onRefresh,refreshing=false}){
- const [selected,setSelected]=useState('puppies');
- const [search,setSearch]=useState('');
- const [rarityFilter,setRarityFilter]=useState('all');
- const [sort,setSort]=useState('roster');
+ const savedView=recallViewState('inventory',{selected:'puppies',search:'',rarityFilter:'all',sort:'roster'});
+ const [selected,setSelected]=useState(savedView.selected);
+ const [search,setSearch]=useState(savedView.search||'');
+ const [rarityFilter,setRarityFilter]=useState(savedView.rarityFilter);
+ const [sort,setSort]=useState(savedView.sort);
+ useEffect(()=>{rememberViewState('inventory',{selected,search,rarityFilter,sort});},[selected,search,rarityFilter,sort]);
  const [detailsId,setDetailsId]=useState(null);
  const catalog=usePuppyRarity();
  const creations=useCreatorRoster();

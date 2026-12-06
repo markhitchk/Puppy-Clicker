@@ -8,6 +8,7 @@ import {GameProgressHeader,PuppyPlatform,CasinoIntroDialog,RenamePuppyDialog} fr
 import {suggestPuppyName} from '../nameSuggestions.js';
 import WebAccountGate from "./web/AccountGate.jsx";
 import WebLoading from "../WebLoading.jsx";
+import {saveStatusPresentation} from './web/saveStatus.js';
 import GameInventoryScreen from './src/components/GameInventoryScreen.jsx';
 import GlassCard from './src/components/GlassCard.jsx';
 import WebErrorPage from "../WebErrorPage.jsx";
@@ -1292,7 +1293,7 @@ function GameHelpScreen({onOpen}){
 export function PuppyApp({betaMode=false}){
  const insets=useSafeAreaInsets();
  const systemDark=useColorScheme()==='dark';
- const {state,gameForDisplay,queuedTaps,notificationInbox,act:gameAct,account,cloudState,startupError,syncStatus,gameplayBusy,refreshAccount,updateAccountName,fairplay,refreshFairplay,retryPendingActions,careBusy,parentalSettings,parentalPinSet,updateParentalSettings}=useGame({mode:betaMode?'beta':'guest'});
+ const {state,gameForDisplay,queuedTaps,notificationInbox,act:gameAct,account,cloudState,startupError,syncStatus,lastSavedAt,pendingActions,gameplayBusy,refreshAccount,updateAccountName,fairplay,refreshFairplay,retryPendingActions,careBusy,parentalSettings,parentalPinSet,updateParentalSettings}=useGame({mode:betaMode?'beta':'guest'});
  // Parental Settings content locks (server-enforced as well): a locked
  // feature disappears from navigation and its routes bounce to More.
  const casinoLocked=parentalSettings?.lockCasino===true;
@@ -1509,7 +1510,7 @@ export function PuppyApp({betaMode=false}){
   // settings model renders on both platforms; the few platform-only extras
   // (browser fullscreen and the sign-out dialog on web, haptics and the
   // release hub on Android) are gated inside the component.
-  if(secondary==='settings')return <SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode={Platform.OS==='web'} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount} parentalSettings={parentalSettings} parentalPinSet={parentalPinSet} onUpdateParentalSettings={updateParentalSettings} focusSection={settingsFocus}/>;
+  if(secondary==='settings')return <SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode={Platform.OS==='web'} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} lastSavedAt={lastSavedAt} pendingActions={pendingActions} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount} parentalSettings={parentalSettings} parentalPinSet={parentalPinSet} onUpdateParentalSettings={updateParentalSettings} focusSection={settingsFocus}/>;
   if(secondary==='account-details')return <AccountDetailsScreen account={account} cloudState={cloudState}
    onBack={()=>setSecondary('settings')} onManage={()=>openAccount('signin')} onRefresh={refreshAccount}/>;
   if(secondary==='prestige')return <PrestigeScreen g={g} act={act} activeCasinoRound={Boolean(state.blackjack||g.nativeCasinoPending||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)}/>;
@@ -1570,7 +1571,7 @@ export function PuppyApp({betaMode=false}){
    {activeGroup.tabs.filter(id=>!(casinoLocked&&id==='casino')&&!(gachaLocked&&id==='gacha')).map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><GameIcon name={SCREEN_FA_ICONS[id]||'fa-paw'} size={13} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.groupSwitchLabel,{flexShrink:1},selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
   </View>:null}
 
-{gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
+{Platform.OS==='web'?(()=>{const save=saveStatusPresentation(syncStatus,{pendingActions,queuedTaps});return save.showBanner?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>{save.label}{save.detail?' ('+save.detail+')':''}</Txt>{save.canRetry?<Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button>:null}</View>:null;})():gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
 {state.notice?<Pressable accessibilityRole="alert" onPress={()=>act({type:'dismiss'})} style={styles.notice}><Txt style={styles.small}>{state.notice}  ✕</Txt></Pressable>:null}
   {!betaMode&&['warning','restricted'].includes(fairplay?.status)?<View accessibilityLiveRegion="polite" style={[styles.fairplayBanner,fairplay.status==='restricted'&&styles.fairplayBannerRestricted]}>
    <Txt style={{fontSize:20}}>🐶👁️</Txt>
