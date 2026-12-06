@@ -158,9 +158,9 @@ export function WinterSnow(){
  </div>,document.body);
 }
 function WinterDecor(){
- return <><WinterSnow/><div className="xmas26-decor" aria-hidden="true">
+ return <div className="xmas26-decor" aria-hidden="true">
   <div className="xmas26-lights">{Array.from({length:24},(_,i)=><i key={i} style={{'--light-color':['#ff9ab0','#fce5a0','#9be8ff','#a8edc6'][i%4]}}/>)}</div>
- </div></>;
+ </div>;
 }
 function useClock(){
  const [clock,setClock]=useState(Date.now);

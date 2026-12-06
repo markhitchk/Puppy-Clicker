@@ -687,6 +687,14 @@ export default function App(){
  // old Samsung-browser layout): below the site's 960px switch the standard
  // Header renders above the game, while desktop /play stays full-bleed.
  const [mobileShell,setMobileShell]=useState(()=>typeof window!=="undefined"&&typeof window.matchMedia==="function"&&window.matchMedia("(width < 960px)").matches);
+ const [winterSnow,setWinterSnow]=useState(()=>loadWebPreferences().winterSnow);
+ useEffect(()=>{
+  const sync=event=>setWinterSnow((event?.detail??loadWebPreferences()).winterSnow);
+  sync();
+  window.addEventListener(WEB_PREFERENCES_CHANGED,sync);
+  window.addEventListener("storage",sync);
+  return()=>{window.removeEventListener(WEB_PREFERENCES_CHANGED,sync);window.removeEventListener("storage",sync);};
+ },[]);
  useEffect(()=>{
   if(typeof window==="undefined"||typeof window.matchMedia!=="function")return;
   const query=window.matchMedia("(width < 960px)");
@@ -859,7 +867,7 @@ export default function App(){
   </main>
   {!gameRoute&&<BrandFooter/>}
   {page==="play"?<AdaptiveGraphics/>:null}
-  {!/^\/creator(?:\/|$)/.test(path)&&(page!=="xmas26"||!christmasEnabled(eventSettings))&&winterEnabled(eventSettings)&&<WinterSnow/>}
+  {!/^\/creator(?:\/|$)/.test(path)&&winterEnabled(eventSettings)&&winterSnow&&<WinterSnow/>}
   {!gameRoute&&<>
   <NetworkCheckReporter/>
   <AndroidAppBanner/>
