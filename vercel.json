@@ -5,6 +5,15 @@
   "outputDirectory": "dist",
   "headers": [
     {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://puppy-clicker.vercel.app/>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         {
@@ -196,3 +205,4 @@
     }
   }
 }
+

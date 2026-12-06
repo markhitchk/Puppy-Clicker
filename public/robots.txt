@@ -5,4 +5,6 @@ Disallow: /account/inventory
 Disallow: /account/privacy
 Disallow: /pupeye/status
 Disallow: /creator/submissions
+Disallow: /api/
+Disallow: /auth/
 Sitemap: https://puppy-clicker.vercel.app/sitemap.xml
