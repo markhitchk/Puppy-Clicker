@@ -1,0 +1,513 @@
+{
+  "count": 101,
+  "size": 256,
+  "frames": 16,
+  "duration_ms": 80,
+  "puppies": [
+    {
+      "asset_id": "v1_aurora",
+      "file": "v1_aurora.gif",
+      "bytes": 228461
+    },
+    {
+      "asset_id": "v1_birthday",
+      "file": "v1_birthday.gif",
+      "bytes": 174860
+    },
+    {
+      "asset_id": "v1_classic",
+      "file": "v1_classic.gif",
+      "bytes": 146015
+    },
+    {
+      "asset_id": "v1_classic_forever",
+      "file": "v1_classic_forever.gif",
+      "bytes": 209405
+    },
+    {
+      "asset_id": "v1_cloud",
+      "file": "v1_cloud.gif",
+      "bytes": 108822
+    },
+    {
+      "asset_id": "v1_cocoa",
+      "file": "v1_cocoa.gif",
+      "bytes": 158784
+    },
+    {
+      "asset_id": "v1_dev_pup",
+      "file": "v1_dev_pup.gif",
+      "bytes": 133629
+    },
+    {
+      "asset_id": "v1_galaxy",
+      "file": "v1_galaxy.gif",
+      "bytes": 205853
+    },
+    {
+      "asset_id": "v1_golden",
+      "file": "v1_golden.gif",
+      "bytes": 160637
+    },
+    {
+      "asset_id": "v1_golden_night",
+      "file": "v1_golden_night.gif",
+      "bytes": 196339
+    },
+    {
+      "asset_id": "v1_halloween",
+      "file": "v1_halloween.gif",
+      "bytes": 192034
+    },
+    {
+      "asset_id": "v1_midnight",
+      "file": "v1_midnight.gif",
+      "bytes": 126452
+    },
+    {
+      "asset_id": "v1_neon_buddy",
+      "file": "v1_neon_buddy.gif",
+      "bytes": 249483
+    },
+    {
+      "asset_id": "v1_poodle",
+      "file": "v1_poodle.gif",
+      "bytes": 154434
+    },
+    {
+      "asset_id": "v1_santa",
+      "file": "v1_santa.gif",
+      "bytes": 166867
+    },
+    {
+      "asset_id": "v1_secret_snoot",
+      "file": "v1_secret_snoot.gif",
+      "bytes": 172410
+    },
+    {
+      "asset_id": "v1_snowball",
+      "file": "v1_snowball.gif",
+      "bytes": 142296
+    },
+    {
+      "asset_id": "v1_spotty",
+      "file": "v1_spotty.gif",
+      "bytes": 193749
+    },
+    {
+      "asset_id": "v2_artist",
+      "file": "v2_artist.gif",
+      "bytes": 157262
+    },
+    {
+      "asset_id": "v2_astronaut",
+      "file": "v2_astronaut.gif",
+      "bytes": 168055
+    },
+    {
+      "asset_id": "v2_avocado",
+      "file": "v2_avocado.gif",
+      "bytes": 166230
+    },
+    {
+      "asset_id": "v2_bat",
+      "file": "v2_bat.gif",
+      "bytes": 142458
+    },
+    {
+      "asset_id": "v2_bee",
+      "file": "v2_bee.gif",
+      "bytes": 141214
+    },
+    {
+      "asset_id": "v2_biscuit",
+      "file": "v2_biscuit.gif",
+      "bytes": 185520
+    },
+    {
+      "asset_id": "v2_boba",
+      "file": "v2_boba.gif",
+      "bytes": 159294
+    },
+    {
+      "asset_id": "v2_bunny",
+      "file": "v2_bunny.gif",
+      "bytes": 145693
+    },
+    {
+      "asset_id": "v2_butterfly",
+      "file": "v2_butterfly.gif",
+      "bytes": 197893
+    },
+    {
+      "asset_id": "v2_cactus",
+      "file": "v2_cactus.gif",
+      "bytes": 186139
+    },
+    {
+      "asset_id": "v2_chef",
+      "file": "v2_chef.gif",
+      "bytes": 170715
+    },
+    {
+      "asset_id": "v2_chestnut",
+      "file": "v2_chestnut.gif",
+      "bytes": 146041
+    },
+    {
+      "asset_id": "v2_clover",
+      "file": "v2_clover.gif",
+      "bytes": 152055
+    },
+    {
+      "asset_id": "v2_cookie",
+      "file": "v2_cookie.gif",
+      "bytes": 185625
+    },
+    {
+      "asset_id": "v2_countdown",
+      "file": "v2_countdown.gif",
+      "bytes": 193786
+    },
+    {
+      "asset_id": "v2_cowboy",
+      "file": "v2_cowboy.gif",
+      "bytes": 168307
+    },
+    {
+      "asset_id": "v2_crash_test_pup",
+      "file": "v2_crash_test_pup.gif",
+      "bytes": 163654
+    },
+    {
+      "asset_id": "v2_cupcake",
+      "file": "v2_cupcake.gif",
+      "bytes": 171538
+    },
+    {
+      "asset_id": "v2_cupid",
+      "file": "v2_cupid.gif",
+      "bytes": 161310
+    },
+    {
+      "asset_id": "v2_deer",
+      "file": "v2_deer.gif",
+      "bytes": 163858
+    },
+    {
+      "asset_id": "v2_detective",
+      "file": "v2_detective.gif",
+      "bytes": 180093
+    },
+    {
+      "asset_id": "v2_dev_pup",
+      "file": "v2_dev_pup.gif",
+      "bytes": 144738
+    },
+    {
+      "asset_id": "v2_domino",
+      "file": "v2_domino.gif",
+      "bytes": 160236
+    },
+    {
+      "asset_id": "v2_donut",
+      "file": "v2_donut.gif",
+      "bytes": 209670
+    },
+    {
+      "asset_id": "v2_dragon",
+      "file": "v2_dragon.gif",
+      "bytes": 150630
+    },
+    {
+      "asset_id": "v2_elf",
+      "file": "v2_elf.gif",
+      "bytes": 170739
+    },
+    {
+      "asset_id": "v2_ember",
+      "file": "v2_ember.gif",
+      "bytes": 137087
+    },
+    {
+      "asset_id": "v2_emerald",
+      "file": "v2_emerald.gif",
+      "bytes": 170611
+    },
+    {
+      "asset_id": "v2_farmer",
+      "file": "v2_farmer.gif",
+      "bytes": 193434
+    },
+    {
+      "asset_id": "v2_firefighter",
+      "file": "v2_firefighter.gif",
+      "bytes": 172910
+    },
+    {
+      "asset_id": "v2_flurry",
+      "file": "v2_flurry.gif",
+      "bytes": 137679
+    },
+    {
+      "asset_id": "v2_fox",
+      "file": "v2_fox.gif",
+      "bytes": 176552
+    },
+    {
+      "asset_id": "v2_frog",
+      "file": "v2_frog.gif",
+      "bytes": 178896
+    },
+    {
+      "asset_id": "v2_frost",
+      "file": "v2_frost.gif",
+      "bytes": 180215
+    },
+    {
+      "asset_id": "v2_gamer",
+      "file": "v2_gamer.gif",
+      "bytes": 143632
+    },
+    {
+      "asset_id": "v2_ghost",
+      "file": "v2_ghost.gif",
+      "bytes": 164259
+    },
+    {
+      "asset_id": "v2_graduate",
+      "file": "v2_graduate.gif",
+      "bytes": 165382
+    },
+    {
+      "asset_id": "v2_harleytg",
+      "file": "v2_harleytg.gif",
+      "bytes": 220264
+    },
+    {
+      "asset_id": "v2_hedgehog",
+      "file": "v2_hedgehog.gif",
+      "bytes": 154677
+    },
+    {
+      "asset_id": "v2_honey",
+      "file": "v2_honey.gif",
+      "bytes": 172131
+    },
+    {
+      "asset_id": "v2_ice_cream",
+      "file": "v2_ice_cream.gif",
+      "bytes": 155759
+    },
+    {
+      "asset_id": "v2_knight",
+      "file": "v2_knight.gif",
+      "bytes": 153931
+    },
+    {
+      "asset_id": "v2_koala",
+      "file": "v2_koala.gif",
+      "bytes": 170689
+    },
+    {
+      "asset_id": "v2_ladybug",
+      "file": "v2_ladybug.gif",
+      "bytes": 151054
+    },
+    {
+      "asset_id": "v2_lemon",
+      "file": "v2_lemon.gif",
+      "bytes": 144272
+    },
+    {
+      "asset_id": "v2_magician",
+      "file": "v2_magician.gif",
+      "bytes": 135149
+    },
+    {
+      "asset_id": "v2_maple",
+      "file": "v2_maple.gif",
+      "bytes": 144555
+    },
+    {
+      "asset_id": "v2_mushroom",
+      "file": "v2_mushroom.gif",
+      "bytes": 166932
+    },
+    {
+      "asset_id": "v2_nova",
+      "file": "v2_nova.gif",
+      "bytes": 219704
+    },
+    {
+      "asset_id": "v2_octopus",
+      "file": "v2_octopus.gif",
+      "bytes": 199217
+    },
+    {
+      "asset_id": "v2_onyx",
+      "file": "v2_onyx.gif",
+      "bytes": 151894
+    },
+    {
+      "asset_id": "v2_owl",
+      "file": "v2_owl.gif",
+      "bytes": 165257
+    },
+    {
+      "asset_id": "v2_panda",
+      "file": "v2_panda.gif",
+      "bytes": 93355
+    },
+    {
+      "asset_id": "v2_penguin",
+      "file": "v2_penguin.gif",
+      "bytes": 97911
+    },
+    {
+      "asset_id": "v2_pirate",
+      "file": "v2_pirate.gif",
+      "bytes": 183691
+    },
+    {
+      "asset_id": "v2_popcorn",
+      "file": "v2_popcorn.gif",
+      "bytes": 187914
+    },
+    {
+      "asset_id": "v2_prism",
+      "file": "v2_prism.gif",
+      "bytes": 207153
+    },
+    {
+      "asset_id": "v2_rainbow",
+      "file": "v2_rainbow.gif",
+      "bytes": 162308
+    },
+    {
+      "asset_id": "v2_reindeer",
+      "file": "v2_reindeer.gif",
+      "bytes": 153444
+    },
+    {
+      "asset_id": "v2_robot",
+      "file": "v2_robot.gif",
+      "bytes": 202886
+    },
+    {
+      "asset_id": "v2_rockstar",
+      "file": "v2_rockstar.gif",
+      "bytes": 160135
+    },
+    {
+      "asset_id": "v2_rory",
+      "file": "v2_rory.gif",
+      "bytes": 234572
+    },
+    {
+      "asset_id": "v2_rosie",
+      "file": "v2_rosie.gif",
+      "bytes": 144977
+    },
+    {
+      "asset_id": "v2_ruby",
+      "file": "v2_ruby.gif",
+      "bytes": 162689
+    },
+    {
+      "asset_id": "v2_sailor",
+      "file": "v2_sailor.gif",
+      "bytes": 136327
+    },
+    {
+      "asset_id": "v2_sakura",
+      "file": "v2_sakura.gif",
+      "bytes": 141508
+    },
+    {
+      "asset_id": "v2_santa_paws",
+      "file": "v2_santa_paws.gif",
+      "bytes": 185755
+    },
+    {
+      "asset_id": "v2_sapphire",
+      "file": "v2_sapphire.gif",
+      "bytes": 166149
+    },
+    {
+      "asset_id": "v2_scientist",
+      "file": "v2_scientist.gif",
+      "bytes": 200044
+    },
+    {
+      "asset_id": "v2_shark",
+      "file": "v2_shark.gif",
+      "bytes": 169480
+    },
+    {
+      "asset_id": "v2_storm",
+      "file": "v2_storm.gif",
+      "bytes": 163005
+    },
+    {
+      "asset_id": "v2_strawberry",
+      "file": "v2_strawberry.gif",
+      "bytes": 182771
+    },
+    {
+      "asset_id": "v2_sushi",
+      "file": "v2_sushi.gif",
+      "bytes": 146850
+    },
+    {
+      "asset_id": "v2_tiger",
+      "file": "v2_tiger.gif",
+      "bytes": 181036
+    },
+    {
+      "asset_id": "v2_turtle",
+      "file": "v2_turtle.gif",
+      "bytes": 157555
+    },
+    {
+      "asset_id": "v2_unicorn",
+      "file": "v2_unicorn.gif",
+      "bytes": 168136
+    },
+    {
+      "asset_id": "v2_vampire",
+      "file": "v2_vampire.gif",
+      "bytes": 153886
+    },
+    {
+      "asset_id": "v2_waffles",
+      "file": "v2_waffles.gif",
+      "bytes": 228339
+    },
+    {
+      "asset_id": "v2_watermelon",
+      "file": "v2_watermelon.gif",
+      "bytes": 207957
+    },
+    {
+      "asset_id": "v2_witch",
+      "file": "v2_witch.gif",
+      "bytes": 134116
+    },
+    {
+      "asset_id": "v2_wizard",
+      "file": "v2_wizard.gif",
+      "bytes": 133423
+    },
+    {
+      "asset_id": "v2_discord_pup",
+      "file": "v2_discord_pup.gif",
+      "bytes": 155411
+    },
+    {
+      "asset_id": "v2_test_crash_dummy",
+      "file": "v2_test_crash_dummy.gif",
+      "bytes": 176588
+    }
+  ]
+}
