@@ -24,6 +24,7 @@ const PAGES={
  "/legal/privacy":{title:"Privacy Policy | Puppy Clicker",description:"How Puppy Clicker collects, uses, and protects your information."},
  "/legal/terms":{title:"Terms of Use | Puppy Clicker",description:"The terms that govern playing Puppy Clicker and using your Pup Account."},
  "/support":{title:"Support | Puppy Clicker",description:"Get help with your Pup Account, cloud saves, and Puppy Clicker gameplay."},
+ "/donate":{title:"Donate | Puppy Clicker",description:"Support Puppy Clicker with an optional Ko-fi donation. Donations help Harley's Studios maintain and improve the game."},
  "/recovery":{title:"Account Recovery | Puppy Clicker",description:"Recover access to your Pup Account and get back to your puppies."},
  "/settings":{title:"Browser Settings ⚙ | Puppy Clicker",description:"Customize Puppy Clicker in this browser: theme, Puppy pointer, graphics, and notifications."},
  "/browser/settings":{title:"Browser Settings ⚙ | Puppy Clicker",description:"Customize Puppy Clicker in this browser: theme, Puppy pointer, graphics, and notifications."},

@@ -394,3 +394,10 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-join-source select:focus-visible,.account-join-source input:focus-visible,.account-discovery-fallback summary:focus-visible{outline:2px solid #00e5ff;outline-offset:2px}
 .account-discovery-fallback{margin:8px 0;color:#b4cbd7;font-size:13px}
 .account-discovery-fallback summary{cursor:pointer;padding:8px 0}
+.donate-page{padding-top:34px;padding-bottom:56px}
+.donate-card{width:min(960px,100%);margin:0 auto;text-align:center}
+.donate-card h1{margin:0 0 12px;font-size:clamp(32px,4vw,48px);letter-spacing:-.04em}
+.donate-card>p{max-width:680px;margin-left:auto;margin-right:auto}
+.donate-frame{display:block;width:100%;height:min(760px,calc(100dvh - 210px));min-height:560px;margin-top:22px;border:1px solid var(--cyber-border,#315466);border-radius:18px;background:#fff}
+.donate-fallback a{color:#8ce9ff;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:650px){.donate-frame{min-height:620px;height:calc(100dvh - 170px)}}
