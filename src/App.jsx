@@ -44,6 +44,7 @@ import PupGiftRequests from "./PupGiftRequests.jsx";
 import {avatarForAccount} from "./pupWebApi.js";
 import {suggestUsername,suggestDisplayName,generateStrongPassword} from "./nameSuggestions.js";
 import SiteAccountMenu,{ProfileAvatar,PUP_ACCOUNT_CHANGED} from "./SiteAccountMenu.jsx";
+import {client} from "./supabase.js";
 import PasswordField from "./PasswordField.jsx";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {friendInviteUrl} from "./friendInvite.js";
@@ -216,7 +217,36 @@ function SupportPage(){
  return <div className="landing"><section className="portal-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h1>Support Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game.</p><p>Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p><a className="cta cta-primary" href="https://ko-fi.com/harleytg_" target="_blank" rel="noopener noreferrer">Support on Ko-fi ↗</a></section></div>;
 }
 function DonatePage(){
- return <div className="landing donate-page"><section className="portal-card donate-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h1>Donate to Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game. Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p><iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https://ko-fi.com/harleytg_/?hidefeed=true&widget=true&embed=true&preview=true" loading="lazy" allow="payment *" referrerPolicy="strict-origin-when-cross-origin"/><p className="donate-fallback">Checkout not loading? <a href="https://ko-fi.com/harleytg_#checkoutModal" target="_blank" rel="noopener noreferrer">Open the Ko-fi checkout ↗</a></p></section></div>;
+ // Ko-fi's embed is cross-origin and accepts no prefill parameters, so the
+ // page cannot fill its fields. Instead, show the signed-in player's Pup
+ // Account details ready to copy into Ko-fi's Display name / message fields,
+ // so a donation can be matched to their account.
+ const [account,setAccount]=useState(null);
+ const [checked,setChecked]=useState(false);
+ const [includeAccount,setIncludeAccount]=useState(true);
+ const [copied,setCopied]=useState("");
+ useEffect(()=>{
+  let live=true;
+  (async()=>{
+   try{
+    const {data}=await client.auth.getSession();
+    if(data?.session){
+     const verified=await verifyPuppySession(client);
+     if(live)setAccount(verified);
+    }
+   }catch{}
+   if(live)setChecked(true);
+  })();
+  return()=>{live=false;};
+ },[]);
+ const displayName=account?.displayName?.trim()||account?.username||"";
+ const message=account?.username?"Pup Account: "+account.username:"";
+ const copy=async(label,value)=>{
+  try{await navigator.clipboard.writeText(value);setCopied(label);}
+  catch{setCopied("");}
+ };
+ const prefillField=(label,value)=>value?<label className="donate-prefill-field"><span>{label}</span><input readOnly value={value} onFocus={event=>event.target.select()}/><button type="button" onClick={()=>copy(label,value)}>Copy</button></label>:null;
+ return <div className="landing donate-page"><section className="portal-card donate-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h1>Donate to Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game. Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p>{checked&&account?<div className="donate-prefill"><label className="donate-prefill-toggle"><input type="checkbox" checked={includeAccount} onChange={event=>setIncludeAccount(event.target.checked)}/> Include my Pup Account info</label>{includeAccount?<><p>Ko-fi's form can't be prefilled from here, so copy these into its Display name and Your message fields:</p>{prefillField("Display name",displayName)}{prefillField("Your message",message)}{copied?<p role="status">Copied {copied}.</p>:null}</>:null}</div>:checked?<p className="donate-prefill"><a href="/account">Sign in to your Pup Account</a> and this page will show your account details ready to copy into Ko-fi's form.</p>:null}<iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https://ko-fi.com/harleytg_/?hidefeed=true&widget=true&embed=true&preview=true" loading="lazy" allow="payment *" referrerPolicy="strict-origin-when-cross-origin"/><p className="donate-fallback">Checkout not loading? <a href="https://ko-fi.com/harleytg_#checkoutModal" target="_blank" rel="noopener noreferrer">Open the Ko-fi checkout ↗</a></p></section></div>;
 }
 function Home(){
  const {t:tr}=useLanguage();

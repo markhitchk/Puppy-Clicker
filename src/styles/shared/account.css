@@ -401,3 +401,11 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .donate-frame{display:block;width:100%;height:min(760px,calc(100dvh - 210px));min-height:560px;margin-top:22px;border:1px solid var(--cyber-border,#315466);border-radius:18px;background:#fff}
 .donate-fallback a{color:#8ce9ff;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:650px){.donate-frame{min-height:620px;height:calc(100dvh - 170px)}}
+.donate-prefill{max-width:680px;margin:18px auto 0;text-align:left}
+.donate-prefill-toggle{display:flex;align-items:center;gap:9px;font-weight:800;color:#e9faff;cursor:pointer}
+.donate-prefill-toggle input{width:18px;height:18px;accent-color:#00b8f0}
+.donate-prefill-field{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:10px;margin-top:10px;color:#c0d8e5;font-size:13px;font-weight:800}
+.donate-prefill-field input{min-width:0;padding:11px 12px;border:1px solid #47778b;border-radius:11px;background:#092431;color:#fff;font:inherit}
+.donate-prefill-field button{padding:11px 14px;border:1px solid var(--cyber-border,#315466);border-radius:11px;background:#12151f;color:#8ce9ff;font:inherit;font-weight:800;cursor:pointer}
+.donate-prefill a{color:#8ce9ff;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:650px){.donate-prefill-field{grid-template-columns:1fr auto}.donate-prefill-field span{grid-column:1/-1}}
