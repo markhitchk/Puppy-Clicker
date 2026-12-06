@@ -2,13 +2,9 @@ import React,{useState} from 'react';
 import {Image as RNImage,Platform,Text as RNText} from 'react-native';
 import manifest from './portraitManifest.json';
 
-export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,fullResolution=false,onUnavailable,animatedUri=null}){
+export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,fullResolution=false,onUnavailable}){
  const bundled=manifest[id];
- const [failed,setFailed]=useState(false),[unavailable,setUnavailable]=useState(false),[loaded,setLoaded]=useState(false),[gifFailed,setGifFailed]=useState(false);
- // Shared animated GIF (roster/PupDex/inventory cards): shown instead of
- // the static portrait; any load failure falls back to the normal
- // portrait chain below, never to a broken image.
- const animated=animatedUri&&!gifFailed&&!fullResolution?animatedUri:null;
+ const [failed,setFailed]=useState(false),[unavailable,setUnavailable]=useState(false),[loaded,setLoaded]=useState(false);
  // Variant artwork: the portrait manifest is generated from the default
  // (boy) artwork only (scripts/prepare-web-portraits.mjs), so a caller
  // passing a different uri for this id — e.g. the girl version in
@@ -21,10 +17,10 @@ export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,ful
  // Inspectors use the actual lossless source PNG, not a lossy WebP that
  // may have been upscaled from a small original. Card thumbnails remain
  // responsive and bandwidth-efficient.
- const source=animated||(variant?uri:fullResolution
+ const source=variant?uri:fullResolution
   ?(bundled?.fallback||uri)
-  :failed?(bundled?.fallback||uri):(bundled?.small||uri));
- const srcSet=!animated&&!variant&&!failed&&!fullResolution&&bundled
+  :failed?(bundled?.fallback||uri):(bundled?.small||uri);
+ const srcSet=!variant&&!failed&&!fullResolution&&bundled
   ?[['small',256],['large',640],['full',1536]]
    .filter(([key])=>bundled[key])
    .map(([key,nominalWidth])=>`${bundled[key]} ${bundled[key+'Width']||nominalWidth}w`)
@@ -41,7 +37,7 @@ export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,ful
   // placeholder — and the web branch below is byte-for-byte unchanged.
   if(!source||unavailable)return <RNText accessibilityLabel={name+' artwork unavailable'} style={{fontSize:size*0.5}}>🐾</RNText>;
   return <RNImage source={{uri:source}} accessibilityLabel={name} resizeMode="contain"
-   onError={()=>{if(animated)setGifFailed(true);else if(!fullResolution&&!failed&&bundled&&source!==(bundled.fallback||uri))setFailed(true);else {setUnavailable(true);onUnavailable?.();}}}
+   onError={()=>{if(!fullResolution&&!failed&&bundled&&source!==(bundled.fallback||uri))setFailed(true);else {setUnavailable(true);onUnavailable?.();}}}
    onLoad={()=>setLoaded(true)}
    style={{width:size,height:size}}/>;
  }
@@ -51,7 +47,7 @@ export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,ful
   width={size} height={size}
   loading={fullResolution?'eager':lazy?'lazy':'eager'} decoding="async"
   fetchPriority={fullResolution?'high':undefined}
-  onError={()=>{if(animated)setGifFailed(true);else if(!fullResolution&&!failed&&bundled&&source!==(bundled.fallback||uri))setFailed(true);else {setUnavailable(true);onUnavailable?.();}}}
+  onError={()=>{if(!fullResolution&&!failed&&bundled&&source!==(bundled.fallback||uri))setFailed(true);else {setUnavailable(true);onUnavailable?.();}}}
   onLoad={()=>setLoaded(true)}
   style={{width:size,height:size,objectFit:'contain',display:'block',...placeholder}}/>;
 });

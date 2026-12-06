@@ -1,6 +1,5 @@
 import React from 'react';
 import PuppyArtwork from './native/web/PuppyArtwork.jsx';
-import {puppyGifUri} from './puppyGif.js';
 import {rarityLabels} from './puppyRarity.js';
 import {collectionCapabilities} from './puppyCollectionModes.js';
 import './styles/collection-card.css';
@@ -14,7 +13,7 @@ export default function PuppyCollectionCard({area='pupdex',puppy,name,image,grou
  const rarityName=rarityLabels[rarity]?.replace(/^\S+\s+/u,'')||'Legacy owned';
  const content=<>
   <div className="meet-puppy-art">
-   <PuppyArtwork key={puppy.id+':'+artVersion} id={puppy.id} name={name+' puppy artwork'} uri={image} animatedUri={puppyGifUri(puppy,image)} size={215} lazy/>
+   <PuppyArtwork key={puppy.id+':'+artVersion} id={puppy.id} name={name+' puppy artwork'} uri={image} size={215} lazy/>
    <span className="meet-puppy-group">{group}</span>
    {caps.showFavorites&&favorite&&<span className="collection-card-favorite" aria-label="Favorite">♥</span>}
   </div>

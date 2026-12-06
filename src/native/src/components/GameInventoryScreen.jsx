@@ -9,7 +9,6 @@ import {LEGACY_V6_PUPPIES} from '../engine/rosterV6.js';
 import {PUPPY_IMAGES} from '../assets/puppies.js';
 import {usePuppyRarity} from '../../../usePuppyRarity.js';
 import {rarityLabels,rarityOrder,unlockText} from '../../../puppyRarity.js';
-import {puppyGifUri} from '../../../puppyGif.js';
 
 /**
  * React Native port of the website InventoryScreen's in-game (origin="play")
@@ -78,14 +77,8 @@ function FilterSelect({label,value,options,onSelect}){
 
 function PuppyArtwork({puppy,size,girlMap}){
  const uri=artworkUri(puppy,girlMap);
- const [gifFailed,setGifFailed]=useState(false);
  if(!uri)return <Text style={{fontSize:size*0.5}}>🐾</Text>;
- // Same shared animated GIF as the roster/PupDex/inventory cards on web.
- // Native keeps the static portrait (RN Image GIF support varies), and a
- // failed GIF load falls back to the static artwork.
- const gif=Platform.OS==='web'&&!gifFailed?puppyGifUri(puppy,uri):null;
- return <Image source={{uri:gif||uri}} resizeMode="contain" accessibilityLabel={puppy.name+' artwork'}
-  onError={gif?()=>setGifFailed(true):undefined} style={{width:size,height:size}}/>;
+ return <Image source={{uri}} resizeMode="contain" accessibilityLabel={puppy.name+' artwork'} style={{width:size,height:size}}/>;
 }
 
 function InventoryPuppyDetails({puppy,game,onClose,girlMap,onPickGirl}){
