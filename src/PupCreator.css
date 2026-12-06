@@ -6,3 +6,16 @@
 
 /* Safari touch drawing: suppress long-press callouts and selection on the artboard only. */
 .pc-artboard canvas{-webkit-touch-callout:none;-webkit-user-select:none;touch-action:none}
+
+/* QoL Round 2 Pack C: draft/export hints, danger action, template thumbnails. */
+.pc-header-actions{max-width:560px}
+.pc-last-saved,.pc-hint,.pc-export-note{font-size:.78rem;line-height:1.45;opacity:.88}
+.pc-hint,.pc-export-note{flex-basis:100%;margin:0}
+.pup-creator button.pc-danger{border-color:#e05260;color:#ff8f9a;background:color-mix(in srgb,#e05260 14%,transparent)}
+.pup-creator button.pc-danger:disabled{color:inherit}
+.pc-label-row{display:flex;justify-content:space-between;gap:8px}
+.pc-count{opacity:.75;font-weight:400;font-variant-numeric:tabular-nums}
+.pc-mini-toolbar{display:none}
+.pc-template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;max-height:320px;overflow:auto;padding:2px}
+.pc-template-thumb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;font-size:.68rem;line-height:1.25;text-align:center}
+.pc-template-thumb img{width:56px;height:56px;object-fit:contain}

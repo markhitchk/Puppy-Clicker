@@ -15,16 +15,16 @@ const FEATURES=[
  ["🛡️","PupEye","Fair-play and server-side account and gameplay protection."]
 ];
 const MEDIA=[
- {name:"Puppy Clicker",kind:"Official game logo",url:"/assets/logos/puppy_clicker.png",file:"puppy-clicker-logo.png"},
- {name:"Harley's Studios",kind:"Official studio logo",url:"/assets/logos/harleys_studios.png",file:"harleys-studios-logo.png"},
- {name:"PupEye",kind:"Fair-play brand logo",url:"/assets/logos/PupEye.png",file:"pupeye-logo.png"},
- {name:"Buddy / Classic",kind:"Original character artwork",url:"/assets/transparent/v1/v1_classic.png",file:"buddy-classic.png"},
- {name:"Sunny",kind:"Original character artwork",url:"/assets/transparent/v1/v1_golden.png",file:"sunny.png"},
- {name:"Mochi",kind:"Original character artwork",url:"/assets/transparent/v1/v1_poodle.png",file:"mochi.png"},
- {name:"Pepper",kind:"Original character artwork",url:"/assets/transparent/v1/v1_spotty.png",file:"pepper.png"}
+ {name:"Puppy Clicker",kind:"Official game logo",url:"/assets/logos/puppy_clicker.png",file:"puppy-clicker-logo.png",meta:"1024 × 1024 · 0.92 MB"},
+ {name:"Harley's Studios",kind:"Official studio logo",url:"/assets/logos/harleys_studios.png",file:"harleys-studios-logo.png",meta:"1254 × 1254 · 1.56 MB"},
+ {name:"PupEye",kind:"Fair-play brand logo",url:"/assets/logos/PupEye.png",file:"pupeye-logo.png",meta:"1254 × 1254 · 1.25 MB"},
+ {name:"Buddy / Classic",kind:"Original character artwork",url:"/assets/transparent/v1/v1_classic.png",file:"buddy-classic.png",meta:"1254 × 1254 · 0.95 MB"},
+ {name:"Sunny",kind:"Original character artwork",url:"/assets/transparent/v1/v1_golden.png",file:"sunny.png",meta:"1254 × 1254 · 0.99 MB"},
+ {name:"Mochi",kind:"Original character artwork",url:"/assets/transparent/v1/v1_poodle.png",file:"mochi.png",meta:"1254 × 1254 · 1.07 MB"},
+ {name:"Pepper",kind:"Original character artwork",url:"/assets/transparent/v1/v1_spotty.png",file:"pepper.png",meta:"1024 × 1024 · 1.02 MB"}
 ];
 const GUIDELINES="Credit Puppy Clicker and Harley's Studios in coverage. Preserve the proportions and colors of logos and artwork. Do not imply endorsement or use the assets to impersonate the game or studio. Contact Harley's Studios for usage questions. All rights reserved.";
-const factSheet=()=>["PUPPY CLICKER — PRESS KIT","",...FACTS.map(([k,v])=>k+": "+v),"","SHORT DESCRIPTION",SHORT,"","FULL DESCRIPTION",LONG,"","KEY FEATURES",...FEATURES.map(([,name,detail])=>name+": "+detail),"","MEDIA GUIDELINES",GUIDELINES,"","Press kit: "+SITE+"/press"].join("\n");
+const factSheet=()=>["PUPPY CLICKER — PRESS KIT","",...FACTS.map(([k,v])=>k+": "+v),"","SHORT DESCRIPTION",SHORT,"","FULL DESCRIPTION",LONG,"","KEY FEATURES",...FEATURES.map(([,name,detail])=>name+": "+detail),"","MEDIA GUIDELINES",GUIDELINES,"","Press kit: "+SITE+"/press","Press kit updated: December 5, 2026"].join("\n");
 function saveBlob(blob,name){
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
@@ -85,8 +85,8 @@ export default function PressKit(){
  return <article className="press-kit" aria-label="Puppy Clicker press kit">
   <section className="press-hero">
    <div><p className="press-kicker">HARLEY'S STUDIOS / MEDIA RESOURCES</p><h1>Puppy Clicker<br/><span>Press Kit</span></h1>
-    <p className="press-lead">Official game information, studio details, logos and original character artwork for journalists, creators and community coverage.</p>
-    <div className="press-actions"><button type="button" className="pup-link-button is-primary" disabled={busy} onClick={downloadAll}>{busy?"Preparing download…":"↓ Download press kit (.zip)"}</button><a className="pup-link-button" href="/play">Play Puppy Clicker</a></div>
+    <p className="press-lead">Official game information, studio details, logos and original character artwork for journalists, creators and community coverage.</p><p className="press-updated">Press kit updated December 5, 2026</p>
+    <div className="press-actions"><button type="button" className="pup-link-button is-primary" disabled={busy} onClick={downloadAll}>{busy?"Preparing download…":"↓ Download press kit (.zip)"}</button><a className="pup-link-button" href="/demo">Play the web edition</a></div>
     <p className="press-status" role="status" aria-live="polite">{status}</p>
    </div>
    <div className="press-hero-art"><img src={MEDIA[0].url} alt="Puppy Clicker official logo"/><img className="press-mascot" src={MEDIA[3].url} alt="Buddy, the Classic puppy"/></div>
@@ -95,9 +95,9 @@ export default function PressKit(){
   <section className="press-panel" id="facts"><div className="press-heading"><div><p className="press-kicker">01 / GAME INFORMATION</p><h2>Fact sheet</h2></div><button type="button" className="pup-link-button" onClick={()=>saveBlob(new Blob([factSheet()],{type:"text/plain;charset=utf-8"}),"puppy-clicker-fact-sheet.txt")}>↓ Download fact sheet (.txt)</button></div>
    <dl className="press-facts">{FACTS.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
   </section>
-  <section className="press-panel" id="about"><p className="press-kicker">02 / EDITORIAL COPY</p><h2>About Puppy Clicker</h2><div className="press-copy-grid">{[["Short description",SHORT],["Full description",LONG]].map(([label,description])=><div className="press-subcard" key={label}><h3>{label}</h3><p>{description}</p><button type="button" className="pup-link-button" onClick={()=>copy(description,label)}>Copy {label.toLowerCase()}</button></div>)}</div><p className="press-note">Full gameplay may require a verified account and linked save. Minigames use virtual currencies only; no real-world cash prizes.</p></section>
+  <section className="press-panel" id="about"><p className="press-kicker">02 / EDITORIAL COPY</p><h2>About Puppy Clicker</h2><div className="press-copy-grid">{[["Short description",SHORT],["Full description",LONG]].map(([label,description])=><div className="press-subcard" key={label}><h3>{label}</h3><p>{description}</p><button type="button" className="pup-link-button" aria-label={"Copy "+label.toLowerCase()} onClick={()=>copy(description,label)}>{"Copy "+label.toLowerCase()}</button></div>)}</div><p className="press-note">Full gameplay may require a verified account and linked save. Minigames use virtual currencies only; no real-world cash prizes.</p></section>
   <section className="press-panel" id="features"><p className="press-kicker">03 / GAMEPLAY</p><h2>Key features</h2><div className="press-feature-grid">{FEATURES.map(([icon,title,description])=><div className="press-subcard" key={title}><span className="press-feature-icon" aria-hidden="true">{icon}</span><h3>{title}</h3><p>{description}</p></div>)}</div></section>
-  <section className="press-panel" id="media"><p className="press-kicker">04 / DOWNLOADABLE MEDIA</p><h2>Logos &amp; character artwork</h2><p>Original PNG assets from the game. Download individual images at their supplied resolution.</p><div className="press-media-grid">{MEDIA.map(asset=><div className="press-subcard press-media-card" key={asset.file}><div className="press-image"><img src={asset.url} alt={asset.name+" — "+asset.kind} loading="lazy" decoding="async"/></div><h3>{asset.name}</h3><p>{asset.kind} · PNG</p><a className="pup-link-button" href={asset.url} download={asset.file}>↓ Download PNG</a></div>)}</div><p className="press-note">{GUIDELINES}</p></section>
+  <section className="press-panel" id="media"><p className="press-kicker">04 / DOWNLOADABLE MEDIA</p><h2>Logos &amp; character artwork</h2><p>Original PNG assets from the game. Download individual images at their supplied resolution.</p><p className="press-note press-zip-contents">The press kit .zip (about 7.8 MB) contains: puppy-clicker-fact-sheet.txt, puppy-clicker-logo.png, harleys-studios-logo.png, pupeye-logo.png, buddy-classic.png, sunny.png, mochi.png and pepper.png.</p><div className="press-media-grid">{MEDIA.map(asset=><div className="press-subcard press-media-card" key={asset.file}><div className="press-image"><img src={asset.url} alt={asset.name+" — "+asset.kind} loading="lazy" decoding="async"/></div><h3>{asset.name}</h3><p>{asset.kind} · PNG · {asset.meta}</p><a className="pup-link-button" href={asset.url} download={asset.file}>↓ Download PNG</a></div>)}</div><p className="press-note">{GUIDELINES}</p></section>
   <section className="press-panel" id="contact"><p className="press-kicker">05 / STUDIO CONTACT</p><h2>Harley's Studios</h2><p>Independent developer and publisher of Puppy Clicker. For press, creator inquiries, interviews or media permissions, contact the studio.</p><div className="press-actions"><a className="pup-link-button is-primary" href={"mailto:"+CONTACT+"?subject=Puppy%20Clicker%20Press%20Inquiry"}>Email the studio</a><button className="pup-link-button" type="button" onClick={()=>copy(CONTACT,"Email address")}>Copy email address</button><a className="pup-link-button" href="/pupdex">Explore PupDex</a><a className="pup-link-button" href="/">Official website</a></div><p className="press-note">{CONTACT} · © {new Date().getFullYear()} Harley's Studios</p><p role="status" aria-live="polite" className="press-status">{status}</p></section>
  </article>;
 }
