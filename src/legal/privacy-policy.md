@@ -1,6 +1,8 @@
 # Puppy Clicker — Privacy Policy
 
-> **Effective:** October 31, 2026  
+> **Effective:** December 6, 2026  
+> **Version:** 2  
+> **What changed in this version:** Added this version and change note. This revision does not change what information we handle or why.  
 > **Provider:** Harley's Studios  
 > **Privacy contact:** harleytg.hq@gmail.com
 

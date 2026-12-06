@@ -2,8 +2,9 @@ import React,{useCallback,useEffect,useState} from "react";
 import WebAccountGate,{useWebAccount} from "./native/web/AccountGate.jsx";
 import {useLanguage} from "./LanguagePicker.jsx";
 const METRICS=Object.freeze({treats:["🍪","lifetimeTreats"],xp:["⭐","playerXp"],puppies:["🐶","puppiesOwned"]});
-function LeaderboardBody(){
- const {client}=useWebAccount();
+function LeaderboardBody({guest=false}={}){
+ const account=useWebAccount();
+ const client=account?.client;
  const {language,t:tr}=useLanguage();
  const [metric,setMetric]=useState("treats");
  const [result,setResult]=useState(null);
@@ -47,8 +48,9 @@ function LeaderboardBody(){
    <h2>{tr("rankingPrivacy")}</h2>
    <details className="leaderboard-privacy-detail"><summary>{language==="es"?"Qué datos se muestran":"What information is shared"}</summary><p>{tr("rankingPrivacyDetail")}</p></details>
    <div className="leaderboard-optin-actions">
-    <strong>{loading?tr("checking"):result?.canParticipate===false?tr("leaderboardViewOnly"):result?.participating?"✓ "+tr("participating"):tr("notParticipating")}</strong>
-    {result?.canParticipate!==false&&result?<button type="button" className="cta cta-primary" disabled={busy} onClick={()=>void setParticipation(!result.participating)}>{busy?tr("saving"):result.participating?tr("leaveLeaderboard"):tr("joinLeaderboard")}</button>:null}
+    <strong>{guest?(language==="es"?"Estás viendo la clasificación pública":"You are viewing the public board"):loading?tr("checking"):result?.canParticipate===false?tr("leaderboardViewOnly"):result?.participating?"✓ "+tr("participating"):tr("notParticipating")}</strong>
+    {guest?<a className="cta cta-primary" href="/account">{language==="es"?"Inicia sesión para participar":"Sign in to join the board"}</a>:null}
+    {!guest&&result?.canParticipate!==false&&result?<button type="button" className="cta cta-primary" disabled={busy} onClick={()=>void setParticipation(!result.participating)}>{busy?tr("saving"):result.participating?tr("leaveLeaderboard"):tr("joinLeaderboard")}</button>:null}
    </div>
   </section>
   <nav className="leaderboard-metrics" aria-label="Leaderboard metric"><span className="leaderboard-sort-label">{language==="es"?"Ordenar por":"Rank by"}</span>
@@ -65,4 +67,4 @@ function LeaderboardBody(){
    </section>:null}
  </div></div>;
 }
-export default function Leaderboard(){return <WebAccountGate guestTitle="Leaderboard"><LeaderboardBody/></WebAccountGate>;}
+export default function Leaderboard(){return <WebAccountGate guestTitle="Leaderboard" guestFallback={<LeaderboardBody guest/>}><LeaderboardBody/></WebAccountGate>;}

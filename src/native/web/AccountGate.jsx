@@ -18,7 +18,7 @@ const text={color:"#f5fcff",fontSize:14};
 
 const GUEST_PAGES={
  "/play":{label:"PLAY",title:"Play Puppy Clicker",why:"The full game saves to your Pup Account, so sign in to keep your puppies, Treats and progress. Just looking? The demo needs no account.",links:[["/demo","Try the free demo"],["/pupdex","Meet the puppies"]]},
- "/leaderboard":{label:"LEADERBOARD",title:"Leaderboard",why:"Rankings are opt-in and tied to Pup Accounts, so sign in to see the board and choose whether you appear on it. Only your public name and game stats are ever shown.",links:[["/pupdex","Meet the puppies"],["/help?topic=parental","How ranking privacy works"]]},
+ "/leaderboard":{label:"LEADERBOARD",title:"Leaderboard",why:"Rankings are opt-in: only players who chose to appear are listed, with just their public name and game stats. Sign in to choose whether you appear on the board.",links:[["/pupdex","Meet the puppies"],["/help?topic=parental","How ranking privacy works"]]},
  "/chat":{label:"COMMUNITY CHAT",title:"Community Chat",why:"Chat is for signed-in players. Messages are screened by PupEye before they publish, staff can review and remove messages, and chat is not end-to-end encrypted — never share personal information.",links:[["/pupeye","How PupEye keeps chat safer"],["/legal/terms","Community terms"]]},
  "/account/inventory":{label:"INVENTORY",title:"Your Inventory",why:"Your puppies and items belong to your Pup Account, so sign in to see them.",links:[["/pupdex","Browse the PupDex"]]},
  "/pupeye/status":{label:"PUPEYE STATUS",title:"Your PupEye Status",why:"PupEye status is private to your account, so sign in to check your own standing. There is no public player lookup.",links:[["/pupeye","About PupEye"]]},

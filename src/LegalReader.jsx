@@ -1,4 +1,4 @@
-import React,{useMemo,useState} from "react";
+import React,{useEffect,useMemo,useState} from "react";
 import privacyMarkdown from "./legal/privacy-policy.md?raw";
 import termsMarkdown from "./legal/terms-of-use.md?raw";
 import {LEGAL_DOCS,parseLegalMarkdown,safeLegalHref} from "./legalMarkdown.js";
@@ -16,10 +16,15 @@ const SUMMARIES={
  terms:[
   "Keep your Pup Account sign-in details secure. One verified account can be used on the website and the linked Android app.",
   "Play fair: PupEye protects the game economy, and suspicious transactions may be rejected.",
-  "Chat is screened and is not end-to-end encrypted. Do not share other people's personal information.",
+  "Chat is screened and is not end-to-end encrypted. Be kind, and do not share personal information — yours or anyone else's.",
+  "If you are below the age where you can consent to online services where you live, a parent or guardian must agree and supervise.",
+  "Donations are voluntary and grant no items, currency or advantages. Treats are virtual, with no cash value and no real-money prizes.",
   "Use the Privacy Center for data requests. Erasure is reviewed and does not instantly delete your account."]
 };
-const EFFECTIVE_DATE="Effective October 31, 2026";
+const EFFECTIVE_DATE="Effective December 6, 2026 · Version 2";
+const WHAT_CHANGED={
+ privacy:"What changed in Version 2: added this version and change note. How we handle information did not change.",
+ terms:"What changed in Version 2: added age eligibility, expanded the community chat rules, and added donations and virtual currency."};
 
 // No raw HTML injection. Markdown source text is always rendered through React escaping.
 function Inline({value}){
@@ -65,6 +70,18 @@ export default function LegalReader({type="privacy"}){
  const kind=Object.hasOwn(LEGAL_DOCS,type)?type:"privacy";
  const doc=LEGAL_DOCS[kind];
  const [contentsOpen,setContentsOpen]=useState(false);
+ const [readProgress,setReadProgress]=useState(0);
+ useEffect(()=>{
+  const update=()=>{
+   const el=document.documentElement;
+   const max=el.scrollHeight-el.clientHeight;
+   setReadProgress(max>0?Math.min(100,Math.max(0,Math.round(el.scrollTop/max*100))):0);
+  };
+  update();
+  window.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("resize",update);
+  return()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
+ },[kind]);
  const [copied,setCopied]=useState("");
  const copySectionLink=async block=>{
   const url=window.location.origin+window.location.pathname+"#"+block.id;
@@ -73,6 +90,10 @@ export default function LegalReader({type="privacy"}){
  };
  const parsed=useMemo(()=>parseLegalMarkdown(kind==="terms"?termsMarkdown:privacyMarkdown),[kind]);
  return <div className="legal-shell" id="legal-top">
+  <div className="legal-reading-progress" role="progressbar" aria-label="Reading progress"
+   aria-valuemin={0} aria-valuemax={100} aria-valuenow={readProgress}>
+   <span style={{width:readProgress+"%"}}/>
+  </div>
   <div className="legal-hero"><p className="eyebrow">🐾 PUPPY CLICKER · LEGAL</p><p className="legal-hero-title">{tr("legalTitle")}</p>
    <p>{tr("legalIntro")}</p>
    <nav aria-label="Legal documents" className="legal-tabs">
@@ -98,6 +119,7 @@ export default function LegalReader({type="privacy"}){
       {block.kind==="heading"&&block.level===1?<section className="legal-summary" aria-labelledby="legal-summary-title">
        <h2 id="legal-summary-title">The short version</h2>
        <p className="legal-summary-date">{EFFECTIVE_DATE}</p>
+       <p className="legal-summary-changed">{WHAT_CHANGED[kind]}</p>
        <ul>{SUMMARIES[kind].map(line=><li key={line}>{line}</li>)}</ul>
        <p>This summary is here to help you read the document below; it does not replace it.</p>
       </section>:null}

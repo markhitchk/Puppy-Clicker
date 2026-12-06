@@ -14,7 +14,7 @@ test('policies hub links every policy page with plain-language cards',()=>{
   assert.ok(hub.includes('href:"'+href+'"'),href);
  }
  assert.match(hub,/Parental Controls summary/);
- assert.match(hub,/Effective October 31, 2026/);
+ assert.match(hub,/Effective December 6, 2026 · Version 2/);
  assert.match(hub,/portal-card/);assert.match(hub,/eyebrow/);assert.match(hub,/cta cta-secondary/);
 });
 
@@ -26,7 +26,7 @@ test('legal shell has one H1 (the document title), summary box and section links
  assert.equal((reader.match(/<h1/g)||[]).length,1,'only the markdown H1 renders as h1');
  assert.match(reader,/The short version/);
  assert.match(reader,/legal-summary/);
- assert.match(reader,/Effective October 31, 2026/);
+ assert.match(reader,/Effective December 6, 2026 · Version 2/);
  assert.match(reader,/legal-copy-link/);
  assert.match(reader,/Copy link to section/);
  assert.match(reader,/legal-jump-chips/);
@@ -44,7 +44,7 @@ test('legal section numbering is sequential and date wording is consistent',()=>
   const numbers=[...doc.matchAll(/^## (\d+)\. /gm)].map(m=>Number(m[1]));
   assert.ok(numbers.length>=7,file+' has numbered sections');
   assert.deepEqual(numbers,numbers.map((_,i)=>i+1),file+' numbering has no gaps');
-  assert.match(doc,/\*\*Effective:\*\* October 31, 2026/,file);
+  assert.match(doc,/\*\*Effective:\*\* December 6, 2026/,file);
  }
 });
 

@@ -95,9 +95,14 @@ async function list(db,account,metric,unified=false){
  const rows=need(await db.from("pup_leaderboard_participants")
   .select("account_uuid,opted_in,excluded").eq("opted_in",true).eq("excluded",false).limit(5000))||[];
  const ids=rows.map(r=>r.account_uuid).filter(validLeaderboardId);
- const mine=need(await db.from("pup_leaderboard_participants")
-   .select("opted_in,excluded").eq("account_uuid",account.id).maybeSingle());
- const participation=leaderboardParticipation({reason:account.leaderboardReason,optedIn:mine?.opted_in,excluded:mine?.excluded});
+ // Guests (account === null) get the same opt-in public board signed-in
+ // players see: publicLeaderboard/publicUnifiedLeaderboard only ever
+ // project rank, username, displayName and scores. No participation
+ // state, no self row, and no private fields leave the server.
+ const mine=account?need(await db.from("pup_leaderboard_participants")
+   .select("opted_in,excluded").eq("account_uuid",account.id).maybeSingle()):null;
+ const participation=account?leaderboardParticipation({reason:account.leaderboardReason,optedIn:mine?.opted_in,excluded:mine?.excluded})
+  :{participating:false,canParticipate:false,guest:true};
  if(!ids.length)return {metric,...participation,top:[],self:null,total:0};
  const accounts=need(await db.from("pup_accounts")
   .select("id,player_uuid,discord_user_id,username,display_name,status,parental_settings").in("id",ids))||[];
@@ -118,8 +123,8 @@ async function list(db,account,metric,unified=false){
   .filter(a=>!isLeaderboardExcludedByParental(a.parental_settings))
   .filter(a=>typeof a.username==="string")
   .map(a=>({key:a.id,username:a.username,displayName:a.display_name||a.username,scores:Object.fromEntries(LEADERBOARD_METRICS.map(key=>[key,scoreFromVerifiedSave(saves.get(a.id),key)]))}));
- return {metric,...participation,...(unified?publicUnifiedLeaderboard(eligible,account.id,metric,100):
-  publicLeaderboard(eligible.filter(a=>a.scores[metric]!==null).map(a=>({...a,score:a.scores[metric]})),account.id,100))};
+ return {metric,...participation,...(unified?publicUnifiedLeaderboard(eligible,account?.id??null,metric,100):
+  publicLeaderboard(eligible.filter(a=>a.scores[metric]!==null).map(a=>({...a,score:a.scores[metric]})),account?.id??null,100))};
 }
 async function change(db,account,join){
  const relation=db.from("pup_leaderboard_participants");
@@ -146,13 +151,18 @@ async function leaderboardHandler(req,res){
  res.setHeader("X-Content-Type-Options","nosniff");
  try{
   if(!["GET","POST"].includes(req.method)){res.setHeader("Allow","GET, POST");throw new Failure(405,"METHOD_NOT_ALLOWED");}
-  const db=database(),account=await current(db,req);
+  const db=database();
+  const hasAuth=/^Bearer\s+[^\s]+$/.test(String(req.headers?.authorization||""));
+  const account=req.method==="GET"&&!hasAuth?null:await current(db,req);
   if(req.method==="POST"){
    const type=req.body?.action;
    if(type!=="join"&&type!=="leave")throw new Failure(400,"INVALID_ACTION");
    return res.status(200).json({ok:true,...await change(db,account,type==="join")});
   }
   const metric=typeof req.query?.metric==="string"?req.query.metric:"treats";
+  // Guest board is identical public data for everyone: allow shared
+  // caching so anonymous traffic cannot hammer the save reads.
+  if(!account)res.setHeader("Cache-Control","public, max-age=60, s-maxage=300, stale-while-revalidate=60");
   return res.status(200).json({ok:true,...await list(db,account,metric,req.query?.view==="unified")});
  }catch(error){return res.status(error.status||503).json({ok:false,error:error instanceof Failure?error.message:"LEADERBOARD_UNAVAILABLE"});}
 }
