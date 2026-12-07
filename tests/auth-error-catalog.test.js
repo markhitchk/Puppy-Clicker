@@ -5,10 +5,22 @@ import {join} from 'node:path';
 import {AUTH_ERRORS as FRONTEND} from '../src/native/web/auth-errors.js';
 import {AUTH_ERRORS as FUNCTION} from '../supabase/functions/_shared/auth-errors.ts';
 
-// Literals that look like error codes but are not errors: secret names and
-// a dynamically-suffixed code prefix.
-const NOT_ERRORS=new Set(['PUP_DISCORD_SIGNUP_SECRET','PUPEYE_CASINO_SEED',
- 'UNSAFE_SAVED_COUNTER_']);
+// Literals that look like error codes but are not errors: secret names, an
+// evidence code, and a dynamically-suffixed code prefix.
+const NOT_ERRORS=new Set(['DISCORD_OAUTH_USERS_ME','PUP_DISCORD_SIGNUP_SECRET',
+ 'PUPEYE_CASINO_SEED','UNSAFE_SAVED_COUNTER_',
+ // Recovered pupeye-* literals that are never thrown as errors:
+ // guild-role value stored on the player record (not an error).
+ 'PUP_MEMBER',
+ // evidence codes on identity-link rows.
+ 'SIGNED_REGISTRATION',
+ // audit/event codes written to pupeye_events / pupeye_ban_events.
+ 'PUP_ACCOUNT_SECOND_DEVICE_BLOCKED','PUP_ACCOUNT_IDENTITY_REBIND_BLOCKED',
+ 'NEW_ACCOUNT_BLOCKED_ON_BANNED_DEVICE','SUPPORT_REVIEW_CLEARED',
+ 'SUPPORT_INSTALLATION_REVOKED','SUPPORT_PRIVATE_NOTE',
+ // markers matched inside Postgres constraint messages and translated to
+ // PLAYER_ID_RETIRED / FRIEND_CODE_RETIRED before anything reaches a client.
+ 'PUPEYE_PLAYER_ID_RETIRED','PUPEYE_FRIEND_CODE_RETIRED']);
 
 function tsFiles(dir){
  const out=[];

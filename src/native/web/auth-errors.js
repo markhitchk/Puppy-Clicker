@@ -62,6 +62,12 @@ export const AUTH_ERRORS={
   "support": "Advent reward requires a notification subscription.",
   "user": "Turn on notifications to open this Advent reward."
  },
+ "APPEAL_STATE_INVALID": {
+  "category": "user",
+  "plain": "Invalid appeal state",
+  "support": "recordAppeal received an appealState outside the allowed set.",
+  "user": "That appeal state is not valid. Use submitted, approved, or denied."
+ },
  "AVATAR_NOT_FOUND": {
   "category": "user",
   "plain": "Avatar not found",
@@ -91,11 +97,53 @@ export const AUTH_ERRORS={
   "support": "Server configuration error in slot weights. Needs a developer fix, not support.",
   "user": "That game is temporarily unavailable."
  },
+ "BAN_ACTION_INVALID": {
+  "category": "user",
+  "plain": "Invalid ban action",
+  "support": "Unknown action sent to pupeye-support-ban (staff tooling bug or tampering).",
+  "user": "That PupEye ban action is not valid."
+ },
+ "BAN_EXPIRY_INVALID": {
+  "category": "user",
+  "plain": "Invalid ban expiry",
+  "support": "Ban issue/update rejected by the expiry policy check in pupeye-support-ban.",
+  "user": "That ban expiry is not valid. Temporary bans need a future expiry; permanent bans cannot have one."
+ },
+ "BAN_FIELD_REQUIRED": {
+  "category": "user",
+  "plain": "Ban field missing",
+  "support": "Issue-ban validation found a required field absent.",
+  "user": "A required ban field is missing."
+ },
+ "BAN_LOOKUP_INVALID": {
+  "category": "user",
+  "plain": "Invalid ban lookup",
+  "support": "The ban lookup request carried no usable identifier.",
+  "user": "Provide a Ban ID, Player ID, Friend Code, Discord ID, or Support Code to look up a ban."
+ },
  "BAN_NOT_FOUND": {
   "category": "user",
   "plain": "Ban not found",
   "support": "No ban record matches the supplied ID. It may already have been removed.",
   "user": "That ban could not be found."
+ },
+ "BAN_TARGET_INVALID": {
+  "category": "user",
+  "plain": "Invalid ban target",
+  "support": "A ban target failed validation (unknown type or malformed identity field) in pupeye-support-ban policy.",
+  "user": "One of the ban targets is not valid."
+ },
+ "BAN_TARGET_LIMIT": {
+  "category": "user",
+  "plain": "Too many ban targets",
+  "support": "Issue-ban validation ran with more than 20 targets.",
+  "user": "A global ban may contain at most 20 targets."
+ },
+ "BAN_TARGET_REQUIRED": {
+  "category": "user",
+  "plain": "Ban target required",
+  "support": "Issue-ban validation ran with an empty target list.",
+  "user": "A global ban requires at least one target."
  },
  "BETA_ACTION_NOT_PORTED": {
   "category": "account",
@@ -393,10 +441,22 @@ export const AUTH_ERRORS={
   "support": "The acting staff member lacks the Developer role.",
   "user": "Only Developers can change staff roles."
  },
+ "DEVICE_MIGRATION_REQUIRED": {
+  "category": "account",
+  "plain": "Device migration required",
+  "support": "Registration found an existing active installation, so a support-approved device migration was opened instead of registering a second device.",
+  "user": "This account already has an active Puppy Clicker installation. Contact Support and provide the new Support Installation Code."
+ },
  "DISCORD_CODE_INVALID": {
   "category": "account",
   "support": "The Discord authorization code did not validate (expired or reused). Ask them to restart Discord sign-in.",
   "user": "Discord sign-in could not finish. Start sign-in again."
+ },
+ "DISCORD_GUILD_VERIFY_FAILED": {
+  "category": "server",
+  "plain": "Discord role check failed",
+  "support": "Fetching the Discord guild member/roles failed on the Discord API side (pupeye-auth-discord).",
+  "user": "Discord server-role verification could not finish. Try again shortly."
  },
  "DISCORD_ID_INVALID": {
   "category": "account",
@@ -412,6 +472,18 @@ export const AUTH_ERRORS={
   "category": "account",
   "support": "The Discord OAuth redirect did not validate. Ask them to start Discord sign-in again from the site.",
   "user": "Discord sign-in link was invalid. Start sign-in again."
+ },
+ "DISCORD_TOKEN_INVALID": {
+  "category": "account",
+  "plain": "Discord sign-in not verified",
+  "support": "Discord rejected the authorization token during PupEye Discord auth.",
+  "user": "Discord could not verify this sign-in. Start sign-in again."
+ },
+ "DUPLICATE_TRANSACTION": {
+  "category": "account",
+  "plain": "Duplicate transaction",
+  "support": "A protected economy transaction was replayed or duplicated; PupEye rejected it and flagged the installation for review. Also written as an audit event code before the throw.",
+  "user": "That transaction was already recorded. Your progress is unchanged."
  },
  "EVENT_SETTINGS_UNAVAILABLE": {
   "category": "server",
@@ -597,15 +669,39 @@ export const AUTH_ERRORS={
   "support": "Fair-play reviews require a reviewer note.",
   "user": "Add a note explaining the review decision."
  },
+ "FRIEND_CODE_RETIRED": {
+  "category": "account",
+  "plain": "Friend Code retired",
+  "support": "The Friend Code belongs to a deleted account and is permanently retired by a database guard; it can never be re-registered.",
+  "user": "This deleted Friend Code cannot be restored. Register with a new Player ID and Friend Code."
+ },
  "GLOBAL_BANNED": {
   "category": "account",
   "support": "A global PupEye ban is active on this account. The ban details (public reason, expiry) travel with the error; check pupeye_global_bans for the record.",
   "user": "This account is banned. Open your account standing page for the reason, dates and appeal options."
  },
+ "INSTALLATION_ALREADY_REVOKED": {
+  "category": "user",
+  "plain": "Installation already revoked",
+  "support": "The installation was already revoked (inactive or revoked_at set) before this support action ran.",
+  "user": "That installation is already revoked."
+ },
+ "INSTALLATION_IDENTITY_CONFLICT": {
+  "category": "account",
+  "plain": "Installation identity conflict",
+  "support": "The installation id is already registered and the device key or player identity does not match the registration on file.",
+  "user": "This app installation is registered to a different player or device key."
+ },
  "INSTALLATION_MISMATCH": {
   "category": "account",
   "support": "Installation id does not match the account link. Possible device/account mix-up.",
   "user": "This app installation does not match the account. Sign in again on this device."
+ },
+ "INSTALLATION_NOT_FOUND": {
+  "category": "user",
+  "plain": "Installation not found",
+  "support": "No PupEye installation matches the supplied installation ID or Support Installation Code.",
+  "user": "That installation could not be found."
  },
  "INSTALLATION_REVOKED": {
   "category": "account",
@@ -855,6 +951,18 @@ export const AUTH_ERRORS={
   "support": "Wrong HTTP method used (client bug).",
   "user": "That request was not allowed. Refresh and try again."
  },
+ "MIGRATION_NOT_FOUND": {
+  "category": "user",
+  "plain": "Migration not found",
+  "support": "No PupEye migration request matches the supplied ID in pupeye-support-migrate.",
+  "user": "That migration request was not found."
+ },
+ "MIGRATION_NOT_PENDING": {
+  "category": "user",
+  "plain": "Migration not pending",
+  "support": "The migration request was already approved, rejected, or otherwise closed.",
+  "user": "This migration request can no longer be reviewed."
+ },
  "NOTE_TOO_LONG": {
   "category": "user",
   "plain": "Note too long",
@@ -901,6 +1009,18 @@ export const AUTH_ERRORS={
   "support": "Parental Settings changes need the account's Parental PIN. Ask the parent to enter it; there is no bypass.",
   "user": "Enter the Parental PIN to change Parental Settings."
  },
+ "PLAYER_IDENTITY_CONFLICT": {
+  "category": "account",
+  "plain": "Player identity conflict",
+  "support": "Player ID and Friend Code resolve to different registered players, or one of them belongs to another account.",
+  "user": "This player identity conflicts with an existing Puppy Clicker account."
+ },
+ "PLAYER_ID_RETIRED": {
+  "category": "account",
+  "plain": "Player ID retired",
+  "support": "The Player ID belongs to a deleted account and is permanently retired by a database guard; it can never be re-registered.",
+  "user": "This deleted Player ID cannot be restored. Register with a new Player ID and Friend Code."
+ },
  "PLAYER_NOT_FOUND": {
   "category": "account",
   "support": "Player lookup found no matching account.",
@@ -915,6 +1035,12 @@ export const AUTH_ERRORS={
   "category": "server",
   "support": "Poll secret did not validate (internal).",
   "user": "That poll action was not authorized."
+ },
+ "PORTABLE_SAVES_REMOVED": {
+  "category": "server",
+  "plain": "Portable saves removed",
+  "support": "A removed portable-save endpoint (device transfer / save attestation stub) was called, usually by an old app version. Progress lives in the database; the player should update the app.",
+  "user": "Portable save files have been removed. Your Puppy Clicker progress is stored safely in the cloud."
  },
  "PRESENCE_UNAVAILABLE": {
   "category": "server",
@@ -997,6 +1123,12 @@ export const AUTH_ERRORS={
   "category": "server",
   "support": "Publishable key missing from the request (app configuration).",
   "user": "The app could not verify itself. Update the app and try again."
+ },
+ "PUPEYE_ACTION_INVALID": {
+  "category": "user",
+  "plain": "Invalid PupEye action",
+  "support": "Unknown action sent to pupeye-auth-discord (client bug or tampering).",
+  "user": "That PupEye action is not valid."
  },
  "PUPEYE_COOLDOWN": {
   "category": "account",
@@ -1128,6 +1260,12 @@ export const AUTH_ERRORS={
   "category": "account",
   "support": "Account is not available for web login (missing or not set up). Needs a manual look.",
   "user": "Your Pup Account is unavailable. Contact Puppy Clicker support."
+ },
+ "PUP_ACCOUNT_ON_OTHER_DEVICE": {
+  "category": "account",
+  "plain": "Account registered to another device",
+  "support": "The Discord identity is bound to a Pup Account on a different active installation. The player must complete a device transfer.",
+  "user": "This Discord Pup Account is already registered to another active Puppy Clicker device. Device transfer is required."
  },
  "PUP_ACCOUNT_REQUIRED": {
   "category": "account",
@@ -1655,6 +1793,18 @@ export const AUTH_ERRORS={
   "support": "Concurrent role change detected during the update.",
   "user": "This account's role was changed. Refresh and try again."
  },
+ "SAVE_GENERATION_INVALID": {
+  "category": "user",
+  "plain": "Invalid save generation",
+  "support": "The save/economy generation value failed validation in pupeye-sync or pupeye-transaction.",
+  "user": "That save data is not valid. Restart the app and try again."
+ },
+ "SAVE_ROLLBACK": {
+  "category": "account",
+  "plain": "Older save rejected",
+  "support": "The client submitted a save generation older than the newest one PupEye has seen; the installation is flagged for review. Also written as an audit event code before the throw.",
+  "user": "An older save was rejected to protect your progress. Contact Support if this is a legitimate recovery."
+ },
  "SCHEDULE_FORMAT": {
   "category": "server",
   "support": "Stored schedule format is invalid (internal data problem).",
@@ -1704,6 +1854,12 @@ export const AUTH_ERRORS={
   "plain": "Submission not found",
   "support": "No creator submission matches the reference.",
   "user": "That submission could not be found."
+ },
+ "SUPPORT_ACTION_INVALID": {
+  "category": "user",
+  "plain": "Invalid support action",
+  "support": "Unknown action sent to pupeye-support-migrate (staff tooling bug or tampering).",
+  "user": "That PupEye support action is not valid."
  },
  "SUPPORT_QUEUE_UNAVAILABLE": {
   "category": "server",
