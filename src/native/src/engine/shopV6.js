@@ -128,3 +128,42 @@ export function skillNodeNeeds(g,nodeId){
   .map(([need,rank])=>({id:need,rank,have:skillNodeRank(g,need),
    title:PRESTIGE_SKILL_PRESENTATION[need]?.title||need}));
 }
+
+// Visual skill tree layout (Stage 4): fixed canvas coordinates for the
+// Prestige screen's node graph. Positions derive from each node's tier
+// inside its branch — tier 0 root centered at the top, tier 1 follow-ons
+// split left/right, tier 2 capstone centered at the bottom — so geometry
+// follows the branch/tier structure instead of per-node hand tuning.
+// Coordinates are node centers inside one branch panel; edges connect
+// each node to every prerequisite node in the same branch.
+export const SKILL_TREE_PANEL_WIDTH=330;
+export const SKILL_TREE_PANEL_HEIGHT=292;
+export const SKILL_TREE_NODE_SIZE=56;
+export const SKILL_TREE_CAPSTONE_SIZE=68;
+const SKILL_TREE_TIER_SLOTS=[
+ [{x:165,y:48}],
+ [{x:82,y:150},{x:248,y:150}],
+ [{x:165,y:248}]
+];
+export function skillTreeLayout(){
+ return prestigeBranches().map(group=>{
+  const tierSeen={};
+  const nodes=group.nodes.map(node=>{
+   const slot=tierSeen[node.tier]||0;
+   tierSeen[node.tier]=slot+1;
+   const pos=SKILL_TREE_TIER_SLOTS[node.tier]?.[slot]||SKILL_TREE_TIER_SLOTS[node.tier]?.[0];
+   return {...node,x:pos.x,y:pos.y,
+    size:node.capstone?SKILL_TREE_CAPSTONE_SIZE:SKILL_TREE_NODE_SIZE};
+  });
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  const edges=[];
+  for(const node of nodes){
+   if(!node.prereq)continue;
+   for(const need of Object.keys(node.prereq)){
+    const from=byId.get(need);
+    if(from)edges.push({from:from.id,to:node.id,x1:from.x,y1:from.y,x2:node.x,y2:node.y});
+   }
+  }
+  return {branch:group.branch,title:group.title,emoji:group.emoji,nodes,edges};
+ });
+}

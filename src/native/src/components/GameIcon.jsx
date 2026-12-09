@@ -36,6 +36,7 @@ import {faStar} from "@fortawesome/free-solid-svg-icons/faStar";
 import {faStore} from "@fortawesome/free-solid-svg-icons/faStore";
 import {faSuitcase} from "@fortawesome/free-solid-svg-icons/faSuitcase";
 import {faTicket} from "@fortawesome/free-solid-svg-icons/faTicket";
+import {faTree} from "@fortawesome/free-solid-svg-icons/faTree";
 
 export const GAME_ICONS={
  "fa-baseball":faBaseball,"fa-bell":faBell,"fa-bolt":faBolt,"fa-bone":faBone,
@@ -46,6 +47,7 @@ export const GAME_ICONS={
  "fa-handshake":faHandshake,"fa-heart":faHeart,"fa-life-ring":faLifeRing,
  "fa-list":faList,"fa-moon":faMoon,"fa-paw":faPaw,"fa-soap":faSoap,
  "fa-star":faStar,"fa-store":faStore,"fa-suitcase":faSuitcase,"fa-ticket":faTicket,
+ "fa-tree":faTree,
 };
 
 // The one icon component for the game tree. Until phase 9 every icon

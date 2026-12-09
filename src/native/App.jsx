@@ -63,7 +63,7 @@ import PlinkoV6 from './src/components/PlinkoV6.jsx';
 import LuckyWheelV6 from './src/components/LuckyWheelV6.jsx';
 import {V6_PLAY_LAYOUT,v6PlaySizing,v6Format,v6WalletFormat,v6CooldownSeconds,v6PlayTapLabel} from './src/engine/playV6.js';
 import {V6_CARE_LAYOUT,canPerformCare,dailyGiftPreview,parkPreview} from './src/engine/careV6.js';
-import {TICKET_RARITY_PRESENTATION,PRESTIGE_SKILL_PRESENTATION,upgradeBranchesForShopTab,prestigeBranches,skillNodeNeeds,upgradeOffer,ticketShopOffer,accessoryOffer,prestigeOffer,canBuySkillNode} from './src/engine/shopV6.js';
+import {TICKET_RARITY_PRESENTATION,PRESTIGE_SKILL_PRESENTATION,upgradeBranchesForShopTab,skillTreeLayout,SKILL_TREE_PANEL_WIDTH,SKILL_TREE_PANEL_HEIGHT,skillNodeNeeds,upgradeOffer,ticketShopOffer,accessoryOffer,prestigeOffer,canBuySkillNode} from './src/engine/shopV6.js';
 import {LEGACY_V6_PUPPIES} from './src/engine/rosterV6.js';
 import {GACHA_ART} from './src/assets/gacha.js';
 import {ACCESSORY_ART,ACCESSORY_PLACEMENT} from './src/assets/accessories.js';
@@ -478,17 +478,22 @@ function ShopScreen({g,act,onOpen}){
       <Txt style={styles.value}>×{g.ticketInventory[rarity]||0}</Txt>
      </View>)}
     </Card>:null}
-   {branches.map(group=><View key={group.branch} style={styles.treeBranchGroup}>
-    <Txt style={styles.treeBranchTitle}>{group.emoji} {group.title}</Txt>
+   {branches.map(group=>{
+    const groupColor=upgradeBranchColor(group.branch);
+    return <View key={group.branch} style={styles.treeBranchGroup}>
+    <Txt style={[styles.treeBranchTitle,{color:groupColor}]}>{group.emoji} {group.title}</Txt>
     {group.upgrades.map((u,i)=>{
      const o=upgradeOffer(g,u.id),rarity=u.rarity?TICKET_RARITY_PRESENTATION[u.rarity]:null;
      const text=o.skill>0?u.rarity?u.description+' · skill bonus +'+o.skill:u.description+' · Prestige value +'+o.actualAmount:u.description;
      const prereqName=o.prereq?(UPGRADES.find(x=>x.id===o.prereq)?.name||o.prereq):null;
      return <View key={u.id} style={styles.treeChainItem}>
-      {i>0?<View style={styles.treeConnector}/>:null}
-      <View style={[styles.shopUpgradeCard,rarity&&styles.shopTicketUpgradeCard,o.locked&&styles.treeNodeLocked]}>
+      {i>0?<View style={[styles.treeConnector,{backgroundColor:groupColor}]}/>:null}
+      <View style={[styles.shopUpgradeCard,rarity&&styles.shopTicketUpgradeCard,o.locked&&styles.treeNodeLocked,{borderLeftWidth:3,borderLeftColor:groupColor}]}>
        <View style={styles.shopUpgradeHeading}>
-        <Txt style={{fontSize:31}}>{u.emoji}</Txt>
+        <View style={[styles.shopMedallion,{borderColor:groupColor}]}>
+         <Txt style={{fontSize:23}}>{u.emoji}</Txt>
+         <View pointerEvents="none" style={styles.shopMedallionBadge}><Txt style={styles.treeRankBadgeText}>{o.owned}</Txt></View>
+        </View>
         <View style={styles.shopLabel}>
          <Txt style={styles.itemName}>{u.name}</Txt>
          <Txt muted style={styles.small}>{text}</Txt>
@@ -509,13 +514,50 @@ function ShopScreen({g,act,onOpen}){
       </View>
      </View>;
     })}
-   </View>)}
+   </View>;
+   })}
   </>}
  </View>;
+}
+// Skill tree (Stage 4): branch colors are read from the live palette at
+// render time so appearance changes (winter, high contrast, light mode)
+// recolor the tree like every other surface.
+const treeBranchColor=branch=>({tap:C.accent,auto:C.green,shop:C.purple,ticket:C.pink})[branch]||C.accent;
+const upgradeBranchColor=branch=>({click:C.accent,auto:C.green,tickets:C.pink})[branch]||C.accent;
+// Connector between two node centers: a thin bar centered on the segment
+// midpoint and rotated to its angle (no SVG dependency in this project).
+// Nodes render after the links, so their solid fill covers the line ends.
+function TreeLink({x1,y1,x2,y2,color,active}){
+ const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;
+ return <View pointerEvents="none" style={{position:'absolute',left:(x1+x2)/2-len/2,top:(y1+y2)/2-1.5,width:len,height:3,borderRadius:2,backgroundColor:color,opacity:active?0.9:0.3,transform:[{rotate:ang+'deg'}]}}/>;
+}
+function SkillTreeNode({node,color,g,selected,onSelect}){
+ const details=PRESTIGE_SKILL_PRESENTATION[node.id];
+ const rank=skillNodeRank(g,node.id),maxed=rank>=node.maxRank,locked=skillNodeNeeds(g,node.id).length>0;
+ const size=node.size;
+ return <Pressable accessibilityRole="button" onPress={onSelect}
+  accessibilityLabel={details.title+', level '+rank+' of '+node.maxRank+(node.capstone?', capstone':'')+(locked?', locked':'')}
+  style={{position:'absolute',left:node.x-size/2,top:node.y-size/2,width:size,height:size}}>
+  <View style={[styles.treeNode,{width:size,height:size,borderRadius:size/2,borderColor:node.capstone?C.gold:color,borderWidth:node.capstone?3:2},
+   rank>0&&{backgroundColor:C.accentSoft},maxed&&{backgroundColor:color},locked&&styles.treeNodeLocked,selected&&styles.treeNodeSelected]}>
+   <Txt style={{fontSize:node.capstone?29:23}}>{details.emoji}</Txt>
+  </View>
+  {locked?<Txt pointerEvents="none" style={styles.treeNodeLock}>🔒</Txt>:null}
+  <View pointerEvents="none" style={[styles.treeRankBadge,maxed&&{backgroundColor:C.gold,borderColor:C.gold}]}>
+   <Txt style={styles.treeRankBadgeText}>{rank}/{node.maxRank}</Txt>
+  </View>
+ </Pressable>;
 }
 function PrestigeScreen({g,act,activeCasinoRound=false}){
  const offer=prestigeOffer(g,activeCasinoRound),compact=g.compactNumbers!==false;
  const spent=prestigeTreePointsSpent(g);
+ const [selectedSkill,setSelectedSkill]=useState('TAP_TRAINING');
+ const layout=skillTreeLayout();
+ const selNode=layout.flatMap(b=>b.nodes).find(n=>n.id===selectedSkill)||layout[0].nodes[0];
+ const selBranch=layout.find(b=>b.branch===selNode.branch);
+ const selDetails=PRESTIGE_SKILL_PRESENTATION[selNode.id];
+ const selRank=skillNodeRank(g,selNode.id),selPrice=skillNodeCost(g,selNode.id),selMaxed=selPrice===null;
+ const selNeeds=skillNodeNeeds(g,selNode.id),selLocked=selNeeds.length>0;
  return <View style={styles.gamePage}>
   <PageHeader withLogo title="Prestige" subtitle="Permanent progression and skill points."/>
   <View style={styles.prestigeCenter}>
@@ -538,37 +580,57 @@ function PrestigeScreen({g,act,activeCasinoRound=false}){
    </Button>
   </View>
   <Txt style={styles.sectionTitle}>Permanent skill tree</Txt>
-  <Txt muted style={styles.small}>Skills improve Shop upgrades; they do not give free tap power by themselves. Follow-on skills unlock at rank 3 of their branch root; a capstone needs both follow-ons at rank 1.</Txt>
-  {prestigeBranches().map(group=><View key={group.branch} style={styles.treeBranchGroup}>
-   <Txt style={styles.treeBranchTitle}>{group.emoji} {group.title}</Txt>
-   {group.nodes.map((node,i)=>{
-    const details=PRESTIGE_SKILL_PRESENTATION[node.id];
-    const lvl=skillNodeRank(g,node.id),price=skillNodeCost(g,node.id),maxed=price===null;
-    const needs=skillNodeNeeds(g,node.id),locked=needs.length>0;
-    return <View key={node.id} style={styles.treeChainItem}>
-     {i>0?<View style={styles.treeConnector}/>:null}
-     <View style={[styles.prestigeSkillCard,node.capstone&&styles.treeCapstoneCard,locked&&styles.treeNodeLocked]}>
-      <View style={styles.shopUpgradeHeading}>
-       <Txt style={{fontSize:28}}>{details.emoji}</Txt>
-       <View style={styles.shopLabel}>
-        <Txt style={styles.itemName}>{details.title}{node.capstone?' · Capstone':''}</Txt>
-        <Txt muted style={styles.small}>Level {lvl} / {node.maxRank}</Txt>
-        {locked?<Txt style={styles.treeLockedNote}>🔒 {needs.map(n=>'Needs '+n.title+' rank '+n.rank).join(' · ')}</Txt>:null}
+  <Txt muted style={styles.small}>Skills improve Shop upgrades; they do not give free tap power by themselves. Follow-on skills unlock at rank 3 of their branch root; a capstone needs both follow-ons at rank 1. Tap a node to inspect it.</Txt>
+  <View style={styles.treePointsRow}>
+   <Txt style={styles.treePointsText}>⭐ {g.skillPoints} POINTS AVAILABLE</Txt>
+   <Txt muted style={styles.small}>{spent} SP spent in tree</Txt>
+  </View>
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingVertical:2}}>
+   <View style={{width:(SKILL_TREE_PANEL_WIDTH+18)*2+12}}>
+    <View style={{alignItems:'center',gap:4,marginBottom:8}}>
+     <View style={styles.treeHub}><Txt style={{fontSize:26}}>⭐</Txt></View>
+     <Txt style={styles.treeHubLabel}>SKILL TREE</Txt>
+    </View>
+    {[0,2].map(rowStart=><View key={rowStart} style={{flexDirection:'row',gap:12,marginBottom:12}}>
+     {layout.slice(rowStart,rowStart+2).map(group=>{
+      const color=treeBranchColor(group.branch);
+      const totalRanks=group.nodes.reduce((s,n)=>s+n.maxRank,0);
+      const ownedRanks=group.nodes.reduce((s,n)=>s+skillNodeRank(g,n.id),0);
+      return <View key={group.branch} style={[styles.treePanel,{borderColor:color}]}>
+       <View style={styles.treePanelHeader}>
+        <Txt style={[styles.treePanelTitle,{color}]}>{group.emoji} {group.title}</Txt>
+        <Txt muted style={styles.small}>{ownedRanks}/{totalRanks}</Txt>
        </View>
-       <Button compact disabled={!canBuySkillNode(g,node.id)} onPress={()=>act({type:'skill',skill:node.id})}>{maxed?'MAX':price+' SP'}</Button>
-      </View>
-      <Txt muted style={styles.small}>{details.description}</Txt>
-     </View>
-    </View>;
-   })}
-  </View>)}
+       <View style={{width:SKILL_TREE_PANEL_WIDTH,height:SKILL_TREE_PANEL_HEIGHT,position:'relative'}}>
+        {group.edges.map(e=><TreeLink key={e.from+'-'+e.to} {...e} color={color}
+         active={skillNodeRank(g,e.to)>0||skillNodeNeeds(g,e.to).length===0}/>)}
+        {group.nodes.map(node=><SkillTreeNode key={node.id} node={node} color={color} g={g}
+         selected={selectedSkill===node.id} onSelect={()=>setSelectedSkill(node.id)}/>)}
+       </View>
+      </View>;
+     })}
+    </View>)}
+   </View>
+  </ScrollView>
   <View style={styles.prestigeSkillCard}>
-   <Txt style={styles.itemName}>↩️ Reset skill tree</Txt>
+   <View style={styles.shopUpgradeHeading}>
+    <Txt style={{fontSize:28}}>{selDetails.emoji}</Txt>
+    <View style={styles.shopLabel}>
+     <Txt style={styles.itemName}>{selDetails.title}{selNode.capstone?' · Capstone':''}</Txt>
+     <Txt muted style={styles.small}>{selBranch.title} · Level {selRank} / {selNode.maxRank}</Txt>
+     {selLocked?<Txt style={styles.treeLockedNote}>🔒 {selNeeds.map(n=>'Needs '+n.title+' rank '+n.rank).join(' · ')}</Txt>:null}
+    </View>
+    <Button compact disabled={!canBuySkillNode(g,selNode.id)} onPress={()=>act({type:'skill',skill:selNode.id})}>{selMaxed?'MAX':selPrice+' SP'}</Button>
+   </View>
+   <Txt muted style={styles.small}>{selDetails.description}</Txt>
+  </View>
+  <View style={styles.prestigeSkillCard}>
+   <Txt style={styles.itemName}>↩️ RESET SKILL TREE</Txt>
    <Txt muted style={styles.small}>{spent>0?'Refund all '+spent+' skill points spent in the tree and pick a new path. Shop upgrade purchases are not affected.':'Spend skill points in the tree to unlock a reset. Respec needs at least one prestige.'}</Txt>
    <Button secondary disabled={spent<1||g.prestigeCount<1} onPress={()=>Alert.alert('↩️ Reset the skill tree?',
     'All '+spent+' skill points spent on skills return to your balance. Shop upgrades, prestige level and Pup Coins stay.',
     [{text:'Cancel',style:'cancel'},{text:'Reset tree',style:'destructive',onPress:()=>act({type:'skillRespec'})}])}>
-    {spent>0?'Respec · +'+spent+' SP back':'Respec'}
+    {spent>0?'Reset tree · +'+spent+' SP back':'Reset tree'}
    </Button>
   </View>
  </View>;
@@ -932,11 +994,20 @@ function RewardsScreen({g,act,clock,schedule,onOpen,onPrestige,readOnly=false,pe
  const nextStreak=g.lastDailyClaimDay===today-1?Math.min(MAX_REWARD_STREAK_DAYS,g.dailyStreak+1):1;
  const giftReward=150+Math.min(MAX_REWARD_STREAK_DAYS,nextStreak)*25+level(g)*10;
  const statuses=achievementStatuses(g);
- const park=parkPreview(g,clock);
- return <View style={styles.gamePage}>
-  <PageHeader title={tr("rewards")} subtitle={tr("rewardsSubtitle")}/>
-   {Platform.OS==="web"&&christmasEnabled(eventSettings)&&<button type="button" className="cyber-button secondary" onClick={()=>window.location.assign("/26xmas")}>🎄 Explore Christmas 2026</button>}
-  <RewardsGroup title={"⭐ "+tr("overview")} description={tr("playerOverview")} initiallyOpen>
+ // Claimable-first organization. A goal counts as ready via the exact
+ // webGoalState check DailyGoalCard renders from, so the summary strip,
+ // the group order and Claim All can never disagree with the cards.
+ const readyGoals=[],pendingGoals=[];
+ for(const goal of active)(webGoalState(g,goal,date).complete?readyGoals:pendingGoals).push(goal);
+ const readyCount=(giftClaimed?0:1)+readyGoals.length;
+ const todayDone=completed.length+(giftClaimed?1:0),todayTotal=goals.length+1;
+ const achievementsDone=statuses.filter(s=>s.xpRewarded).length;
+ // Claim All replays the individual claim actions in display order (daily
+ // gift first, then ready goals in schedule order) — no new action types.
+ const claimAll=()=>{if(readOnly)return;
+  if(!giftClaimed)act({type:'daily',epochDay:today,now:clock});
+  for(const goal of readyGoals)act({type:'claimDailyGoal',goalId:goal.id,now:clock});};
+ const overviewGroup=<RewardsGroup key="overview" title={"⭐ "+tr("overview")} description="Player level and XP progress" initiallyOpen>
   <View style={styles.dailyGiftCard}>
    <Txt style={{fontSize:30}}>⭐</Txt>
    <View style={{flex:1,gap:5}}>
@@ -954,42 +1025,39 @@ function RewardsScreen({g,act,clock,schedule,onOpen,onPrestige,readOnly=false,pe
     </View>
    </View>
   </View>
-  <View style={styles.streakCard}>
-   <Txt style={{fontSize:42}}>🔥</Txt>
-   <View style={{flex:1,gap:8}}><Txt style={styles.heading}>{tr("streakDays",{count:g.dailyStreak})}</Txt>
-    <Txt muted style={styles.small}>{tr("streakAnnual",{days:MAX_REWARD_STREAK_DAYS})}</Txt>
-    <View style={{flexDirection:'row',gap:6}}>{Array.from({length:7},(_,index)=><View key={index} style={[styles.streakDot,index<g.dailyStreak&&styles.streakDotFilled]}><Txt style={styles.small}>{index<g.dailyStreak?'✓':''}</Txt></View>)}</View>
-   </View>
-  </View>
-  </RewardsGroup>
-  <RewardsGroup title={"🎁 "+tr("dailyRewards")} description={tr("dailyDetails")} initiallyOpen>
+ </RewardsGroup>;
+ const dailyGroup=<RewardsGroup key="daily" title={"🎁 "+tr("dailyRewards")} description={tr("dailyDetails")} initiallyOpen>
+  {readyCount>1?<Button disabled={readOnly} onPress={claimAll}>{"Claim All · "+readyCount+" ready"}</Button>:null}
   {!giftClaimed?<View style={styles.dailyGiftCard}>
    <Txt style={{fontSize:32}}>🎁</Txt><View style={{flex:1,gap:5}}><Txt style={styles.itemName}>{readOnly?'Daily Puppy Gift · Not yet live':'Daily Puppy Gift'}</Txt><Txt muted style={styles.small}>{format(giftReward)} Treats + 2 Bones + 3 Pup Coins</Txt></View>
    <Button compact disabled={readOnly} onPress={()=>act({type:'daily',epochDay:today,now:clock})}>{readOnly?'Not yet live':'Claim'}</Button>
   </View>:null}
   <View style={styles.pair}><Txt style={styles.sectionTitle}>{tr("todaysGoals")}</Txt><Txt muted style={styles.small}>{monthKey(date)} · {readOnly?'Rewards not yet live':schedule?.source==='github'?'Live':schedule?.source==='cache'?'Cached':'Built-in schedule'}</Txt></View>
-  {active.length?active.map(goal=><DailyGoalCard g={g} goal={goal} act={act} clock={clock} onOpen={onOpen} pendingTaps={pendingTaps} readOnly={readOnly} key={goal.id}/>):<Card title="🎉 All of today’s goals claimed"/>}
-  </RewardsGroup>
-  <RewardsGroup title={"✓ "+tr("claimedToday")} description={tr("collectedDaily")} >
-  {giftClaimed||completed.length?<><Txt style={styles.sectionTitle}>Claimed</Txt>
+  {active.length?[...readyGoals,...pendingGoals].map(goal=><DailyGoalCard g={g} goal={goal} act={act} clock={clock} onOpen={onOpen} pendingTaps={pendingTaps} readOnly={readOnly} key={goal.id}/>):<Card title="🎉 All of today’s goals claimed"/>}
+ </RewardsGroup>;
+ return <View style={styles.gamePage}>
+  <PageHeader title={tr("rewards")} subtitle={tr("rewardsSubtitle")}/>
+   {Platform.OS==="web"&&christmasEnabled(eventSettings)&&<button type="button" className="cyber-button secondary" onClick={()=>window.location.assign("/26xmas")}>🎄 Explore Christmas 2026</button>}
+  <View style={styles.summaryStrip}>
+   <View style={styles.summaryStat}><Txt style={{fontSize:20}}>🔥</Txt><Txt style={styles.summaryValue}>{g.dailyStreak}</Txt><Txt muted style={styles.small}>Day streak</Txt></View>
+   <View style={styles.summaryStat}><GameIcon name="fa-bullseye" size={20} color={C.accentInk}/><Txt style={styles.summaryValue}>{todayDone+' / '+todayTotal}</Txt><Txt muted style={styles.small}>Claimed today</Txt></View>
+   <View style={styles.summaryStat}><GameIcon name="fa-gift" size={20} color={C.accentInk}/><Txt style={[styles.summaryValue,readyCount>0&&{color:C.accentInk}]}>{readyCount}</Txt><Txt muted style={styles.small}>Ready to claim</Txt></View>
+  </View>
+  {readyCount>0?<>{dailyGroup}{overviewGroup}</>:<>{overviewGroup}{dailyGroup}</>}
+  {todayDone>0?<RewardsGroup title={"✓ "+tr("claimedToday")} description={tr("collectedDaily")} >
+  <Txt style={styles.sectionTitle}>Claimed</Txt>
    {giftClaimed?<View style={styles.claimedCard}><Txt>🎁</Txt><View style={{flex:1}}><Txt style={styles.itemName}>{tr("dailyGift")}</Txt><Txt muted style={styles.small}>Treats + 2 Bones + 3 Pup Coins</Txt></View><Txt style={styles.claimedText}>✓ {tr("claimed")}</Txt></View>:null}
    {completed.map(goal=><View style={styles.claimedCard} key={goal.id}><Txt style={{fontSize:22}}>{goal.emoji}</Txt><View style={{flex:1}}><Txt style={styles.itemName}>{goal.title}</Txt><Txt muted style={styles.small}>{goal.rewardTreats} Treats + 1 Bone + 1 Pup Coin</Txt></View><Txt style={styles.claimedText}>✓ {tr("claimed")}</Txt></View>)}
-  </>:null}
-  </RewardsGroup>
-  <RewardsGroup title={"🌳 "+tr("adventures")} description={tr("adventuresDetail")} >
-  <View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>🌳</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Dog Park Adventure</Txt><Txt muted style={styles.small}>{park.detail}</Txt></View><Button compact disabled={readOnly||park.disabled} onPress={()=>act({type:park.ready?'parkClaim':'parkStart',now:Date.now()})}>{readOnly?'View only':park.label}</Button></View>
-  {getParentalSettings().lockGacha?null:<View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>🎲</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Puppy Gacha</Txt><Txt muted style={styles.small}>Earn and unlock eligible puppies</Txt></View><Button compact secondary onPress={()=>onOpen('gacha')}>Open</Button></View>}
-  {getParentalSettings().lockCasino?null:<View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>🎰</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Puppy Casino</Txt><Txt muted style={styles.small}>Slots · Roulette · Blackjack · Plinko · Scratchers · Lucky Wheel</Txt></View><Button compact secondary onPress={()=>onOpen('casino')}>Open</Button></View>}
-  </RewardsGroup>
-  <RewardsGroup title={"✨ "+tr("progression")} description={tr("progressDetail")} >
+  </RewardsGroup>:null}
+  <RewardsGroup title={"✨ "+tr("progression")} description={tr("progressDetail")+' · '+g.prestigeCount+' prestiges · '+g.skillPoints+' skill points'} >
   <View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>⭐</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Prestige</Txt><Txt muted style={styles.small}>{g.prestigeCount} prestiges · {g.skillPoints} skill points</Txt></View><Button compact secondary onPress={onPrestige}>Open</Button></View>
   </RewardsGroup>
-  <RewardsGroup title={"🏆 "+tr("achievements")} description={tr("completedAwards",{done:statuses.filter(s=>s.xpRewarded).length,total:ACHIEVEMENTS.length})} >
-  <Card title="🏆 ACHIEVEMENTS" subtitle={statuses.filter(s=>s.xpRewarded).length+' / '+ACHIEVEMENTS.length+' awarded'}>
+  <RewardsGroup title={"🏆 "+tr("achievements")} description={tr("completedAwards",{done:achievementsDone,total:ACHIEVEMENTS.length})} >
+  <Card title="🏆 ACHIEVEMENTS" subtitle={achievementsDone+' / '+ACHIEVEMENTS.length+' awarded'}>
    <Txt muted style={styles.small}>Earn +50 XP for completed achievements and +25 XP for claimed daily goals.</Txt>
    {statuses.filter(item=>!item.xpRewarded).map(item=><View key={item.id} style={styles.shopItem}><View style={styles.shopLabel}><Txt style={styles.itemName}>{item.emoji} {item.title}</Txt><Txt muted style={styles.small}>{item.description}</Txt></View><Txt style={styles.small}>{item.xpRewarded?'✓ +50 XP':Math.min(item.progress,item.target)+' / '+item.target}</Txt></View>)}
    {statuses.some(item=>item.xpRewarded)?<RewardsGroup title={tr("completedAchievements")} description={tr("completedNote")} >
-    {statuses.filter(item=>item.xpRewarded).map(item=><View key={item.id} style={styles.shopItem}>
+    {statuses.filter(item=>item.xpRewarded).map(item=><View key={item.id} style={[styles.shopItem,{opacity:.6}]}>
      <View style={styles.shopLabel}><Txt style={styles.itemName}>{item.emoji} {item.title}</Txt><Txt muted style={styles.small}>{item.description}</Txt></View>
      <Txt style={styles.small}>✓ +50 XP</Txt>
     </View>)}
@@ -997,8 +1065,7 @@ function RewardsScreen({g,act,clock,schedule,onOpen,onPrestige,readOnly=false,pe
   </Card>
   </RewardsGroup>
  </View>;
-}
-// The scene assets below are the SAME PNG blobs used by Kotlin's Compose casino.
+}// The scene assets below are the SAME PNG blobs used by Kotlin's Compose casino.
 const CASINO_ART={
  slots:({uri:"/assets/casino/puppy_slots_machine.png"}),
  slotsMascot:({uri:"/assets/casino/puppy_slots_mascot.png"}),
@@ -1468,7 +1535,7 @@ export function PuppyApp({betaMode=false}){
  // edition's back rule is platform-fixed (see settingsBack) and ignores
  // the recorded origin; the origin machinery stays for the app.
  const [settingsOrigin,setSettingsOrigin]=useState(null);
- const openScreen=id=>{if(Platform.OS==='web')playWebSound('nav',{fromGesture:true});if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else{if(id==='settings'){setSettingsOrigin('screen');setSettingsFocus(null);}setSecondary(id);}};
+ const openScreen=id=>{if(Platform.OS==='web')playWebSound('nav',{fromGesture:true});if(id==='notifications'){notifications.check();setInboxOpen(true);}else if(TABS.some(tab=>tab[0]===id)){setTab(id);setSecondary(null);}else if(id==='park'){setSecondary(null);if(tabGroupOf(tab)?.id!=='more')setTab('care');setMoreMenuOpen(true);}else{if(id==='settings'){setSettingsOrigin('screen');setSettingsFocus(null);}setSecondary(id);}};
  // One-time post-login popup: accounts with Parental Settings applied but
  // no Parental PIN set yet. Dismissing records pinPromptSeen through
  // parental-settings-update (server state, ungated while no PIN exists),
@@ -1522,10 +1589,22 @@ export function PuppyApp({betaMode=false}){
  // history route state instead); on Android it keeps the long-standing
  // behavior of simply closing the secondary screen.
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!secondary)return false;if(secondary==='settings'&&Platform.OS==='web')settingsBack.onPress();else setSecondary(null);return true;});return ()=>sub.remove();},[secondary,tab,desktop]);
- const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']].filter(([id])=>!(casinoLocked&&id==='casino')&&!(gachaLocked&&id==='gacha'));
+ // Dog Park Adventure lives in the More menu now (moved from Rewards, so
+ // the whole Adventures & games set is in one place). The park run is pure
+ // timer state (parkActive/parkReadyAtMs) with no screen of its own, so
+ // starting/claiming from this menu behaves exactly as it did from the
+ // Rewards card. gameplayReadOnly mirrors the readOnly passed to
+ // RewardsScreen in main().
+ const park=parkPreview(g,clock);
+ const gameplayReadOnly=Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true));
+ const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['park','fa-tree','Dog Park Adventure',''],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']].filter(([id])=>!(casinoLocked&&id==='casino')&&!(gachaLocked&&id==='gacha'));
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
-  {MORE_MENU_ITEMS.map(([id,fa,title,detail])=><Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>id==='settings'?openMoreSettings():openMoreItem(id)} style={styles.moreMenuItem}>
+  {MORE_MENU_ITEMS.map(([id,fa,title,detail])=>id==='park'?<View key={id} style={styles.moreMenuItem}>
+   <View style={styles.moreMenuIcon}><GameIcon name={fa} size={20} color={C.accentInk}/></View>
+   <View style={{flex:1,gap:2}}><Txt style={styles.moreMenuTitle}>{title}</Txt><Txt muted style={styles.small}>{park.detail}</Txt></View>
+   <Button compact disabled={gameplayReadOnly||park.disabled} onPress={()=>act({type:park.ready?'parkClaim':'parkStart',now:Date.now()})}>{gameplayReadOnly?'View only':park.label}</Button>
+  </View>:<Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>id==='settings'?openMoreSettings():openMoreItem(id)} style={styles.moreMenuItem}>
    <View style={styles.moreMenuIcon}><GameIcon name={fa} size={20} color={C.accentInk}/></View>
    <View style={{flex:1,gap:2}}><Txt style={styles.moreMenuTitle}>{title}</Txt><Txt muted style={styles.small}>{detail}</Txt></View>
    <Txt style={{fontSize:22,color:C.muted}}>›</Txt>
@@ -1776,6 +1855,9 @@ const styles=themedStyles(()=>({
  dailyGoalCard:{flexDirection:'row',gap:12,padding:14,borderRadius:18,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,alignItems:'flex-start'},
  nextRewardCard:{flexDirection:'row',alignItems:'center',gap:10,padding:12,backgroundColor:C.accentSoft,borderColor:C.glassLine,borderWidth:1,borderRadius:14},
  dailyGiftCard:{flexDirection:'row',gap:10,alignItems:'center',padding:14,borderRadius:19,backgroundColor:C.accentSoft,borderColor:C.glassLine,borderWidth:1},
+ summaryStrip:{flexDirection:'row',gap:10,padding:12,borderRadius:19,backgroundColor:C.accentSoft,borderColor:C.glassLine,borderWidth:1},
+ summaryStat:{flex:1,alignItems:'center',gap:3},
+ summaryValue:{fontSize:16,fontWeight:'900'},
  streakCard:{flexDirection:'row',alignItems:'center',gap:12,padding:16,backgroundColor:C.accentSoft,borderRadius:22,borderWidth:1,borderColor:C.glassLine},
  streakDot:{height:24,width:24,justifyContent:'center',alignItems:'center',borderRadius:20,backgroundColor:C.card,borderWidth:1,borderColor:C.glassLine},
  streakDotFilled:{backgroundColor:C.accent,borderColor:C.accent},
@@ -1836,10 +1918,30 @@ const styles=themedStyles(()=>({
  treeBranchGroup:{gap:9},
  treeBranchTitle:{fontSize:15,fontWeight:'800',color:C.text,marginTop:4},
  treeChainItem:{gap:0},
- treeConnector:{width:3,height:10,marginLeft:27,backgroundColor:C.line,borderRadius:2},
+ treeConnector:{width:4,height:12,marginLeft:41,backgroundColor:C.line,borderRadius:2},
  treeLockedNote:{fontSize:12,fontWeight:'700',color:C.gold},
  treeNodeLocked:{opacity:.55},
  treeCapstoneCard:{borderColor:C.gold},
+ // Skill tree (Stage 4): visual node graph on the Prestige screen — a hub
+ // over four branch panels in a horizontally scrolling canvas. Nodes are
+ // circles with rank badges; links are rotated bars (see TreeLink).
+ treePointsRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:9},
+ treePointsText:{fontSize:13,fontWeight:'900',letterSpacing:0.5,color:C.gold},
+ treeHub:{width:60,height:60,borderRadius:30,borderWidth:2,borderColor:C.gold,backgroundColor:C.card,alignItems:'center',justifyContent:'center'},
+ treeHubLabel:{fontSize:12,fontWeight:'900',letterSpacing:1.5,color:C.text},
+ treePanel:{borderWidth:1,borderRadius:18,backgroundColor:C.glass,padding:9,gap:2},
+ treePanelHeader:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingHorizontal:6,paddingTop:2},
+ treePanelTitle:{fontSize:14,fontWeight:'800'},
+ treeNode:{alignItems:'center',justifyContent:'center',backgroundColor:C.card},
+ treeNodeSelected:{borderColor:C.text,borderWidth:3,boxShadow:C.glow},
+ treeNodeLock:{position:'absolute',top:-6,left:-6,fontSize:13},
+ treeRankBadge:{position:'absolute',bottom:-6,right:-8,backgroundColor:C.card,borderWidth:1,borderColor:C.glassLine,borderRadius:999,paddingHorizontal:5,paddingVertical:1},
+ treeRankBadgeText:{fontSize:10,fontWeight:'800',color:C.text},
+ // Shop chains keep their cards (Stage 4 restyle): the upgrade icon sits
+ // in a branch-colored circular medallion with an owned-count badge, the
+ // same visual language as the Prestige node graph.
+ shopMedallion:{width:54,height:54,borderRadius:27,borderWidth:2,backgroundColor:C.card,alignItems:'center',justifyContent:'center'},
+ shopMedallionBadge:{position:'absolute',bottom:-5,right:-6,backgroundColor:C.card,borderWidth:1,borderColor:C.glassLine,borderRadius:999,paddingHorizontal:5,paddingVertical:1},
  // Kotlin V6CareAndDaily: two-column action rows, 125dp portrait, 6dp meter tracks.
  careIdentity:{flexDirection:'row',alignItems:'center',gap:14},
  careBond:{fontSize:14,color:C.accentInk,fontWeight:'800'},

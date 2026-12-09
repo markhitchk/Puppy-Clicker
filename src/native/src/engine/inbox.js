@@ -43,7 +43,7 @@ export function checkInbox(g,now){
  g.notificationInbox=g.notificationInbox.filter(n=>n.id!==DEVELOPER_SUPPORT_MESSAGE.id);
  const day=localEpochDay(new Date(now));
  if(g.dailyRewardNotifications&&g.lastDailyClaimDay!==day)append(g,{id:`daily:${day}`,category:'reward',title:'Daily Puppy Reward available',body:'Your daily Puppy Clicker reward is ready to claim.',createdAt:now,action:'daily'});
- if(g.gameEventNotifications&&g.parkActive&&g.parkReadyAtMs<=now)append(g,{id:`park:${g.parkReadyAtMs}`,category:'pup',title:'Dog Park Adventure complete',body:'Your puppy is back from the park. Open Rewards to collect.',createdAt:now,action:'parkClaim'});
+ if(g.gameEventNotifications&&g.parkActive&&g.parkReadyAtMs<=now)append(g,{id:`park:${g.parkReadyAtMs}`,category:'pup',title:'Dog Park Adventure complete',body:'Your puppy is back from the park. Open the More menu to collect.',createdAt:now,action:'parkClaim'});
  reconcileInbox(g,now);
 }
 export function addTestNotification(g,now){append(g,{id:`test:${now}`,category:'system',title:'Test notification',body:'Puppy Clicker notifications are working.',createdAt:now,action:null});}
@@ -51,7 +51,7 @@ export function addTestNotification(g,now){append(g,{id:`test:${now}`,category:'
 export function reminderPlan(g,now){
  const plan=[];
  if(g.dailyRewardNotifications){const day=localEpochDay(new Date(now));const next=new Date(now);next.setHours(10,0,0,0);if(next.getTime()<=now||g.lastDailyClaimDay===day)next.setDate(next.getDate()+1);plan.push({id:'puppy-daily',category:'reward',title:'Daily Puppy Reward',body:'Check your daily Puppy Clicker reward.',at:next.getTime()});}
- if(g.gameEventNotifications&&g.parkActive&&g.parkReadyAtMs>now)plan.push({id:'puppy-park',category:'pup',title:'Dog Park Adventure complete',body:'Your puppy is ready to come home. Open Rewards.',at:g.parkReadyAtMs});
+ if(g.gameEventNotifications&&g.parkActive&&g.parkReadyAtMs>now)plan.push({id:'puppy-park',category:'pup',title:'Dog Park Adventure complete',body:'Your puppy is ready to come home. Open the More menu.',at:g.parkReadyAtMs});
  if(g.puppyAttentionNotifications){
   const message=attentionMessage(g,now);
   plan.push({id:'puppy-attention',category:'pup',...message,at:now+ATTENTION_INTERVAL_MS,repeatSeconds:ATTENTION_INTERVAL_MS/1000});

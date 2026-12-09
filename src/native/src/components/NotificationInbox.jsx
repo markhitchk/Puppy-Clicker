@@ -51,8 +51,11 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
   if(n.pinned)return;
   act({type:'openNotification',id:n.id});
   if(serverBacked&&n.id.startsWith('afk:'))act({type:'afkOpen',id:n.id});
-  if(n.action==='daily'||n.action==='parkClaim'){
+  if(n.action==='daily'){
    onClose();onNavigate?.('rewards');
+  }
+  if(n.action==='parkClaim'){
+   onClose();onNavigate?.('park');
   }
  };
  const dateLabel=ms=>new Date(ms).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'});

@@ -6,6 +6,9 @@ import {
   upgradeBranchesForShopTab,
   prestigeBranches,
   skillNodeNeeds,
+  skillTreeLayout,
+  SKILL_TREE_PANEL_WIDTH,
+  SKILL_TREE_PANEL_HEIGHT,
 } from "../src/native/src/engine/shopV6.js";
 import { initialState, transition } from "../src/native/src/state/reducer.js";
 
@@ -121,15 +124,77 @@ test("reducer skillRespec refunds the tree and respects the prestige gate", () =
   assert.equal(done.game.skillPoints, 5); // 4 for root ranks + 1 follow-on
 });
 
+test("skill tree layout positions every node inside its branch panel", () => {
+  const layout = skillTreeLayout();
+  assert.deepEqual(
+    layout.map((b) => b.branch),
+    ["tap", "auto", "shop", "ticket"],
+  );
+  let total = 0;
+  for (const branch of layout) {
+    assert.equal(branch.nodes.length, 4);
+    total += branch.nodes.length;
+    for (const node of branch.nodes) {
+      assert.ok(Number.isFinite(node.x) && Number.isFinite(node.y));
+      assert.equal(node.size, node.capstone ? 68 : 56);
+      assert.ok(node.x - node.size / 2 >= 0, node.id + " left edge in panel");
+      assert.ok(
+        node.x + node.size / 2 <= SKILL_TREE_PANEL_WIDTH,
+        node.id + " right edge in panel",
+      );
+      assert.ok(node.y - node.size / 2 >= 0, node.id + " top edge in panel");
+      assert.ok(
+        node.y + node.size / 2 <= SKILL_TREE_PANEL_HEIGHT,
+        node.id + " bottom edge in panel",
+      );
+    }
+    const byTier = (t) => branch.nodes.filter((n) => n.tier === t);
+    assert.ok(byTier(0)[0].y < byTier(1)[0].y, "root above follow-ons");
+    assert.ok(byTier(1)[0].y < byTier(2)[0].y, "follow-ons above capstone");
+    assert.notEqual(byTier(1)[0].x, byTier(1)[1].x, "follow-ons split apart");
+  }
+  assert.equal(total, 16);
+});
+
+test("skill tree layout edges follow the prerequisite structure", () => {
+  const layout = skillTreeLayout();
+  let edgeTotal = 0;
+  for (const branch of layout) {
+    const byId = new Map(branch.nodes.map((n) => [n.id, n]));
+    for (const edge of branch.edges) {
+      edgeTotal++;
+      const from = byId.get(edge.from),
+        to = byId.get(edge.to);
+      assert.ok(from && to, "edge endpoints stay inside the branch");
+      assert.deepEqual([edge.x1, edge.y1], [from.x, from.y]);
+      assert.deepEqual([edge.x2, edge.y2], [to.x, to.y]);
+    }
+    for (const node of branch.nodes) {
+      const incoming = branch.edges.filter((e) => e.to === node.id);
+      assert.equal(
+        incoming.length,
+        node.prereq ? Object.keys(node.prereq).length : 0,
+        node.id + " has one edge per prerequisite",
+      );
+    }
+  }
+  assert.equal(edgeTotal, 16);
+});
+
 test("screens render the tree and wire the respec action", () => {
   const app = readFileSync(
     new URL("../src/native/App.jsx", import.meta.url),
     "utf8",
   );
   assert.match(app, /upgradeBranchesForShopTab\(shopTab\)/);
-  assert.match(app, /prestigeBranches\(\)/);
+  assert.match(app, /skillTreeLayout\(\)/);
   assert.match(app, /Needs \{prereqName\} rank 1/);
-  assert.match(app, /canBuySkillNode\(g,node\.id\)/);
+  assert.match(app, /canBuySkillNode\(g,selNode\.id\)/);
+  assert.match(app, /type:'skill',skill:selNode\.id/);
+  assert.match(app, /POINTS AVAILABLE/);
+  assert.match(app, /RESET SKILL TREE/);
+  assert.match(app, /<TreeLink/);
+  assert.match(app, /<SkillTreeNode/);
   assert.match(app, /type:'skillRespec'/);
   assert.doesNotMatch(app, /PRESTIGE_SKILLS\.map/);
   const useGame = readFileSync(
