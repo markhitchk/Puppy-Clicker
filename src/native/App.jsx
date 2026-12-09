@@ -44,7 +44,7 @@ import {ActivityIndicator,Alert,Animated,Easing,Image,ImageBackground,Modal,Nati
 import {colors as C} from './src/theme.js';
 import {useGame} from './src/state/useGame.js';
 import {useRoster} from './src/state/useRoster.js';
-import {ROSTER,UPGRADES,RARITIES,PRESTIGE_SKILLS,format,level,wellness,mood,careTapBonus,cost,boneCost,ticketCost,ticketShopCost,accessoryPrices,prestigePointsAvailable,skillCost,handValue} from './src/engine/game.js';
+import {ROSTER,UPGRADES,RARITIES,format,level,wellness,mood,careTapBonus,cost,boneCost,ticketCost,ticketShopCost,accessoryPrices,prestigePointsAvailable,skillNodeRank,skillNodeCost,prestigeTreePointsSpent,handValue} from './src/engine/game.js';
 import {SCRATCHERS} from './src/engine/casinoV7.js';
 import {ACHIEVEMENTS,achievementStatuses,guestLevel} from './src/engine/progression.js';
 import {MAX_PLAYER_LEVEL,MAX_PLAYER_XP,MAX_UPGRADES_PER_ITEM,MAX_REWARD_STREAK_DAYS,levelXp,nextXpTarget} from './src/engine/balancedProgression.js';
@@ -63,7 +63,7 @@ import PlinkoV6 from './src/components/PlinkoV6.jsx';
 import LuckyWheelV6 from './src/components/LuckyWheelV6.jsx';
 import {V6_PLAY_LAYOUT,v6PlaySizing,v6Format,v6WalletFormat,v6CooldownSeconds,v6PlayTapLabel} from './src/engine/playV6.js';
 import {V6_CARE_LAYOUT,canPerformCare,dailyGiftPreview,parkPreview} from './src/engine/careV6.js';
-import {TICKET_RARITY_PRESENTATION,PRESTIGE_SKILL_PRESENTATION,upgradesForShopTab,upgradeOffer,ticketShopOffer,accessoryOffer,prestigeOffer,canBuySkill} from './src/engine/shopV6.js';
+import {TICKET_RARITY_PRESENTATION,PRESTIGE_SKILL_PRESENTATION,upgradeBranchesForShopTab,prestigeBranches,skillNodeNeeds,upgradeOffer,ticketShopOffer,accessoryOffer,prestigeOffer,canBuySkillNode} from './src/engine/shopV6.js';
 import {LEGACY_V6_PUPPIES} from './src/engine/rosterV6.js';
 import {GACHA_ART} from './src/assets/gacha.js';
 import {ACCESSORY_ART,ACCESSORY_PLACEMENT} from './src/assets/accessories.js';
@@ -422,7 +422,7 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
 // Part 3: actual launched Kotlin V6Shop / V6Prestige, not a generic store.
 function ShopScreen({g,act,onOpen}){
  const [shopTab,setShopTab]=useState('upgrades');
- const upgrades=upgradesForShopTab(shopTab);
+ const branches=upgradeBranchesForShopTab(shopTab);
  const compact=g.compactNumbers!==false;
  return <View style={styles.gamePage}>
   <PageHeader withLogo title="Puppy Shop" subtitle="Active upgrades, rare tickets, Pup Coins and Puppy Codes."/>
@@ -478,35 +478,44 @@ function ShopScreen({g,act,onOpen}){
       <Txt style={styles.value}>×{g.ticketInventory[rarity]||0}</Txt>
      </View>)}
     </Card>:null}
-   {upgrades.map(u=>{
-    const o=upgradeOffer(g,u.id),rarity=u.rarity?TICKET_RARITY_PRESENTATION[u.rarity]:null;
-    const text=o.skill>0?u.rarity?u.description+' · skill bonus +'+o.skill:u.description+' · Prestige value +'+o.actualAmount:u.description;
-    return <View key={u.id} style={[styles.shopUpgradeCard,rarity&&styles.shopTicketUpgradeCard]}>
-     <View style={styles.shopUpgradeHeading}>
-      <Txt style={{fontSize:31}}>{u.emoji}</Txt>
-      <View style={styles.shopLabel}>
-       <Txt style={styles.itemName}>{u.name}</Txt>
-       <Txt muted style={styles.small}>{text}</Txt>
-       <Txt muted style={styles.small}>Owned {o.owned} · Effective {Math.min(MAX_UPGRADES_PER_ITEM,o.owned)}/{MAX_UPGRADES_PER_ITEM}</Txt>
+   {branches.map(group=><View key={group.branch} style={styles.treeBranchGroup}>
+    <Txt style={styles.treeBranchTitle}>{group.emoji} {group.title}</Txt>
+    {group.upgrades.map((u,i)=>{
+     const o=upgradeOffer(g,u.id),rarity=u.rarity?TICKET_RARITY_PRESENTATION[u.rarity]:null;
+     const text=o.skill>0?u.rarity?u.description+' · skill bonus +'+o.skill:u.description+' · Prestige value +'+o.actualAmount:u.description;
+     const prereqName=o.prereq?(UPGRADES.find(x=>x.id===o.prereq)?.name||o.prereq):null;
+     return <View key={u.id} style={styles.treeChainItem}>
+      {i>0?<View style={styles.treeConnector}/>:null}
+      <View style={[styles.shopUpgradeCard,rarity&&styles.shopTicketUpgradeCard,o.locked&&styles.treeNodeLocked]}>
+       <View style={styles.shopUpgradeHeading}>
+        <Txt style={{fontSize:31}}>{u.emoji}</Txt>
+        <View style={styles.shopLabel}>
+         <Txt style={styles.itemName}>{u.name}</Txt>
+         <Txt muted style={styles.small}>{text}</Txt>
+         <Txt muted style={styles.small}>Owned {o.owned} · Effective {Math.min(MAX_UPGRADES_PER_ITEM,o.owned)}/{MAX_UPGRADES_PER_ITEM}</Txt>
+         {o.locked?<Txt style={styles.treeLockedNote}>🔒 Needs {prereqName} rank 1</Txt>:null}
+        </View>
+        {rarity?<Txt style={styles.shopRarity}>{rarity.emoji} {rarity.name}</Txt>:
+         <Button compact disabled={!o.canBuy}
+          onPress={()=>act({type:'purchase',upgradeId:u.id})} >{o.owned>=MAX_UPGRADES_PER_ITEM?'MAX':v6Format(o.treats,compact)+' 🍪 + '+o.bones+' 🦴'}</Button>}
+       </View>
+       {rarity?<View style={styles.shopUpgradeFooter}>
+        <View style={styles.shopLabel}>
+         <Txt style={styles.itemName}>Need {o.tickets} · you have {g.ticketInventory[u.rarity]||0}</Txt>
+         <Txt muted style={styles.small}>{o.owned>=MAX_UPGRADES_PER_ITEM?'Maximum effective upgrade reached':'+ '+v6Format(o.treats,compact)+' 🍪 + '+o.bones+' 🦴'}</Txt>
+        </View>
+        <Button compact disabled={!o.canBuy} onPress={()=>act({type:'purchase',upgradeId:u.id})}>{o.owned>=MAX_UPGRADES_PER_ITEM?'MAX':'Upgrade'}</Button>
+       </View>:null}
       </View>
-      {rarity?<Txt style={styles.shopRarity}>{rarity.emoji} {rarity.name}</Txt>:
-       <Button compact disabled={!o.canBuy}
-        onPress={()=>act({type:'purchase',upgradeId:u.id})} >{o.owned>=MAX_UPGRADES_PER_ITEM?'MAX':v6Format(o.treats,compact)+' 🍪 + '+o.bones+' 🦴'}</Button>}
-     </View>
-     {rarity?<View style={styles.shopUpgradeFooter}>
-      <View style={styles.shopLabel}>
-       <Txt style={styles.itemName}>Need {o.tickets} · you have {g.ticketInventory[u.rarity]||0}</Txt>
-       <Txt muted style={styles.small}>{o.owned>=MAX_UPGRADES_PER_ITEM?'Maximum effective upgrade reached':'+ '+v6Format(o.treats,compact)+' 🍪 + '+o.bones+' 🦴'}</Txt>
-      </View>
-      <Button compact disabled={!o.canBuy} onPress={()=>act({type:'purchase',upgradeId:u.id})}>{o.owned>=MAX_UPGRADES_PER_ITEM?'MAX':'Upgrade'}</Button>
-     </View>:null}
-    </View>;
-   })}
+     </View>;
+    })}
+   </View>)}
   </>}
  </View>;
 }
 function PrestigeScreen({g,act,activeCasinoRound=false}){
  const offer=prestigeOffer(g,activeCasinoRound),compact=g.compactNumbers!==false;
+ const spent=prestigeTreePointsSpent(g);
  return <View style={styles.gamePage}>
   <PageHeader withLogo title="Prestige" subtitle="Permanent progression and skill points."/>
   <View style={styles.prestigeCenter}>
@@ -529,22 +538,39 @@ function PrestigeScreen({g,act,activeCasinoRound=false}){
    </Button>
   </View>
   <Txt style={styles.sectionTitle}>Permanent skill tree</Txt>
-  <Txt muted style={styles.small}>Skills improve Shop upgrades; they do not give free tap power by themselves.</Txt>
-  {PRESTIGE_SKILLS.map(skill=>{
-   const details=PRESTIGE_SKILL_PRESENTATION[skill];
-   const lvl=g.prestigeSkills[skill]||0,price=skillCost(g,skill),maxed=lvl>=5;
-   return <View style={styles.prestigeSkillCard} key={skill}>
-    <View style={styles.shopUpgradeHeading}>
-     <Txt style={{fontSize:28}}>{details.emoji}</Txt>
-     <View style={styles.shopLabel}>
-      <Txt style={styles.itemName}>{details.title}</Txt>
-      <Txt muted style={styles.small}>Level {lvl} / 5</Txt>
+  <Txt muted style={styles.small}>Skills improve Shop upgrades; they do not give free tap power by themselves. Follow-on skills unlock at rank 3 of their branch root; a capstone needs both follow-ons at rank 1.</Txt>
+  {prestigeBranches().map(group=><View key={group.branch} style={styles.treeBranchGroup}>
+   <Txt style={styles.treeBranchTitle}>{group.emoji} {group.title}</Txt>
+   {group.nodes.map((node,i)=>{
+    const details=PRESTIGE_SKILL_PRESENTATION[node.id];
+    const lvl=skillNodeRank(g,node.id),price=skillNodeCost(g,node.id),maxed=price===null;
+    const needs=skillNodeNeeds(g,node.id),locked=needs.length>0;
+    return <View key={node.id} style={styles.treeChainItem}>
+     {i>0?<View style={styles.treeConnector}/>:null}
+     <View style={[styles.prestigeSkillCard,node.capstone&&styles.treeCapstoneCard,locked&&styles.treeNodeLocked]}>
+      <View style={styles.shopUpgradeHeading}>
+       <Txt style={{fontSize:28}}>{details.emoji}</Txt>
+       <View style={styles.shopLabel}>
+        <Txt style={styles.itemName}>{details.title}{node.capstone?' · Capstone':''}</Txt>
+        <Txt muted style={styles.small}>Level {lvl} / {node.maxRank}</Txt>
+        {locked?<Txt style={styles.treeLockedNote}>🔒 {needs.map(n=>'Needs '+n.title+' rank '+n.rank).join(' · ')}</Txt>:null}
+       </View>
+       <Button compact disabled={!canBuySkillNode(g,node.id)} onPress={()=>act({type:'skill',skill:node.id})}>{maxed?'MAX':price+' SP'}</Button>
+      </View>
+      <Txt muted style={styles.small}>{details.description}</Txt>
      </View>
-     <Button compact disabled={!canBuySkill(g,skill)} onPress={()=>act({type:'skill',skill})}>{maxed?'MAX':price+' SP'}</Button>
-    </View>
-    <Txt muted style={styles.small}>{details.description}</Txt>
-   </View>;
-  })}
+    </View>;
+   })}
+  </View>)}
+  <View style={styles.prestigeSkillCard}>
+   <Txt style={styles.itemName}>↩️ Reset skill tree</Txt>
+   <Txt muted style={styles.small}>{spent>0?'Refund all '+spent+' skill points spent in the tree and pick a new path. Shop upgrade purchases are not affected.':'Spend skill points in the tree to unlock a reset. Respec needs at least one prestige.'}</Txt>
+   <Button secondary disabled={spent<1||g.prestigeCount<1} onPress={()=>Alert.alert('↩️ Reset the skill tree?',
+    'All '+spent+' skill points spent on skills return to your balance. Shop upgrades, prestige level and Pup Coins stay.',
+    [{text:'Cancel',style:'cancel'},{text:'Reset tree',style:'destructive',onPress:()=>act({type:'skillRespec'})}])}>
+    {spent>0?'Respec · +'+spent+' SP back':'Respec'}
+   </Button>
+  </View>
  </View>;
 }
 function RosterScreen({g,act,registry,onUse}){
@@ -1805,6 +1831,15 @@ const styles=themedStyles(()=>({
  prestigeCenterTitle:{fontSize:21,fontWeight:'900',color:C.text},
  prestigeProgressTrack:{height:7,backgroundColor:C.line,borderRadius:8,overflow:'hidden'},
  prestigeSkillCard:{backgroundColor:C.glass,borderRadius:16,padding:12,gap:7,borderWidth:1,borderColor:C.glassLine},
+ // Skill tree (Stage 2): branch groups render as vertical chains; a short
+ // connector bar links each node to the one before it in its chain.
+ treeBranchGroup:{gap:9},
+ treeBranchTitle:{fontSize:15,fontWeight:'800',color:C.text,marginTop:4},
+ treeChainItem:{gap:0},
+ treeConnector:{width:3,height:10,marginLeft:27,backgroundColor:C.line,borderRadius:2},
+ treeLockedNote:{fontSize:12,fontWeight:'700',color:C.gold},
+ treeNodeLocked:{opacity:.55},
+ treeCapstoneCard:{borderColor:C.gold},
  // Kotlin V6CareAndDaily: two-column action rows, 125dp portrait, 6dp meter tracks.
  careIdentity:{flexDirection:'row',alignItems:'center',gap:14},
  careBond:{fontSize:14,color:C.accentInk,fontWeight:'800'},

@@ -16,7 +16,7 @@ import {normalizeParentalSettings,setParentalSettings as setEngineParentalSettin
 // The browser is now a Pup Account companion, not a separate economy.
 // Never read or write puppy_web_saves, never forge a PupEye signed envelope.
 const LIVE_ACTIONS=new Set([
- "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill",
+ "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill","skillRespec",
  "daily","claimDailyGoal","claimAdvent","claimInboxReward","parkStart","parkClaim","prestige",
  "slotsStart","slotsReveal","rouletteStart","rouletteReveal",
  "plinkoStart","plinkoReveal","scratchStart","scratchReveal",
@@ -579,6 +579,7 @@ function gameplayMessage(code){
   PARK_NOT_READY:'Your Dog Park adventure is not ready yet. Check its timer.',
   UPGRADE_NOT_AFFORDABLE:'You do not have enough Treats for that upgrade.',
   UPGRADE_MAXED:'That upgrade is already at its maximum level.',
+  UPGRADE_LOCKED:'That upgrade is locked. Buy the upgrade before it in the skill tree first.',
   UPGRADE_NEEDS_TICKETS:'You need the required upgrade tickets.',
   TICKET_NOT_AFFORDABLE:'Not enough resources for that ticket.',
   ACCESSORY_NOT_AFFORDABLE:'Not enough resources for that accessory.',

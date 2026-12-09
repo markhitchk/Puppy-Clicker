@@ -1,7 +1,7 @@
 import {checkInbox,addTestNotification,reconcileInbox} from '../engine/inbox.js';
 import {applyNotificationUiState} from './notificationUiState.js';
 import {DEFAULT_PREFERENCES,preferenceValue} from '../engine/settings.js';
-import {freshGame,tap,care,purchase,switchPuppy,convertTreatsToChips,casinoSpend,casinoPayout,claimDailyReward,startPark,claimPark,prestige,buyPrestigeSkill,buyUpgradeTicket,buyAccessory,handValue} from '../engine/game.js';
+import {freshGame,tap,care,purchase,switchPuppy,convertTreatsToChips,casinoSpend,casinoPayout,claimDailyReward,startPark,claimPark,prestige,buySkillNode,respecPrestigeTree,buyUpgradeTicket,buyAccessory,handValue} from '../engine/game.js';
 import {slotsOutcome,rouletteOutcome,plinkoOutcome,wheelOutcome} from '../engine/casinoV7.js';
 import {applyGacha} from '../engine/gacha.js';
 import {grantGuestXp,settleGuestAchievements} from '../engine/progression.js';
@@ -194,7 +194,8 @@ export function transition(state,action){
   case 'parkStart':if(!startPark(g,action.now))return {...state,notice:'Need 20 energy, or a walk is already active'};notice='🌳 Walk started';break;
   case 'parkClaim':if(!claimPark(g,action.now))return {...state,notice:'Walk is not finished'};notice='🌳 Park reward collected';break;
   case 'prestige':if(blackjack||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)return {...state,notice:'Finish your current Casino round before prestiging'};if(!prestige(g,localEpochDay(new Date(action.now||Date.now()))))return {...state,notice:'Need at least 50,000 lifetime Treats'};notice='⭐ Prestige complete';blackjack=null;break;
-  case 'skill':if(!buyPrestigeSkill(g,action.skill))return {...state,notice:'Not enough skill points or skill at max level'};notice='⭐ Permanent skill unlocked';break;
+  case 'skill':if(!buySkillNode(g,action.skill))return {...state,notice:'Skill locked, maxed, or not enough skill points'};notice='⭐ Permanent skill unlocked';break;
+  case 'skillRespec':if(!respecPrestigeTree(g))return {...state,notice:'Respec needs at least one prestige and skill points spent in the tree'};notice='↩️ Skill tree reset — skill points refunded';break;
   case 'ticket':if(!buyUpgradeTicket(g,action.rarity))return {...state,notice:'Not enough Pup Coins'};notice='🎟️ Ticket purchased';break;
   case 'accessory':if(!buyAccessory(g,action.name))return {...state,notice:'Not enough Pup Coins'};g.accessory=action.name;break;
   case 'equip':if(!g.ownedAccessories.includes(action.name))return no();g.accessory=action.name;break;

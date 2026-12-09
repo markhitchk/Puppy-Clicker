@@ -58,8 +58,15 @@ export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now
   if(!parental.noWaiting&&int(values,"energy",100)<=10)throw new Error("PUP_NEEDS_REST");
   const total=add(int(values,"total_taps"),1);
   const legitimate=add(int(values,"legitimate_taps_v7",int(values,"total_taps")),1);
-  const tapSkill=int(values,"prestige_skill_tap_training_v6");
-  const autoSkill=int(values,"prestige_skill_auto_training_v6");
+  const tapSkill=Math.min(5,int(values,"prestige_skill_tap_training_v6"));
+  const autoSkill=Math.min(5,int(values,"prestige_skill_auto_training_v6"));
+  // Skill tree follow-ons/capstones (client tap()/deriveActiveBonus):
+  // ranks are read from the same prestige_skill_<id>_v6 keys the economy
+  // port writes, capped at each node's maxRank.
+  const treeRank=(id:string,max:number)=>Math.min(max,int(values,"prestige_skill_"+id+"_v6"));
+  const comboKeeper=treeRank("combo_keeper",3),crit=treeRank("crit",3),goldenPaw=treeRank("golden_paw",1),
+   treatMachine=treeRank("treat_machine",3),packLeader=treeRank("pack_leader",1),
+   luckyNose=treeRank("lucky_nose",3),raritySense=treeRank("rarity_sense",3);
   let clickPower=1,activeBonus=0;
   for(const [id,amount,effect] of upgrades){
    const owned=int(values,"upgrade_"+id);
@@ -69,9 +76,18 @@ export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now
    if(effect==="CLICK")clickPower+=(amount+tapSkill)*effective;
    else activeBonus+=(amount+autoSkill)*effective;
   }
+  // Treat Machine: the derived active bonus grows 10% per rank, floored,
+  // before the MAX_ACTIVE_TAP_BONUS cap is applied at payout time.
+  activeBonus=Math.floor(activeBonus*(1+0.1*treatMachine));
   const wellness=Math.floor((int(values,"happiness",100)+int(values,"fullness",100)+int(values,"energy",100)+int(values,"cleanliness_v5",100))/4);
   const bonus=wellness>=85&&int(values,"bond_v5",10)>=50?2:wellness>=70?1:0;
-  const payout=cappedTapReward(clickPower+bonus+(legitimate%10===0?cappedActiveBonus(activeBonus):0))*parental.earningsMultiplier;
+  // The combo is settled before the payout, as in the client: Combo Keeper
+  // widens the window, and Pack Leader reads this tap's combo.
+  const combo=now-last<=900+200*comboKeeper?Math.min(50,int(values,"beta_combo_v1")+1):1;
+  const activeComponent=legitimate%10===0?cappedActiveBonus(activeBonus)*(packLeader>=1&&combo>=25?2:1):0;
+  let tapAmount=clickPower+bonus+activeComponent;
+  if(crit>0&&Math.random()<0.03*crit+(goldenPaw>=1?0.03:0))tapAmount*=goldenPaw>=1?10:5;
+  const payout=cappedTapReward(tapAmount)*parental.earningsMultiplier;
   if(!Number.isSafeInteger(payout)||payout<1)throw new Error("INVALID_TAP_REWARD");
   setLong(values,types,"treats",add(int(values,"treats"),payout));
   setLong(values,types,"lifetime_treats",add(int(values,"lifetime_treats"),payout));
@@ -81,13 +97,13 @@ export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now
   if(legitimate%250===0)setLong(values,types,"pup_coins_v7",add(int(values,"pup_coins_v7"),1));
   if(!parental.noWaiting&&total%12===0)setInt(values,types,"energy",Math.max(0,int(values,"energy",100)-1));
   if(total%15===0)setInt(values,types,"happiness",floor100(int(values,"happiness",100)+1));
-  const combo=now-last<=900?Math.min(50,int(values,"beta_combo_v1")+1):1;
   setInt(values,types,"beta_combo_v1",combo);
   setInt(values,types,"best_combo",Math.max(int(values,"best_combo"),combo));
   setLong(values,types,"beta_last_tap_at_v1",now);
   // Kotlin PuppyEconomyV7: 1/500 drop, rarity roll [0,10000) thresholds.
-  if(Math.floor(Math.random()*500)===0){
-   const roll=Math.floor(Math.random()*10000);
+  // Lucky Nose narrows the drop denominator; Rarity Sense shifts the roll.
+  if(Math.floor(Math.random()*(500-40*luckyNose))===0){
+   const roll=Math.min(9999,Math.floor(Math.random()*10000)+200*raritySense);
    const rarity=roll<7800?"common":roll<9350?"uncommon":roll<9850?"rare":roll<9980?"epic":"legendary";
    const key="upgrade_ticket_"+rarity,owned=int(values,key);
    if(owned<9999){

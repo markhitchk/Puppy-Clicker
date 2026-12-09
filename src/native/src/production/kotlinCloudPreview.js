@@ -1,5 +1,5 @@
 import {boundedXp} from "../engine/balancedProgression.js";
-import {freshGame,sanitizeGame,UPGRADES,RARITIES,PRESTIGE_SKILLS} from '../engine/game.js';
+import {freshGame,sanitizeGame,UPGRADES,RARITIES,PRESTIGE_SKILLS,PRESTIGE_TREE_NODES} from '../engine/game.js';
 import {validAuthoritativeWheel} from '../engine/wheelV6.js';
 
 // Read-only compatibility projection. It must never be uploaded as a Kotlin
@@ -52,6 +52,9 @@ export function projectKotlinCloudSave(raw,username=''){
  g.skillPoints=number('prestige_skill_points_v6');
  g.totalPrestigePointsEarned=number('prestige_total_points_v6');
  g.prestigeSkills=Object.fromEntries(PRESTIGE_SKILLS.map(s=>[s,number('prestige_skill_'+s.toLowerCase()+'_v6')]));
+ // Skill tree follow-ons/capstones live under the same server key shape;
+ // without this the signed-in projection would silently zero the tree.
+ g.skillTree=Object.fromEntries(PRESTIGE_TREE_NODES.filter(n=>n.store==='tree').map(n=>[n.id,number('prestige_skill_'+n.id.toLowerCase()+'_v6')]));
  g.xp=boundedXp(number('player_xp_v1',number('lifetime_treats')));
  g.gachaPulls=number('beta_gacha_pulls_v1');
  g.parkActive=values.park_active===true;

@@ -43,6 +43,64 @@ export const UPGRADES = [
 export const RARITIES = ['COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'];
 export const PRESTIGE_SKILLS = ['TAP_TRAINING','AUTO_TRAINING','SMART_SHOPPER','TICKET_SENSE'];
 const cap=(value,min=0,max=Number.MAX_SAFE_INTEGER)=>Math.max(min,Math.min(max,Number.isFinite(+value)?Math.trunc(+value):min));
+// Unified skill tree (Stage 1, engine only). The Shop UPGRADES form two
+// treat-bought lines plus a ticket side branch; the PRESTIGE_SKILLS form
+// four skill-point branches, each with two follow-on nodes and a capstone.
+// Upgrade nodes keep their legacy store (g.upgrades, rank = purchase level,
+// cap MAX_UPGRADES_PER_ITEM) and legacy cost curve; prestige roots keep
+// g.prestigeSkills (0-5, skillCost); follow-ons/capstones live in
+// g.skillTree. New purchases enforce prerequisites; legacy ownership is
+// grandfathered and never removed. Every new effect is implemented in
+// tap/cost/passive/claimDailyReward/ticketShopCost below and bounded by
+// the balancedProgression caps.
+export const UPGRADE_PREREQUISITES={golden_bowl:'better_treats',puppy_power:'golden_bowl',legendary_snacks:'puppy_power',playmate:'chew_toy',dog_park_crew:'playmate',treat_factory:'dog_park_crew'};
+export const PRESTIGE_TREE_NODES=[
+ {id:'TAP_TRAINING',branch:'tap',tier:0,store:'prestigeSkills',maxRank:5,prereq:null},
+ {id:'COMBO_KEEPER',branch:'tap',tier:1,store:'tree',maxRank:3,prereq:{TAP_TRAINING:3}},
+ {id:'CRIT',branch:'tap',tier:1,store:'tree',maxRank:3,prereq:{TAP_TRAINING:3}},
+ {id:'GOLDEN_PAW',branch:'tap',tier:2,store:'tree',maxRank:1,capstone:true,prereq:{COMBO_KEEPER:1,CRIT:1}},
+ {id:'AUTO_TRAINING',branch:'auto',tier:0,store:'prestigeSkills',maxRank:5,prereq:null},
+ {id:'NAP_TIME',branch:'auto',tier:1,store:'tree',maxRank:3,prereq:{AUTO_TRAINING:3}},
+ {id:'TREAT_MACHINE',branch:'auto',tier:1,store:'tree',maxRank:3,prereq:{AUTO_TRAINING:3}},
+ {id:'PACK_LEADER',branch:'auto',tier:2,store:'tree',maxRank:1,capstone:true,prereq:{NAP_TIME:1,TREAT_MACHINE:1}},
+ {id:'SMART_SHOPPER',branch:'shop',tier:0,store:'prestigeSkills',maxRank:5,prereq:null},
+ {id:'BULK_BUYER',branch:'shop',tier:1,store:'tree',maxRank:3,prereq:{SMART_SHOPPER:3}},
+ {id:'BARGAIN_FINDER',branch:'shop',tier:1,store:'tree',maxRank:3,prereq:{SMART_SHOPPER:3}},
+ {id:'BARGAIN_HOUND',branch:'shop',tier:2,store:'tree',maxRank:1,capstone:true,prereq:{BULK_BUYER:1,BARGAIN_FINDER:1}},
+ {id:'TICKET_SENSE',branch:'ticket',tier:0,store:'prestigeSkills',maxRank:5,prereq:null},
+ {id:'LUCKY_NOSE',branch:'ticket',tier:1,store:'tree',maxRank:3,prereq:{TICKET_SENSE:3}},
+ {id:'RARITY_SENSE',branch:'ticket',tier:1,store:'tree',maxRank:3,prereq:{TICKET_SENSE:3}},
+ {id:'STREAK_SAVER',branch:'ticket',tier:2,store:'tree',maxRank:1,capstone:true,prereq:{LUCKY_NOSE:1,RARITY_SENSE:1}}
+];
+export const SKILL_TREE=[
+ ...UPGRADES.map(u=>({id:u.id,kind:'upgrade',branch:(u.id==='lucky_collar'||u.id==='training_whistle')?'tickets':u.effect==='CLICK'?'click':'auto',store:'upgrades',maxRank:MAX_UPGRADES_PER_ITEM,prereq:UPGRADE_PREREQUISITES[u.id]?{[UPGRADE_PREREQUISITES[u.id]]:1}:null})),
+ ...PRESTIGE_TREE_NODES.map(n=>({kind:'prestige',...n}))
+];
+const prestigeNode=id=>PRESTIGE_TREE_NODES.find(n=>n.id===id);
+export const skillNodeRank=(g,id)=>{
+ const node=prestigeNode(id);
+ if(node)return node.store==='prestigeSkills'?cap(g?.prestigeSkills?.[id],0,node.maxRank):cap(g?.skillTree?.[id],0,node.maxRank);
+ if(UPGRADES.some(u=>u.id===id))return cap(g?.upgrades?.[id],0,MAX_UPGRADES_PER_ITEM);
+ return 0;
+};
+export const skillNodeUnlocked=(g,id)=>{
+ const node=prestigeNode(id);
+ if(!node||!node.prereq)return Boolean(node);
+ return Object.entries(node.prereq).every(([need,rank])=>skillNodeRank(g,need)>=rank);
+};
+export const skillNodeCost=(g,id)=>{
+ const node=prestigeNode(id);
+ if(!node)return null;
+ const rank=skillNodeRank(g,id);
+ if(rank>=node.maxRank)return null;
+ return node.capstone?3:1+Math.floor(rank/2);
+};
+const treeRank=(g,id)=>cap(g?.skillTree?.[id],0,3);
+// Derived stats, shared by sanitizeGame/purchase/buySkillNode/respec so
+// every path computes identically. With all tree ranks at 0 these reduce
+// exactly to the legacy formulas.
+const deriveClickPower=g=>cappedTapReward(1+UPGRADES.filter(u=>u.effect==='CLICK').reduce((n,u)=>n+(u.amount+cap(g.prestigeSkills?.TAP_TRAINING,0,5))*Math.min(MAX_UPGRADES_PER_ITEM,g.upgrades?.[u.id]||0),0));
+const deriveActiveBonus=g=>cappedActiveBonus(Math.floor(UPGRADES.filter(u=>u.effect==='AUTO').reduce((n,u)=>n+(u.amount+cap(g.prestigeSkills?.AUTO_TRAINING,0,5))*Math.min(MAX_UPGRADES_PER_ITEM,g.upgrades?.[u.id]||0),0)*(1+0.1*treeRank(g,'TREAT_MACHINE'))));
 const careFields=['happiness','fullness','energy','cleanliness','bond'];
 export const freshProfile=()=>({happiness:100,fullness:100,energy:100,cleanliness:100,bond:10});
 export const freshGame=()=>({
@@ -65,6 +123,7 @@ export const freshGame=()=>({
   dailyDay:null,dailyTapStart:0,dailyCareStart:0,dailyShopStart:0,
   prestigeCount:0,skillPoints:0,totalPrestigePointsEarned:0,
   prestigeSkills:Object.fromEntries(PRESTIGE_SKILLS.map(s=>[s,0])),
+  skillTree:Object.fromEntries(PRESTIGE_TREE_NODES.filter(n=>n.store==='tree').map(n=>[n.id,0])),
   parkActive:false,parkReadyAtMs:0,redeemedCodeIds:[],
   lastActiveAt:Date.now()
 });
@@ -93,6 +152,7 @@ export function sanitizeGame(input){
   b.ticketInventory=Object.fromEntries(RARITIES.map(r=>[r,cap(b.ticketInventory?.[r],0,MAX_TICKETS_PER_RARITY)]));
   b.ticketShopPurchases=Object.fromEntries(RARITIES.map(r=>[r,cap(b.ticketShopPurchases?.[r])]));
   b.prestigeSkills=Object.fromEntries(PRESTIGE_SKILLS.map(s=>[s,cap(b.prestigeSkills?.[s],0,5)]));
+  b.skillTree=Object.fromEntries(PRESTIGE_TREE_NODES.filter(n=>n.store==='tree').map(n=>[n.id,cap(b.skillTree?.[n.id],0,n.maxRank)]));
   b.ownedAccessories=[...new Set(['None',...(Array.isArray(b.ownedAccessories)?b.ownedAccessories:[]).filter(s=>['Bandana','Bow','Crown'].includes(s))])];
   if(!b.ownedAccessories.includes(b.accessory))b.accessory='None';
   b.careProfiles=Object.fromEntries(Object.entries(b.careProfiles&&typeof b.careProfiles==='object'?b.careProfiles:{}).filter(([id])=>ids.has(id)).map(([id,p])=>[id,Object.fromEntries(careFields.map(k=>[k,cap(p?.[k],0,100)]))]));
@@ -115,8 +175,8 @@ export function sanitizeGame(input){
   // Kotlin PuppyClickerV6ViewModel.loadState derives tap strength from the
   // purchased CLICK upgrades and permanent TAP_TRAINING skill, never a stored
   // clickPower field. Rebuild it on every guest load as Kotlin does.
-  b.clickPower=cappedTapReward(1+UPGRADES.filter(u=>u.effect==='CLICK').reduce((n,u)=>n+(u.amount+b.prestigeSkills.TAP_TRAINING)*Math.min(MAX_UPGRADES_PER_ITEM,b.upgrades[u.id]),0));
-  b.activeBonus=cappedActiveBonus(UPGRADES.filter(u=>u.effect==='AUTO').reduce((n,u)=>n+(u.amount+b.prestigeSkills.AUTO_TRAINING)*Math.min(MAX_UPGRADES_PER_ITEM,b.upgrades[u.id]),0));
+  b.clickPower=deriveClickPower(b);
+  b.activeBonus=deriveActiveBonus(b);
   if(b.dailyDay!==null)b.dailyDay=cap(b.dailyDay);
   if(b.lastDailyClaimDay!==null)b.lastDailyClaimDay=cap(b.lastDailyClaimDay);
   b.casinoTicketLedger=sanitizeCasinoTicketLedger(b.casinoTicketLedger);
@@ -138,16 +198,19 @@ export function tap(g,now=Date.now(),rng=Math.random){
   // Parental Settings noWaiting lifts the tired-puppy gate (server mirrors this).
   if((!getParentalSettings().noWaiting&&g.energy<=10)||now<(g.cooldownUntilMs||0))return null;
   const next=g.totalTaps=cap(g.totalTaps+1);g.legitimateTaps=cap(g.legitimateTaps+1);
-  g.combo=now-g.lastTapMs<=900?Math.min(50,g.combo+1):1;
+  g.combo=now-g.lastTapMs<=900+200*treeRank(g,'COMBO_KEEPER')?Math.min(50,g.combo+1):1;
   g.bestCombo=Math.max(g.bestCombo,g.combo);g.lastTapMs=now;
-  const bonus=g.legitimateTaps%10===0?g.activeBonus:0;
-  withGain(g,cappedTapReward(g.clickPower+careTapBonus(g)+bonus));
+  const bonus=g.legitimateTaps%10===0?g.activeBonus*(treeRank(g,'PACK_LEADER')>=1&&g.combo>=25?2:1):0;
+  let tapAmount=g.clickPower+careTapBonus(g)+bonus;
+  const critRank=treeRank(g,'CRIT');
+  if(critRank>0&&rng()<0.03*critRank+(treeRank(g,'GOLDEN_PAW')>=1?0.03:0))tapAmount*=treeRank(g,'GOLDEN_PAW')>=1?10:5;
+  withGain(g,cappedTapReward(tapAmount));
   if(g.legitimateTaps%20===0)g.bones=cap(g.bones+1);
   if(g.legitimateTaps%250===0)g.pupCoins=cap(g.pupCoins+1);
   if(!getParentalSettings().noWaiting&&next%12===0)g.energy=Math.max(0,g.energy-1);
   if(next%15===0)g.happiness=Math.min(100,g.happiness+1);
-  if(Math.floor(rng()*500)===0){
-    const roll=Math.floor(rng()*10000);
+  if(Math.floor(rng()*(500-40*treeRank(g,'LUCKY_NOSE')))===0){
+    const roll=Math.min(9999,Math.floor(rng()*10000)+200*treeRank(g,'RARITY_SENSE'));
     const rarity=roll<7800?'COMMON':roll<9350?'UNCOMMON':roll<9850?'RARE':roll<9980?'EPIC':'LEGENDARY';
     g.ticketInventory[rarity]=cap(g.ticketInventory[rarity]+1,0,MAX_TICKETS_PER_RARITY);
     g.totalTicketsFound=cap(g.totalTicketsFound+1);
@@ -156,7 +219,17 @@ export function tap(g,now=Date.now(),rng=Math.random){
   }
   return null;
 }
-export function passive(g,_seconds){g.autoPerSecond=0;g.lastActiveAt=Date.now();}
+export function passive(g,seconds=0){
+  g.autoPerSecond=0;g.lastActiveAt=Date.now();
+  // NAP_TIME is the only offline earner: a bounded fraction of the active
+  // bonus per second away, elapsed time capped at 8 hours. Rank 0 keeps
+  // the legacy behavior (passive production fully disabled).
+  const rank=treeRank(g,'NAP_TIME');
+  if(rank<1)return;
+  const secs=Math.min(8*3600,Math.max(0,Math.floor(Number(seconds)||0)));
+  const gain=Math.floor(secs*(g.activeBonus||0)*0.005*rank);
+  if(gain>0)withGain(g,gain);
+}
 // Integer-only V7 cost growth (ceil at each purchase level).
 export function cost(g,u){
   // PuppyEconomyV7.growCost uses 64-bit integer ceil at each owned level.
@@ -169,7 +242,7 @@ export function cost(g,u){
     if(grown>(LONG_MAX-99n)/rate){grown=LONG_MAX;break;}
     grown=(grown*rate+99n)/100n;
   }
-  const discount=BigInt(100-5*cap(g.prestigeSkills?.SMART_SHOPPER,0,5));
+  const discount=BigInt(Math.max(50,100-5*cap(g.prestigeSkills?.SMART_SHOPPER,0,5)-3*treeRank(g,'BULK_BUYER')-10*treeRank(g,'BARGAIN_HOUND')));
   let adjusted=grown>LONG_MAX/discount?LONG_MAX:grown*discount/100n;
   // Parental Settings discount stacks after Smart Shopper, floor 1 treat.
   const parentalDiscount=getParentalSettings().priceDiscountPercent;
@@ -190,13 +263,18 @@ export function purchase(g,selected){
   // never be able to invent an effect, currency price or amount.
   const u=UPGRADES.find(item=>item.id===selected?.id);
   if(!u||(g.upgrades[u.id]||0)>=MAX_UPGRADES_PER_ITEM)return false;
+  // Skill tree gate: a chained upgrade needs rank >= 1 of the previous
+  // node. Legacy ownership is grandfathered: an already-owned node can
+  // always be bought further, even if its prerequisite is unmet.
+  const prereq=UPGRADE_PREREQUISITES[u.id];
+  if(prereq&&(g.upgrades[u.id]||0)<1&&(g.upgrades[prereq]||0)<1)return false;
   const amount=cost(g,u),bones=boneCost(u),tickets=ticketCost(g,u);
   if(!Number.isSafeInteger(amount)||amount<=0||g.treats<amount||g.bones<bones||(u.rarity&&(g.ticketInventory[u.rarity]||0)<tickets))return false;
   g.treats-=amount;g.bones-=bones;if(u.rarity)g.ticketInventory[u.rarity]-=tickets;
   g.upgrades[u.id]=(g.upgrades[u.id]||0)+1;
-  const tapSkill=cap(g.prestigeSkills?.TAP_TRAINING,0,5),activeSkill=cap(g.prestigeSkills?.AUTO_TRAINING,0,5);
+  const tapSkill=cap(g.prestigeSkills?.TAP_TRAINING,0,5);
   if(u.effect==='CLICK')g.clickPower=cappedTapReward(g.clickPower+u.amount+tapSkill);
-  g.activeBonus=cappedActiveBonus(UPGRADES.filter(x=>x.effect==='AUTO').reduce((sum,x)=>sum+(x.amount+activeSkill)*Math.min(MAX_UPGRADES_PER_ITEM,g.upgrades[x.id]),0));
+  g.activeBonus=deriveActiveBonus(g);
   g.autoPerSecond=0;g.totalShopPurchases++;g.happiness=Math.min(100,g.happiness+2);
   return true;
 }
@@ -246,13 +324,15 @@ export function casinoSpend(g,chips){
   g.casinoChips-=chips;return true;
 }
 export function casinoPayout(g,chips){g.casinoChips=cap(g.casinoChips+cap(chips));}
-export const ticketShopCost=(rarity,purchased)=>{
+export const ticketShopCost=(rarity,purchased,discountPercent=0)=>{
   const base={COMMON:250,UNCOMMON:750,RARE:2500,EPIC:7500,LEGENDARY:25000}[rarity];
   if(!base)return null;
-  return parentalDiscountedPrice(Math.floor(base*Math.min(24,4+Math.max(0,Math.floor(purchased)))/4));
+  const grown=Math.floor(base*Math.min(24,4+Math.max(0,Math.floor(purchased)))/4);
+  const discounted=discountPercent>0?Math.max(1,Math.floor(grown*(100-Math.min(45,Math.floor(discountPercent)))/100)):grown;
+  return parentalDiscountedPrice(discounted);
 };
 export function buyUpgradeTicket(g,rarity){
-  const price=ticketShopCost(rarity,g.ticketShopPurchases[rarity]||0);
+  const price=ticketShopCost(rarity,g.ticketShopPurchases[rarity]||0,5*treeRank(g,'BARGAIN_FINDER'));
   if(price===null||g.pupCoins<price||!Number.isSafeInteger(g.ticketInventory[rarity])||g.ticketInventory[rarity]>=MAX_TICKETS_PER_RARITY)return false;
   g.pupCoins-=price;g.ticketInventory[rarity]++;g.ticketShopPurchases[rarity]++;return true;
 }
@@ -267,7 +347,7 @@ export function buyAccessory(g,name){
 }
 export function claimDailyReward(g,epochDay=Math.floor(Date.now()/86400000)){
   if(g.lastDailyClaimDay===epochDay)return false;
-  const streak=g.lastDailyClaimDay===epochDay-1?Math.min(365,g.dailyStreak+1):1;
+  const streak=g.lastDailyClaimDay===epochDay-1||(treeRank(g,'STREAK_SAVER')>=1&&g.lastDailyClaimDay===epochDay-2)?Math.min(365,g.dailyStreak+1):1;
   const reward=150+Math.min(MAX_REWARD_STREAK_DAYS,streak)*25+level(g)*10;
   withGain(g,reward);g.bones=cap(g.bones+2);g.pupCoins=cap(g.pupCoins+3);
   g.lastDailyClaimDay=epochDay;g.dailyStreak=streak;g.happiness=Math.min(100,g.happiness+8);g.bond=Math.min(100,g.bond+1);
@@ -318,5 +398,35 @@ export function buyPrestigeSkill(g,skill){
   const current=g.prestigeSkills[skill]||0,price=skillCost(g,skill);
   if(current>=5||g.skillPoints<price)return false;
   g.skillPoints-=price;g.prestigeSkills[skill]=current+1;
+  return true;
+}
+// Unified tree purchase for prestige-branch nodes. Roots delegate to
+// buyPrestigeSkill so the legacy path is byte-identical; follow-ons and
+// capstones additionally enforce their tree prerequisites.
+export function buySkillNode(g,id){
+  const node=prestigeNode(id);
+  if(!node)return false;
+  if(node.store==='prestigeSkills')return buyPrestigeSkill(g,id);
+  const rank=skillNodeRank(g,id),price=skillNodeCost(g,id);
+  if(price===null||!skillNodeUnlocked(g,id)||g.skillPoints<price)return false;
+  g.skillPoints-=price;
+  if(!g.skillTree||typeof g.skillTree!=='object'||Array.isArray(g.skillTree))g.skillTree={};
+  g.skillTree[id]=rank+1;
+  if(id==='TREAT_MACHINE')g.activeBonus=deriveActiveBonus(g);
+  return true;
+}
+const cumulativeNodeCost=rank=>{let total=0;for(let i=0;i<rank;i++)total+=1+Math.floor(i/2);return total;};
+export const prestigeTreePointsSpent=g=>PRESTIGE_TREE_NODES.reduce((sum,n)=>sum+(n.capstone?3*skillNodeRank(g,n.id):cumulativeNodeCost(skillNodeRank(g,n.id))),0);
+// Respec: refund every skill point spent in the prestige branch (roots,
+// follow-ons, capstones) and reset those nodes. Upgrade nodes are bought
+// with treats and are never touched. Requires at least one prestige.
+export function respecPrestigeTree(g){
+  if(cap(g.prestigeCount,0)<1)return false;
+  const refund=prestigeTreePointsSpent(g);
+  g.prestigeSkills=Object.fromEntries(PRESTIGE_SKILLS.map(s=>[s,0]));
+  g.skillTree=Object.fromEntries(PRESTIGE_TREE_NODES.filter(n=>n.store==='tree').map(n=>[n.id,0]));
+  g.skillPoints=cap(g.skillPoints+refund);
+  g.clickPower=deriveClickPower(g);
+  g.activeBonus=deriveActiveBonus(g);
   return true;
 }

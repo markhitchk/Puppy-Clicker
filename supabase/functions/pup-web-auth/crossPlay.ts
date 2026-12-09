@@ -15,7 +15,7 @@ export class CrossPlayError extends Error {
 }
 type Dict=Record<string,any>;
 const allowed=new Set([
- "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill",
+ "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill","skillRespec",
  "daily","claimDailyGoal","claimAdvent","claimInboxReward","parkStart","parkClaim","prestige",
  "slotsStart","slotsReveal","rouletteStart","rouletteReveal",
  "plinkoStart","plinkoReveal","scratchStart","scratchReveal",
@@ -272,7 +272,7 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
    "EXCHANGE_NOT_AFFORDABLE","GACHA_NO_PUPPIES","PUPPY_LOCKED",
    "FREE_TEST_PUPPY_INVALID","FREE_TEST_PUPPY_UNAVAILABLE","FREE_TEST_PUPPY_ALREADY_OWNED",
    "PUP_NEEDS_REST","CARE_ACTION_UNAVAILABLE","PUPEYE_COOLDOWN",
-   "PRESTIGE_NOT_UNLOCKED","SKILL_UNAVAILABLE","FINISH_CASINO_FIRST",
+   "PRESTIGE_NOT_UNLOCKED","SKILL_UNAVAILABLE","UNKNOWN_SKILL","UPGRADE_LOCKED","FINISH_CASINO_FIRST",
    "PUPPY_NAME_REQUIRED","AFK_REWARD_NOT_FOUND",
    "BETA_ACTION_NOT_PORTED"]).has(code))
    reject(409,code);

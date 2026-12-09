@@ -131,6 +131,41 @@ const level=(v:Dict)=>xpLevel(num(v,"player_xp_v1",num(v,"lifetime_treats")));
 const careScore=(v:Dict)=>Math.floor((num(v,"happiness",100)+num(v,"fullness",100)+num(v,"energy",100)+num(v,"cleanliness_v5",100))/4);
 const ticketKey=(r:string)=>"upgrade_ticket_"+r;
 const skillKey=(r:string)=>"prestige_skill_"+r.toLowerCase()+"_v6";
+/**
+ * Unified skill tree (server port). Mirrors PRESTIGE_TREE_NODES and
+ * UPGRADE_PREREQUISITES in src/native/src/engine/game.js exactly: roots and
+ * follow-ons cost 1+floor(rank/2) skill points (the legacy skillCost curve),
+ * capstones cost a flat 3, follow-ons unlock at root rank 3 and capstones
+ * when both follow-ons of the branch are rank 1 or more. Every node lives
+ * under the same prestige_skill_<id>_v6 key shape as the legacy roots, and
+ * the server recomputes rank, prerequisite and price from the stored save
+ * for every intent — client-supplied prices or unlocks are never trusted.
+ */
+type SkillNodeDef={id:string;maxRank:number;capstone?:boolean;prereq?:Record<string,number>};
+const SKILL_NODES:SkillNodeDef[]=[
+ {id:"tap_training",maxRank:5},
+ {id:"combo_keeper",maxRank:3,prereq:{tap_training:3}},
+ {id:"crit",maxRank:3,prereq:{tap_training:3}},
+ {id:"golden_paw",maxRank:1,capstone:true,prereq:{combo_keeper:1,crit:1}},
+ {id:"auto_training",maxRank:5},
+ {id:"nap_time",maxRank:3,prereq:{auto_training:3}},
+ {id:"treat_machine",maxRank:3,prereq:{auto_training:3}},
+ {id:"pack_leader",maxRank:1,capstone:true,prereq:{nap_time:1,treat_machine:1}},
+ {id:"smart_shopper",maxRank:5},
+ {id:"bulk_buyer",maxRank:3,prereq:{smart_shopper:3}},
+ {id:"bargain_finder",maxRank:3,prereq:{smart_shopper:3}},
+ {id:"bargain_hound",maxRank:1,capstone:true,prereq:{bulk_buyer:1,bargain_finder:1}},
+ {id:"ticket_sense",maxRank:5},
+ {id:"lucky_nose",maxRank:3,prereq:{ticket_sense:3}},
+ {id:"rarity_sense",maxRank:3,prereq:{ticket_sense:3}},
+ {id:"streak_saver",maxRank:1,capstone:true,prereq:{lucky_nose:1,rarity_sense:1}},
+];
+const skillNodeDef=(id:string)=>SKILL_NODES.find(n=>n.id===id);
+/** Stored rank of a tree node, capped at the node's maxRank like the client sanitizer. */
+const skillRank=(v:Dict,id:string):number=>{const n=skillNodeDef(id);return n?Math.min(n.maxRank,num(v,skillKey(id))):0;};
+const skillNodePrice=(node:SkillNodeDef,rank:number)=>node.capstone?3:1+Math.floor(rank/2);
+/** Chained Shop upgrades: the previous node must be owned (client purchase() rule). */
+const UPGRADE_PREREQ:Record<string,string>={golden_bowl:"better_treats",puppy_power:"golden_bowl",legendary_snacks:"puppy_power",playmate:"chew_toy",dog_park_crew:"playmate",treat_factory:"dog_park_crew"};
 function careWrite(v:Dict,t:Dict,now:number){
  const style=String(v.puppy_style??"classic");
  expect(/^[a-z0-9_]{1,40}$/.test(style),"INVALID_PUPPY_STYLE");
@@ -234,7 +269,7 @@ export function shopVisitMaxedEligible(values:Dict):boolean{
   num(values,"upgrade_"+upgrade.id)>=MAX_UPGRADES_PER_ITEM);
 }
 function ticketTotal(v:Dict){return rarities.reduce((n,k)=>n+num(v,ticketKey(k)),0);}
-function priceUpgrade(u:typeof defs[number],owned:number,shopper:number,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS):number{
+function priceUpgrade(u:typeof defs[number],owned:number,shopper:number,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS,bulkBuyer=0,bargainHound=0):number{
  // Kotlin PuppyEconomyV7.growCost: exact ceil at every ownership level,
  // saturating at Long.MAX_VALUE before applying the Smart Shopper discount.
  const longMax=(1n<<63n)-1n;
@@ -244,7 +279,10 @@ function priceUpgrade(u:typeof defs[number],owned:number,shopper:number,parental
   if(grown>(longMax-99n)/rate){grown=longMax;break;}
   grown=(grown*rate+99n)/100n;
  }
- const discount=BigInt(100-Math.min(5,shopper)*5);
+ // Client cost(): Smart Shopper -5%/rank, Bulk Buyer -3%/rank and the
+ // Bargain Hound capstone -10% stack, with the combined skill discount
+ // floored at 50% of the grown price.
+ const discount=BigInt(Math.max(50,100-Math.min(5,shopper)*5-3*Math.min(3,bulkBuyer)-10*Math.min(1,bargainHound)));
  let total=grown>longMax/discount?longMax:grown*discount/100n;
  // Parental Settings discount stacks after Smart Shopper, floor 1 treat.
  if(parental.priceDiscountPercent>0)total=total*BigInt(100-parental.priceDiscountPercent)/100n;
@@ -257,7 +295,12 @@ function shopUpgrade(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSet
  const u=defs.find(x=>x.id===intent.upgradeId);expect(u,"UNKNOWN_UPGRADE");
  const owned=num(v,"upgrade_"+u.id),treats=num(v,"treats"),bones=num(v,"bones_v7");
  expect(owned<MAX_UPGRADES_PER_ITEM,"UPGRADE_MAXED");
- const treatPrice=priceUpgrade(u,owned,Math.min(5,num(v,skillKey("smart_shopper"))),parental);
+ // Skill tree gate, mirroring client purchase(): a chained upgrade needs
+ // rank 1 of the previous node. Legacy ownership is grandfathered — an
+ // already-owned node can always be bought further.
+ const prereq=UPGRADE_PREREQ[u.id];
+ expect(!(prereq&&owned<1&&num(v,"upgrade_"+prereq)<1),"UPGRADE_LOCKED");
+ const treatPrice=priceUpgrade(u,owned,skillRank(v,"smart_shopper"),parental,skillRank(v,"bulk_buyer"),skillRank(v,"bargain_hound"));
  const boneBase=u.power>=100?12:u.power>=25?7:u.power>=5?3:1;
  const bonePrice=boneBase*(u.type==="TICKET"?2:1);
  expect(treats>=treatPrice&&bones>=bonePrice,"UPGRADE_NOT_AFFORDABLE");
@@ -278,7 +321,12 @@ function ticketShop(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSett
  expect(rarities.includes(rarity),"UNKNOWN_RARITY");
  const base=({common:250,uncommon:750,rare:2500,epic:7500,legendary:25000} as Record<string,number>)[rarity];
  const purchases=num(v,"ticket_shop_purchase_"+rarity+"_v7");
- const price=parentalDiscountedPrice(Math.floor(base*Math.min(24,4+purchases)/4),parental);
+ // Client ticketShopCost(): Bargain Finder takes 5%/rank off the grown
+ // price (discount clamped at 45%) before the Parental Settings discount.
+ const grown=Math.floor(base*Math.min(24,4+purchases)/4);
+ const finder=skillRank(v,"bargain_finder");
+ const discounted=finder>0?Math.max(1,Math.floor(grown*(100-Math.min(45,5*finder))/100)):grown;
+ const price=parentalDiscountedPrice(discounted,parental);
  expect(num(v,"pup_coins_v7")>=price,"TICKET_NOT_AFFORDABLE");
  const key=ticketKey(rarity),owned=num(v,key);
  expect(owned<9999,"TICKET_CAP");
@@ -585,16 +633,39 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    break;
   }
   case "skill":{
-   const skill=String(intent.skill||"").toLowerCase();
-   expect(["tap_training","auto_training","smart_shopper","ticket_sense"].includes(skill),"UNKNOWN_SKILL");
-   const k=skillKey(skill),owned=num(v,k),price=1+Math.floor(owned/2);
-   expect(owned<5&&num(v,"prestige_skill_points_v6")>=price,"SKILL_UNAVAILABLE");
-   setInt(v,t,k,owned+1);setInt(v,t,"prestige_skill_points_v6",num(v,"prestige_skill_points_v6")-price);break;
+   // Any of the 16 prestige-branch nodes (client buySkillNode). Rank,
+   // prerequisite and price are all recomputed here from the stored save.
+   const node=skillNodeDef(String(intent.skill||"").toLowerCase());
+   expect(node,"UNKNOWN_SKILL");
+   const rank=skillRank(v,node.id),price=skillNodePrice(node,rank);
+   expect(rank<node.maxRank,"SKILL_UNAVAILABLE");
+   if(node.prereq)expect(Object.entries(node.prereq).every(([need,at])=>skillRank(v,need)>=at),"SKILL_UNAVAILABLE");
+   expect(num(v,"prestige_skill_points_v6")>=price,"SKILL_UNAVAILABLE");
+   setInt(v,t,skillKey(node.id),rank+1);
+   setInt(v,t,"prestige_skill_points_v6",num(v,"prestige_skill_points_v6")-price);break;
+  }
+  case "skillRespec":{
+   // Client respecPrestigeTree(): requires at least one prestige, refunds
+   // every skill point spent in the prestige branch (roots and follow-ons
+   // at the cumulative 1/1/2 curve, capstones at 3 each) and zeroes those
+   // nodes. Upgrade nodes are bought with treats and are never touched.
+   expect(num(v,"prestige_count_v6")>=1,"SKILL_UNAVAILABLE");
+   let refund=0;
+   for(const node of SKILL_NODES){
+    const rank=skillRank(v,node.id);
+    if(node.capstone)refund+=3*rank;
+    else for(let i=0;i<rank;i++)refund+=1+Math.floor(i/2);
+   }
+   for(const node of SKILL_NODES)setInt(v,t,skillKey(node.id),0);
+   setInt(v,t,"prestige_skill_points_v6",inc(num(v,"prestige_skill_points_v6"),refund));
+   break;
   }
   case "claimAdvent":throw Error("ADVENT_NOTIFICATION_REQUIRED");
   case "daily":{
    expect(Number(v.daily_claim_day??0)!==today&&Number(v.daily_claim_day??0)<today,"DAILY_ALREADY_CLAIMED");
-   const last=Number(v.daily_claim_day??0),streak=last===today-1?Math.min(365,num(v,"daily_streak_v5")+1):1;
+   // Client claimDailyReward(): the streak continues from yesterday, or
+   // from two days ago when the Streak Saver capstone is owned.
+   const last=Number(v.daily_claim_day??0),streak=last===today-1||(skillRank(v,"streak_saver")>=1&&last===today-2)?Math.min(365,num(v,"daily_streak_v5")+1):1;
    const gameLevel=level(v),reward=150+Math.min(MAX_REWARD_STREAK_DAYS,streak)*25+gameLevel*10;
    earned(v,t,reward,parental);addLong(v,t,"bones_v7",2);addLong(v,t,"pup_coins_v7",3);
    setLong(v,t,"daily_claim_day",today);setInt(v,t,"daily_streak_v5",streak);
