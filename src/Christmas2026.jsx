@@ -5,6 +5,7 @@ import {useGame} from './native/src/state/useGame.js';
 import WebAdventCalendar from './native/web/WebAdventCalendar.jsx';
 import PuppyArtwork from './native/web/PuppyArtwork.jsx';
 import {loadWebPreferences,saveWebPreferences,updateWebPreference} from './native/web/preferences.js';
+import {createSnowPile,SNOW_PILE_MAX} from './snowPile.js';
 import './Christmas2026.css';
 
 const puppies=[
@@ -30,9 +31,14 @@ function ChristmasTree({className}){
 // Canvas physics: flakes sway as they fall, land on the site footer's top
 // edge when it is in view, and accumulate into a heightmap pile that
 // avalanches toward its angle of repose, settles, and slowly melts. The pile
-// is capped and sits above the footer border, so footer content stays clear.
+// state lives in snowPile.js, where every column is hard-clamped to the cap
+// on every update, and sits above the footer border, so footer content
+// stays clear. The canvas is sized from its own displayed box (not
+// window.innerWidth/innerHeight, which diverge from the fixed overlay on
+// Android Chrome when the dynamic toolbar shows/hides) and each frame is
+// cleared in device pixels under an identity transform, so a stale size or
+// transform can never leave flake trails or a smeared pile behind.
 const snowflakeGlyphs=['❅','❅','❆','❄','❅','❆','❄','❅','❆','❄'];
-const PILE_STEP=6,PILE_MAX=22;
 export function WinterSnow(){
  const canvasRef=useRef(null);
  useEffect(()=>{
@@ -43,7 +49,8 @@ export function WinterSnow(){
   const count=coarse?20:42;
   canvas.dataset.flakes=String(count);
   canvas.dataset.motion=reduced?'reduced':'full';
-  let width=0,height=0,pile=new Float32Array(0);
+  let width=0,height=0,dpr=1;
+  const pile=createSnowPile();
   const makeFlake=(i,initial)=>({
    baseX:Math.random()*width,y:initial?Math.random()*height:-24,
    size:10+(i%5)*2,speed:34+((i*13)%56),drift:(i%2?1:-1)*(2+(i%5)),
@@ -52,48 +59,33 @@ export function WinterSnow(){
   });
   let flakes=[];
   const resize=()=>{
-   width=window.innerWidth;height=window.innerHeight;
-   const dpr=Math.min(window.devicePixelRatio||1,coarse?1.25:1.5);
+   // Size from the canvas element's own displayed box: the overlay is
+   // position:fixed, so this is the box the browser actually paints into.
+   // window.innerWidth/innerHeight track the visual viewport instead and
+   // drift out of sync with it on Android Chrome (dynamic toolbar), which
+   // left the bitmap scaled and frames only partly cleared.
+   const box=canvas.getBoundingClientRect();
+   width=Math.round(box.width)||window.innerWidth;
+   height=Math.round(box.height)||window.innerHeight;
+   dpr=Math.min(window.devicePixelRatio||1,coarse?1.25:1.5);
    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
    ctx.setTransform(dpr,0,0,dpr,0,0);
-   const columns=Math.ceil(width/PILE_STEP)+1;
-   if(pile.length!==columns){
-    const next=new Float32Array(columns);
-    for(let i=0;i<columns;i++)next[i]=pile[i]??(3.5+1.5*Math.sin(i*.35)+Math.sin(i*.11));
-    pile=next;
-   }
+   pile.resize(width);
    if(!flakes.length)flakes=Array.from({length:count},(_,i)=>makeFlake(i,true));
-  };
-  const pileAt=x=>pile[Math.max(0,Math.min(pile.length-1,Math.round(x/PILE_STEP)))]||0;
-  const accumulate=(x,size,footerWidth)=>{
-   const center=Math.round(x/PILE_STEP);
-   const amount=(7+size*.25)*Math.max(.45,Math.min(1,footerWidth/1100));
-   const weights=[1,2,3,4,5,4,3,2,1],total=25;
-   for(let k=0;k<weights.length;k++){
-    const i=center+k-4;if(i<0||i>=pile.length)continue;
-    pile[i]=Math.min(PILE_MAX,pile[i]+amount*weights[k]/total);
-   }
-  };
-  const settle=dt=>{
-   for(let i=0;i<pile.length;i++){
-    pile[i]=Math.max(0,pile[i]-dt*(.02+pile[i]*.008));
-    if(i+1<pile.length){
-     const diff=pile[i]-pile[i+1];
-     if(Math.abs(diff)>2.2){
-      const move=(Math.abs(diff)-2.2)*Math.min(1,dt*7)*Math.sign(diff);
-      pile[i]-=move;pile[i+1]+=move;
-     }
-    }
-   }
   };
   let raf=0,last=performance.now(),lastReport=0;
   const frame=now=>{
    const dt=Math.min(.05,(now-last)/1000);last=now;
-   ctx.clearRect(0,0,width,height);
+   // Clear the full backing store in device pixels under an identity
+   // transform: guaranteed to erase the whole previous frame (flakes and
+   // pile) whatever size/transform state the canvas was left in.
+   ctx.setTransform(1,0,0,1,0,0);
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.setTransform(dpr,0,0,dpr,0,0);
    const footer=document.querySelector('.site-footer');
    const rect=footer?footer.getBoundingClientRect():null;
-   const footerVisible=!!rect&&rect.width>0&&rect.top>40&&rect.top<height;
-   if(!reduced)settle(dt);
+   const footerVisible=!!rect&&rect.width>0&&Number.isFinite(rect.top)&&Number.isFinite(rect.left)&&Number.isFinite(rect.right)&&rect.top>40&&rect.top<height;
+   if(!reduced)pile.settle(dt);
    for(const flake of flakes){
     const prevY=flake.y;
     if(!reduced){
@@ -104,9 +96,9 @@ export function WinterSnow(){
     }
     flake.x=flake.baseX+Math.sin(now/1000*flake.swaySpeed+flake.phase)*flake.swayAmp;
     if(footerVisible&&flake.x>=rect.left+2&&flake.x<=rect.right-2){
-     const surface=rect.top-pileAt(flake.x);
+     const surface=rect.top-pile.at(flake.x);
      if(prevY<surface&&flake.y>=surface){
-      accumulate(flake.x,flake.size,rect.width);
+      pile.accumulate(flake.x,flake.size,rect.width);
       Object.assign(flake,makeFlake(flakes.indexOf(flake),false));
       continue;
      }
@@ -114,13 +106,13 @@ export function WinterSnow(){
     if(flake.y>height+24)Object.assign(flake,makeFlake(flakes.indexOf(flake),false));
    }
    if(footerVisible){
-    const gradient=ctx.createLinearGradient(0,rect.top-PILE_MAX,0,rect.top+2);
+    const gradient=ctx.createLinearGradient(0,rect.top-SNOW_PILE_MAX,0,rect.top+2);
     gradient.addColorStop(0,'rgba(255,255,255,.97)');
     gradient.addColorStop(1,'rgba(207,238,255,.94)');
     ctx.beginPath();
     ctx.moveTo(rect.left,rect.top+2);
-    for(let x=rect.left;x<=rect.right;x+=PILE_STEP)ctx.lineTo(x,rect.top-pileAt(x));
-    ctx.lineTo(rect.right,rect.top-pileAt(rect.right));
+    for(let x=rect.left;x<=rect.right;x+=pile.step)ctx.lineTo(x,rect.top-pile.at(x));
+    ctx.lineTo(rect.right,rect.top-pile.at(rect.right));
     ctx.lineTo(rect.right,rect.top+2);
     ctx.closePath();
     ctx.fillStyle=gradient;ctx.fill();
@@ -136,8 +128,7 @@ export function WinterSnow(){
    ctx.shadowBlur=0;
    if(now-lastReport>500){
     lastReport=now;
-    let max=0;for(const value of pile)if(value>max)max=value;
-    canvas.dataset.pileMax=max.toFixed(2);
+    canvas.dataset.pileMax=pile.maxValue().toFixed(2);
    }
    if(!reduced)raf=requestAnimationFrame(frame);
   };
@@ -145,10 +136,15 @@ export function WinterSnow(){
   resize();
   frame(performance.now());
   window.addEventListener('resize',redraw);
+  // Android Chrome reports dynamic-toolbar size changes on the visual
+  // viewport, not always as a window resize — follow both so the canvas
+  // size can never go stale against what is on screen.
+  window.visualViewport?.addEventListener('resize',redraw);
   if(reduced)window.addEventListener('scroll',redraw,{passive:true});
   return()=>{
    cancelAnimationFrame(raf);
    window.removeEventListener('resize',redraw);
+   window.visualViewport?.removeEventListener('resize',redraw);
    window.removeEventListener('scroll',redraw);
   };
  },[]);

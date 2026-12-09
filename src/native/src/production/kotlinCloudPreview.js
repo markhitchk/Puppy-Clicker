@@ -1,5 +1,6 @@
 import {boundedXp} from "../engine/balancedProgression.js";
 import {freshGame,sanitizeGame,UPGRADES,RARITIES,PRESTIGE_SKILLS,PRESTIGE_TREE_NODES} from '../engine/game.js';
+import {applyOfflineCare} from '../engine/careDecay.js';
 import {validAuthoritativeWheel} from '../engine/wheelV6.js';
 
 // Read-only compatibility projection. It must never be uploaded as a Kotlin
@@ -67,6 +68,14 @@ export function projectKotlinCloudSave(raw,username=''){
   g.careUpdatedAtByPuppy[id]=number(prefix+'updated_at');
  }
  if(g.careProfiles[active])Object.assign(g,g.careProfiles[active]);
+ // Settle care decay for display from the active puppy's own stored care
+ // clock (care_profile_v1_<id>_updated_at, projected above). The web flow
+ // hydrates read-only, so without this the projected meters would never
+ // drop between server intents. This is a pure function of the stored
+ // save and the current time — repeated projections of the same save
+ // agree, nothing here is uploaded, and the server settles the identical
+ // rates authoritatively on the next gameplay intent.
+ applyOfflineCare(g,Date.now());
  g.parkReadyAtMs=number('park_ready_at');
  g.dailyStreak=number('daily_streak_v5');
  g.lastDailyClaimDay=number('daily_claim_day',0)||null;

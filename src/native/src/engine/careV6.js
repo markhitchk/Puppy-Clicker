@@ -3,8 +3,9 @@
 //   PuppyClickerV6Activity.kt, PuppyClickerV6ViewModel.kt, PuppyCareSystem.kt.
 // These values describe LOCAL GUEST preview only. No native notifications,
 // original signed save identity or server-authoritative grants are implied.
-import {level} from './game.js';
+import {level,CARE_COSTS} from './game.js';
 import {localEpochDay} from './monthlyRewards.js';
+import {parentalDiscountedPrice} from './parentalSettings.js';
 
 export const V6_CARE_LAYOUT=Object.freeze({
  portraitSize:125,
@@ -23,13 +24,19 @@ export const V6_CARE_ACTIONS=Object.freeze([
  {kind:'wash',icon:'🫧',title:'Groom',row:1},
  {kind:'cuddle',icon:'🤗',title:'Cuddle · build bond',row:2}
 ]);
+/** Treat price of a care action after the Parental Settings discount.
+ * Single source of truth: care() in game.js charges exactly this, so the
+ * Care screen's enabled state and labels must use it too — checking the
+ * undiscounted CARE_COSTS price greys out Feed/Groom for discounted
+ * accounts (e.g. 90% off: Feed costs 2, not 20). */
+export const careTreatCost=kind=>parentalDiscountedPrice(CARE_COSTS[kind]??0);
 export function canPerformCare(g,kind){
  if(!g)return false;
  switch(kind){
-  case 'feed':return g.treats>=20&&g.fullness<100;
+  case 'feed':return g.treats>=careTreatCost('feed')&&g.fullness<100;
   case 'play':return g.bones>=1&&g.energy>=12&&(g.happiness<100||g.bond<100);
   case 'rest':return g.energy<100;
-  case 'wash':return g.treats>=10&&g.cleanliness<100;
+  case 'wash':return g.treats>=careTreatCost('wash')&&g.cleanliness<100;
   case 'cuddle':return g.happiness<100||g.bond<100;
   default:return false;
  }

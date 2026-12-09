@@ -62,7 +62,7 @@ import RouletteV6 from './src/components/RouletteV6.jsx';
 import PlinkoV6 from './src/components/PlinkoV6.jsx';
 import LuckyWheelV6 from './src/components/LuckyWheelV6.jsx';
 import {V6_PLAY_LAYOUT,v6PlaySizing,v6Format,v6WalletFormat,v6CooldownSeconds,v6PlayTapLabel} from './src/engine/playV6.js';
-import {V6_CARE_LAYOUT,canPerformCare,dailyGiftPreview,parkPreview} from './src/engine/careV6.js';
+import {V6_CARE_LAYOUT,canPerformCare,careTreatCost,dailyGiftPreview,parkPreview} from './src/engine/careV6.js';
 import {TICKET_RARITY_PRESENTATION,PRESTIGE_SKILL_PRESENTATION,upgradeBranchesForShopTab,skillTreeLayout,SKILL_TREE_PANEL_WIDTH,SKILL_TREE_PANEL_HEIGHT,skillNodeNeeds,upgradeOffer,ticketShopOffer,accessoryOffer,prestigeOffer,canBuySkillNode} from './src/engine/shopV6.js';
 import {LEGACY_V6_PUPPIES} from './src/engine/rosterV6.js';
 import {GACHA_ART} from './src/assets/gacha.js';
@@ -409,9 +409,9 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
   </View>
   <Txt style={{fontSize:14,fontWeight:'900'}}>{careBusy?"Synchronizing care…":"Care actions"}</Txt>
   <View style={[styles.restoredCareRow,careWide]}>
-   {action('feed','🍖','Feed',<>-20 <GameIcon name="fa-cookie" size={11}/></>,'Feed, costs 20 Treats')}
+   {action('feed','🍖','Feed',<>-{careTreatCost('feed')} <GameIcon name="fa-cookie" size={11}/></>,'Feed, costs '+careTreatCost('feed')+' Treats')}
    {action('play','🎾','Play',<>-1 <GameIcon name="fa-bone" size={11}/> · -12 <GameIcon name="fa-bolt" size={11}/></>,'Play, costs 1 Bone and 12 energy')}
-   {action('wash','🫧','Clean',<>-10 <GameIcon name="fa-cookie" size={11}/></>,'Clean, costs 10 Treats')}
+   {action('wash','🫧','Clean',<>-{careTreatCost('wash')} <GameIcon name="fa-cookie" size={11}/></>,'Clean, costs '+careTreatCost('wash')+' Treats')}
   </View>
   <View style={[styles.restoredCareRow,careWide]}>
    {action('rest','🌙','Rest',<>Free · +30 <GameIcon name="fa-bolt" size={11}/></>,'Rest, free, restores 30 energy')}
@@ -1053,16 +1053,14 @@ function RewardsScreen({g,act,clock,schedule,onOpen,onPrestige,readOnly=false,pe
   <View style={styles.dailyGiftCard}><Txt style={{fontSize:25}}>⭐</Txt><View style={{flex:1}}><Txt style={styles.itemName}>Prestige</Txt><Txt muted style={styles.small}>{g.prestigeCount} prestiges · {g.skillPoints} skill points</Txt></View><Button compact secondary onPress={onPrestige}>Open</Button></View>
   </RewardsGroup>
   <RewardsGroup title={"🏆 "+tr("achievements")} description={tr("completedAwards",{done:achievementsDone,total:ACHIEVEMENTS.length})} >
-  <Card title="🏆 ACHIEVEMENTS" subtitle={achievementsDone+' / '+ACHIEVEMENTS.length+' awarded'}>
    <Txt muted style={styles.small}>Earn +50 XP for completed achievements and +25 XP for claimed daily goals.</Txt>
-   {statuses.filter(item=>!item.xpRewarded).map(item=><View key={item.id} style={styles.shopItem}><View style={styles.shopLabel}><Txt style={styles.itemName}>{item.emoji} {item.title}</Txt><Txt muted style={styles.small}>{item.description}</Txt></View><Txt style={styles.small}>{item.xpRewarded?'✓ +50 XP':Math.min(item.progress,item.target)+' / '+item.target}</Txt></View>)}
+   {statuses.filter(item=>!item.xpRewarded).map(item=><View key={item.id} style={styles.shopItem}><View style={styles.shopLabel}><Txt style={styles.itemName}>{item.emoji} {item.title}</Txt><Txt muted style={styles.small}>{item.description}</Txt></View><Txt style={styles.small}>{Math.min(item.progress,item.target)+' / '+item.target}</Txt></View>)}
    {statuses.some(item=>item.xpRewarded)?<RewardsGroup title={tr("completedAchievements")} description={tr("completedNote")} >
     {statuses.filter(item=>item.xpRewarded).map(item=><View key={item.id} style={[styles.shopItem,{opacity:.6}]}>
      <View style={styles.shopLabel}><Txt style={styles.itemName}>{item.emoji} {item.title}</Txt><Txt muted style={styles.small}>{item.description}</Txt></View>
      <Txt style={styles.small}>✓ +50 XP</Txt>
     </View>)}
    </RewardsGroup>:null}
-  </Card>
   </RewardsGroup>
  </View>;
 }// The scene assets below are the SAME PNG blobs used by Kotlin's Compose casino.
@@ -1498,6 +1496,11 @@ export function PuppyApp({betaMode=false}){
  const [clock,setClock]=useState(Date.now());
  const [contentHeight,setContentHeight]=useState(600);
  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),1000);return ()=>clearInterval(timer);},[]);
+ // Kotlin's foreground decay loop: settle care decay every 120 seconds
+ // while the game is open. The reducer settles elapsed time at the unified
+ // offline rate, so this stays consistent with away decay and (for signed
+ // cloud accounts) with the server-side settle on the next intent.
+ useEffect(()=>{const timer=setInterval(()=>act({type:'foregroundCareTick',now:Date.now()}),120000);return ()=>clearInterval(timer);},[act]);
  const saved=betaMode?{...gameForDisplay,...Object.fromEntries(Object.keys(DEFAULT_PREFERENCES).map(name=>[name,onboarding.setup[name]??state.game[name]])),birthdayMonth:onboarding.setup.birthdayMonth,birthdayDay:onboarding.setup.birthdayDay}:state.game;
  const appearance=applyAppearance(saved,systemDark);
  const motion=effectiveMotion(saved);

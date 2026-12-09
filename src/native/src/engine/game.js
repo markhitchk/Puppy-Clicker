@@ -278,7 +278,7 @@ export function purchase(g,selected){
   g.autoPerSecond=0;g.totalShopPurchases++;g.happiness=Math.min(100,g.happiness+2);
   return true;
 }
-const CARE_COSTS={feed:20,play:1,wash:10,rest:0,cuddle:0};
+export const CARE_COSTS={feed:20,play:1,wash:10,rest:0,cuddle:0};
 export function care(g,kind){
   if(!(kind in CARE_COSTS))return false;
   if(kind==='feed'){

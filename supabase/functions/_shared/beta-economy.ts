@@ -176,6 +176,63 @@ function careWrite(v:Dict,t:Dict,now:number){
  let bonds:Dict={};try{const j=JSON.parse(String(v.bond_by_puppy_v1??"{}"));if(isObj(j))bonds=j;}catch{/* leave corrupt legacy record untouched otherwise */}
  bonds[style]=num(v,"bond_v5",10);write(v,t,"bond_by_puppy_v1",JSON.stringify(bonds),"string");
 }
+/**
+ * Care decay settle — server mirror of the client careDecay rates
+ * (PuppyCareSystem): happiness -1 per 3 min, fullness -1 per 2 min,
+ * energy -1 per 4 min, cleanliness -1 per 4 min, bond never decays,
+ * elapsed capped at 240 minutes. Each puppy's clock is its own
+ * care_profile_v1_<id>_updated_at stamp, the field careWrite maintains
+ * and the client projection reads, so web, Android and server settle the
+ * same elapsed time exactly once: whoever settles first restarts the
+ * clock, and a failed intent discards the settle with everything else.
+ * Fully defensive — a missing/corrupt clock or meter skips decay rather
+ * than failing an unrelated intent. Parental noWaiting: puppies never
+ * come back sad or hungry, as in the client.
+ */
+const careClock=(v:Dict,id:string):number=>{
+ const n=v["care_profile_v1_"+id+"_updated_at"];
+ return typeof n==="number"&&Number.isSafeInteger(n)&&n>0?n:0;
+};
+const careStatOrNull=(v:Dict,k:string,fallback:number):number|null=>{
+ const n=v[k]??fallback;
+ return typeof n==="number"&&Number.isSafeInteger(n)&&n>=0?Math.min(100,n):null;
+};
+const careDecayMinutes=(then:number,now:number)=>Math.min(240,Math.floor((now-then)/60000));
+export function settleCareDecay(v:Dict,t:Dict,now:number,parental:ParentalSettings){
+ if(parental.noWaiting)return;
+ const style=String(v.puppy_style??"classic");
+ if(!/^[a-z0-9_]{1,40}$/.test(style))return;
+ const then=careClock(v,style);
+ if(!then||then>=now)return;
+ const minutes=careDecayMinutes(then,now);
+ if(minutes<=0)return;
+ const stats:Record<string,number>={};
+ for(const [global,fallback] of [["happiness",100],["fullness",100],["energy",100],["cleanliness_v5",100],["bond_v5",10]] as const){
+  const n=careStatOrNull(v,global,fallback);
+  if(n===null)return; // Corrupt meter: skip decay; the intent's own validation judges the save.
+  stats[global]=n;
+ }
+ setInt(v,t,"happiness",Math.max(0,stats.happiness-Math.floor(minutes/3)));
+ setInt(v,t,"fullness",Math.max(0,stats.fullness-Math.floor(minutes/2)));
+ setInt(v,t,"energy",Math.max(0,stats.energy-Math.floor(minutes/4)));
+ setInt(v,t,"cleanliness_v5",Math.max(0,stats.cleanliness_v5-Math.floor(minutes/4)));
+ careWrite(v,t,now); // Sync the per-puppy profile and restart its clock at now.
+}
+/** Decay a non-active puppy's stored profile from its own clock (switch-in). */
+function settleStoredCareProfile(v:Dict,t:Dict,id:string,now:number,parental:ParentalSettings){
+ if(parental.noWaiting)return;
+ const then=careClock(v,id);
+ if(!then||then>=now)return;
+ const minutes=careDecayMinutes(then,now);
+ if(minutes<=0)return;
+ const drops:Record<string,number>={happiness:Math.floor(minutes/3),fullness:Math.floor(minutes/2),
+  energy:Math.floor(minutes/4),cleanliness:Math.floor(minutes/4)};
+ for(const field of ["happiness","fullness","energy","cleanliness"]){
+  const key="care_profile_v1_"+id+"_"+field,n=careStatOrNull(v,key,100);
+  if(n!==null)setInt(v,t,key,Math.max(0,n-drops[field]));
+ }
+ setLong(v,t,"care_profile_v1_"+id+"_updated_at",now);
+}
 function awardXp(v:Dict,t:Dict,n:number){
  const old=num(v,"player_xp_v1",num(v,"lifetime_treats"));
  // Preserve historic overflowed XP for support/recovery. Do not overwrite
@@ -190,10 +247,24 @@ export function awardBetaXp(v:Dict,t:Dict,event:"MANUAL_TAP"|"CARE_ACTION"){
 export function rollBetaDay(v:Dict,t:Dict,now:number){rollDay(v,t,day(now));}
 export function settleBetaAchievements(v:Dict,t:Dict){
  // The Kotlin V6 achievements are fixed/immutable and pay once per id.
+ // This list mirrors ACHIEVEMENTS in src/native/src/engine/progression.js
+ // exactly (same ids, same thresholds, derived from the stored cloud keys);
+ // the two must be extended together or signed-in players lose the XP.
  const original=own(v,"achievement_rewarded_v1"),awarded=new Set(original);
  const completed=()=>{
   const tapSkill=num(v,skillKey("tap_training"));
   const power=1+defs.filter(u=>u.effect==="CLICK").reduce((sum,u)=>sum+(u.power+tapSkill)*num(v,"upgrade_"+u.id),0);
+  // Skill-tree derivations reuse the respec refund math: points spent is the
+  // cumulative 1/1/2 curve over stored ranks, capstones at a flat 3 each.
+  let treeNodes=0,treeSpent=0,treeCapstones=0;
+  for(const n of SKILL_NODES){
+   const r=skillRank(v,n.id);
+   if(r<=0)continue;
+   treeNodes++;
+   if(n.capstone){treeCapstones++;treeSpent+=3*r;}
+   else for(let i=0;i<r;i++)treeSpent+=1+Math.floor(i/2);
+  }
+  const pupCount=new Set([...own(v,"unlocked_puppies"),"classic","golden","poodle","spotty"]).size;
   return [
    ["first_treat",num(v,"lifetime_treats")>=1],
    ["snack_stash",num(v,"lifetime_treats")>=100],
@@ -204,6 +275,47 @@ export function settleBetaAchievements(v:Dict,t:Dict){
    ["auto_pup",num(v,"bones_v7")>=50],
    ["happy_home",Math.min(num(v,"happiness",100),num(v,"fullness",100),num(v,"energy",100),num(v,"cleanliness_v5",100))>=90],
    ["level_ten",level(v)>=10],
+   ["treat_hoard",num(v,"lifetime_treats")>=10000],
+   ["treat_tycoon",num(v,"lifetime_treats")>=100000],
+   ["treat_millionaire",num(v,"lifetime_treats")>=1000000],
+   ["treat_billionaire",num(v,"lifetime_treats")>=1000000000],
+   ["treat_trillionaire",num(v,"lifetime_treats")>=1000000000000],
+   ["treat_legend",num(v,"lifetime_treats")>=1000000000000000],
+   ["busy_paws",num(v,"total_taps")>=1000],
+   ["tap_storm",num(v,"total_taps")>=10000],
+   ["relentless_taps",num(v,"total_taps")>=100000],
+   ["combo_master",num(v,"best_combo")>=50],
+   ["combo_legend",num(v,"best_combo")>=100],
+   ["level_twentyfive",level(v)>=25],
+   ["level_fifty",level(v)>=50],
+   ["level_hundred",level(v)>=100],
+   ["care_helper",num(v,"care_actions_v5")>=25],
+   ["care_pro",num(v,"care_actions_v5")>=100],
+   ["care_legend",num(v,"care_actions_v5")>=500],
+   ["inseparable",num(v,"bond_v5",10)>=100],
+   ["streak_week",num(v,"daily_streak_v5")>=7],
+   ["streak_month",num(v,"daily_streak_v5")>=30],
+   ["first_prestige",num(v,"prestige_count_v6")>=1],
+   ["prestige_five",num(v,"prestige_count_v6")>=5],
+   ["prestige_twentyfive",num(v,"prestige_count_v6")>=25],
+   ["tree_first_steps",treeNodes>=1],
+   ["tree_invested",treeSpent>=10],
+   ["tree_deep_roots",treeSpent>=40],
+   ["tree_branch_master",treeCapstones>=1],
+   ["puppies_ten",pupCount>=10],
+   ["puppies_twentyfive",pupCount>=25],
+   ["puppies_fifty",pupCount>=50],
+   ["puppies_seventyfive",pupCount>=75],
+   ["puppies_hundred",pupCount>=100],
+   ["gacha_ten",num(v,"beta_gacha_pulls_v1")>=10],
+   ["gacha_hundred",num(v,"beta_gacha_pulls_v1")>=100],
+   ["gacha_250",num(v,"beta_gacha_pulls_v1")>=250],
+   ["casino_ten",num(v,"beta_casino_rounds_v1")>=10],
+   ["casino_hundred",num(v,"beta_casino_rounds_v1")>=100],
+   ["casino_250",num(v,"beta_casino_rounds_v1")>=250],
+   ["tickets_ten",num(v,"total_tickets_found")>=10],
+   ["tickets_hundred",num(v,"total_tickets_found")>=100],
+   ["tickets_250",num(v,"total_tickets_found")>=250],
   ] as const;
  };
  for(let pass=0;pass<10;pass++){
@@ -413,6 +525,9 @@ async function casino(v:Dict,t:Dict,intent:BetaEconomyIntent,now:number,catalog:
    expect((intent.wager as number)%20===0,"INVALID_CASINO_WAGER_INCREMENT");
   const created=newCasinoRound(intent.type,intent,now,v,catalog);
   setLong(v,t,"casino_chips_v7",num(v,"casino_chips_v7")-(intent.wager as number));
+  // Lifetime rounds counter: the server-side mirror of the client's
+  // casinoRoundSerial, used only by the casino_* achievements.
+  addLong(v,t,"beta_casino_rounds_v1",1);
   write(v,t,"beta_casino_round_v1",JSON.stringify(created),"string");
   write(v,t,"beta_last_casino_result_v1","","string");
  }else {
@@ -454,6 +569,11 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
  const result={...source,savedAtEpochMs:now,stores:{...stores,puppy_clicker_save:{...main,values:v,types:t}}};
  const nowDate=new Date(now),today=day(now),dayOfMonth=nowDate.getUTCDate();
  // Do not permit a client-controlled timestamp, balance, randomness or price.
+ // Settle care decay for the active puppy before any rule reads its meters
+ // (care availability, daily wellness), so signed-in stats decay at the
+ // client/Android rate instead of freezing between care actions.
+ // claimFreeTest is contractually free of side effects and skips the settle.
+ if(intent.type!=="claimFreeTest")settleCareDecay(v,t,now,parental);
  switch(intent.type){
   case "purchase":rollDay(v,t,today);shopUpgrade(v,t,intent,parental);careWrite(v,t,now);break;
   case "ticket":ticketShop(v,t,intent,parental);break;
@@ -516,6 +636,9 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    const outgoing=String(v.puppy_style||"classic");
    if(outgoing!==id){
     careWrite(v,t,now);
+    // The incoming puppy decayed on its own clock while it was away,
+    // exactly as the client's switchCareProfile settles it.
+    settleStoredCareProfile(v,t,id,now,parental);
     // Preserve each puppy's own care and name, as in Kotlin setPuppyStyle.
     const profile=(name:string,global:string,initial:number)=>
       num(v,"care_profile_v1_"+id+"_"+name,initial);

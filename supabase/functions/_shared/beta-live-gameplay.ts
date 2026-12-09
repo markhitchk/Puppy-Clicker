@@ -1,4 +1,4 @@
-import {awardBetaXp,rollBetaDay,settleBetaAchievements} from "./beta-economy.ts";
+import {awardBetaXp,rollBetaDay,settleBetaAchievements,settleCareDecay} from "./beta-economy.ts";
 import {MAX_UPGRADES_PER_ITEM,cappedTapReward,cappedActiveBonus} from "./beta-progression.ts";
 import {DEFAULT_PARENTAL_SETTINGS,normalizeParentalSettings,parentalDiscountedPrice,type ParentalSettings} from "./parental-settings.ts";
 /**
@@ -51,6 +51,9 @@ export function applyBetaLiveGameplay(raw:unknown,intent:LiveIntent,now=Date.now
  const result:Dict={...source,stores:{...stores,puppy_clicker_save:{...main,values,types}},savedAtEpochMs:now};
  const kind=intent?.kind;
  rollBetaDay(values,types,now);
+ // Settle care decay before the tap energy gate or any care meter is
+ // read, at the same rates as the economy port and the client.
+ settleCareDecay(values,types,now,parental);
  if(intent?.type==="tap"){
   const last=int(values,"beta_last_tap_at_v1",0);
   if(now-last<65)throw new Error("PUP_TAP_RATE_LIMIT");

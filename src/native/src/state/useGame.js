@@ -26,7 +26,7 @@ const LIVE_ACTIONS=new Set([
 ]);
 const NOTIFICATION_LOCAL_ACTIONS=new Set(['openNotification','markNotificationsRead','clearReadNotifications']);
 const LOCAL_ACTIONS=new Set([
- "dismiss","dismissGacha","monthlySchedule","comboTimeout","setPreference",
+ "dismiss","dismissGacha","monthlySchedule","comboTimeout","foregroundCareTick","setPreference",
  "resetSettings","checkNotifications","testNotification","markNotificationsRead",
  "clearReadNotifications","openNotification"
 ]);

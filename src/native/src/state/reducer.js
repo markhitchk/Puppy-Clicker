@@ -50,20 +50,19 @@ export function transition(state,action){
    action.now-state.game.lastTapMs<=1600)return state;
   return {...state,game:{...state.game,combo:0}};
  }
- // Kotlin decayNeeds() fires every 120 coroutine seconds while foreground:
- // -1 happiness, -2 fullness, -1 energy, -1 cleanliness, bond unchanged.
- // Persist only the active puppy's care snapshot and updated timestamp.
+ // Foreground care decay, dispatched every 120 seconds while the game is
+ // open. It settles elapsed time through the SAME offline path
+ // (applyOfflineCare / decayCareProfile) instead of the old fixed
+ // per-tick decrements (-1/-2/-1/-1), which drained meters roughly twice
+ // as fast as offline decay over the same wall-clock time. One rate
+ // everywhere: happiness -1/3min, fullness -1/2min, energy -1/4min,
+ // cleanliness -1/4min, bond unchanged, elapsed capped at 240 minutes.
+ // Because it is elapsed-based it is idempotent: a tick with no elapsed
+ // time changes nothing, and repeated ticks cannot double-decay.
  if(action.type==='foregroundCareTick'){
   if(!state.ready||!Number.isFinite(action.now)||action.now<=0)return state;
-  const game=clone(state.game),now=action.now,id=game.puppyStyle;
-  game.happiness=Math.max(0,game.happiness-1);
-  game.fullness=Math.max(0,game.fullness-2);
-  game.energy=Math.max(0,game.energy-1);
-  game.cleanliness=Math.max(0,game.cleanliness-1);
-  game.careProfiles[id]={happiness:game.happiness,fullness:game.fullness,
-   energy:game.energy,cleanliness:game.cleanliness,bond:game.bond};
-  game.careUpdatedAtByPuppy[id]=now;
-  game.lastActiveAt=now;
+  const game=clone(state.game);
+  applyOfflineCare(game,action.now);
   return {...state,game};
  }
  if(action.type==='monthlySchedule')return {...state,monthlySchedule:action.schedule};
