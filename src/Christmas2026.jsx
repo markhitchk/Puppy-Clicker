@@ -4,7 +4,7 @@ import WebAccountGate from './native/web/AccountGate.jsx';
 import {useGame} from './native/src/state/useGame.js';
 import WebAdventCalendar from './native/web/WebAdventCalendar.jsx';
 import PuppyArtwork from './native/web/PuppyArtwork.jsx';
-import {loadWebPreferences,saveWebPreferences,updateWebPreference} from './native/web/preferences.js';
+import {loadWebPreferences,saveWebPreferences,updateWebPreference,WEB_PREFERENCES_CHANGED} from './native/web/preferences.js';
 import {createSnowPile,SNOW_PILE_MAX} from './snowPile.js';
 import './Christmas2026.css';
 
@@ -41,10 +41,22 @@ function ChristmasTree({className}){
 const snowflakeGlyphs=['❅','❅','❆','❄','❅','❆','❄','❅','❆','❄'];
 export function WinterSnow(){
  const canvasRef=useRef(null);
+ // The site's own Reduced motion switch is the control for static snow.
+ // The OS/browser prefers-reduced-motion signal must not freeze it on its
+ // own: Android "Remove animations" reports reduce even when Winter theme
+ // is on and the site's Reduced motion is off, which left Mark with a
+ // single static frame of flakes instead of snowfall (2026-12-10).
+ const [reduced,setReduced]=useState(()=>Boolean(loadWebPreferences().reducedMotion));
+ useEffect(()=>{
+  const sync=event=>setReduced(Boolean((event?.detail??loadWebPreferences()).reducedMotion));
+  sync();
+  window.addEventListener(WEB_PREFERENCES_CHANGED,sync);
+  window.addEventListener('storage',sync);
+  return()=>{window.removeEventListener(WEB_PREFERENCES_CHANGED,sync);window.removeEventListener('storage',sync);};
+ },[]);
  useEffect(()=>{
   const canvas=canvasRef.current;if(!canvas)return;
   const ctx=canvas.getContext('2d');if(!ctx)return;
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.puppyReducedMotion==='true';
   const coarse=window.matchMedia('(pointer: coarse)').matches;
   const count=coarse?20:42;
   canvas.dataset.flakes=String(count);
@@ -73,7 +85,7 @@ export function WinterSnow(){
    pile.resize(width);
    if(!flakes.length)flakes=Array.from({length:count},(_,i)=>makeFlake(i,true));
   };
-  let raf=0,last=performance.now(),lastReport=0;
+  let raf=0,timer=0,scheduled=0,last=performance.now(),lastReport=0;
   const frame=now=>{
    const dt=Math.min(.05,(now-last)/1000);last=now;
    // Clear the full backing store in device pixels under an identity
@@ -130,7 +142,18 @@ export function WinterSnow(){
     lastReport=now;
     canvas.dataset.pileMax=pile.maxValue().toFixed(2);
    }
-   if(!reduced)raf=requestAnimationFrame(frame);
+   if(!reduced)schedule();
+  };
+  // requestAnimationFrame is the normal driver, but some Android webviews
+  // pause/throttle it while the page is visible and timers still run,
+  // which also froze the snow in one static frame. A short watchdog
+  // drives the frame itself if RAF has not fired; the token makes sure
+  // exactly one of the two runs each frame, and a hidden page stays
+  // parked on the pending RAF instead of burning timers.
+  const schedule=()=>{
+   const id=++scheduled;
+   raf=requestAnimationFrame(now=>{if(id===scheduled){clearTimeout(timer);frame(now);}});
+   timer=setTimeout(()=>{if(id===scheduled&&document.visibilityState==='visible'){cancelAnimationFrame(raf);frame(performance.now());}},100);
   };
   const redraw=()=>{resize();if(reduced){last=performance.now();frame(last);}};
   resize();
@@ -142,12 +165,14 @@ export function WinterSnow(){
   window.visualViewport?.addEventListener('resize',redraw);
   if(reduced)window.addEventListener('scroll',redraw,{passive:true});
   return()=>{
+   scheduled++;
    cancelAnimationFrame(raf);
+   clearTimeout(timer);
    window.removeEventListener('resize',redraw);
    window.visualViewport?.removeEventListener('resize',redraw);
    window.removeEventListener('scroll',redraw);
   };
- },[]);
+ },[reduced]);
  if(typeof document==='undefined')return null;
  return createPortal(<div className="xmas26-snow-overlay" aria-hidden="true" data-testid="winter-snow">
   <canvas ref={canvasRef} className="xmas26-snow-canvas"/>

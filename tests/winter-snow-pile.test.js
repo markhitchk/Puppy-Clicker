@@ -82,9 +82,19 @@ test('WinterSnow renders the pile through the guarded helper and clears in devic
  // Android Chrome reports dynamic-toolbar changes.
  assert.match(source,/getBoundingClientRect\(\)/);
  assert.match(source,/visualViewport/);
- // Snowflake glyphs, the winter toggle render path and reduced-motion /
- // mobile thinning behaviour stay in place.
+ // Snowflake glyphs, the winter toggle render path and mobile thinning
+ // stay in place.
  assert.match(source,/snowflakeGlyphs=\['❅','❅','❆','❄'/);
  assert.match(source,/coarse\?20:42/);
- assert.match(source,/prefers-reduced-motion: reduce/);
+ // Static snow is controlled by the site's own Reduced motion switch
+ // only. The OS/browser prefers-reduced-motion signal (Android "Remove
+ // animations") must not freeze the snowfall when Winter theme is on and
+ // the site switch is off — that was the static-snow bug of 2026-12-10.
+ assert.doesNotMatch(source,/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+ assert.match(source,/loadWebPreferences\(\)\.reducedMotion/);
+ assert.match(source,/WEB_PREFERENCES_CHANGED/);
+ // A watchdog drives frames if requestAnimationFrame is paused/throttled
+ // in a visible Android webview, so the snow can never sit in one frame.
+ assert.match(source,/visibilityState==='visible'/);
+ assert.match(source,/cancelAnimationFrame\(raf\);frame\(performance\.now\(\)\)/);
 });
