@@ -53,7 +53,7 @@ Leaderboard participation is opt-in. If you join, your chosen public name and se
 ## 7. Retention
 
 - Website sessions, activity events and network-check records have a 30-day retention cleanup mechanism in the current application.
-- Community chat message contents are subject to expiration/redaction rules after approximately 30 days; open reports may require additional review. Chat reports are scheduled for approximately 90-day retention and moderation action records for approximately 180 days under current database rules.
+- Published community chat messages do not expire on a schedule; they remain visible until removed through moderation or account/data deletion. Messages held for staff review that are not reviewed within approximately 24 hours expire before publication. Chat reports are scheduled for approximately 90-day retention and moderation action records for approximately 180 days under current database rules.
 - Pup Account, cloud progress, device and transaction information may remain while the account is active and as necessary for ongoing security, legal claims or support.
 - Privacy-rights request receipts have their own response deadlines and will be subject to a separate retention schedule; submitting a request does not automatically erase data.
 

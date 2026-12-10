@@ -235,25 +235,21 @@ declare v_message uuid;v_state text;begin
  return true;
 end $fn$;
 -- Retention must be scheduled and verified via Supabase Cron before enabling community chat.
+-- Published community chat messages do not expire: cleanup never rewrites the
+-- body of a published, rejected, or removed message. Only messages still held
+-- for review past 24 hours expire, and report/moderation records age out.
 create or replace function public.pup_social_cleanup()
  returns jsonb language plpgsql security definer set search_path='' as $fn$
-declare v_pending int;v_bodies int;v_reports int;v_actions int;begin
+declare v_pending int;v_reports int;v_actions int;begin
  update puppy_social.messages set state='expired',body='[expired before review]',
   screening_codes=array[]::text[] where state='pending'
   and created_at<now()-interval '24 hours';
  get diagnostics v_pending=row_count;
- update puppy_social.messages m set body='[content expired]',
-  screening_codes=array[]::text[]
- where state in ('published','rejected','removed') and created_at<now()-interval '30 days'
- and body<>'[content expired]'
- and not exists(select 1 from puppy_social.reports r where r.message_id=m.id
-  and r.state='open' and r.created_at>now()-interval '90 days');
- get diagnostics v_bodies=row_count;
  delete from puppy_social.reports where created_at<now()-interval '90 days';
  get diagnostics v_reports=row_count;
  delete from puppy_social.moderation_actions where created_at<now()-interval '180 days';
  get diagnostics v_actions=row_count;
- return pg_catalog.jsonb_build_object('pending_expired',v_pending,'bodies_expired',v_bodies,
+ return pg_catalog.jsonb_build_object('pending_expired',v_pending,
   'reports_expired',v_reports,'audits_expired',v_actions);
 end $fn$;
 revoke all on function public.pup_social_submit(uuid,uuid,text,uuid,text[],integer) from public,anon,authenticated;
