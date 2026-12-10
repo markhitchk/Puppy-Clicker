@@ -290,7 +290,7 @@ test('hybrid ChromeOS touchscreen and trackpad layout does not place panels on t
   const page=await context.newPage();
   await page.goto('/settings');
   const panels=page.locator('.browser-settings-grid > .browser-settings-panel');
-  await expect(panels).toHaveCount(5);
+  await expect(panels).toHaveCount(6);
   const boxes=await panels.evaluateAll(elements=>elements.map(element=>{
    const r=element.getBoundingClientRect();
    return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};
@@ -336,4 +336,31 @@ test('Android high-density cursor slider, gallery and rendered cursor agree',asy
   await expect(root).toHaveAttribute('data-puppy-cursor-size','custom-24');
   await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_dark_default_24.png');
  }finally{await context.close();}
+});
+
+test('desktop settings cards are organized in aligned rows with no orphan panel',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/settings');
+ const panels=page.locator('.browser-settings-grid > .browser-settings-panel');
+ await expect(panels).toHaveCount(6);
+ const boxes=await panels.evaluateAll(elements=>Object.fromEntries(elements.map(element=>{
+  const r=element.getBoundingClientRect();
+  return [element.getAttribute('aria-labelledby'),{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}];
+ })));
+ // Paired rows share tops and bottoms.
+ for(const [a,b] of [['browser-appearance','browser-pointer-heading'],['browser-performance','browser-sound']]){
+  expect(Math.abs(boxes[a].top-boxes[b].top),`${a} / ${b} tops`).toBeLessThanOrEqual(1);
+  expect(Math.abs(boxes[a].bottom-boxes[b].bottom),`${a} / ${b} bottoms`).toBeLessThanOrEqual(1);
+ }
+ // Sound sits in its jump-nav order, above Notifications and Storage,
+ // not orphaned below them.
+ expect(boxes['browser-sound'].top).toBeGreaterThan(boxes['browser-appearance'].bottom);
+ expect(boxes['browser-notifications'].top).toBeGreaterThan(boxes['browser-sound'].bottom);
+ expect(boxes['browser-storage'].top).toBeGreaterThan(boxes['browser-notifications'].bottom);
+ // Notifications and Storage span the full grid width.
+ const gridWidth=boxes['browser-appearance'].width+boxes['browser-pointer-heading'].width;
+ expect(boxes['browser-notifications'].width).toBeGreaterThan(gridWidth);
+ expect(boxes['browser-storage'].width).toBeGreaterThan(gridWidth);
+ expect(Math.abs(boxes['browser-storage'].left-boxes['browser-appearance'].left)).toBeLessThanOrEqual(1);
+ expect(Math.abs(boxes['browser-storage'].right-boxes['browser-pointer-heading'].right)).toBeLessThanOrEqual(1);
 });

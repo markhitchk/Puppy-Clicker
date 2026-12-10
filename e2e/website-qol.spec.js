@@ -19,15 +19,15 @@ test('content hyperlinks are button-shaped anchors with native navigation and th
 test('Browser Settings supports quick-search, clear, and section shortcuts without losing controls',async({page})=>{
  await page.goto('/settings');
  const panels=page.locator('.browser-settings-grid > .browser-settings-panel');
- await expect(panels).toHaveCount(5);
- await expect(page.getByRole('navigation',{name:'Jump to settings'}).getByRole('link')).toHaveCount(5);
+ await expect(panels).toHaveCount(6);
+ await expect(page.getByRole('navigation',{name:'Jump to settings'}).getByRole('link')).toHaveCount(6);
  const input=page.getByRole('searchbox',{name:'Find a setting'});
  await input.fill('notification');
  await expect(panels.filter({visible:true})).toHaveCount(1);
  await expect(page.getByRole('heading',{name:'Notifications & display'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Appearance & accessibility'})).toBeHidden();
  await page.getByRole('button',{name:'Clear search'}).click();
- await expect(panels.filter({visible:true})).toHaveCount(5);
+ await expect(panels.filter({visible:true})).toHaveCount(6);
  await page.getByRole('navigation',{name:'Jump to settings'}).getByRole('link',{name:/Pointer/}).click();
  await expect(page).toHaveURL(/#puppy-pointer-settings$/);
 });
