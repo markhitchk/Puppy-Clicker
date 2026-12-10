@@ -121,7 +121,7 @@ const s=themedStyles(()=>({
  header:{paddingHorizontal:20,paddingTop:14,paddingBottom:6,flexDirection:'row',alignItems:'center'},
  heading:{flex:1,color:C.text,fontWeight:'900',fontSize:23},
  close:{width:44,height:44,flexShrink:0,alignItems:'center',justifyContent:'center'},
- cross:{fontSize:28,lineHeight:30,textAlign:'center',color:C.text},
+ cross:{fontSize:26,lineHeight:26,includeFontPadding:false,transform:[{translateY:-1}],textAlign:'center',color:C.text},
  content:{paddingHorizontal:16,paddingBottom:18,gap:11},
  identity:{backgroundColor:C.dark?'#172B35':C.accentSoft,borderRadius:20,padding:10,flexDirection:'row',alignItems:'center',gap:11},
  portrait:{width:116,alignItems:'center',justifyContent:'center'},

@@ -314,7 +314,7 @@ const s=themedStyles(()=>({
  panelHeader:{paddingHorizontal:20,paddingTop:18,paddingBottom:8,flexDirection:'row',alignItems:'center'},
  panelHeading:{flex:1,color:C.text,fontWeight:'900',fontSize:23},
  close:{width:44,height:44,flexShrink:0,alignItems:'center',justifyContent:'center'},
- cross:{fontSize:28,lineHeight:30,textAlign:'center',color:C.text},
+ cross:{fontSize:26,lineHeight:26,includeFontPadding:false,transform:[{translateY:-1}],textAlign:'center',color:C.text},
  panelContent:{paddingHorizontal:18,paddingBottom:24,gap:14},
  identity:{backgroundColor:C.dark?'#172B35':C.accentSoft,borderRadius:20,padding:12,flexDirection:'row',alignItems:'center',gap:12},
  name:{fontSize:21,fontWeight:'900',color:C.text},
