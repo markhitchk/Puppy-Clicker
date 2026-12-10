@@ -20,7 +20,7 @@ const pointerThemeOptions=[['auto','Match website'],['dark','Dark cursor'],['lig
 function pointerPreviewSource(prefs,state,systemDark){
  const size=effectivePointerSize(prefs);
  const appearance=pointerThemeFor(prefs,systemDark);
- return `/assets/pointers/themes/puppy_pointer_${appearance}_${state}_${size}.png`;
+ return `/assets/cursors/themes/puppy_pointer_${appearance}_${state}_${size}.png`;
 }
 function BrowserOption({label,detail,checked,onChange,disabled=false}){
  return <label className="browser-settings-option">

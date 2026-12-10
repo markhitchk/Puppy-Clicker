@@ -772,8 +772,8 @@ export default function App(){
     for(const [property,state,fallback] of puppyCursorVariants){
      const hotspot=Math.floor(cursorSize/4); // canonical Android 16/64 hotspot
      const fallbackHotspot=Math.floor(fallbackSize/4);
-     const source=`/assets/pointers/themes/puppy_pointer_${cursorTheme}_${state}_${cursorSize}.png`;
-     const fallbackSource=`/assets/pointers/themes/puppy_pointer_${cursorTheme}_${state}_${fallbackSize}.png`;
+     const source=`/assets/cursors/themes/puppy_pointer_${cursorTheme}_${state}_${cursorSize}.png`;
+     const fallbackSource=`/assets/cursors/themes/puppy_pointer_${cursorTheme}_${state}_${fallbackSize}.png`;
      // Warm every state once per size/theme change, not on each mouse movement.
      if(pointerSizeLimit()<96){const img=new Image();img.src=source;}
      const fallbackImage=cursorSize===fallbackSize?'':`url('${fallbackSource}') ${fallbackHotspot} ${fallbackHotspot}, `;

@@ -12,9 +12,11 @@ test('all 24 original Android cursors are referenced for light and dark browser 
  for(const theme of ['dark','light']){
   assert.match(css,new RegExp(`data-puppy-cursor-theme='${theme}'`));
   for(const state of states)
-   assert.ok(css.includes(`/assets/pointers/puppy_pointer_${theme}_${state}.png`),`${theme}/${state}`);
+   assert.ok(css.includes(`/assets/cursors/puppy_pointer_${theme}_${state}.png`),`${theme}/${state}`);
  }
- assert.ok(sync.includes('Mobile/assets/pointers'));
+ assert.ok(sync.includes('public/assets/cursors'));
+ assert.ok(css.includes('/assets/cursors/puppy_pointer_paw_exact.png'));
+ assert.ok(sync.includes('puppy_pointer_paw_exact.png'));
  assert.ok(sync.includes('64')&&sync.includes('isPng64'));
  for(const state of states)assert.ok(sync.includes(`'${state}'`),state);
 });
@@ -65,7 +67,7 @@ test('Puppy cursor uses the original artwork with custom size CSS variables',()=
   for(const theme of ['dark','light']){
    assert.ok(sized.includes(`data-puppy-cursor-theme='${theme}'][data-puppy-cursor-size='${name}'`));
    for(const state of states)
-    assert.ok(sized.includes(`/assets/pointers/themes/puppy_pointer_${theme}_${state}_${px}.png`),theme+' '+state+' '+name);
+    assert.ok(sized.includes(`/assets/cursors/themes/puppy_pointer_${theme}_${state}_${px}.png`),theme+' '+state+' '+name);
   }
  }
  assert.ok(!sized.includes('paw_pointer_'));
