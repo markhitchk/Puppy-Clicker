@@ -210,7 +210,10 @@ export function useGame(){
    const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"cloud-save-read"},timeout:15000});
    if(error||!data?.verified||data.account?.id!==pupAccount.id||!data.cloud?.exists)return false;
    applyParental(data.account);
-   if(!Number.isSafeInteger(Number(data.cloud.revision))||Number(data.cloud.revision)<revision.current)return false;
+   // The server snapshot is authoritative even when its revision is lower
+   // than ours (save restored/rolled back, or another device rewrote it):
+   // refusing it leaves the outbox retrying a conflict that can never clear.
+   if(!Number.isSafeInteger(Number(data.cloud.revision)))return false;
    revision.current=Number(data.cloud.revision);
    dispatch({type:"hydrate",game:decorateGame(projectKotlinCloudSave(data.cloud.saveJson,data.account.displayName)),now:Date.now(),readOnly:true});
    setCloudState("LIVE_SYNCED");
@@ -281,7 +284,7 @@ export function useGame(){
      const code=String(error?.message||"SAVE_RESULT_UNKNOWN");
      if(code==="CLOUD_SAVE_CONFLICT"){
       const before=revision.current;
-      if(await refreshForConflict()&&revision.current>before)continue;
+      if(await refreshForConflict()&&revision.current!==before)continue;
       // An unchanged snapshot must back off instead of spinning.
      }
      const rejected=new Set([
@@ -304,7 +307,7 @@ export function useGame(){
       "PUP_NEEDS_REST","CARE_ACTION_UNAVAILABLE","PUPEYE_COOLDOWN",
       "PARENTAL_FEATURE_LOCKED",
       "PUPEYE_FAIRPLAY_HOLD",
-      "PRESTIGE_NOT_UNLOCKED","SKILL_UNAVAILABLE","FINISH_CASINO_FIRST",
+      "PRESTIGE_NOT_UNLOCKED","SKILL_UNAVAILABLE","UNKNOWN_SKILL","UPGRADE_LOCKED","FINISH_CASINO_FIRST",
       "PUPPY_NAME_REQUIRED","AFK_REWARD_NOT_FOUND","BETA_ACTION_NOT_PORTED"
      ]);
      if(rejected.has(code)){
