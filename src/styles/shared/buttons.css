@@ -39,7 +39,7 @@ html .cta-secondary,html .small-action{background:var(--bg-secondary);border-col
 /* Textual links keep native anchor semantics but present as real button-shaped actions.
    Do not restyle brandmarks, whole-card hit areas, existing action buttons or the footer. */
 .site-frame a[href]:not(:where(
- .site-brand,.desktop-brand,.meet-puppy-link,
+ .site-brand,.desktop-brand,.meet-puppy-link,.feature-card,.skip-link,
  .site-header a,.desktop-navigation a,.site-account a,.site-footer a,
  .cta,.cyber-button,.pup-link-button,.pupeye-button,.meet-detail-primary,.meet-detail-secondary,
  [role="tab"],[role="menuitem"],a:has(img),a:has(svg)
@@ -55,7 +55,7 @@ html .cta-secondary,html .small-action{background:var(--bg-secondary);border-col
  transition:background-color .16s ease,border-color .16s ease;
 }
 .site-frame a[href]:not(:where(
- .site-brand,.desktop-brand,.meet-puppy-link,
+ .site-brand,.desktop-brand,.meet-puppy-link,.feature-card,.skip-link,
  .site-header a,.desktop-navigation a,.site-account a,.site-footer a,
  .cta,.cyber-button,.pup-link-button,.pupeye-button,.meet-detail-primary,.meet-detail-secondary,
  [role="tab"],[role="menuitem"],a:has(img),a:has(svg)
@@ -78,3 +78,18 @@ html .cta-secondary,html .small-action{background:var(--bg-secondary);border-col
 .pup-inventory-shortcuts{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px}
 .pup-inventory-shortcuts a.pup-link-button{min-height:38px;padding:7px 11px;font-size:12px}
 .site-frame .account-auth-consent a.pup-link-button{text-decoration:none}
+
+/* System-wide close (×) buttons: one square, centered hit area everywhere.
+   Each surface keeps its own colors/border; only geometry is unified here so
+   a header flex row can never squeeze the × into a pill or off-center it. */
+html button.meet-detail-close,
+html button.meet-asset-close,
+html button.pup-advent-close,
+html button.puppy-cookie-close,
+html button.puppy-android-banner-close{
+ display:inline-grid;place-items:center;flex:0 0 auto;
+ width:44px;height:44px;min-width:44px;min-height:44px;
+ padding:0;box-sizing:border-box;
+ font-size:26px;font-weight:500;line-height:1;text-align:center;
+ cursor:pointer;
+}
