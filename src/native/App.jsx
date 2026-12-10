@@ -1757,7 +1757,7 @@ const styles=themedStyles(()=>({
  playEnergyDesktop:{width:'100%',alignSelf:'stretch',flexWrap:'nowrap',backgroundColor:'transparent',borderWidth:0,paddingHorizontal:0,paddingVertical:0,minHeight:26,gap:5},
  playEnergyCell:{flex:1,textAlign:'center',fontSize:11,color:C.muted},
  playEnergyCellDivider:{borderLeftWidth:1,borderLeftColor:C.glassLine,paddingLeft:10},
- playEnergyCellDesktop:{flexGrow:0,flexShrink:0,fontSize:14,color:'#C4D2E4'},
+ playEnergyCellDesktop:{flexGrow:0,flexShrink:0,flexBasis:'auto',fontSize:14,color:'#C4D2E4'},
  playEnergyStrong:{color:C.text,fontWeight:'700'},
  playEnergyStrongDesktop:{color:'#DCE5F2',fontWeight:'600'},
  playEnergySep:{flexShrink:0,fontSize:14,color:'#C4D2E4'},
