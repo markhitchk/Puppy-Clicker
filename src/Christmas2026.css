@@ -72,3 +72,14 @@ body>.xmas26-snow-overlay *{pointer-events:none!important}
 
 .xmas26-jackpot-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.xmas26-jackpot-rewards>div{display:grid;gap:3px;padding:8px 4px;text-align:center;border:1px solid #d8a6bc55;border-radius:9px;background:#18243980;min-width:0}.xmas26-jackpot-rewards strong{font-size:clamp(15px,1.5vw,20px);color:#ffe5f0}.xmas26-jackpot-rewards span{font-size:11px;color:#e5d7e4}.xmas26-rules-list{display:grid;gap:5px;padding-left:18px;margin:0;color:#d0e5ef;font-size:13px;line-height:1.45}
 @media(min-width:960px){.xmas26-layout{grid-template-columns:minmax(0,1fr) minmax(230px,290px);gap:14px}.xmas26-side{gap:8px}.xmas26-side .xmas26-panel{padding:12px;gap:7px;border-radius:12px}.xmas26-side h2{font-size:17px}.xmas26-side p{font-size:12px;line-height:1.4}.xmas26-side button{width:100%;min-height:38px;font-size:12px}.xmas26-rules-list{font-size:12px}}
+
+/* Christmas Day Elf/Reindeer choice gift */
+.xmas26-gift{display:grid;gap:10px;margin-bottom:12px;border-color:#dd96b8;background:radial-gradient(ellipse at 90% 5%,#cd73914a,transparent 70%),linear-gradient(145deg,#2b2340,#18273a)}
+.xmas26-gift-pups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.xmas26-gift-pup{display:grid;gap:7px;justify-items:center;text-align:center;border:1px solid #5e7d99;border-radius:14px;background:radial-gradient(ellipse at 50% 15%,#4c729755,transparent 55%),#1b3046;padding:12px 10px;min-width:0}
+.xmas26-gift-pup[data-chosen=true]{border-color:#ffd56b;box-shadow:0 0 0 1px #ffd56b66,0 8px 20px #0003}
+.xmas26-gift-pup .puppy-artwork{width:100%!important;max-width:130px;height:110px!important;object-fit:contain}
+.xmas26-gift-pup p{font-size:12px}
+.xmas26-gift-pup button{width:100%;min-height:44px}
+.xmas26-gift-pup button:disabled{opacity:.55;cursor:default}
+@media(max-width:380px){.xmas26-gift-pup{padding:9px 6px}.xmas26-gift-pup .puppy-artwork{height:84px!important}}

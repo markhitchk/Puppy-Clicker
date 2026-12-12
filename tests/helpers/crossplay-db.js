@@ -19,6 +19,20 @@ export function crossplayDb(save, {owner=true, race=false, webOnly=false,eventSe
     row.revision++;writes++;
     return {data:{status:'saved'},error:null};
    }
+   if(name==='pup_christmas_gift_queue'){
+    const now=Date.now(),v=row.save_data.stores.puppy_clicker_save.values,t=row.save_data.stores.puppy_clicker_save.types;
+    const existing=gifts.get('christmas:2026');
+    if(existing)return {data:{status:'duplicate',label:existing.label,puppy:existing.puppy},error:null};
+    if(!['v2_elf','v2_reindeer'].includes(args.p_puppy))return {data:{status:'CHRISTMAS_GIFT_INVALID'},error:null};
+    if(now<Date.UTC(2026,11,25,8)||now>=Date.UTC(2027,0,1,8))return {data:{status:'CHRISTMAS_GIFT_CLOSED'},error:null};
+    if(race||row.revision!==args.p_revision)return {data:{status:'CLOUD_SAVE_CONFLICT'},error:null};
+    if((v.unlocked_puppies||[]).includes(args.p_puppy))return {data:{status:'CHRISTMAS_GIFT_ALREADY_OWNED'},error:null};
+    const label=args.p_puppy==='v2_elf'?'Puppy: Elf':'Puppy: Reindeer';
+    gifts.set('christmas:2026',{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',claimed:false,label,puppy:args.p_puppy});
+    v.web_christmas_2026_gift_v1=args.p_puppy;t.web_christmas_2026_gift_v1='string';
+    row.revision++;writes++;
+    return {data:{status:'saved',label,puppy:args.p_puppy},error:null};
+   }
    if(name==='pup_reward_redeem'){
     const gift=[...gifts.values()].find(g=>g.id===args.p_id);
     if(!gift||args.p_account!==account.id)return {data:{status:'REWARD_NOT_FOUND'},error:null};

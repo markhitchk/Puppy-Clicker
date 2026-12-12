@@ -784,6 +784,7 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    break;
   }
   case "claimAdvent":throw Error("ADVENT_NOTIFICATION_REQUIRED");
+  case "claimChristmasGift":throw Error("CHRISTMAS_GIFT_NOTIFICATION_REQUIRED");
   case "daily":{
    expect(Number(v.daily_claim_day??0)!==today&&Number(v.daily_claim_day??0)<today,"DAILY_ALREADY_CLAIMED");
    // Client claimDailyReward(): the streak continues from yesterday, or

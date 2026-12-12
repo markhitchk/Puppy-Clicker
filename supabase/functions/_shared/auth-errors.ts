@@ -361,6 +361,36 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "A mentioned username did not resolve.",
   "user": "One of those mentions is not a known player."
  },
+ "CHRISTMAS_GIFT_ALREADY_OWNED": {
+  "category": "account",
+  "support": "The player already owns the chosen Christmas gift puppy. Ask them to choose the other one.",
+  "user": "You already have that puppy. Choose the other one."
+ },
+ "CHRISTMAS_GIFT_CLOSED": {
+  "category": "account",
+  "support": "Christmas gift choice attempted outside Dec 25-31 Pacific. The queued gift itself does not expire.",
+  "user": "The Christmas gift choice opens on Christmas Day and closes after December 31."
+ },
+ "CHRISTMAS_GIFT_DISABLED": {
+  "category": "account",
+  "support": "Christmas gift blocked because the Christmas 2026 event switch is off server-side.",
+  "user": "The Christmas gift is not open right now."
+ },
+ "CHRISTMAS_GIFT_INELIGIBLE": {
+  "category": "account",
+  "support": "Account created on/after Christmas Day, the test account, inactive, or the gift puppy is unavailable in the catalog.",
+  "user": "This account is not eligible for the Christmas gift."
+ },
+ "CHRISTMAS_GIFT_INVALID": {
+  "category": "account",
+  "support": "Christmas gift choice was not Elf or Reindeer (app bug or tampering).",
+  "user": "Choose Elf or Reindeer for your Christmas gift."
+ },
+ "CHRISTMAS_GIFT_NOTIFICATION_REQUIRED": {
+  "category": "account",
+  "support": "Christmas gift must go through the server reward inbox, not the local economy path.",
+  "user": "Claim your Christmas gift from game notifications."
+ },
  "CLOUD_REVISION_REQUIRED": {
   "category": "account",
   "support": "Save attempted without the current revision. Ask them to reload.",

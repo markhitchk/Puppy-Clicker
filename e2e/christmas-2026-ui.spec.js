@@ -114,3 +114,14 @@ test('snowflakes land and pile up on the footer, and clear with snowfall',async(
  await page.goto('/?eventsoff=1');
  await expect(page.locator('.xmas26-snow-overlay')).toHaveCount(0);
 });
+
+test('Christmas Day Elf or Reindeer choice gift is shown above the calendar',async({page})=>{
+ await page.setViewportSize({width:360,height:850});
+ await page.goto('/26xmas?signedout=1');
+ const gift=page.locator('.xmas26-gift');
+ await expect(gift.getByRole('heading',{name:'🎁 Choose Elf or Reindeer'})).toBeVisible();
+ await expect(gift.getByRole('heading',{name:'Elf',exact:true})).toBeVisible();
+ await expect(gift.getByRole('heading',{name:'Reindeer',exact:true})).toBeVisible();
+ await expect(gift.locator('.xmas26-gift-pup')).toHaveCount(2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});

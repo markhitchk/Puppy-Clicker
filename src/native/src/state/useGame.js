@@ -17,7 +17,7 @@ import {normalizeParentalSettings,setParentalSettings as setEngineParentalSettin
 // Never read or write puppy_web_saves, never forge a PupEye signed envelope.
 const LIVE_ACTIONS=new Set([
  "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill","skillRespec",
- "daily","claimDailyGoal","claimAdvent","claimInboxReward","parkStart","parkClaim","prestige",
+ "daily","claimDailyGoal","claimAdvent","claimChristmasGift","claimInboxReward","parkStart","parkClaim","prestige",
  "slotsStart","slotsReveal","rouletteStart","rouletteReveal",
  "plinkoStart","plinkoReveal","scratchStart","scratchReveal",
  "wheelStart","wheelReveal","gacha","claimFreeTest","switch","rename","favorite",
@@ -46,6 +46,7 @@ const exclusiveIntentKey=intent=>{
  if(intent?.type==='claimDailyGoal')return 'claimDailyGoal:'+String(intent.goalId||'');
  if(intent?.type==='claimInboxReward')return 'claimInboxReward:'+String(intent.id||'');
  if(intent?.type==='claimAdvent')return 'claimAdvent:'+String(intent.id||'');
+ if(intent?.type==='claimChristmasGift')return 'claimChristmasGift';
  if(intent?.type==='claimFreeTest')return 'claimFreeTest:'+String(intent.id||'');
  if(['daily','parkStart','parkClaim','prestige'].includes(intent?.type))return intent.type;
  if(intent?.type==='gacha'||intent?.type==='casinoRecoverLegacy'||
@@ -270,9 +271,10 @@ export function useGame(){
       if(op.intent.type==="casinoRecoverLegacy"){
        dispatch({type:"webActionNotice",message:"Old round recovered. Your reserved Chips have been returned."});
       }
-      if(op.intent.type==="claimAdvent"||op.intent.type==="claimInboxReward")void notificationSyncRef.current?.();
+      if(op.intent.type==="claimAdvent"||op.intent.type==="claimChristmasGift"||op.intent.type==="claimInboxReward")void notificationSyncRef.current?.();
       if(op.intent.type==="claimInboxReward")dispatch({type:"webActionNotice",message:"Reward claimed: "+(data.rewardLabel||"Gift")});
       if(op.intent.type==="claimAdvent"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"Advent gift opened: "+data.rewardLabel+" \u2014 claim it in Notifications."});
+      if(op.intent.type==="claimChristmasGift"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"🎁 Christmas gift: "+data.rewardLabel+" \u2014 claim it in Notifications. Merry Christmas from HarleyTG!"});
       setCloudState("LIVE_SYNCED");
      }catch{
       setSyncStatus({state:"SAVED_DISPLAY_ERROR",revision:revision.current,
@@ -299,7 +301,7 @@ export function useGame(){
       "PUP_ACCOUNT_BLOCKED","PUP_ACCOUNT_LEGAL_REQUIRED",
       "PUP_OWNER_DEVICE_UNAVAILABLE","GOAL_ALREADY_CLAIMED","DAILY_ALREADY_CLAIMED",
       "GOAL_NOT_COMPLETE","UNKNOWN_DAILY_GOAL","PARK_NOT_READY",
-       "ADVENT_DAY_INVALID","ADVENT_ALREADY_CLAIMED","ADVENT_CLOSED","ADVENT_DAY_LOCKED","ADVENT_DISABLED","REWARD_NOT_FOUND","REWARD_BALANCE_LIMIT","REWARD_GIFT_CLOSED","REWARD_GIFT_INELIGIBLE",
+       "ADVENT_DAY_INVALID","ADVENT_ALREADY_CLAIMED","ADVENT_CLOSED","ADVENT_DAY_LOCKED","ADVENT_DISABLED","CHRISTMAS_GIFT_INVALID","CHRISTMAS_GIFT_CLOSED","CHRISTMAS_GIFT_DISABLED","CHRISTMAS_GIFT_INELIGIBLE","CHRISTMAS_GIFT_ALREADY_OWNED","REWARD_NOT_FOUND","REWARD_BALANCE_LIMIT","REWARD_GIFT_CLOSED","REWARD_GIFT_INELIGIBLE",
       "UPGRADE_NOT_AFFORDABLE","UPGRADE_MAXED","UPGRADE_NEEDS_TICKETS",
       "TICKET_NOT_AFFORDABLE","ACCESSORY_NOT_AFFORDABLE","ACCESSORY_NOT_OWNED",
       "EXCHANGE_NOT_AFFORDABLE","GACHA_NO_PUPPIES","PUPPY_LOCKED",
@@ -576,6 +578,11 @@ function gameplayMessage(code){
    REWARD_BALANCE_LIMIT:'Your balance is at its limit. Make room and try claiming again.',
    EVENT_SETTINGS_UNAVAILABLE:'Event status is unavailable. Try again later.',
    ADVENT_DAY_LOCKED:'This Advent door is not open yet.',
+   CHRISTMAS_GIFT_INVALID:'Choose Elf or Reindeer for your Christmas gift.',
+   CHRISTMAS_GIFT_CLOSED:'The Christmas gift choice opens on Christmas Day and closes after December 31.',
+   CHRISTMAS_GIFT_DISABLED:'The Christmas gift is temporarily disabled.',
+   CHRISTMAS_GIFT_INELIGIBLE:'This account is not eligible for the Christmas gift.',
+   CHRISTMAS_GIFT_ALREADY_OWNED:'You already have that puppy. Choose the other one.',
    DAILY_ALREADY_CLAIMED:'Your daily gift is already claimed for this UTC day. Your progress was refreshed.',
   GOAL_NOT_COMPLETE:'The goal is not yet complete in your confirmed cloud progress. Refresh and check the goal counter.',
   UNKNOWN_DAILY_GOAL:'This goal is not in the current daily reward schedule. Refresh the page to load the latest goals.',

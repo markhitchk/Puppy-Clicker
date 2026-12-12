@@ -3,7 +3,7 @@ import {pupRewardsApi} from "./pupWebApi.js";
 import WebEmptyState from "./WebEmptyState.jsx";
 import {formatLocalDateTime,normalizeText,timeUntilLabel} from "./qol/qol.js";
 
-const SOURCE_LABELS={advent:"Advent gift",referral:"Invite reward",admin:"System gift",player:"Player gift",redeem:"Puppy Code"};
+const SOURCE_LABELS={advent:"Advent gift",referral:"Invite reward",admin:"System gift",player:"Player gift",redeem:"Puppy Code",christmas:"Christmas gift"};
 const when=value=>formatLocalDateTime(value);
 const expiry=item=>item.expiresAt?" · "+timeUntilLabel(item.expiresAt)+" ("+when(item.expiresAt)+" your time)":"";
 

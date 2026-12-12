@@ -6,6 +6,7 @@ import WebAdventCalendar from './native/web/WebAdventCalendar.jsx';
 import PuppyArtwork from './native/web/PuppyArtwork.jsx';
 import {loadWebPreferences,saveWebPreferences,updateWebPreference,WEB_PREFERENCES_CHANGED} from './native/web/preferences.js';
 import {createSnowPile,SNOW_PILE_MAX} from './snowPile.js';
+import {CHRISTMAS_GIFT_PUPPIES,christmasGiftPhase,christmasGiftPuppy} from '../supabase/functions/_shared/christmas-gift.js';
 import './Christmas2026.css';
 
 const puppies=[
@@ -188,6 +189,47 @@ function useClock(){
  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(timer);},[]);
  return clock;
 }
+function ChristmasGiftChoice({game,act,clock,readOnly=false,guest=false,onSignIn}){
+ const [picked,setPicked]=useState(null);
+ const now=clock+(Number.isFinite(game?.adventClockOffset)?game.adventClockOffset:0);
+ const phase=christmasGiftPhase(now);
+ const chosen=christmasGiftPuppy(game?.christmasGiftChoice);
+ const owned=new Set(Array.isArray(game?.unlockedPuppies)?game.unlockedPuppies:[]);
+ useEffect(()=>{if(chosen)setPicked(null);},[chosen?.id]);
+ const status=chosen
+  ? '🎁 You chose '+chosen.name+'! Claim your gift from game notifications. Merry Christmas from HarleyTG!'
+  : phase==='upcoming'
+   ? 'Opens Christmas Day. Pick one puppy to keep — you can choose through December 31.'
+   : phase==='ended'
+    ? 'The Christmas gift choice closed after December 31.'
+    : guest
+     ? 'Sign in to choose your Christmas puppy. You can pick through December 31.'
+     : 'Pick one puppy to keep. Your gift goes to game notifications to claim.';
+ return <section className="xmas26-panel xmas26-gift" aria-label="Christmas Day gift">
+  <span className="xmas26-kicker">DECEMBER 25 · CHRISTMAS DAY GIFT</span>
+  <h2>🎁 Choose Elf or Reindeer</h2>
+  <p>{status}</p>
+  <div className="xmas26-gift-pups">
+   {CHRISTMAS_GIFT_PUPPIES.map(pup=>{
+    const isChosen=chosen?.id===pup.id;
+    const isOwned=owned.has(pup.id);
+    const disabled=guest||readOnly||phase!=='active'||Boolean(chosen)||isOwned||picked!==null;
+    return <article className="xmas26-gift-pup" key={pup.id} data-chosen={isChosen||undefined}>
+     <PuppyArtwork id={pup.id} name={pup.name} uri={'/assets/transparent/v2/'+pup.asset+'.png'} size={120} lazy/>
+     <h3>{pup.name}</h3>
+     <p>{pup.description}</p>
+     {isChosen
+      ? <button className="xmas26-primary" type="button" onClick={()=>window.location.assign('/play?notifications=1')}>Claim in notifications</button>
+      : <button className="xmas26-secondary" type="button" disabled={disabled}
+         onClick={()=>{setPicked(pup.id);act({type:'claimChristmasGift',id:pup.id});}}>
+         {isOwned?'Already yours':picked===pup.id?'Sending gift…':'Choose '+pup.name}
+        </button>}
+    </article>;
+   })}
+  </div>
+  {guest&&phase!=='ended'&&<button className="xmas26-primary" type="button" onClick={onSignIn}>Sign in to choose</button>}
+ </section>;
+}
 function GuestCalendar({onSignIn}){
  const clock=useClock();
  const [preferences,setPreferences]=useState(()=>loadWebPreferences());
@@ -196,14 +238,17 @@ function GuestCalendar({onSignIn}){
   const next=updateWebPreference(preferences,action.name,action.value);
   saveWebPreferences(next);setPreferences(next);
  }
- return <><WebAdventCalendar game={{...preferences,adventClaims:[]}} act={act} clock={clock} readOnly guest/>
+ return <><ChristmasGiftChoice game={{}} clock={clock} guest onSignIn={onSignIn}/>
+  <WebAdventCalendar game={{...preferences,adventClaims:[]}} act={act} clock={clock} readOnly guest/>
   <button className="xmas26-primary" type="button" onClick={onSignIn}>Sign in to collect gifts</button></>;
 }
 function AccountCalendar(){
  const clock=useClock();
  const {state,act,account,syncStatus,refreshAccount}=useGame();
  const game=state.game;
- return <><WebAdventCalendar game={game} act={act} clock={clock} readOnly={account?.gameplayWritable!==true||!Number.isFinite(game.adventClockOffset)}/>
+ const readOnly=account?.gameplayWritable!==true||!Number.isFinite(game.adventClockOffset);
+ return <><ChristmasGiftChoice game={game} act={act} clock={clock} readOnly={readOnly}/>
+  <WebAdventCalendar game={game} act={act} clock={clock} readOnly={readOnly}/>
   {state.notice&&<p role="status">{state.notice}</p>}
   {syncStatus.errorCode&&<p role="status">Cloud sync: {syncStatus.errorCode}</p>}
   <button className="xmas26-secondary" type="button" onClick={()=>void refreshAccount()}>Refresh account rewards</button></>;
