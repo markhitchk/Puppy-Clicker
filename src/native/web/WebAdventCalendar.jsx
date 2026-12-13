@@ -53,6 +53,19 @@ export default function WebAdventCalendar({game,act,clock,readOnly,guest=false})
  const reward=ADVENT_REWARDS.find(r=>r.id===selected);
  const available=ADVENT_REWARDS.filter(r=>adventDoorState(r,claims,now)==='available').length;
  const [pending,setPending]=useState(null);
+ const [claimingAll,setClaimingAll]=useState(false);
+ const claimsBeforeAll=useRef(null);
+ React.useEffect(()=>{
+  if(claimingAll&&claimsBeforeAll.current!==null&&claims.length>claimsBeforeAll.current){
+   setClaimingAll(false);claimsBeforeAll.current=null;
+   setMessage('🎉 All caught up! Your gifts were added to your balances and puppies.');
+  }
+ },[claimingAll,claims.length]);
+ React.useEffect(()=>{
+  if(!claimingAll)return;
+  const timeout=setTimeout(()=>{setClaimingAll(false);claimsBeforeAll.current=null;setMessage('Check your cloud sync status before trying again. Each gift can only be collected once.');},30000);
+  return ()=>clearTimeout(timeout);
+ },[claimingAll]);
  const [openingId,setOpeningId]=useState(null);
  const [revealedId,setRevealedId]=useState(null);
  const [message,setMessage]=useState('');
@@ -70,18 +83,23 @@ export default function WebAdventCalendar({game,act,clock,readOnly,guest=false})
  const revealed=Boolean(reward&&revealedId===reward.id);
  const unlock=reward?adventUnlockTime(reward.day):null;
  const next=phase==='active'?Math.min(ADVENT_END,Date.UTC(2026,11,new Date(now).getUTCDate()+1)):ADVENT_START;
+ const allDoorsOpen=now>=Date.UTC(2026,11,25);
  return <section className="pup-advent" aria-label="Puppy Advent Calendar">
   <header className="pup-advent-hero">
    <span className="pup-advent-kicker">❄ WINTER EVENT · 2026</span>
    <h2>Santa Paws Advent Calendar</h2>
    <p>25 festive gifts. A special Christmas Day jackpot!</p>
-   <span className="pup-advent-clock">{phase==='upcoming'?'Opens in '+countdown(ADVENT_START-now):phase==='active'?'Next reset in '+countdown(next-now):'Event ended'}</span>
+   <span className="pup-advent-clock">{phase==='upcoming'?'Opens in '+countdown(ADVENT_START-now):phase==='active'?(allDoorsOpen?'Catch-up open until December 31':'Next reset in '+countdown(next-now)):'Event ended'}</span>
   </header>
   <div className="pup-advent-summary">
    <strong>{claims.length} / 25 opened</strong><span>{guest?available+' ready to open after sign-in':available+' ready'}</span>
    <progress value={claims.length} max={25} aria-label="Advent gift collection progress"/>
   </div>
-  <p className="pup-advent-note">December 1–25 · UTC. Missed days remain available until the event ends. One reward per door. Open gifts here, then claim each reward individually in game notifications.</p>
+  <p className="pup-advent-note">Doors unlock December 1–25 · UTC. Missed days stay open through December 31. One reward per door — open gifts here and claim each reward in game notifications, or use Claim All to collect everything at once.</p>
+  {!readOnly&&available>1&&<button type="button" className="pup-advent-claim pup-advent-claim-all" disabled={claimingAll||pending!==null}
+   onClick={()=>{claimsBeforeAll.current=claims.length;setClaimingAll(true);setMessage('Opening '+available+' gifts…');act({type:'claimAdventAll'});}}>
+   {claimingAll?'Claiming…':'🎁 Claim all '+available+' gifts'}
+  </button>}
   {readOnly&&<p className="pup-advent-note">{guest?(phase==="active"?"The event is open. Doors unlock at midnight UTC, which may be the evening before in your local time. Sign in to open ready doors and claim rewards from game notifications.":"Sign in to collect your gifts when the event opens."):"Connect your Pup Account cloud save to collect gifts."}</p>}
   <div className="pup-advent-grid">
    {ADVENT_REWARDS.map(r=>{

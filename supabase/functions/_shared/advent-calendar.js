@@ -1,7 +1,10 @@
 // Shared, fixed 2026 event schedule. Server callers must supply server time.
 export const ADVENT_YEAR=2026;
 export const ADVENT_START=Date.UTC(ADVENT_YEAR,11,1);
-export const ADVENT_END=Date.UTC(ADVENT_YEAR,11,26);
+// Doors unlock December 1-25 UTC; catch-up stays open through
+// December 31 Pacific (Jan 1, 00:00 PST) so holiday absences don't
+// forfeit gifts. Matches the Christmas Day choice-gift window end.
+export const ADVENT_END=Date.UTC(2027,0,1,8);
 export const ADVENT_CLAIMS_KEY='web_advent_2026_claimed_v1';
 const milestones={5:[1000,5,5],10:[1500,8,8],15:[2000,10,10],20:[3000,15,15],24:[4000,20,20],25:[10000,50,50]};
 export const ADVENT_REWARDS=Object.freeze(Array.from({length:25},(_,i)=>{
@@ -29,4 +32,9 @@ export function requireAdventReward(id,claims,now){
  if(adventPhase(now)!=='active')throw Error('ADVENT_CLOSED');
  if(adventDoorState(reward,claims,now)!=='available')throw Error('ADVENT_DAY_LOCKED');
  return reward;
+}
+
+export function availableAdventDoors(claims,now){
+ const claimed=adventClaims(claims);
+ return ADVENT_REWARDS.filter(r=>adventDoorState(r,claimed,now)==='available');
 }

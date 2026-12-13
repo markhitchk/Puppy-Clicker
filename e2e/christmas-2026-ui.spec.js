@@ -125,3 +125,10 @@ test('Christmas Day Elf or Reindeer choice gift is shown above the calendar',asy
  await expect(gift.locator('.xmas26-gift-pup')).toHaveCount(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
+
+test('signed-in calendar offers Claim All, guests do not see it',async({page})=>{
+ await page.goto('/26xmas');
+ await expect(page.getByRole('button',{name:/Claim all \d+ gifts/})).toBeVisible();
+ await page.goto('/26xmas?signedout=1');
+ await expect(page.getByRole('button',{name:/Claim all/})).toHaveCount(0);
+});

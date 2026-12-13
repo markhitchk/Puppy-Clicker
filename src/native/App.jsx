@@ -30,6 +30,7 @@ import {DEFAULT_PREFERENCES,effectiveMotion} from './src/engine/settings.js';
 import SettingsScreen from './src/components/SettingsScreen.jsx';
 import useEventSettings from '../useEventSettings.js';
 import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.js';
+import {christmasBannerState} from '../../supabase/functions/_shared/christmas-gift.js';
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
 import NotificationInbox from './src/components/NotificationInbox.jsx';
 import PuppyDetailsDialog from './src/components/PuppyDetailsDialog.jsx';
@@ -236,6 +237,35 @@ function DailyGoalCard({g,goal,act,clock,onOpen,readOnly=false,compact=false,pen
  </View>;
 }
 
+
+// In-game Christmas banner on Play. The Advent calendar and the
+// Elf/Reindeer choice live on /26xmas, and players who never visit
+// that page never find them, so Play itself announces whatever is
+// waiting. Web only: the calendar is a website page. Dismissing hides
+// it until the count or the day changes.
+function ChristmasEventBanner({banner}){
+ const [dismissed,setDismissed]=useState('');
+ if(!banner)return null;
+ const key=banner.kind+':'+(banner.count||0)+':'+new Date().toISOString().slice(0,10);
+ if(dismissed===key)return null;
+ const gift=banner.kind==='gift';
+ return <Pressable accessibilityRole="button"
+  accessibilityLabel={gift?'Choose your Christmas puppy, Elf or Reindeer':'Open the Santa Paws Advent Calendar, '+banner.count+' gifts waiting'}
+  onPress={()=>window.location.assign('/26xmas')}
+  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:'rgba(255,209,102,0.55)',backgroundColor:'rgba(120,20,40,0.35)',borderRadius:16,paddingHorizontal:12,paddingVertical:9,opacity:pressed?0.85:1})}>
+  <Txt style={{fontSize:22}}>🎁</Txt>
+  <View style={{flex:1,minWidth:0}}>
+   <Txt numberOfLines={1} style={{fontSize:14,fontWeight:'900',color:'#FFE3A5'}}>{gift?'Choose your Christmas puppy — Elf or Reindeer!':banner.count+' Christmas gift'+(banner.count===1?'':'s')+' waiting'}</Txt>
+   <Txt numberOfLines={1} style={{fontSize:11,fontWeight:'700',color:'#F3D9C8'}}>{gift?'Free gift from HarleyTG · pick by December 31':'Santa Paws Advent Calendar · tap to open your gifts'}</Txt>
+  </View>
+  <Txt style={{fontSize:16,fontWeight:'900',color:'#FFE3A5'}}>›</Txt>
+  <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Christmas banner"
+   onPress={e=>{e?.stopPropagation?.();setDismissed(key);}}
+   style={{paddingHorizontal:6,paddingVertical:4}}>
+   <Txt style={{fontSize:14,fontWeight:'900',color:'#F3D9C8'}}>✕</Txt>
+  </Pressable>
+ </Pressable>;
+}
 function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pendingTaps=0,registry}){
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  // Use the height-fitted portrait from revampedPlayLayout on mobile: a
@@ -244,6 +274,9 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  // emoji badge) out of the top of the stage, over the wallet bar.
  const layout={...revampedPlayLayout(viewportHeight)};
  if(desktop)layout.portrait=260;
+ const eventSettings=useEventSettings();
+ const christmasBanner=Platform.OS==='web'?christmasBannerState({now:clock+(Number.isFinite(g.adventClockOffset)?g.adventClockOffset:0),adventClaims:g.adventClaims,christmasGiftChoice:g.christmasGiftChoice,unlockedPuppies:g.unlockedPuppies,enabled:christmasEnabled(eventSettings)}):null;
+ if(christmasBanner)layout.portrait=Math.max(170,layout.portrait-(desktop?30:42));
  const next=nextPlayReward(g,schedule,clock,{serverDay:Platform.OS==='web'}),cooldown=v6CooldownSeconds(g,clock),bonus=careTapBonus(g);
  const animate=g.animatedUi!==false&&g.tapAnimationsEnabled!==false;
  const tapScale=useRef(new Animated.Value(1)).current;
@@ -291,6 +324,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     </View>
    </View>
   </View>}
+  <ChristmasEventBanner banner={christmasBanner}/>
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
    {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>

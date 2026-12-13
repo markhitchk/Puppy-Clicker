@@ -17,7 +17,7 @@ import {normalizeParentalSettings,setParentalSettings as setEngineParentalSettin
 // Never read or write puppy_web_saves, never forge a PupEye signed envelope.
 const LIVE_ACTIONS=new Set([
  "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill","skillRespec",
- "daily","claimDailyGoal","claimAdvent","claimChristmasGift","claimInboxReward","parkStart","parkClaim","prestige",
+ "daily","claimDailyGoal","claimAdvent","claimAdventAll","claimChristmasGift","claimInboxReward","parkStart","parkClaim","prestige",
  "slotsStart","slotsReveal","rouletteStart","rouletteReveal",
  "plinkoStart","plinkoReveal","scratchStart","scratchReveal",
  "wheelStart","wheelReveal","gacha","claimFreeTest","switch","rename","favorite",
@@ -46,6 +46,7 @@ const exclusiveIntentKey=intent=>{
  if(intent?.type==='claimDailyGoal')return 'claimDailyGoal:'+String(intent.goalId||'');
  if(intent?.type==='claimInboxReward')return 'claimInboxReward:'+String(intent.id||'');
  if(intent?.type==='claimAdvent')return 'claimAdvent:'+String(intent.id||'');
+ if(intent?.type==='claimAdventAll')return 'claimAdventAll';
  if(intent?.type==='claimChristmasGift')return 'claimChristmasGift';
  if(intent?.type==='claimFreeTest')return 'claimFreeTest:'+String(intent.id||'');
  if(['daily','parkStart','parkClaim','prestige'].includes(intent?.type))return intent.type;
@@ -271,9 +272,10 @@ export function useGame(){
       if(op.intent.type==="casinoRecoverLegacy"){
        dispatch({type:"webActionNotice",message:"Old round recovered. Your reserved Chips have been returned."});
       }
-      if(op.intent.type==="claimAdvent"||op.intent.type==="claimChristmasGift"||op.intent.type==="claimInboxReward")void notificationSyncRef.current?.();
+      if(op.intent.type==="claimAdvent"||op.intent.type==="claimAdventAll"||op.intent.type==="claimChristmasGift"||op.intent.type==="claimInboxReward")void notificationSyncRef.current?.();
       if(op.intent.type==="claimInboxReward")dispatch({type:"webActionNotice",message:"Reward claimed: "+(data.rewardLabel||"Gift")});
       if(op.intent.type==="claimAdvent"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"Advent gift opened: "+data.rewardLabel+" \u2014 claim it in Notifications."});
+      if(op.intent.type==="claimAdventAll"&&Array.isArray(data.adventLabels)&&data.adventLabels.length)dispatch({type:"webActionNotice",message:"🎁 Advent Claim All: "+data.adventLabels.length+" gift"+(data.adventLabels.length===1?"":"s")+" claimed — "+data.adventLabels.slice(0,4).join(", ")+(data.adventLabels.length>4?", and more":"")+"."});
       if(op.intent.type==="claimChristmasGift"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"🎁 Christmas gift: "+data.rewardLabel+" \u2014 claim it in Notifications. Merry Christmas from HarleyTG!"});
       setCloudState("LIVE_SYNCED");
      }catch{

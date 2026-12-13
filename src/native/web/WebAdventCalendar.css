@@ -46,6 +46,7 @@
 .pup-advent-reward-row span{padding:8px;border:1px solid #759cb24d;border-radius:9px;background:#101c2c}
 .pup-advent-claim{min-height:44px;border:1px solid #7de3ef;border-radius:11px;background:#8debf2;color:#122b3a;font:800 13px system-ui;padding:8px 12px;cursor:pointer}
 .pup-advent-claim:disabled{opacity:.58;cursor:not-allowed}
+.pup-advent-claim-all{width:100%;min-height:48px;font-size:15px;background:linear-gradient(90deg,#8debf2,#b5f0d3)}
 .pup-advent button:focus-visible{outline:3px solid #f5fcff;outline-offset:2px}
 @container(min-width:490px){.pup-advent-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.pup-advent-door.finale{grid-column:auto}.pup-advent-door.finale .pup-advent-door-art{min-height:105px}.pup-advent-door.finale .pup-advent-gift{max-width:98px}}
 @container(max-width:290px){.pup-advent-grid{gap:5px}.pup-advent-door{border-radius:12px}.pup-advent-door-pill{top:4px;right:4px;font-size:9px;padding:3px 5px}.pup-advent-door-body{padding:7px 4px}.pup-advent-door-body strong{font-size:11px}.pup-advent-door-tag{font-size:9px;padding:3px 4px}.pup-advent-door-art{min-height:88px}}

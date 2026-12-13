@@ -1,6 +1,8 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {ADVENT_REWARDS,ADVENT_START,ADVENT_END,ADVENT_CLAIMS_KEY,adventClaims,adventPhase,adventDoorState,requireAdventReward} from '../supabase/functions/_shared/advent-calendar.js';
+import {ADVENT_REWARDS,ADVENT_START,ADVENT_END,ADVENT_CLAIMS_KEY,adventClaims,adventPhase,adventDoorState,requireAdventReward,availableAdventDoors} from '../supabase/functions/_shared/advent-calendar.js';
+import {christmasBannerState} from '../supabase/functions/_shared/christmas-gift.js';
 import {crossPlay} from '../supabase/functions/pup-web-auth/crossPlay.ts';
 import {newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
 import {projectKotlinCloudSave} from '../src/native/src/production/kotlinCloudPreview.js';
@@ -22,6 +24,10 @@ test('25 doors and exact UTC event boundaries',()=>{
  assert.throws(()=>requireAdventReward('2026-12-25',[],ADVENT_START),{message:'ADVENT_DAY_LOCKED'});
  assert.throws(()=>requireAdventReward('2026-12-01',['2026-12-01'],ADVENT_START),{message:'ADVENT_ALREADY_CLAIMED'});
  assert.equal(requireAdventReward('2026-12-01',[],ADVENT_END-1).day,1);
+ // Catch-up runs through December 31 Pacific, not Christmas afternoon.
+ assert.equal(new Date(ADVENT_END).toISOString(),'2027-01-01T08:00:00.000Z');
+ assert.equal(adventDoorState(ADVENT_REWARDS[0],[],Date.UTC(2026,11,28)),'available');
+ assert.equal(availableAdventDoors(['2026-12-01'],Date.UTC(2026,11,13,8)).length,12);
  assert.equal(ADVENT_REWARDS[24].treats,10000);
 });
 
@@ -71,4 +77,59 @@ test('administrative event switches reject new Advent claims without altering ba
   const db=crossplayDb(newBetaKotlinSave(),{webOnly:true,eventSettings});
   await assert.rejects(claim(db,'2026-12-01','11111111-1111-4111-8111-111111111111'),{message:'ADVENT_DISABLED'});assert.equal(db.writes(),0);
  }
+});
+
+test('Play banner announces waiting gifts, then the Elf/Reindeer choice',()=>{
+ const base={adventClaims:[],christmasGiftChoice:null,unlockedPuppies:[],enabled:true};
+ assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,13,8)}),{kind:'advent',count:13});
+ assert.equal(christmasBannerState({...base,now:Date.UTC(2026,11,13,8),enabled:false}),null);
+ assert.equal(christmasBannerState({...base,now:Date.UTC(2026,10,30)}),null);
+ const all=ADVENT_REWARDS.map(r=>r.id);
+ assert.equal(christmasBannerState({...base,now:Date.UTC(2026,11,13,8),adventClaims:all.slice(0,13)}),null);
+ // Christmas Day: the choice outranks unopened doors.
+ assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,25,16)}),{kind:'gift'});
+ // Already chosen, or owning both, falls back to the doors.
+ assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,26,16),christmasGiftChoice:'v2_elf'}),{kind:'advent',count:25});
+ assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,26,16),unlockedPuppies:['v2_elf','v2_reindeer']}),{kind:'advent',count:25});
+ assert.equal(christmasBannerState({...base,now:Date.UTC(2027,0,1,8)}),null);
+});
+
+const claimAll=(db,operationId)=>crossPlay(db.admin,db.account,{
+ action:'gameplay',expectedRevision:db.row().revision,operationId,
+ intent:{type:'claimAdventAll',amount:999999}
+});
+test('Claim All opens every available door and redeems in one action',async t=>{
+ t.mock.method(Date,'now',()=>Date.UTC(2026,11,13,8));
+ const db=crossplayDb(newBetaKotlinSave(),{webOnly:true});
+ // One door opened the old way first: its waiting reward is included.
+ await claim(db,'2026-12-01','11111111-1111-4111-8111-111111111111');
+ const result=await claimAll(db,'22222222-2222-4222-8222-222222222222');
+ assert.equal(result.saved,true);
+ assert.equal(result.adventLabels.length,13);
+ const projected=projectKotlinCloudSave(result.cloud.saveJson);
+ assert.equal(projected.adventClaims.length,13);
+ assert.equal(projected.treats,13*500);
+ assert.ok(db.gifts().every(g=>g.claimed));
+ // Nothing left: a second Claim All is an empty no-op, not an error.
+ const again=await claimAll(db,'33333333-3333-4333-8333-333333333333');
+ assert.equal(again.duplicate,true);
+ assert.deepEqual(again.adventLabels,[]);
+});
+test('Claim All refuses without a durable operation id and when disabled',async t=>{
+ t.mock.method(Date,'now',()=>Date.UTC(2026,11,13,8));
+ const db=crossplayDb(newBetaKotlinSave(),{webOnly:true});
+ await assert.rejects(claimAll(db,undefined),{message:'PUP_OPERATION_ID_INVALID'});
+ const off=crossplayDb(newBetaKotlinSave(),{webOnly:true,eventSettings:{all_events:true,christmas_2026:false,winter_effects:true}});
+ await assert.rejects(claimAll(off,'11111111-1111-4111-8111-111111111111'),{message:'ADVENT_DISABLED'});
+ assert.equal(off.writes(),0);
+});
+
+test('migration extends catch-up and redeems Claim All through the inbox',()=>{
+ const sql=readFileSync(new URL('../supabase/migrations/20261213083000_advent_claim_all.sql',import.meta.url),'utf8');
+ assert.match(sql,/create or replace function public\.pup_advent_claim_all\(p_account uuid, p_revision bigint\)/);
+ assert.match(sql,/puppy_web\.pup_reward_redeem_checked\(p_account,inbox_id,s\.revision\)/);
+ assert.match(sql,/raise exception 'ADVENT_CLAIM_ALL_FAILED/);
+ assert.equal((sql.match(/2027-01-01 08:00:00\+00/g)||[]).length,2);
+ assert.match(sql,/revoke all on function public\.pup_advent_claim_all\(uuid,bigint\) from public,anon,authenticated/);
+ assert.match(sql,/grant execute on function public\.pup_advent_claim_all\(uuid,bigint\) to service_role/);
 });

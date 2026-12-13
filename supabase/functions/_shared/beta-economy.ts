@@ -783,7 +783,7 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    setInt(v,t,"prestige_skill_points_v6",inc(num(v,"prestige_skill_points_v6"),refund));
    break;
   }
-  case "claimAdvent":throw Error("ADVENT_NOTIFICATION_REQUIRED");
+  case "claimAdvent":case "claimAdventAll":throw Error("ADVENT_NOTIFICATION_REQUIRED");
   case "claimChristmasGift":throw Error("CHRISTMAS_GIFT_NOTIFICATION_REQUIRED");
   case "daily":{
    expect(Number(v.daily_claim_day??0)!==today&&Number(v.daily_claim_day??0)<today,"DAILY_ALREADY_CLAIMED");

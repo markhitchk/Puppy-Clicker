@@ -11,13 +11,34 @@ export function crossplayDb(save, {owner=true, race=false, webOnly=false,eventSe
    if(name==='pup_advent_queue'){
     const day=args.p_day,now=Date.now(),v=row.save_data.stores.puppy_clicker_save.values,t=row.save_data.stores.puppy_clicker_save.types;
     if(gifts.has(day)||(v.web_advent_2026_claimed_v1||[]).includes(day))return {data:{status:'duplicate'},error:null};
-    if(now<Date.UTC(2026,11,1)||now>=Date.UTC(2026,11,26))return {data:{status:'ADVENT_CLOSED'},error:null};
+    if(now<Date.UTC(2026,11,1)||now>=Date.UTC(2027,0,1,8))return {data:{status:'ADVENT_CLOSED'},error:null};
     if(now<Date.parse(day+'T00:00:00Z'))return {data:{status:'ADVENT_DAY_LOCKED'},error:null};
     if(race||row.revision!==args.p_revision)return {data:{status:'CLOUD_SAVE_CONFLICT'},error:null};
     gifts.set(day,{id:'aaaaaaaa-aaaa-4aaa-8aaa-'+day.slice(-2).padStart(12,'0'),claimed:false});
     v.web_advent_2026_claimed_v1=[...(v.web_advent_2026_claimed_v1||[]),day];t.web_advent_2026_claimed_v1='string_set';
     row.revision++;writes++;
     return {data:{status:'saved'},error:null};
+   }
+   if(name==='pup_advent_claim_all'){
+    const now=Date.now(),v=row.save_data.stores.puppy_clicker_save.values,t=row.save_data.stores.puppy_clicker_save.types;
+    if(now<Date.UTC(2026,11,1)||now>=Date.UTC(2027,0,1,8))return {data:{status:'ADVENT_CLOSED'},error:null};
+    if(race||row.revision!==args.p_revision)return {data:{status:'CLOUD_SAVE_CONFLICT'},error:null};
+    const labels=[],days=[];
+    for(let day=1;day<=25;day++){
+     const id='2026-12-'+String(day).padStart(2,'0');
+     if(now<Date.UTC(2026,11,day))continue;
+     const gift=gifts.get(id);
+     if(gift?.claimed)continue;
+     if(!gift&&(v.web_advent_2026_claimed_v1||[]).includes(id))continue;
+     if(!gift)gifts.set(id,{id:'aaaaaaaa-aaaa-4aaa-8aaa-'+String(day).padStart(12,'0'),claimed:false});
+     if(!(v.web_advent_2026_claimed_v1||[]).includes(id)){
+      v.web_advent_2026_claimed_v1=[...(v.web_advent_2026_claimed_v1||[]),id];t.web_advent_2026_claimed_v1='string_set';
+     }
+     gifts.get(id).claimed=true;
+     v.treats+=500;v.lifetime_treats+=500;
+     labels.push('500 Treats');days.push(id);row.revision++;writes++;
+    }
+    return {data:labels.length?{status:'saved',labels,days,count:labels.length}:{status:'empty',labels,days,count:0},error:null};
    }
    if(name==='pup_christmas_gift_queue'){
     const now=Date.now(),v=row.save_data.stores.puppy_clicker_save.values,t=row.save_data.stores.puppy_clicker_save.types;
