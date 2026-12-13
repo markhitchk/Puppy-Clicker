@@ -17,7 +17,7 @@ export class CrossPlayError extends Error {
 type Dict=Record<string,any>;
 const allowed=new Set([
  "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill","skillRespec",
- "daily","claimDailyGoal","claimAdvent","claimAdventAll","claimChristmasGift","claimInboxReward","parkStart","parkClaim","prestige",
+ "daily","claimDailyGoal","claimAdvent","claimAdventAll","claimChristmasGift","claimInboxReward","claimAllInboxRewards","parkStart","parkClaim","prestige",
  "slotsStart","slotsReveal","rouletteStart","rouletteReveal",
  "plinkoStart","plinkoReveal","scratchStart","scratchReveal",
  "wheelStart","wheelReveal","gacha","claimFreeTest","switch","rename","favorite",
@@ -83,7 +83,7 @@ function validatedIntent(raw:any){
   if(!adventDay(raw.id))reject(400,"ADVENT_DAY_INVALID");
   return {type:raw.type,id:raw.id};
  }
- if(raw.type==="claimAdventAll")return {type:raw.type};
+ if(raw.type==="claimAdventAll"||raw.type==="claimAllInboxRewards")return {type:raw.type};
  if(raw.type==="claimChristmasGift"){
   if(!christmasGiftPuppy(raw.id))reject(400,"CHRISTMAS_GIFT_INVALID");
   return {type:raw.type,id:raw.id};
@@ -187,7 +187,7 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
  const durable=typeof operationId==="string"&&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operationId);
  if(operationId!==undefined&&!durable)reject(400,"PUP_OPERATION_ID_INVALID");
- if(["claimAdvent","claimAdventAll","claimChristmasGift","claimInboxReward"].includes(intent.type)&&!durable)reject(400,"PUP_OPERATION_ID_INVALID");
+ if(["claimAdvent","claimAdventAll","claimChristmasGift","claimInboxReward","claimAllInboxRewards"].includes(intent.type)&&!durable)reject(400,"PUP_OPERATION_ID_INVALID");
  if(intent.type==="claimInboxReward"){
   if(!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<1)reject(400,"CLOUD_REVISION_REQUIRED");
   const {data,error}=await admin.rpc("pup_reward_redeem",{p_account:account.id,p_id:intent.id,p_revision:body.expectedRevision});
@@ -226,6 +226,16 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
   if(qe||!queued)reject(503,"PUP_REWARD_UNAVAILABLE");
   if(!["saved","duplicate"].includes(queued.status))reject(409,queued.status);
   return {saved:true,duplicate:queued.status==="duplicate",operationId,rewardLabel:typeof queued.label==="string"?queued.label:null,cloud:publicCloudSnapshot(await authoritativeSave(admin,account))};
+ }
+ if(intent.type==="claimAllInboxRewards"){
+  const {data:claimed,error:qe}=await admin.rpc("pup_reward_claim_all",{p_account:account.id,p_revision:body.expectedRevision});
+  if(qe||!claimed)reject(503,"PUP_REWARD_UNAVAILABLE");
+  if(!["saved","empty"].includes(claimed.status))reject(409,claimed.status);
+  if(claimed.status==="saved")await strictScan(admin,account,"reward");
+  return {saved:true,duplicate:claimed.status==="empty",operationId,
+   rewardLabels:Array.isArray(claimed.labels)?claimed.labels.filter((l:any)=>typeof l==="string"):[],
+   rewardSkipped:Number.isSafeInteger(claimed.skipped)?claimed.skipped:0,
+   cloud:publicCloudSnapshot(await authoritativeSave(admin,account))};
  }
  if(intent.type==="claimAdventAll"){
   const {data,error}=await admin.rpc("pup_event_settings_public");

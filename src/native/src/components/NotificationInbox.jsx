@@ -74,7 +74,9 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
   </View>
   <Text style={s.pickerHint}>v1 is the default. Your pick is saved on this device.</Text>
  </View>:null;
+ const claimableRewards=g.notificationInbox.filter(n=>n.action==='claimInboxReward').length;
  const banners=(<>
+  {serverBacked&&claimableRewards>=2?<View style={{padding:10,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:C.glass}}><Text style={{flex:1,color:C.text,fontWeight:'800'}}>{claimableRewards} rewards waiting</Text><Pressable accessibilityRole="button" accessibilityLabel={'Claim all '+claimableRewards+' rewards'} style={s.claim} onPress={()=>act({type:'claimAllInboxRewards'})}><Text style={s.claimText}>🎁 Claim All</Text></Pressable></View>:null}
   {items.some(n=>n.action==='claimInboxReward'||n.action==='afkClaim')&&['QUEUED','SAVING','RETRYING','BLOCKED','QUEUED_OFFLINE'].includes(syncStatus?.state)?<View accessibilityRole="alert" style={{padding:10,gap:5,backgroundColor:C.glass}}><Text style={{color:C.text}}> {syncStatus.state==='RETRYING'?'Reward or gameplay sync pending — retrying automatically.':syncStatus.state==='BLOCKED'?'Cloud sync unavailable — check your connection or browser storage.':syncStatus.state==='QUEUED_OFFLINE'?'Offline — pending actions will sync when connected.':'Synchronizing gameplay actions…'}</Text>{['RETRYING','BLOCKED'].includes(syncStatus.state)&&onRetrySync?<Pressable accessibilityRole="button" onPress={onRetrySync} style={s.claim}><Text style={s.claimText}>Retry sync</Text></Pressable>:null}</View>:null}
   {claimNotice&&/reward|claim|cloud|pending|browser|sync/i.test(claimNotice)?<View accessibilityRole="alert" style={{padding:10,backgroundColor:C.glass}}><Text style={{color:C.text}}>{claimNotice}</Text></View>:null}
  </>);

@@ -65,6 +65,7 @@ export default function AdminPortal(){
  const [staff,setStaff] = useState(null);
  const [users,setUsers] = useState([]);
  const [eventSettings,setEventSettings]=useState(null);
+ const [announcement,setAnnouncement]=useState(null);
  const [ipLocations,setIpLocations]=useState({});
  const [bans,setBans] = useState([]);
  const [ipBans,setIpBans]=useState([]);
@@ -138,7 +139,7 @@ export default function AdminPortal(){
   if(!silent){setTabLoading(true);setError("");}
   try {
    const result=await request({action:tab==="events"?"event-settings":tab,filter:activityFilter});
-   if(tab==="events")setEventSettings(result.settings);
+   if(tab==="events"){setEventSettings(result.settings);try{const a=await request({action:"announcement"});setAnnouncement(a.announcement?{title:a.announcement.title||"",body:a.announcement.body||"",url:a.announcement.url||"",enabled:a.announcement.enabled===true,endsAt:a.announcement.ends_at?a.announcement.ends_at.slice(0,16):""}:null);}catch{}}
    if(tab==="users")setUsers(result.users||[]);
    if(tab==="bans"){setBans(result.bans||[]);const ipResult=await request({action:"ip-bans"});setIpBans(ipResult.ipBans||[]);}
    if(tab==="audit")setEvents(result.events||[]);
@@ -186,6 +187,15 @@ export default function AdminPortal(){
   if(busy)return;
   setBusy(true);setError("");setMessage("");
   try{const result=await request({action:"event-setting-update",eventId,enabled});setEventSettings(result.settings);setMessage("Event settings saved.");window.dispatchEvent(new Event("pup-event-settings-changed"));}
+  catch(e){setError(normalizeError(e.message));}
+  finally{setBusy(false);}
+ }
+ async function saveAnnouncement(){
+  if(busy||!announcement)return;
+  setBusy(true);setError("");setMessage("");
+  try{const result=await request({action:"announcement-update",title:announcement.title,body:announcement.body,url:announcement.url,enabled:announcement.enabled,endsAt:announcement.endsAt?new Date(announcement.endsAt).toISOString():""});
+   const a=result.announcement;setAnnouncement({title:a.title||"",body:a.body||"",url:a.url||"",enabled:a.enabled===true,endsAt:a.ends_at?a.ends_at.slice(0,16):""});
+   setMessage(a.enabled?"Announcement is live on the Play screen.":"Announcement saved (not showing).");}
   catch(e){setError(normalizeError(e.message));}
   finally{setBusy(false);}
  }
@@ -444,6 +454,16 @@ export default function AdminPortal(){
      <div><strong>{event.name}</strong><p className="pup-admin-note">{event.description}</p>{event.id!=="all_events"&&!eventSettings.all_events&&<small>Paused by master switch</small>}</div>
      <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={eventSettings[event.id]===true} disabled={busy} onChange={e=>void updateEventSetting(event.id,e.target.checked)}/>{eventSettings[event.id]?"Enabled":"Disabled"}</label>
     </div>):<p role="status">Event settings unavailable or loading.</p>}
+    <h3>📣 In-game announcement</h3>
+    <p className="pup-admin-note">One banner on the Play screen for new features, accessories or maintenance. It hides while the Christmas banner is showing. Link must be a site path like /play?tab=shop. Saving a new version re-shows it to players who dismissed the old one.</p>
+    {announcement?<div style={{display:"grid",gap:10,maxWidth:560}}>
+     <label>Title<input value={announcement.title} maxLength={120} disabled={busy} onChange={e=>setAnnouncement({...announcement,title:e.target.value})} placeholder="🎅 Free Santa Hat in the Shop"/></label>
+     <label>Message<textarea value={announcement.body} maxLength={300} rows={3} disabled={busy} onChange={e=>setAnnouncement({...announcement,body:e.target.value})} placeholder="Claim it free in the Pup Coins tab…"/></label>
+     <label>Link (optional)<input value={announcement.url} maxLength={300} disabled={busy} onChange={e=>setAnnouncement({...announcement,url:e.target.value})} placeholder="/play?tab=shop"/></label>
+     <label>Ends (optional)<input type="datetime-local" value={announcement.endsAt} disabled={busy} onChange={e=>setAnnouncement({...announcement,endsAt:e.target.value})}/></label>
+     <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={announcement.enabled} disabled={busy} onChange={e=>setAnnouncement({...announcement,enabled:e.target.checked})}/>Show on Play screen</label>
+     <button type="button" disabled={busy} onClick={()=>void saveAnnouncement()}>Save announcement</button>
+    </div>:<p role="status">Announcement unavailable or loading.</p>}
    </section>:null}
    {section==="rarity"?<RarityAdmin/>:null}
   {section==="gifts"?<AdminPuppyGifts request={request} role={staff.role}/>:null}

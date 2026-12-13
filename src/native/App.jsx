@@ -29,6 +29,7 @@ import {applyAppearance,interaction} from './src/theme.js';
 import {DEFAULT_PREFERENCES,effectiveMotion} from './src/engine/settings.js';
 import SettingsScreen from './src/components/SettingsScreen.jsx';
 import useEventSettings from '../useEventSettings.js';
+import useAnnouncement from '../useAnnouncement.js';
 import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.js';
 import {christmasBannerState} from '../../supabase/functions/_shared/christmas-gift.js';
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
@@ -266,6 +267,28 @@ function ChristmasEventBanner({banner}){
   </Pressable>
  </Pressable>;
 }
+// Reusable announcement banner (admin-set). Shows on Play when the
+// Christmas banner is not up, so new features/accessories get seen
+// without a code push. Dismissal is per announcement version.
+function AnnouncementBanner({announcement}){
+ const [dismissed,setDismissed]=useState(()=>{try{return localStorage.getItem('pup-announcement-dismissed')||'';}catch{return '';}});
+ if(!announcement||dismissed===announcement.updatedAt)return null;
+ const dismiss=e=>{e?.stopPropagation?.();setDismissed(announcement.updatedAt);try{localStorage.setItem('pup-announcement-dismissed',announcement.updatedAt);}catch{}};
+ return <Pressable accessibilityRole="button" accessibilityLabel={announcement.title}
+  onPress={()=>{if(announcement.url)window.location.assign(announcement.url);}}
+  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,borderRadius:16,paddingHorizontal:12,paddingVertical:9,opacity:pressed?0.85:1})}>
+  <Txt style={{fontSize:22}}>📣</Txt>
+  <View style={{flex:1,minWidth:0}}>
+   <Txt numberOfLines={1} style={{fontSize:14,fontWeight:'900',color:C.text}}>{announcement.title}</Txt>
+   {announcement.body?<Txt numberOfLines={2} style={{fontSize:11,fontWeight:'700',color:C.muted}}>{announcement.body}</Txt>:null}
+  </View>
+  {announcement.url?<Txt style={{fontSize:16,fontWeight:'900',color:C.muted}}>›</Txt>:null}
+  <Pressable accessibilityRole="button" accessibilityLabel="Dismiss announcement" onPress={dismiss}
+   style={{paddingHorizontal:6,paddingVertical:4}}>
+   <Txt style={{fontSize:14,fontWeight:'900',color:C.muted}}>✕</Txt>
+  </Pressable>
+ </Pressable>;
+}
 function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pendingTaps=0,registry}){
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  // Use the height-fitted portrait from revampedPlayLayout on mobile: a
@@ -275,8 +298,9 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  const layout={...revampedPlayLayout(viewportHeight)};
  if(desktop)layout.portrait=260;
  const eventSettings=useEventSettings();
+ const announcement=useAnnouncement();
  const christmasBanner=Platform.OS==='web'?christmasBannerState({now:clock+(Number.isFinite(g.adventClockOffset)?g.adventClockOffset:0),adventClaims:g.adventClaims,christmasGiftChoice:g.christmasGiftChoice,unlockedPuppies:g.unlockedPuppies,enabled:christmasEnabled(eventSettings)}):null;
- if(christmasBanner)layout.portrait=Math.max(170,layout.portrait-(desktop?30:42));
+ if(christmasBanner||(Platform.OS==='web'&&announcement))layout.portrait=Math.max(170,layout.portrait-(desktop?30:42));
  const next=nextPlayReward(g,schedule,clock,{serverDay:Platform.OS==='web'}),cooldown=v6CooldownSeconds(g,clock),bonus=careTapBonus(g);
  const animate=g.animatedUi!==false&&g.tapAnimationsEnabled!==false;
  const tapScale=useRef(new Animated.Value(1)).current;
@@ -325,6 +349,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
    </View>
   </View>}
   <ChristmasEventBanner banner={christmasBanner}/>
+  {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement}/>:null}
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
    {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
@@ -505,6 +530,12 @@ function ShopScreen({g,act,onOpen}){
   </>:<>
    {shopTab==='upgrades'&&(g.prestigeSkills.SMART_SHOPPER||0)>0?
     <Txt style={styles.shopDiscountLabel}>⭐ Smart Shopper discount active</Txt>:null}
+   {shopTab==='upgrades'?(()=>{const next=branches.flatMap(group=>group.upgrades).map(u=>({u,o:upgradeOffer(g,u.id)})).filter(x=>x.o.canBuy).sort((a,b)=>a.o.treats-b.o.treats)[0];
+    return next?<View style={styles.shopAccessoryRow}><View style={styles.shopLabel}>
+     <Txt style={styles.itemName}>⚡ Next affordable: {next.u.name}</Txt>
+     <Txt muted style={styles.small}>Cheapest upgrade you can buy right now · {v6Format(next.o.treats,compact)} 🍪 + {next.o.bones} 🦴</Txt>
+    </View><Button compact onPress={()=>act({type:'purchase',upgradeId:next.u.id})}>Buy</Button></View>
+    :<Txt muted style={styles.small}>No upgrades affordable yet — keep tapping!</Txt>;})():null}
    {shopTab==='tickets'?<Card title="🎟️ Ticket inventory">
      <Txt muted style={styles.small}>Rare drop: about 1 Upgrade Ticket per 500 legitimate taps.</Txt>
      {RARITIES.map(rarity=><View key={rarity} style={styles.pair}>
@@ -551,6 +582,14 @@ function ShopScreen({g,act,onOpen}){
    </View>;
    })}
   </>}
+  {Array.isArray(g.purchaseHistory)&&g.purchaseHistory.length?<>
+   <Txt style={styles.sectionTitle}>🧾 Recent purchases</Txt>
+   {g.purchaseHistory.slice(0,10).map((entry,i)=><View key={entry.at+'-'+i} style={styles.shopAccessoryRow}>
+    <View style={styles.shopLabel}><Txt style={styles.itemName}>{entry.label}</Txt>
+    <Txt muted style={styles.small}>{entry.detail}</Txt></View>
+    <Txt muted style={styles.small}>{new Date(entry.at).toLocaleDateString('en-US',{month:'numeric',day:'numeric'})}</Txt>
+   </View>)}
+  </>:null}
  </View>;
 }
 // Skill tree (Stage 4): branch colors are read from the live palette at
@@ -1496,8 +1535,14 @@ export function PuppyApp({betaMode=false}){
  // Keep the browser's in-game history separate from site navigation.
  const readPlayRoute=entry=>{
   const route=entry?.puppyPlayRoute;
-  const tab=TABS.some(item=>item[0]===route?.tab)?route.tab:'play';
-  const secondary=['help','inventory','achievements','settings','account-details','prestige','exchange','roster','rewards','gacha','casino'].includes(route?.secondary)?route.secondary:null;
+  // Deep links: /play?tab=shop, /play?screen=settings. History state wins
+  // once the player starts navigating; the query only seeds first load.
+  const query=Platform.OS==='web'?new URLSearchParams(window.location.search):null;
+  const queryTab=query?.get('tab'),queryScreen=query?.get('screen');
+  const tab=TABS.some(item=>item[0]===route?.tab)?route.tab:
+   TABS.some(item=>item[0]===queryTab)?queryTab:'play';
+  const secondary=['help','inventory','achievements','settings','account-details','prestige','exchange','roster','rewards','gacha','casino'].includes(route?.secondary)?route.secondary:
+   !route&&['help','inventory','achievements','settings','prestige'].includes(queryScreen)?queryScreen:null;
   return {tab,secondary,menu:route?.menu===true&&!secondary&&tabGroupOf(tab)?.id==='more'};
  };
  const [tab,setTab]=useState(()=>Platform.OS==='web'?readPlayRoute(window.history.state).tab:'play');
@@ -1520,10 +1565,14 @@ export function PuppyApp({betaMode=false}){
   if(Platform.OS!=='web'||window.location.pathname!=='/play')return;
   const previous=window.history.state;
   const route={tab,secondary,menu:moreMenuOpen&&!secondary&&tabGroupOf(tab)?.id==='more'};
+  const url=new URL(window.location.href);
+  if(tab==='play'&&!secondary)url.searchParams.delete('tab');else url.searchParams.set('tab',tab);
+  if(secondary)url.searchParams.set('screen',secondary);else url.searchParams.delete('screen');
+  const href=url.pathname+url.search+url.hash;
   if(!previous?.puppyPlayRoute){
-   window.history.replaceState({...previous,puppyPlayRoute:route},'',window.location.href);
+   window.history.replaceState({...previous,puppyPlayRoute:route},'',href);
   }else if(previous.puppyPlayRoute.tab!==tab||previous.puppyPlayRoute.secondary!==secondary||Boolean(previous.puppyPlayRoute.menu)!==route.menu){
-   window.history.pushState({...previous,puppyPlayRoute:route},'',window.location.href);
+   window.history.pushState({...previous,puppyPlayRoute:route},'',href);
   }
  },[tab,secondary,moreMenuOpen]);
  const [bet,setBet]=useState(20);
@@ -1597,6 +1646,21 @@ export function PuppyApp({betaMode=false}){
   if((casinoLocked&&target==='casino')||(gachaLocked&&target==='gacha')){setSecondary(null);setMoreMenuOpen(true);return;}
   if(group.id==='more'){if(target&&target!==tab)setTab(target);setSecondary(null);setMoreMenuOpen(true);return;}
   if(target){setTab(target);setSecondary(null);}setMoreMenuOpen(false);};
+ useEffect(()=>{
+  if(Platform.OS!=='web')return undefined;
+  const onKey=event=>{
+   if(event.metaKey||event.ctrlKey||event.altKey)return;
+   const target=event.target;
+   if(target&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName)))return;
+   const groups=['play','puppies','shop','rewards','more'];
+   if(['1','2','3','4','5'].includes(event.key)){
+    const group=TAB_GROUPS.find(item=>item.id===groups[Number(event.key)-1]);
+    if(group)openGroup(group);
+   }else if(event.key==='n'||event.key==='N'){notifications.check();setInboxOpen(true);}
+  };
+  window.addEventListener('keydown',onKey);
+  return ()=>window.removeEventListener('keydown',onKey);
+ });
  const openMoreItem=id=>{if(Platform.OS==='web')playWebSound('nav',{fromGesture:true});setMoreMenuOpen(false);setTab(id);setSecondary(null);};
  const openMoreSettings=()=>{setMoreMenuOpen(false);setSettingsOrigin('more');setSettingsFocus(null);setSecondary('settings');};
  const backToMoreMenu=()=>{if(secondary==='gacha'||secondary==='casino')setTab(secondary);else if(tabGroupOf(tab)?.id!=='more')setTab('care');setSecondary(null);setMoreMenuOpen(true);};

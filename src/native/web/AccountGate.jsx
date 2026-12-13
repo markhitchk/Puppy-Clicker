@@ -10,6 +10,20 @@ import {DISCORD_ICON_URL} from "../../discordIcon.js";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp} from "./puppyOAuth.js";
 import {getActivitySessionId} from "../../webActivity.js";
+import {GUEST_SAVE_KEY,parseGuestSave} from "../src/state/guestSave.js";
+// Demo/guest progress preview for the sign-in page: shows what is saved
+// on this device so creating an account never feels like losing it.
+// Demo progress stays separate from the Pup Account (it is not merged,
+// which would let demo Treats inflate a real account).
+function guestPreview(){
+ try{
+  const raw=globalThis.localStorage?.getItem(GUEST_SAVE_KEY);
+  if(!raw)return null;
+  const game=parseGuestSave(raw);
+  if(!game||(game.treats<=0&&game.totalTaps<=0))return null;
+  return {treats:game.treats,puppies:game.unlockedPuppies?.length||0,taps:game.totalTaps};
+ }catch{return null;}
+}
 
 const C=createContext(null);
 export const useWebAccount=()=>useContext(C);
@@ -34,6 +48,10 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[errorCode,setErrorCode]=useState("");
  const [sessionEnded,setSessionEnded]=useState(false);
+ const [sessionExpiresAt,setSessionExpiresAt]=useState(0);
+ const [expiryDismissed,setExpiryDismissed]=useState(0);
+ const [nowTick,setNowTick]=useState(Date.now());
+ useEffect(()=>{const timer=setInterval(()=>setNowTick(Date.now()),30000);return ()=>clearInterval(timer);},[]);
  const [mode,setMode]=useState(()=>(
   globalThis.location?.pathname==="/register"||
   new URLSearchParams(globalThis.location?.search||"").get("mode")==="register"
@@ -68,6 +86,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     // verifyPuppySession revalidates the token with the server anyway, so
     // the extra round trip only added seconds to every signed-in page.
     const {data:sessionData}=await client.auth.getSession();
+    if(alive&&sessionData?.session?.expires_at)setSessionExpiresAt(sessionData.session.expires_at*1000);
     const sessionUser=sessionData?.session?.user||null;
     if(!sessionUser){
      if(alive&&request===verification){setUser(null);setPupAccount(null);setLoading(false);}return;
@@ -172,6 +191,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <h1>{recovery?"Recover your Pup Account":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
     <p>One Pup Account for your puppies, rewards and linked progress across the website and Android.</p>
     <div className="pup-auth-benefits"><span>🐾 Your puppy collection</span><span>🔒 Verified account protection</span><span>☁️ Linked cloud progress</span></div>
+    {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot">🎮 Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Pup Account keeps its own progress.</p>:null;})()}
    </div>
    <p className="pup-auth-intro-foot">Harley's Studios · Puppy Clicker</p>
   </aside>
@@ -254,5 +274,14 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </section>
    </div>:null}
  </div>;
- return <C.Provider value={{user,client,pupAccount,signOut:()=>client.auth.signOut()}}>{children}</C.Provider>;
+ const expirySoon=sessionExpiresAt>0&&sessionExpiresAt-nowTick<10*60*1000&&sessionExpiresAt>nowTick&&expiryDismissed!==sessionExpiresAt;
+ return <C.Provider value={{user,client,pupAccount,signOut:()=>client.auth.signOut()}}>{children}
+  {expirySoon?<div role="alert" style={{position:"fixed",left:12,right:12,bottom:12,zIndex:99998,maxWidth:520,margin:"0 auto",background:"#111827",border:"1px solid #245568",borderRadius:16,padding:"12px 14px",display:"flex",gap:10,alignItems:"center",color:"#f5fcff",boxShadow:"0 18px 50px rgba(0,0,0,.5)"}}>
+   <span style={{flex:1,fontSize:14}}>⏰ Your session ends in about {Math.max(1,Math.round((sessionExpiresAt-nowTick)/60000))} min. Stay signed in?</span>
+   <button type="button" style={{padding:"10px 14px",border:0,borderRadius:10,background:"#00b8f0",color:"#001622",fontWeight:900,cursor:"pointer"}}
+    onClick={async()=>{try{const {data}=await client.auth.refreshSession();if(data?.session?.expires_at)setSessionExpiresAt(data.session.expires_at*1000);}catch{}}}>Stay signed in</button>
+   <button type="button" aria-label="Dismiss session warning" style={{padding:"10px 12px",border:"1px solid #426173",borderRadius:10,background:"transparent",color:"#eaf7ff",cursor:"pointer"}}
+    onClick={()=>setExpiryDismissed(sessionExpiresAt)}>✕</button>
+  </div>:null}
+ </C.Provider>;
 }

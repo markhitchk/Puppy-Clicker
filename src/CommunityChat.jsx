@@ -11,6 +11,9 @@ function CommunityChatBody(){
  const [messages,setMessages]=useState({items:[],own:[]});
  const [body,setBody]=useState(""),[busy,setBusy]=useState(false);
  const [suggestions,setSuggestions]=useState([]);
+ const [older,setOlder]=useState({items:[],hasMore:false});
+ const [loadingOlder,setLoadingOlder]=useState(false);
+ const [blockedPlayers,setBlockedPlayers]=useState([]);
  const composerRef=useRef(null);
  const [error,setError]=useState(""),[notice,setNotice]=useState("");
  const load=useCallback(async()=>{
@@ -51,9 +54,28 @@ function CommunityChatBody(){
   if(reason)await action("report",{messageId:id,reason});
  };
  const blockAuthor=async id=>{
-  if(!window.confirm("Hide this player's messages? Contact support to remove a block."))return;
+  if(!window.confirm("Hide this player's messages? You can undo this under Blocked players below."))return;
   await action("block",{messageId:id,blocked:true});
-  await refresh();
+  await refresh();await loadBlocks();
+ };
+ const loadBlocks=useCallback(async()=>{
+  try{const data=await request("blocks");setBlockedPlayers(data.blocks||[]);}catch{setBlockedPlayers([]);}
+ },[request]);
+ useEffect(()=>{void loadBlocks();},[loadBlocks]);
+ const unblock=async accountId=>{
+  await action("block",{accountId,blocked:false});
+  await loadBlocks();await refresh();
+ };
+ const loadOlder=async()=>{
+  const all=[...older.items,...messages.items];
+  const oldest=all[all.length-1];
+  if(!oldest||loadingOlder)return;
+  setLoadingOlder(true);
+  try{
+   const data=await request("messages",{channelId:channel,before:oldest.createdAt});
+   setOlder(prev=>({items:[...prev.items,...(data.items||[])],hasMore:data.hasMore===true}));
+  }catch(e){setError(e.message);}
+  finally{setLoadingOlder(false);}
  };
  const selected=catalog?.channels.find(c=>c.id===channel);
  const joined=catalog?.joinedServerIds.includes(selected?.server_id);
@@ -89,7 +111,7 @@ function CommunityChatBody(){
   {catalog?<div className="community-chat-grid">
    <aside className="community-chat-channels" aria-label="Community channels"><h2>Official community</h2>
     {catalog.channels.map(c=><button key={c.id} type="button" aria-pressed={c.id===channel}
-     onClick={()=>{setChannel(c.id);setMessages({items:[],own:[]});}}># {c.slug}</button>)}
+     onClick={()=>{setChannel(c.id);setMessages({items:[],own:[]});setOlder({items:[],hasMore:false});}}># {c.slug}</button>)}
    </aside>
    <section className="community-chat-room"><h2># {selected?.title||"Select a channel"}</h2>
     {!catalog.rulesAccepted?<div className="community-chat-rules">
@@ -102,7 +124,8 @@ function CommunityChatBody(){
      <button className="cta cta-primary" disabled={busy} onClick={()=>void action("join",{serverId:selected.server_id})}>{tr("joinCommunity")}</button>
     </div>:<>
      <div className="community-chat-messages" role="log" aria-live="off">
-      {messages.items.length?messages.items.slice().reverse().map(m=><article className="community-chat-message" key={m.id}>
+      {(messages.hasMore||older.hasMore||older.items.length)&&messages.items.length?<button type="button" className="pup-link-button" disabled={loadingOlder||(!messages.hasMore&&!older.hasMore&&older.items.length>0)} onClick={()=>void loadOlder()}>{loadingOlder?"Loading…":(!messages.hasMore&&!older.hasMore&&older.items.length>0)?"Beginning of channel":"Load older messages"}</button>:null}
+      {messages.items.length?[...messages.items,...older.items].filter((m,i,all)=>all.findIndex(x=>x.id===m.id)===i).slice().reverse().map(m=><article className="community-chat-message" key={m.id}>
        <div className="chat-message-author"><UserAvatar src={m.avatarUrl} name={m.sender} className="chat-user-avatar-chat"/>
         <div className="chat-message-author-meta"><button type="button" className="chat-author-mention" onClick={()=>insertMention(m.username)} title={"Mention @"+m.username}><strong>{m.sender}</strong></button>
          <small>@{m.username} · {new Date(m.createdAt).toLocaleString()}</small></div></div>
@@ -110,6 +133,10 @@ function CommunityChatBody(){
         onClick={()=>insertMention(part.username)} title={"Mention "+part.value}>{part.value}</button>:<React.Fragment key={index}>{part.value}</React.Fragment>)}</p><div className="community-chat-message-actions"><button type="button" onClick={()=>void report(m.id)}>{tr("report")}</button><button type="button" onClick={()=>void blockAuthor(m.id)}>{tr("block")}</button></div>
       </article>):<p>{tr("noMessages")}</p>}
      </div>
+     {blockedPlayers.length?<details className="community-chat-own"><summary>🚫 Blocked players ({blockedPlayers.length})</summary>
+      {blockedPlayers.map(b=><article key={b.accountId}><p><strong>{b.displayName||("@"+b.username)}</strong> <small>@{b.username}</small></p>
+       <button type="button" disabled={busy} onClick={()=>void unblock(b.accountId)}>Unblock</button></article>)}
+     </details>:null}
      {messages.own.length?<details className="community-chat-own"><summary>{tr("heldMessages")} ({messages.own.length})</summary>
       {messages.own.map(m=><article key={m.id}><small>{m.status}</small><p>{m.body}</p>{m.reason?<small>{m.reason}</small>:null}</article>)}
      </details>:null}

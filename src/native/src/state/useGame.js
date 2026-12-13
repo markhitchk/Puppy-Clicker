@@ -17,7 +17,7 @@ import {normalizeParentalSettings,setParentalSettings as setEngineParentalSettin
 // Never read or write puppy_web_saves, never forge a PupEye signed envelope.
 const LIVE_ACTIONS=new Set([
  "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill","skillRespec",
- "daily","claimDailyGoal","claimAdvent","claimAdventAll","claimChristmasGift","claimInboxReward","parkStart","parkClaim","prestige",
+ "daily","claimDailyGoal","claimAdvent","claimAdventAll","claimChristmasGift","claimInboxReward","claimAllInboxRewards","parkStart","parkClaim","prestige",
  "slotsStart","slotsReveal","rouletteStart","rouletteReveal",
  "plinkoStart","plinkoReveal","scratchStart","scratchReveal",
  "wheelStart","wheelReveal","gacha","claimFreeTest","switch","rename","favorite",
@@ -47,6 +47,7 @@ const exclusiveIntentKey=intent=>{
  if(intent?.type==='claimInboxReward')return 'claimInboxReward:'+String(intent.id||'');
  if(intent?.type==='claimAdvent')return 'claimAdvent:'+String(intent.id||'');
  if(intent?.type==='claimAdventAll')return 'claimAdventAll';
+ if(intent?.type==='claimAllInboxRewards')return 'claimAllInboxRewards';
  if(intent?.type==='claimChristmasGift')return 'claimChristmasGift';
  if(intent?.type==='claimFreeTest')return 'claimFreeTest:'+String(intent.id||'');
  if(['daily','parkStart','parkClaim','prestige'].includes(intent?.type))return intent.type;
@@ -216,9 +217,13 @@ export function useGame(){
    // than ours (save restored/rolled back, or another device rewrote it):
    // refusing it leaves the outbox retrying a conflict that can never clear.
    if(!Number.isSafeInteger(Number(data.cloud.revision)))return false;
+   const changed=revision.current!==Number(data.cloud.revision);
    revision.current=Number(data.cloud.revision);
    dispatch({type:"hydrate",game:decorateGame(projectKotlinCloudSave(data.cloud.saveJson,data.account.displayName)),now:Date.now(),readOnly:true});
    setCloudState("LIVE_SYNCED");
+   // Cross-device conflict, explained instead of silently swapping saves:
+   // the newest cloud progress won and queued actions re-apply on top.
+   if(changed)dispatch({type:"webActionNotice",message:"☁️ Progress changed on another device — loaded your latest cloud save. Your queued actions will re-apply on top; nothing was lost."});
    return true;
   }catch{return false;}
  },[client,pupAccount.id,decorateGame,applyParental]);
@@ -272,8 +277,9 @@ export function useGame(){
       if(op.intent.type==="casinoRecoverLegacy"){
        dispatch({type:"webActionNotice",message:"Old round recovered. Your reserved Chips have been returned."});
       }
-      if(op.intent.type==="claimAdvent"||op.intent.type==="claimAdventAll"||op.intent.type==="claimChristmasGift"||op.intent.type==="claimInboxReward")void notificationSyncRef.current?.();
+      if(op.intent.type==="claimAdvent"||op.intent.type==="claimAdventAll"||op.intent.type==="claimChristmasGift"||op.intent.type==="claimInboxReward"||op.intent.type==="claimAllInboxRewards")void notificationSyncRef.current?.();
       if(op.intent.type==="claimInboxReward")dispatch({type:"webActionNotice",message:"Reward claimed: "+(data.rewardLabel||"Gift")});
+      if(op.intent.type==="claimAllInboxRewards")dispatch({type:"webActionNotice",message:Array.isArray(data.rewardLabels)&&data.rewardLabels.length?"🎁 Claim All: "+data.rewardLabels.length+" reward"+(data.rewardLabels.length===1?"":"s")+" claimed — "+data.rewardLabels.slice(0,4).join(", ")+(data.rewardLabels.length>4?", and more":"")+"."+(data.rewardSkipped?" "+data.rewardSkipped+" gift"+(data.rewardSkipped===1?" was":"s were")+" skipped (sender no longer eligible).":""):"No rewards were waiting to claim."});
       if(op.intent.type==="claimAdvent"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"Advent gift opened: "+data.rewardLabel+" \u2014 claim it in Notifications."});
       if(op.intent.type==="claimAdventAll"&&Array.isArray(data.adventLabels)&&data.adventLabels.length)dispatch({type:"webActionNotice",message:"🎁 Advent Claim All: "+data.adventLabels.length+" gift"+(data.adventLabels.length===1?"":"s")+" claimed — "+data.adventLabels.slice(0,4).join(", ")+(data.adventLabels.length>4?", and more":"")+"."});
       if(op.intent.type==="claimChristmasGift"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"🎁 Christmas gift: "+data.rewardLabel+" \u2014 claim it in Notifications. Merry Christmas from HarleyTG!"});

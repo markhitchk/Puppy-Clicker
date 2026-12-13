@@ -248,6 +248,27 @@ export async function action(db,actor,body) {
     if(!settings)throw new AdminError(503,"EVENT_SETTINGS_UNAVAILABLE");
     return {settings};
   }
+  if(type==="announcement"){
+    const row=ensure(await db.from("pup_announcement").select("title,body,url,enabled,starts_at,ends_at,updated_at").eq("id",1).maybeSingle());
+    return {announcement:row||null};
+  }
+  if(type==="announcement-update"){
+    if(!isStaff(actor.role))throw new AdminError(403,"STAFF_ACCESS_REQUIRED");
+    const title=typeof body.title==="string"?body.title.trim():"";
+    const text=typeof body.body==="string"?body.body.trim():"";
+    const url=typeof body.url==="string"&&body.url.trim()?body.url.trim():null;
+    const endsAt=typeof body.endsAt==="string"&&body.endsAt?body.endsAt:null;
+    if(title.length>120||text.length>300||(body.enabled===true&&!title))throw new AdminError(400,"INVALID_ANNOUNCEMENT");
+    if(url&&!/^\/[A-Za-z0-9/_?=&%#.-]*$/.test(url))throw new AdminError(400,"INVALID_ANNOUNCEMENT");
+    if(endsAt&&!Number.isFinite(Date.parse(endsAt)))throw new AdminError(400,"INVALID_ANNOUNCEMENT");
+    const row=ensure(await db.from("pup_announcement").update({
+      title,body:text,url,enabled:body.enabled===true,ends_at:endsAt,
+      updated_at:new Date().toISOString(),updated_by:actor.account?.id||null
+    }).eq("id",1).select("title,body,url,enabled,starts_at,ends_at,updated_at").maybeSingle());
+    if(!row)throw new AdminError(503,"ANNOUNCEMENT_UNAVAILABLE");
+    await audit(db,actor,actor.player.id,"WEB_ANNOUNCEMENT_CHANGED",{enabled:row.enabled,title:row.title});
+    return {announcement:row};
+  }
   if (type==="staff-info") return {role:actor.role,username:actor.player.username,playerUuid:actor.player.id};
   if (type==="users") {
     const listed=await users(db,body.search);

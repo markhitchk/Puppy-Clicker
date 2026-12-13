@@ -5,6 +5,7 @@ export const DEFAULT_PREFERENCES=Object.freeze({
  animatedUi:true,buttonAnimations:true,reducedMotion:false,highContrast:false,
  hapticsEnabled:true,animationsEnabled:true,compactNumbers:true,puppyPointerEnabled:true,
  dailyRewardNotifications:true,gameEventNotifications:true,updateNotifications:true,puppyAttentionNotifications:false,
+ quietHoursEnabled:false,quietHoursStart:22,quietHoursEnd:8,
  anonymousDiagnosticsEnabled:false,crashReportsEnabled:false,supportIdentityEnabled:false
 });
 const enums={themeMode:['light','dark','system'],uiScale:['compact','default','large'],performancePreset:['automatic','quality','battery_saver']};
@@ -12,6 +13,7 @@ export function preferenceValue(name,value){
  if(!Object.hasOwn(DEFAULT_PREFERENCES,name))return undefined;
  if(name==='accentHex')return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value.toUpperCase():undefined;
  if(Object.hasOwn(enums,name))return enums[name].includes(value)?value:undefined;
+ if(name==='quietHoursStart'||name==='quietHoursEnd')return Number.isInteger(value)&&value>=0&&value<=23?value:undefined;
  return typeof value==='boolean'?value:undefined;
 }
 export function sanitizePreferences(input){

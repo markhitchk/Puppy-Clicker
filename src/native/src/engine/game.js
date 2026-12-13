@@ -118,7 +118,7 @@ export const freshGame=()=>({
   xp:0,achievementRewardedIds:[],gachaPulls:0,casinoRound:null,pendingScratch:null,pendingSlots:null,pendingRoulette:null,pendingPlinko:null,pendingWheel:null,
   onboardingComplete:false,onboardingStep:0,guestName:'Guest Puppy Fan',birthdayMonth:0,birthdayDay:0,notificationsOptIn:false,
   ...DEFAULT_PREFERENCES,notificationInbox:[],notificationSeenIds:[],cooldownUntilMs:0,
-  careActions:0,totalShopPurchases:0,
+  careActions:0,totalShopPurchases:0,purchaseHistory:[],
   dailyStreak:0,lastDailyClaimDay:null,claimedDailyTasks:[],
   dailyDay:null,dailyTapStart:0,dailyCareStart:0,dailyShopStart:0,
   prestigeCount:0,skillPoints:0,totalPrestigePointsEarned:0,
@@ -170,6 +170,7 @@ export function sanitizeGame(input){
   b.compactNumbers=b.compactNumbers!==false;
   Object.assign(b,sanitizePreferences(b));
   b.notificationInbox=sanitizeInbox(b.notificationInbox);
+  b.purchaseHistory=Array.isArray(b.purchaseHistory)?b.purchaseHistory.filter(e=>e&&typeof e.label==='string'&&Number.isSafeInteger(e.at)).slice(0,30).map(e=>({at:e.at,label:e.label.slice(0,80),detail:typeof e.detail==='string'?e.detail.slice(0,120):''})):[];
   b.notificationSeenIds=Array.isArray(b.notificationSeenIds)?[...new Set(b.notificationSeenIds.filter(id=>typeof id==='string'&&id.length<=100))].slice(0,500):[];
   b.autoPerSecond=0;
   // Kotlin PuppyClickerV6ViewModel.loadState derives tap strength from the
@@ -276,6 +277,7 @@ export function purchase(g,selected){
   if(u.effect==='CLICK')g.clickPower=cappedTapReward(g.clickPower+u.amount+tapSkill);
   g.activeBonus=deriveActiveBonus(g);
   g.autoPerSecond=0;g.totalShopPurchases++;g.happiness=Math.min(100,g.happiness+2);
+  g.purchaseHistory=[{at:Date.now(),label:u.name||u.id,detail:'Rank '+g.upgrades[u.id]+' · '+amount.toLocaleString('en-US')+' Treats + '+bones+' Bones'},...(Array.isArray(g.purchaseHistory)?g.purchaseHistory:[])].slice(0,30);
   return true;
 }
 export const CARE_COSTS={feed:20,play:1,wash:10,rest:0,cuddle:0};

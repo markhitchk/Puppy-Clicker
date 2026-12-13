@@ -130,6 +130,15 @@ function own(v:Dict,k:string):string[]{const x=v[k];return Array.isArray(x)?x.fi
 const level=(v:Dict)=>xpLevel(num(v,"player_xp_v1",num(v,"lifetime_treats")));
 const careScore=(v:Dict)=>Math.floor((num(v,"happiness",100)+num(v,"fullness",100)+num(v,"energy",100)+num(v,"cleanliness_v5",100))/4);
 const ticketKey=(r:string)=>"upgrade_ticket_"+r;
+// Recent-purchases ledger for the Shop history card. Server-written only,
+// newest first, capped; a malformed legacy value resets instead of failing
+// the purchase it rode in on.
+function recordPurchase(v:Dict,t:Dict,now:number,label:string,detail:string){
+ let history:unknown[]=[];
+ try{const parsed=JSON.parse(typeof v.web_purchase_history_v1==="string"?v.web_purchase_history_v1:"[]");if(Array.isArray(parsed))history=parsed;}catch{history=[];}
+ const clean=history.filter(e=>isObj(e)&&typeof e.label==="string").slice(0,29);
+ write(v,t,"web_purchase_history_v1",JSON.stringify([{at:now,label:label.slice(0,80),detail:detail.slice(0,120)},...clean]),"string");
+}
 const skillKey=(r:string)=>"prestige_skill_"+r.toLowerCase()+"_v6";
 /**
  * Unified skill tree (server port). Mirrors PRESTIGE_TREE_NODES and
@@ -403,7 +412,7 @@ function priceUpgrade(u:typeof defs[number],owned:number,shopper:number,parental
  // balances above Number.MAX_SAFE_INTEGER: never round them into a cheap buy.
  return price>BigInt(MAX)?MAX:Number(price);
 }
-function shopUpgrade(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS){
+function shopUpgrade(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS,now:number=Date.now()){
  const u=defs.find(x=>x.id===intent.upgradeId);expect(u,"UNKNOWN_UPGRADE");
  const owned=num(v,"upgrade_"+u.id),treats=num(v,"treats"),bones=num(v,"bones_v7");
  expect(owned<MAX_UPGRADES_PER_ITEM,"UPGRADE_MAXED");
@@ -427,8 +436,9 @@ function shopUpgrade(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSet
  setInt(v,t,"upgrade_"+u.id,owned+1);
  addLong(v,t,"total_shop_purchases_v5",1);
  setInt(v,t,"happiness",cap100(num(v,"happiness",100)+2));
+ recordPurchase(v,t,now,u.id.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()),"Rank "+(owned+1)+" · "+treatPrice.toLocaleString("en-US")+" Treats + "+bonePrice+" Bones");
 }
-function ticketShop(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS){
+function ticketShop(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS,now:number=Date.now()){
  const rarity=String(intent.rarity||"").toLowerCase();
  expect(rarities.includes(rarity),"UNKNOWN_RARITY");
  const base=({common:250,uncommon:750,rare:2500,epic:7500,legendary:25000} as Record<string,number>)[rarity];
@@ -444,8 +454,9 @@ function ticketShop(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSett
  expect(owned<9999,"TICKET_CAP");
  setLong(v,t,"pup_coins_v7",num(v,"pup_coins_v7")-price);
  setInt(v,t,key,owned+1);setInt(v,t,"ticket_shop_purchase_"+rarity+"_v7",purchases+1);
+ recordPurchase(v,t,now,rarity[0].toUpperCase()+rarity.slice(1)+" Upgrade Ticket",price.toLocaleString("en-US")+" Pup Coins");
 }
-function accessories(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS){
+function accessories(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS,now:number=Date.now()){
  const name=String(intent.name||""),owned=new Set([...own(v,"owned_accessories_v7"),"None"]);
  const prices:Record<string,number>={Bandana:150,Bow:250,Crown:1000,"Santa Hat":0};
  expect(name==="None"||Object.hasOwn(prices,name),"UNKNOWN_ACCESSORY");
@@ -453,6 +464,7 @@ function accessories(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSet
   const cost=parentalDiscountedPrice(prices[name],parental);expect(num(v,"pup_coins_v7")>=cost,"ACCESSORY_NOT_AFFORDABLE");
   setLong(v,t,"pup_coins_v7",num(v,"pup_coins_v7")-cost);owned.add(name);
   write(v,t,"owned_accessories_v7",[...owned],"string_set");
+  recordPurchase(v,t,now,name+" accessory",cost===0?"Free":cost.toLocaleString("en-US")+" Pup Coins");
  }
  expect(owned.has(name),"ACCESSORY_NOT_OWNED");
  write(v,t,"accessory",name,"string");
@@ -575,9 +587,9 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
  // claimFreeTest is contractually free of side effects and skips the settle.
  if(intent.type!=="claimFreeTest")settleCareDecay(v,t,now,parental);
  switch(intent.type){
-  case "purchase":rollDay(v,t,today);shopUpgrade(v,t,intent,parental);careWrite(v,t,now);break;
-  case "ticket":ticketShop(v,t,intent,parental);break;
-  case "accessory":case "equip":accessories(v,t,intent,parental);break;
+  case "purchase":rollDay(v,t,today);shopUpgrade(v,t,intent,parental,now);careWrite(v,t,now);break;
+  case "ticket":ticketShop(v,t,intent,parental,now);break;
+  case "accessory":case "equip":accessories(v,t,intent,parental,now);break;
   case "exchange":{
    const amount=intent.amount;expect(typeof amount==="number"&&Number.isSafeInteger(amount)&&amount>0&&amount%10===0,"INVALID_EXCHANGE");
    expect(num(v,"treats")>=amount,"EXCHANGE_NOT_AFFORDABLE");
@@ -780,7 +792,8 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    if(node.prereq)expect(Object.entries(node.prereq).every(([need,at])=>skillRank(v,need)>=at),"SKILL_UNAVAILABLE");
    expect(num(v,"prestige_skill_points_v6")>=price,"SKILL_UNAVAILABLE");
    setInt(v,t,skillKey(node.id),rank+1);
-   setInt(v,t,"prestige_skill_points_v6",num(v,"prestige_skill_points_v6")-price);break;
+   setInt(v,t,"prestige_skill_points_v6",num(v,"prestige_skill_points_v6")-price);
+   recordPurchase(v,t,now,"Skill: "+node.id.replace(/_/g," "),"Rank "+(rank+1)+" · "+price+" SP");break;
   }
   case "skillRespec":{
    // Client respecPrestigeTree(): requires at least one prestige, refunds
@@ -798,7 +811,7 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    setInt(v,t,"prestige_skill_points_v6",inc(num(v,"prestige_skill_points_v6"),refund));
    break;
   }
-  case "claimAdvent":case "claimAdventAll":throw Error("ADVENT_NOTIFICATION_REQUIRED");
+  case "claimAdvent":case "claimAdventAll":case "claimAllInboxRewards":throw Error("ADVENT_NOTIFICATION_REQUIRED");
   case "claimChristmasGift":throw Error("CHRISTMAS_GIFT_NOTIFICATION_REQUIRED");
   case "daily":{
    expect(Number(v.daily_claim_day??0)!==today&&Number(v.daily_claim_day??0)<today,"DAILY_ALREADY_CLAIMED");

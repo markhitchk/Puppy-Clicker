@@ -234,7 +234,7 @@ async function listMessages(db,account,query){
  const blocks=need(await db.from("pup_social_blocks")
   .select("blocked_account_uuid").eq("blocker_account_uuid",account.id))||[];
  const blocked=new Set(blocks.map(x=>x.blocked_account_uuid));
- return {channelId:channel.id,items:messages.filter(m=>!blocked.has(m.account_uuid)).map(m=>({
+ return {channelId:channel.id,hasMore:messages.length>=50,items:messages.filter(m=>!blocked.has(m.account_uuid)).map(m=>({
   id:m.id,body:m.body,createdAt:m.created_at,
   sender:senderMap.get(m.account_uuid)?.display_name||senderMap.get(m.account_uuid)?.username||"Player",
   username:senderMap.get(m.account_uuid)?.username||"player",
@@ -427,7 +427,28 @@ async function mute(db,actor,body){
  if(result.error)throw new ChatError(409,"CHAT_MUTE_UNAVAILABLE");
  return {updated:true,muted:body.hours>0};
 }
+async function listBlocks(db,account){
+ const blocks=need(await db.from("pup_social_blocks")
+  .select("blocked_account_uuid,created_at").eq("blocker_account_uuid",account.id)
+  .order("created_at",{ascending:false}).limit(100))||[];
+ const ids=blocks.map(b=>b.blocked_account_uuid);
+ const names=ids.length?need(await db.from("pup_accounts")
+  .select("id,username,display_name").in("id",ids))||[]:[];
+ const byId=new Map(names.map(a=>[a.id,a]));
+ return {blocks:blocks.map(b=>({accountId:b.blocked_account_uuid,
+  username:byId.get(b.blocked_account_uuid)?.username||"player",
+  displayName:byId.get(b.blocked_account_uuid)?.display_name||null,
+  createdAt:b.created_at}))};
+}
 async function block(db,actor,body){
+ // Unblock from the blocked-players list carries the account id directly;
+ // the message may be long gone. Blocking still requires a message.
+ if(body.blocked===false&&isId(body.accountId)){
+  need(await db.from("pup_social_blocks").delete()
+   .eq("blocker_account_uuid",actor.account.id)
+   .eq("blocked_account_uuid",body.accountId));
+  return {blocked:false};
+ }
  if(!isId(body.messageId))throw new ChatError(400,"INVALID_BLOCK");
  const message=need(await db.from("pup_social_messages")
   .select("account_uuid,server_id,state").eq("id",body.messageId).maybeSingle());
@@ -461,6 +482,7 @@ async function chatHandler(req,res){
     case "channels":result=await listChannels(db,actor.account);break;
     case "messages":result=await listMessages(db,actor.account,req.query);break;
     case "mentions":result=await mentionSuggestions(db,actor.account,req.query);break;
+    case "blocks":result=await listBlocks(db,actor.account);break;
     case "queue":result=await moderationQueue(db,actor);break;
     case "reports":result=await moderationReports(db,actor);break;
     case "history":result=await moderationHistory(db,actor,req.query);break;

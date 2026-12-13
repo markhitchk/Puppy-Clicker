@@ -47,14 +47,28 @@ export function checkInbox(g,now){
  reconcileInbox(g,now);
 }
 export function addTestNotification(g,now){append(g,{id:`test:${now}`,category:'system',title:'Test notification',body:'Puppy Clicker notifications are working.',createdAt:now,action:null});}
+// Quiet hours: reminders scheduled inside the quiet window move to its
+// end. The in-game inbox still records everything immediately.
+export function quietShift(g,at){
+ if(g?.quietHoursEnabled!==true)return at;
+ const start=Number.isInteger(g.quietHoursStart)?g.quietHoursStart:22;
+ const end=Number.isInteger(g.quietHoursEnd)?g.quietHoursEnd:8;
+ if(start===end)return at;
+ const d=new Date(at),hour=d.getHours();
+ const inside=start<end?hour>=start&&hour<end:hour>=start||hour<end;
+ if(!inside)return at;
+ const out=new Date(at);out.setMinutes(0,0,0);out.setHours(end);
+ if(out.getTime()<=at)out.setDate(out.getDate()+1);
+ return out.getTime();
+}
 // A concrete schedule plan, also used for cancellation on category changes.
 export function reminderPlan(g,now){
  const plan=[];
- if(g.dailyRewardNotifications){const day=localEpochDay(new Date(now));const next=new Date(now);next.setHours(10,0,0,0);if(next.getTime()<=now||g.lastDailyClaimDay===day)next.setDate(next.getDate()+1);plan.push({id:'puppy-daily',category:'reward',title:'Daily Puppy Reward',body:'Check your daily Puppy Clicker reward.',at:next.getTime()});}
- if(g.gameEventNotifications&&g.parkActive&&g.parkReadyAtMs>now)plan.push({id:'puppy-park',category:'pup',title:'Dog Park Adventure complete',body:'Your puppy is ready to come home. Open the More menu.',at:g.parkReadyAtMs});
+ if(g.dailyRewardNotifications){const day=localEpochDay(new Date(now));const next=new Date(now);next.setHours(10,0,0,0);if(next.getTime()<=now||g.lastDailyClaimDay===day)next.setDate(next.getDate()+1);plan.push({id:'puppy-daily',category:'reward',title:'Daily Puppy Reward',body:'Check your daily Puppy Clicker reward.',at:quietShift(g,next.getTime())});}
+ if(g.gameEventNotifications&&g.parkActive&&g.parkReadyAtMs>now)plan.push({id:'puppy-park',category:'pup',title:'Dog Park Adventure complete',body:'Your puppy is ready to come home. Open the More menu.',at:quietShift(g,g.parkReadyAtMs)});
  if(g.puppyAttentionNotifications){
   const message=attentionMessage(g,now);
-  plan.push({id:'puppy-attention',category:'pup',...message,at:now+ATTENTION_INTERVAL_MS,repeatSeconds:ATTENTION_INTERVAL_MS/1000});
+  plan.push({id:'puppy-attention',category:'pup',...message,at:quietShift(g,now+ATTENTION_INTERVAL_MS),repeatSeconds:ATTENTION_INTERVAL_MS/1000});
  }
  return plan;
 }

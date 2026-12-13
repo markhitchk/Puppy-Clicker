@@ -137,6 +137,8 @@ export function projectKotlinCloudSave(raw,username=''){
  projected.adventClaims=set('web_advent_2026_claimed_v1').filter(id=>/^2026-12-(0[1-9]|1[0-9]|2[0-5])$/.test(id));
  const adventRewardsRecord=parseRecord(string('web_advent_2026_rewards_v1'));
  projected.adventRewards=adventRewardsRecord?Object.fromEntries(Object.entries(adventRewardsRecord).filter(([k,v])=>/^2026-12-(0[1-9]|1[0-9]|2[0-5])$/.test(k)&&typeof v==='string'&&v.length>0&&v.length<=80).slice(0,25)):{};
+ const purchaseHistoryRecord=(()=>{try{const parsed=JSON.parse(string('web_purchase_history_v1')||'[]');return Array.isArray(parsed)?parsed:[];}catch{return[];}})();
+ projected.purchaseHistory=purchaseHistoryRecord.filter(e=>e&&typeof e.label==='string'&&Number.isSafeInteger(e.at)).slice(0,30).map(e=>({at:e.at,label:e.label.slice(0,80),detail:typeof e.detail==='string'?e.detail.slice(0,120):''}));
  projected.christmasGiftChoice=['v2_elf','v2_reindeer'].includes(string('web_christmas_2026_gift_v1'))?string('web_christmas_2026_gift_v1'):null;
  projected.adventClockOffset=Number.isSafeInteger(document.webCompanion?.adventServerTime)?document.webCompanion.adventServerTime-Date.now():null;
  // Server-redacted metadata only; the native shoe never enters browser state.

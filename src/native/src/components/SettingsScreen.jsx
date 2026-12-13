@@ -187,6 +187,11 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
    {toggle('gameEventNotifications','Game event reminders','Dog Park Adventure completion alerts.')}
    {toggle('updateNotifications','App Updates','Keep update notices in the notification inbox when available.')}
    {toggle('puppyAttentionNotifications','Puppy Attention',"Every two hours while away, using your puppy's care status when scheduled.")}
+   {toggle('quietHoursEnabled','Quiet hours','Hold reminder alerts overnight. The in-game inbox still records everything.')}
+   {g.quietHoursEnabled?<>
+    <Choices label="Quiet from" value={g.quietHoursStart} items={[[21,'9 PM'],[22,'10 PM'],[23,'11 PM'],[0,'12 AM']]} onChange={v=>pref('quietHoursStart',v)}/>
+    <Choices label="Quiet until" value={g.quietHoursEnd} items={[[6,'6 AM'],[7,'7 AM'],[8,'8 AM'],[9,'9 AM']]} onChange={v=>pref('quietHoursEnd',v)}/>
+   </>:null}
    <T muted>{web?'Reminders run while this website is open.':betaMode?'PupEye notification delivery and original Kotlin history are not yet ported to this beta.':'Local reminders are enabled for this preview. Remote update notices and the original Kotlin notification history still need account integration.'}</T>
    {notifications.error?<T accessibilityRole="alert" style={{color:C.danger}}>{notifications.error}</T>:null}
    <Action onPress={()=>{notifications.check();onOpen('notifications');}}>Open Notification Inbox</Action><Action onPress={()=>{notifications.sendTest();setMessage('Test message added to your notification inbox.');}}>Send Test Notification</Action>
