@@ -1,5 +1,5 @@
 import {eligibleIds, weightedChoice, secureInt, type RarityRow} from "./puppy-rarity.ts";
-import {MAX_PLAYER_XP,MAX_UPGRADES_PER_ITEM,MAX_REWARD_STREAK_DAYS,xpLevel,addBoundedXp,boundedXp} from "./beta-progression.ts";
+import {MAX_PLAYER_XP,MAX_UPGRADES_PER_ITEM,MAX_REWARD_STREAK_DAYS,xpLevel,addBoundedXp,boundedXp,cappedActiveBonus} from "./beta-progression.ts";
 import {grantCasinoBonuses,canWheelUnlock,unownedCasinoPuppies} from "./beta-casino-rewards.ts";
 import {DEFAULT_PARENTAL_SETTINGS,normalizeParentalSettings,parentalDiscountedPrice,type ParentalSettings} from "./parental-settings.ts";
 /**
@@ -50,7 +50,7 @@ function readAfkInbox(v:Dict):AfkNotice[]{
  expect(Array.isArray(raw)&&raw.length<=100,"INVALID_AFK_HISTORY");
  for(const item of raw){
   expect(isObj(item)&&typeof item.id==="string"&&/^afk:\d{10,15}:\d{10,15}$/.test(item.id)&&
-   typeof item.amount==="number"&&Number.isSafeInteger(item.amount)&&item.amount>=1&&item.amount<=7000&&
+   typeof item.amount==="number"&&Number.isSafeInteger(item.amount)&&item.amount>=1&&item.amount<=2000000&&
    typeof item.createdAt==="number"&&Number.isSafeInteger(item.createdAt)&&item.createdAt>0&&
    typeof item.claimed==="boolean"&&(item.read===undefined||typeof item.read==="boolean"),"INVALID_AFK_HISTORY");
  }
@@ -447,7 +447,7 @@ function ticketShop(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSett
 }
 function accessories(v:Dict,t:Dict,intent:BetaEconomyIntent,parental:ParentalSettings=DEFAULT_PARENTAL_SETTINGS){
  const name=String(intent.name||""),owned=new Set([...own(v,"owned_accessories_v7"),"None"]);
- const prices:Record<string,number>={Bandana:150,Bow:250,Crown:1000};
+ const prices:Record<string,number>={Bandana:150,Bow:250,Crown:1000,"Santa Hat":0};
  expect(name==="None"||Object.hasOwn(prices,name),"UNKNOWN_ACCESSORY");
  if(intent.type==="accessory"&&!owned.has(name)){
   const cost=parentalDiscountedPrice(prices[name],parental);expect(num(v,"pup_coins_v7")>=cost,"ACCESSORY_NOT_AFFORDABLE");
@@ -665,7 +665,22 @@ export async function applyBetaEconomy(raw:unknown,intent:BetaEconomyIntent,now=
    const start=num(v,"beta_afk_started_at_v1");
    if(start>0){
     const elapsed=Math.min(7*86400000,Math.max(0,now-start));
-    const amount=Math.min(7000,Math.floor(elapsed*1000/86400000));
+    // Base AFK Treats plus the Nap Time skill: a bounded fraction of the
+    // derived active bonus per second away, elapsed capped at 8 hours and
+    // scaled by rank — the client passive() formula in engine/game.js.
+    // Rank 0 keeps the legacy base-only payout.
+    const napRank=skillRank(v,"nap_time");
+    let napBonus=0;
+    if(napRank>0){
+     const autoSkill=Math.min(5,num(v,skillKey("auto_training")));
+     let activeBonus=0;
+     for(const u of defs)if(u.effect==="AUTO")
+      activeBonus+=(u.power+autoSkill)*Math.min(MAX_UPGRADES_PER_ITEM,num(v,"upgrade_"+u.id));
+     activeBonus=Math.floor(activeBonus*(1+0.1*skillRank(v,"treat_machine")));
+     const secs=Math.min(8*3600,Math.floor(elapsed/1000));
+     napBonus=Math.floor(secs*cappedActiveBonus(activeBonus)*0.005*napRank);
+    }
+    const amount=Math.min(7000,Math.floor(elapsed*1000/86400000))+napBonus;
     if(amount>0){
      const key="beta_afk_notifications_v1";
      const history=readAfkInbox(v);

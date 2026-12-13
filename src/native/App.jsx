@@ -484,10 +484,10 @@ function ShopScreen({g,act,onOpen}){
     return <View key={name} style={styles.shopAccessoryRow}>
      <View style={styles.shopLabel}>
       <Txt style={styles.itemName}>{name}</Txt>
-      <Txt muted style={styles.small}>{name==='None'?'Always available':offer.owned?'Owned permanently':offer.price+' Pup Coins'}</Txt>
+      <Txt muted style={styles.small}>{name==='None'?'Always available':offer.owned?'Owned permanently':offer.price===0?'Free — Merry Christmas!':offer.price+' Pup Coins'}</Txt>
      </View>
      <Button compact disabled={!offer.canBuy}
-      onPress={()=>act({type:offer.owned?'equip':'accessory',name})}>{offer.equipped?'Equipped':offer.owned?'Equip':'Buy'}</Button>
+      onPress={()=>act({type:offer.owned?'equip':'accessory',name})}>{offer.equipped?'Equipped':offer.owned?'Equip':offer.price===0?'Claim free':'Buy'}</Button>
     </View>;
    })}
    <Txt style={styles.sectionTitle}>Upgrade Tickets</Txt>
