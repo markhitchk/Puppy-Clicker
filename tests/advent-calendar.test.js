@@ -92,17 +92,17 @@ test('Play banner announces waiting gifts, then the Elf/Reindeer choice',()=>{
  assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,26,16),christmasGiftChoice:'v2_elf'}),{kind:'advent',count:25});
  assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,26,16),unlockedPuppies:['v2_elf','v2_reindeer']}),{kind:'advent',count:25});
  assert.equal(christmasBannerState({...base,now:Date.UTC(2027,0,1,8)}),null);
- // Mobile Play: both banners render compact (one line) so they stop
- // squeezing the stage/energy/tap items, the Christmas dismissal is
- // stored so it survives tab switches, and the puppy platform can
- // actually shrink below its old 220 floor on short phones.
+ // Mobile and desktop Play: both banners render compact (one line)
+ // so they stop squeezing the stage/energy/tap items, the Christmas
+ // dismissal is stored so it survives tab switches, and the puppy
+ // platform can actually shrink below its old floors on short screens.
  const app=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
- assert.match(app,/<ChristmasEventBanner banner=\{christmasBanner\} compact=\{!desktop\}\/>/);
- assert.match(app,/<AnnouncementBanner announcement=\{announcement\} compact=\{!desktop\}\/>/);
+ assert.match(app,/<ChristmasEventBanner banner=\{christmasBanner\} compact\/>/);
+ assert.match(app,/<AnnouncementBanner announcement=\{announcement\} compact\/>/);
  assert.match(app,/pup-christmas-banner-dismissed/);
  assert.match(app,/paddingVertical:compact\?6:9/);
  const design=readFileSync(new URL('../src/native/web/WebsiteDesign.jsx',import.meta.url),'utf8');
- assert.match(design,/minHeight:desktop\?408:196/);
+ assert.match(design,/minHeight:desktop\?376:196/);
 });
 
 const claimAll=(db,operationId)=>crossPlay(db.admin,db.account,{

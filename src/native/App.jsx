@@ -244,9 +244,9 @@ function DailyGoalCard({g,goal,act,clock,onOpen,readOnly=false,compact=false,pen
 // that page never find them, so Play itself announces whatever is
 // waiting. Web only: the calendar is a website page. Dismissing hides
 // it until the count or the day changes, and the dismissal is stored
-// so tab switches and reloads do not bring it straight back. On
-// mobile it renders compact (one line, no subtitle) so it stops
-// squeezing the Play stage, energy bar and tap button.
+// so tab switches and reloads do not bring it straight back. It
+// renders compact (one line, no subtitle) on mobile and desktop so
+// it stops squeezing the Play stage, energy bar and tap button.
 function ChristmasEventBanner({banner,compact=false}){
  const [dismissed,setDismissed]=useState(()=>{try{return localStorage.getItem('pup-christmas-banner-dismissed')||'';}catch{return '';}});
  if(!banner)return null;
@@ -304,7 +304,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  const eventSettings=useEventSettings();
  const announcement=useAnnouncement();
  const christmasBanner=Platform.OS==='web'?christmasBannerState({now:clock+(Number.isFinite(g.adventClockOffset)?g.adventClockOffset:0),adventClaims:g.adventClaims,christmasGiftChoice:g.christmasGiftChoice,unlockedPuppies:g.unlockedPuppies,enabled:christmasEnabled(eventSettings)}):null;
- if(christmasBanner||(Platform.OS==='web'&&announcement))layout.portrait=Math.max(170,layout.portrait-(desktop?30:42));
+ if(christmasBanner||(Platform.OS==='web'&&announcement))layout.portrait=Math.max(170,layout.portrait-42);
  const next=nextPlayReward(g,schedule,clock,{serverDay:Platform.OS==='web'}),cooldown=v6CooldownSeconds(g,clock),bonus=careTapBonus(g);
  const animate=g.animatedUi!==false&&g.tapAnimationsEnabled!==false;
  const tapScale=useRef(new Animated.Value(1)).current;
@@ -352,8 +352,8 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     </View>
    </View>
   </View>}
-  <ChristmasEventBanner banner={christmasBanner} compact={!desktop}/>
-  {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement} compact={!desktop}/>:null}
+  <ChristmasEventBanner banner={christmasBanner} compact/>
+  {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement} compact/>:null}
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
    {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
