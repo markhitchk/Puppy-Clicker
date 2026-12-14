@@ -59,6 +59,7 @@ export const SITE_PAGES=Object.freeze([
  ['Leaderboard','/leaderboard','Page','rankings players'],['Community Chat','/chat','Page','messages'],
  ['Pup Creator','/creator','Page','design artwork'],['Donate','/donate','Page','ko-fi support'],
  ['Help & Support','/help','Help','help support sign in recovery cloud saves rewards parental controls pupeye browser settings'],
+ ['Patch Notes & Updates','/patch-notes','Page','patch notes updates whats new changelog release notes'],
  ['Account Recovery','/recovery','Help','forgot password sign in locked'],
  ['PupEye','/pupeye','Help','fair play ban appeal status safety'],
  ['Policies','/policies','Help','policy privacy terms rules'],['Privacy','/legal/privacy','Help','policy data'],['Terms','/legal/terms','Help','policy rules'],
@@ -70,7 +71,7 @@ export function puppySearchEntries(roster=[]){
   subtitle:[p.group,p.rarity].filter(Boolean).join(' · ')||'PupDex',keywords:[p.id,p.assetId,p.description,p.group,p.rarity].filter(Boolean).join(' ')
  }));
 }
-const ALIASES=Object.freeze({'/puppies':'/pupdex','/puppy':'/pupdex','/roster':'/pupdex','/codes':'/redeem','/code':'/redeem','/reward':'/rewards','/browser/settings':'/settings','/browser-settings':'/settings','/signin':'/account','/sign-in':'/account','/login':'/account','/presskit':'/press'});
+const ALIASES=Object.freeze({'/puppies':'/pupdex','/puppy':'/pupdex','/roster':'/pupdex','/codes':'/redeem','/code':'/redeem','/reward':'/rewards','/browser/settings':'/settings','/browser-settings':'/settings','/signin':'/account','/sign-in':'/account','/login':'/account','/presskit':'/press','/updates':'/patch-notes','/changelog':'/patch-notes'});
 export function routeAlias(pathname){
  const clean=String(pathname||'/').replace(/\/+$/,'')||'/';
  return ALIASES[clean]||null;

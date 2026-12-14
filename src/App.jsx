@@ -58,6 +58,7 @@ import OfflineBanner from "./OfflineBanner.jsx";
 import SiteSearch from "./SiteSearch.jsx";
 import QolNotices from "./QolNotices.jsx";
 import HelpPage from "./HelpPage.jsx";
+import PatchNotesPage from "./PatchNotesPage.jsx";
 import {routeAlias,rememberViewState,recallViewState} from "./qol/qol.js";
 import {installWebsiteSoundEffects} from "./native/web/soundEffects.js";
 
@@ -128,6 +129,7 @@ function Header({page,eventSettings}){
    ["/leaderboard","fa-trophy",tr("leaderboard"),page==="leaderboard"],
    ["/chat","fa-comments",tr("chat"),page==="chat"]]},
   {label:"Studio",links:[
+   ["/patch-notes","fa-bullhorn","Patch Notes",page==="patch-notes"],
    ["/pupeye","fa-eye","PupEye",page==="pupeye"||page==="pupeye-status"],
    ["/press","fa-newspaper","Press Kit",page==="press"]]},
   {label:"Help & settings",links:[
@@ -880,7 +882,7 @@ export default function App(){
   const page=path==="/creator/submissions"?"creator-submissions":path==="/account/admin/creator"?"admin-creator":/^\/creator(?:\/v[12])?\/?$/.test(path)?"creator":/^\/26xmas\/?$/.test(path)?"xmas26":path==="/"?"home":path==="/pupeye"||path==="/pupeye/"?"pupeye":/^\/pupeye\/status\/?$/.test(path)?"pupeye-status":path==="/chat"?"chat":/^\/account\/admin\/rarity\/?$/.test(path)?"admin-rarity":path==="/account/admin/privacy"?"admin-privacy":path==="/account/admin/chat"?"admin-chat":path==="/leaderboard"?"leaderboard":path==="/account/privacy"?"privacy-center":path==="/privacy"?"privacy":/^\/policies\/?$/.test(path)?"policies":/^\/legal\/(privacy|terms)\/?$/.test(path)?"legal":/^\/press(?:kit)?\/?$/.test(path)?"press":/^\/(?:pupdex|puppies)\/?$/.test(path)?"pupdex":
   (/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events))?\/?$/.test(path)||/^\/account\/bansys\/user=?\/?$/.test(path))?"admin":
   path==="/account/inventory"?"account-inventory":path==="/account"||path==="/register"?"account":path==="/support"?"support":path==="/transparency"?"transparency":/^\/donate\/?$/.test(path)?"donate":path==="/recovery"?"recovery":
-  path==="/redeem"?"redeem":path==="/rewards"?"rewards":path==="/help"?"help":
+  path==="/redeem"?"redeem":path==="/rewards"?"rewards":path==="/help"?"help":/^\/(?:patch-notes|updates)\/?$/.test(path)?"patch-notes":
   path==="/settings"||path==="/browser/settings"?"browser-settings":
   callback?"callback":demo?"demo":path==="/play"?"play":"error";
  // The game presents its own UI (like the Android app): on the play and demo
@@ -911,6 +913,7 @@ export default function App(){
     page==="privacy-center"?<PrivacyCenter/>:
     page==="policies"?<PoliciesHub/>:page==="legal"?<LegalReader type={path.includes("/terms")?"terms":"privacy"}/>:
     page==="help"?<HelpPage/>:
+    page==="patch-notes"?<PatchNotesPage/>:
     page==="redeem"?<RedeemPage/>:
     page==="rewards"?<RewardsPage/>:
     page==="leaderboard"?<Leaderboard/>:
