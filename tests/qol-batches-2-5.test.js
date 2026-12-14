@@ -78,5 +78,16 @@ test('comfort presets, notification categories, whats new',()=>{
  assert.equal(shouldShowWhatsNew(mem()),true);
  assert.match(read('src/QolNotices.jsx'),/beforeinstallprompt/);
  assert.match(read('src/QolNotices.jsx'),/Getting started/);
+ // Notice actions use the site button styling, never browser-default gray:
+ // primary actions (Got it / Install / Use Performance Mode) are cyan,
+ // secondary actions (Dismiss / Not now / Keep) are dark with a cyan border.
+ const notices=read('src/QolNotices.jsx');
+ assert.equal((notices.match(/qol-notice-primary/g)||[]).length,3);
+ assert.match(notices,/className="qol-notice-primary" onClick=\{\(\)=>\{markWhatsNewSeen\(\)/);
+ assert.doesNotMatch(notices,/className="qol-notice-primary" onClick=\{\(\)=>\{writeJson/);
+ assert.doesNotMatch(notices,/className="qol-notice-primary" onClick=\{\(\)=>saveOnboarding/);
+ const qolCss=read('src/styles/shared/qol.css');
+ assert.match(qolCss,/\.qol-notice button\{[^}]*border:1px solid #406477;[^}]*background:#1b3243;[^}]*color:#eef8ff/);
+ assert.match(qolCss,/\.qol-notice button\.qol-notice-primary\{[^}]*background:linear-gradient\(135deg,#51efff,#00c4e0\);color:#07141b/);
  assert.match(read('src/PasswordField.jsx'),/Caps Lock is on/);
 });

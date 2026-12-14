@@ -45,7 +45,7 @@ export default function QolNotices(){
   {activeNotice==="whats-new"?<section className="qol-notice" aria-label="What's new">
    <strong>What's new</strong>
    <p>Search anywhere with Ctrl+K, clearer save/offline status, favorites and filters in PupDex, and comfort presets in Browser Settings.</p>
-   <button type="button" onClick={()=>{markWhatsNewSeen();setWhatsNew(false);}}>Got it</button>
+   <button type="button" className="qol-notice-primary" onClick={()=>{markWhatsNewSeen();setWhatsNew(false);}}>Got it</button>
   </section>:null}
   {activeNotice==="getting-started"?<section className="qol-notice" aria-label="Getting started">
    <strong>Getting started</strong>
@@ -57,13 +57,13 @@ export default function QolNotices(){
   </section>:null}
   {activeNotice==="install"?<section className="qol-notice" aria-label="Install Puppy Clicker">
    <strong>Install Puppy Clicker</strong><p>Add it to your home screen for faster launching.</p>
-   <button type="button" onClick={async()=>{try{await installEvent.prompt();}catch{}setInstallEvent(null);}}>Install</button>
+   <button type="button" className="qol-notice-primary" onClick={async()=>{try{await installEvent.prompt();}catch{}setInstallEvent(null);}}>Install</button>
    <button type="button" onClick={()=>{writeJson(QOL_KEYS.installDismissed,true);setInstallEvent(null);}}>Not now</button>
   </section>:null}
   {activeNotice==="performance"?<section className="qol-notice" aria-label="Performance Mode">
    <strong>Performance Mode available</strong>
    <p>This device or connection may run smoother with fewer effects. Nothing changes unless you choose it.</p>
-   <button type="button" onClick={()=>{
+   <button type="button" className="qol-notice-primary" onClick={()=>{
     let next=loadWebPreferences();
     for(const [k,v] of Object.entries({performancePreset:"battery_saver",animatedUi:false,animationsEnabled:false,buttonAnimations:false,reducedMotion:true,winterSnow:false,seasonalTheme:"default"}))
      next=updateWebPreference(next,k,v);
