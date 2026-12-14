@@ -243,25 +243,29 @@ function DailyGoalCard({g,goal,act,clock,onOpen,readOnly=false,compact=false,pen
 // Elf/Reindeer choice live on /26xmas, and players who never visit
 // that page never find them, so Play itself announces whatever is
 // waiting. Web only: the calendar is a website page. Dismissing hides
-// it until the count or the day changes.
-function ChristmasEventBanner({banner}){
- const [dismissed,setDismissed]=useState('');
+// it until the count or the day changes, and the dismissal is stored
+// so tab switches and reloads do not bring it straight back. On
+// mobile it renders compact (one line, no subtitle) so it stops
+// squeezing the Play stage, energy bar and tap button.
+function ChristmasEventBanner({banner,compact=false}){
+ const [dismissed,setDismissed]=useState(()=>{try{return localStorage.getItem('pup-christmas-banner-dismissed')||'';}catch{return '';}});
  if(!banner)return null;
  const key=banner.kind+':'+(banner.count||0)+':'+new Date().toISOString().slice(0,10);
  if(dismissed===key)return null;
  const gift=banner.kind==='gift';
+ const dismiss=e=>{e?.stopPropagation?.();setDismissed(key);try{localStorage.setItem('pup-christmas-banner-dismissed',key);}catch{}};
  return <Pressable accessibilityRole="button"
   accessibilityLabel={gift?'Choose your Christmas puppy, Elf or Reindeer':'Open the Santa Paws Advent Calendar, '+banner.count+' gifts waiting'}
   onPress={()=>window.location.assign('/26xmas')}
-  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:'rgba(255,209,102,0.55)',backgroundColor:'rgba(120,20,40,0.35)',borderRadius:16,paddingHorizontal:12,paddingVertical:9,opacity:pressed?0.85:1})}>
-  <Txt style={{fontSize:22}}>🎁</Txt>
+  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:compact?8:10,borderWidth:1,borderColor:'rgba(255,209,102,0.55)',backgroundColor:'rgba(120,20,40,0.35)',borderRadius:16,paddingHorizontal:compact?10:12,paddingVertical:compact?6:9,opacity:pressed?0.85:1})}>
+  <Txt style={{fontSize:compact?18:22}}>🎁</Txt>
   <View style={{flex:1,minWidth:0}}>
-   <Txt numberOfLines={1} style={{fontSize:14,fontWeight:'900',color:'#FFE3A5'}}>{gift?'Choose your Christmas puppy — Elf or Reindeer!':banner.count+' Christmas gift'+(banner.count===1?'':'s')+' waiting'}</Txt>
-   <Txt numberOfLines={1} style={{fontSize:11,fontWeight:'700',color:'#F3D9C8'}}>{gift?'Free gift from HarleyTG · pick by December 31':'Santa Paws Advent Calendar · tap to open your gifts'}</Txt>
+   <Txt numberOfLines={1} style={{fontSize:compact?13:14,fontWeight:'900',color:'#FFE3A5'}}>{gift?'Choose your Christmas puppy — Elf or Reindeer!':banner.count+' Christmas gift'+(banner.count===1?'':'s')+' waiting'}</Txt>
+   {!compact?<Txt numberOfLines={1} style={{fontSize:11,fontWeight:'700',color:'#F3D9C8'}}>{gift?'Free gift from HarleyTG · pick by December 31':'Santa Paws Advent Calendar · tap to open your gifts'}</Txt>:null}
   </View>
   <Txt style={{fontSize:16,fontWeight:'900',color:'#FFE3A5'}}>›</Txt>
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Christmas banner"
-   onPress={e=>{e?.stopPropagation?.();setDismissed(key);}}
+   onPress={dismiss}
    style={{paddingHorizontal:6,paddingVertical:4}}>
    <Txt style={{fontSize:14,fontWeight:'900',color:'#F3D9C8'}}>✕</Txt>
   </Pressable>
@@ -270,17 +274,17 @@ function ChristmasEventBanner({banner}){
 // Reusable announcement banner (admin-set). Shows on Play when the
 // Christmas banner is not up, so new features/accessories get seen
 // without a code push. Dismissal is per announcement version.
-function AnnouncementBanner({announcement}){
+function AnnouncementBanner({announcement,compact=false}){
  const [dismissed,setDismissed]=useState(()=>{try{return localStorage.getItem('pup-announcement-dismissed')||'';}catch{return '';}});
  if(!announcement||dismissed===announcement.updatedAt)return null;
  const dismiss=e=>{e?.stopPropagation?.();setDismissed(announcement.updatedAt);try{localStorage.setItem('pup-announcement-dismissed',announcement.updatedAt);}catch{}};
  return <Pressable accessibilityRole="button" accessibilityLabel={announcement.title}
   onPress={()=>{if(announcement.url)window.location.assign(announcement.url);}}
-  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,borderRadius:16,paddingHorizontal:12,paddingVertical:9,opacity:pressed?0.85:1})}>
-  <Txt style={{fontSize:22}}>📣</Txt>
+  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:compact?8:10,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,borderRadius:16,paddingHorizontal:compact?10:12,paddingVertical:compact?6:9,opacity:pressed?0.85:1})}>
+  <Txt style={{fontSize:compact?18:22}}>📣</Txt>
   <View style={{flex:1,minWidth:0}}>
-   <Txt numberOfLines={1} style={{fontSize:14,fontWeight:'900',color:C.text}}>{announcement.title}</Txt>
-   {announcement.body?<Txt numberOfLines={2} style={{fontSize:11,fontWeight:'700',color:C.muted}}>{announcement.body}</Txt>:null}
+   <Txt numberOfLines={1} style={{fontSize:compact?13:14,fontWeight:'900',color:C.text}}>{announcement.title}</Txt>
+   {!compact&&announcement.body?<Txt numberOfLines={2} style={{fontSize:11,fontWeight:'700',color:C.muted}}>{announcement.body}</Txt>:null}
   </View>
   {announcement.url?<Txt style={{fontSize:16,fontWeight:'900',color:C.muted}}>›</Txt>:null}
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss announcement" onPress={dismiss}
@@ -348,8 +352,8 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     </View>
    </View>
   </View>}
-  <ChristmasEventBanner banner={christmasBanner}/>
-  {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement}/>:null}
+  <ChristmasEventBanner banner={christmasBanner} compact={!desktop}/>
+  {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement} compact={!desktop}/>:null}
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
    {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
