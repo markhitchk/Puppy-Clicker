@@ -14,8 +14,8 @@ test('every content route has its own metadata, home page has none',()=>{
   assert.equal(preview.url,'https://puppy-clicker.vercel.app'+path);
   titles.add(preview.title);
  }
- // Routes may share a title only for true aliases (account/register, settings pair, admin/bansys, press/presskit, patch-notes/updates).
- assert.ok(titles.size>=METADATA_PATHS.length-5);
+ // Routes may share a title only for true aliases (account/register, settings pair, admin/bansys, press/presskit, patch-notes).
+ assert.ok(titles.size>=METADATA_PATHS.length-4);
 });
 
 test('key routes carry their expected titles',()=>{
@@ -25,7 +25,6 @@ test('key routes carry their expected titles',()=>{
  assert.match(pagePreviewFor('/legal/terms').title,/Terms of Use/);
  assert.match(pagePreviewFor('/pupeye').title,/PupEye Anticheat/);
  assert.match(pagePreviewFor('/patch-notes').title,/Patch Notes & Updates/);
- assert.equal(pagePreviewFor('/updates').title,pagePreviewFor('/patch-notes').title);
 });
 
 test('admin and personal pages are noindex; trailing slashes normalize',()=>{
@@ -45,12 +44,14 @@ test('patch notes page is routed, in nav, search, sitemap and middleware',async(
  const app=read('src/App.jsx');
  assert.match(app,/import PatchNotesPage from ".\/PatchNotesPage\.jsx"/);
  assert.match(app,/\["\/patch-notes","fa-bullhorn","Patch Notes",page==="patch-notes"\]/);
- assert.match(app,/patch-notes\|updates/);
+ assert.match(app,/patch-notes/);
  assert.match(app,/page==="patch-notes"\?<PatchNotesPage\/>/);
  const page=read('src/PatchNotesPage.jsx');
  assert.match(page,/export const PATCH_NOTES=\[/);
  assert.match(page,/Copy latest patch notes/);
+ assert.match(page,/September 26, 2026/);
+ assert.doesNotMatch(app,/updates/);
  assert.match(read('src/qol/qol.js'),/'Patch Notes & Updates','\/patch-notes'/);
  assert.match(read('public/sitemap.xml'),/puppy-clicker\.vercel\.app\/patch-notes/);
- assert.match(read('middleware.js'),/"\/patch-notes","\/updates"/);
+ assert.match(read('middleware.js'),/"\/patch-notes"/);
 });

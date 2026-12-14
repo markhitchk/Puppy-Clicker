@@ -27,7 +27,6 @@ const PAGES={
  "/policies":{title:"Policies | Puppy Clicker",description:"Privacy Policy, Terms of Use, Privacy Center, website activity notice and PupEye — all Puppy Clicker policies in one place."},
  "/help":{title:"Help & Support | Puppy Clicker",description:"Help with Pup Account sign-in, recovery, cloud saves, rewards, Parental Controls, PupEye and Browser Settings."},
  "/patch-notes":{title:"Patch Notes & Updates | Puppy Clicker",description:"Puppy Clicker patch notes and updates — new features, events, quality-of-life improvements and bug fixes, newest first."},
- "/updates":{title:"Patch Notes & Updates | Puppy Clicker",description:"Puppy Clicker patch notes and updates — new features, events, quality-of-life improvements and bug fixes, newest first."},
  "/demo":{title:"Free Demo | Puppy Clicker",description:"Try Puppy Clicker free in your browser as a guest — tap for Treats and meet the puppies."},
  "/donate":{title:"Donate | Puppy Clicker",description:"Support Puppy Clicker with an optional Ko-fi donation. Donations help Harley's Studios maintain and improve the game."},
  "/recovery":{title:"Account Recovery | Puppy Clicker",description:"Recover access to your Pup Account and get back to your puppies."},

@@ -71,7 +71,7 @@ export function puppySearchEntries(roster=[]){
   subtitle:[p.group,p.rarity].filter(Boolean).join(' · ')||'PupDex',keywords:[p.id,p.assetId,p.description,p.group,p.rarity].filter(Boolean).join(' ')
  }));
 }
-const ALIASES=Object.freeze({'/puppies':'/pupdex','/puppy':'/pupdex','/roster':'/pupdex','/codes':'/redeem','/code':'/redeem','/reward':'/rewards','/browser/settings':'/settings','/browser-settings':'/settings','/signin':'/account','/sign-in':'/account','/login':'/account','/presskit':'/press','/updates':'/patch-notes','/changelog':'/patch-notes'});
+const ALIASES=Object.freeze({'/puppies':'/pupdex','/puppy':'/pupdex','/roster':'/pupdex','/codes':'/redeem','/code':'/redeem','/reward':'/rewards','/browser/settings':'/settings','/browser-settings':'/settings','/signin':'/account','/sign-in':'/account','/login':'/account','/presskit':'/press'});
 export function routeAlias(pathname){
  const clean=String(pathname||'/').replace(/\/+$/,'')||'/';
  return ALIASES[clean]||null;
