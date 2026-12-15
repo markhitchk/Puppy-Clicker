@@ -1,4 +1,5 @@
 import {themedStyles} from '../theme.js';
+import GameIcon,{GameEmojiIcon} from './GameIcon.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {Animated,Easing,Image,Pressable,Text,View,useWindowDimensions} from 'react-native';
 import {
@@ -116,7 +117,7 @@ export default function LuckyWheelV6({game,pending,lastResult,onAction,onBack}){
   <Text style={styles.heading}>Lucky Pup Wheel</Text>
   <Text style={styles.muted}>Spin for Casino Chip multipliers or a real eligible puppy unlock from the existing roster.</Text>
   <View style={styles.wallet}>
-   <Text style={{fontSize:28}}>🐾</Text>
+   <GameIcon name="fa-paw" size={28}/>
    <View style={{flex:1}}>
     <Text style={styles.whiteBold}>Casino Chip Wallet</Text>
     <Text style={styles.walletTotal}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text>
@@ -145,13 +146,13 @@ export default function LuckyWheelV6({game,pending,lastResult,onAction,onBack}){
   {message?<Text accessibilityLiveRegion="polite" style={styles.error}>{message}</Text>:null}
   <Pressable accessibilityRole="button" onPress={()=>setShowRules(!showRules)}
    style={styles.rulesButton}>
-   <Text style={styles.whiteBold}>{showRules?'Hide Published Wheel':'ⓘ Published Wheel & Rules'}</Text>
+   <Text style={styles.whiteBold}>{showRules?'Hide Published Wheel':<><GameIcon name="fa-circle-info" size={14}/> Published Wheel & Rules</>}</Text>
   </Pressable>
   {showRules?<View style={styles.rules}>
    <Text style={styles.section}>Published wheel</Text>
    <Text style={styles.muted}>Casino Chip expected return: {WHEEL_V6.chipRtp}. Puppy unlock value is separate.</Text>
    {WHEEL_SEGMENTS.map(segment=><View key={segment.id} style={styles.ruleRow}>
-    <Text style={styles.muted}>{segment.emoji} {segment.description}</Text>
+    <Text style={styles.muted}><GameEmojiIcon emoji={segment.emoji} size={13}/> {segment.description}</Text>
     <Text style={styles.whiteBold}>{segment.weight}%</Text>
    </View>)}
    <Text style={styles.muted}>• Pup Unlock uses the current casino-eligible roster pool only.</Text>

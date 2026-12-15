@@ -17,7 +17,7 @@ export default function PupAccountBanned({account,onRefresh,onSignOut}){
  const [signOutError,setSignOutError]=useState("");
  return <main className="pup-banned-wrap" data-testid="pup-account-banned">
   <section className="pup-banned-card" aria-labelledby="pup-banned-title">
-   <div className="pup-banned-symbol" aria-hidden="true">🛡️</div>
+   <div className="pup-banned-symbol" aria-hidden="true"><i className="fas fa-shield-halved"/></div>
    <p className="pup-banned-eyebrow">PUPPY CLICKER · ACCOUNT STANDING</p>
    <h1 id="pup-banned-title">{temporary?"Account Suspended":"Account Banned"}</h1>
    <p className="pup-banned-player">Pup Account <strong>@{username}</strong></p>
@@ -30,7 +30,7 @@ export default function PupAccountBanned({account,onRefresh,onSignOut}){
    </dl>
    <p className="pup-banned-note">This restriction is enforced across Puppy Clicker on the web and Android. You can check again after a temporary ban expires or after a moderator revokes it. Contact official Puppy Clicker support to appeal.</p>
    <div className="pup-banned-actions">
-    <button type="button" className="pup-banned-primary" onClick={onRefresh}>↻ Check ban status</button>
+    <button type="button" className="pup-banned-primary" onClick={onRefresh}><i className="fas fa-rotate-right" aria-hidden="true"/> Check ban status</button>
     <a href="/recovery" className="pup-banned-secondary">Account recovery</a>
     <button type="button" className="pup-banned-secondary" onClick={()=>{setSignOutError("");setConfirmSignOut(true);}}>Sign out</button>
    </div>

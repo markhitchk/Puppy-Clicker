@@ -1,6 +1,7 @@
 import React from 'react';
 import {Pressable,Share,Text,View} from 'react-native';
 import {colors as C} from '../theme.js';
+import GameIcon from './GameIcon.jsx';
 
 const line=(label,value)=><View style={{gap:5,paddingVertical:12,borderBottomWidth:1,borderBottomColor:C.glassLine}}>
  <Text style={{color:C.muted,fontSize:12,fontWeight:'700'}}>{label}</Text>
@@ -24,7 +25,7 @@ export default function AccountDetailsScreen({account,cloudState,onBack,onManage
   <Text style={{color:C.text,textAlign:'center',fontWeight:'800'}}>{label}</Text>
  </Pressable>;
  return <View style={{gap:16,paddingBottom:24}}>
-  <Text style={{color:C.text,fontSize:25,fontWeight:'900'}}>👤 Account Details</Text>
+  <Text style={{color:C.text,fontSize:25,fontWeight:'900'}}><GameIcon name="fa-user" size={22}/> Account Details</Text>
   <Text style={{color:C.muted,fontSize:13}}>Your verified Pup Account information.</Text>
   <View style={{padding:16,borderRadius:16,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,boxShadow:C.glow}}>
    {line('Account username',verified?'@'+account.username:null)}
@@ -38,7 +39,7 @@ export default function AccountDetailsScreen({account,cloudState,onBack,onManage
   {code?button('Share Friend Code',()=>void Share.share({message:code})):null}
   {button('Manage sign-in and contact details',onManage)}
   {button('Refresh account details',()=>void onRefresh?.())}
-  {button('← Back to Settings',onBack)}
+  {button(<><GameIcon name="fa-arrow-left" size={14}/> Back to Settings</>,onBack)}
   <Text style={{color:C.muted,fontSize:12}}>Cloud backup status and diagnostics are available in Settings → Data Management. Device and backend credentials are never displayed.</Text>
  </View>;
 }

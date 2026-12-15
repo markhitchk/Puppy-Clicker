@@ -4,7 +4,7 @@ export const DEVELOPER_SUPPORT_MESSAGE=Object.freeze({
  id:'developer:ad-free-support:v1',
  category:'system',
  title:'Developer Message',
- body:"🐶 We’re working to keep Puppy Clicker free to play and ad-free! If you enjoy the game, please consider joining our Ko-fi membership or making a one-time donation. Your optional support helps cover server and development costs. Thank you for supporting Harley’s Studios! 💙",
+ body:"We’re working to keep Puppy Clicker free to play and ad-free! If you enjoy the game, please consider joining our Ko-fi membership or making a one-time donation. Your optional support helps cover server and development costs. Thank you for supporting Harley’s Studios! 💙",
  url:'https://ko-fi.com/harleytg_'
 });
 // Permanent notices are presented from source, not player save data.

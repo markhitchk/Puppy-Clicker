@@ -1,7 +1,7 @@
 // Shipped layout: seasonal.gradle.kts runs patch_roster_navigation.py followed
 // by patch_main_ui_revamp.py; it launches PuppyRevampedPlayScreen, not V6Play.
 import {goalsForDay,progressForGoal,localEpochDay,webServerRewardsDate,webServerEpochDay} from './monthlyRewards.js';
-export const MAIN_TABS=Object.freeze([['play','🐾','Play'],['care','💖','Care'],['roster','🐶','Roster'],['shop','🛍️','Shop'],['rewards','🎁','Rewards']]);
+export const MAIN_TABS=Object.freeze([['play','fa-paw','Play'],['care','fa-heart','Care'],['roster','fa-dog','Roster'],['shop','fa-bag-shopping','Shop'],['rewards','fa-gift','Rewards']]);
 export function revampedPlayLayout(height){
  const compact=height<700,tiny=height<590;
  // The puppy should occupy roughly half of the Play stage instead of

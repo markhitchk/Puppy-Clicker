@@ -16,8 +16,33 @@ const gameIcon=read("src/native/src/components/GameIcon.jsx");
 const registryKeys=new Set([...gameIcon.matchAll(/"(fa-[a-z0-9-]+)":fa[A-Z]/g)].map(m=>m[1]));
 
 test("GameIcon registry covers every icon the migrated surfaces use",()=>{
- assert.ok(registryKeys.size>=29,"registry should hold the full migrated set");
- for(const path of ["src/native/App.jsx","src/native/src/components/NotificationInbox.jsx"]){
+ assert.ok(registryKeys.size>=100,"registry should hold the full migrated set");
+ // Every shared-tree surface plus the emoji-to-FA map: any fa-* name
+ // they reference must resolve in the registry, or GameIcon would
+ // silently draw fa-paw on Android.
+ for(const path of [
+  "src/native/App.jsx",
+  "src/native/src/components/NotificationInbox.jsx",
+  "src/native/src/components/SettingsScreen.jsx",
+  "src/native/src/components/GameInventoryScreen.jsx",
+  "src/native/src/components/PuppyDetailsDialog.jsx",
+  "src/native/src/components/PuppyExchangeScreen.jsx",
+  "src/native/src/components/AccountDetailsScreen.jsx",
+  "src/native/src/components/DangerHoldDialog.jsx",
+  "src/native/src/components/LuckyWheelV6.jsx",
+  "src/native/src/components/PlinkoV6.jsx",
+  "src/native/src/components/RouletteV6.jsx",
+  "src/native/src/components/ScratchersV6.jsx",
+  "src/native/src/components/SlotsV6.jsx",
+  "src/native/src/production/AccountOnboarding.jsx",
+  "src/native/src/production/BetaAccountEntry.jsx",
+  "src/native/src/production/ProductionEntry.jsx",
+  "src/native/src/production/PuppyQueueRoom.jsx",
+  "src/native/web/AccountGate.jsx",
+  "src/native/web/WebsiteDesign.jsx",
+  "src/native/web/PuppyArtwork.jsx",
+  "src/emojiFaIcons.js",
+ ]){
   const source=read(path);
   const used=new Set([...source.matchAll(/["'(]fa-([a-z0-9-]+)["')]/g)].map(m=>"fa-"+m[1]));
   // Desktop-only chrome and the web-only CelebrationBurst read their

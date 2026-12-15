@@ -33,6 +33,6 @@ export default function OfflineBanner(){
   boxShadow:"0 8px 28px rgba(0,0,0,.45)",fontSize:14,fontWeight:700,
   textAlign:"center",pointerEvents:"none"
  }}>
-  {offline?"📴 You're offline. Pages you've loaded still work; account actions need a connection.":"✓ Back online."}
+  {offline?<>{I("plug-circle-xmark")} You're offline. Pages you've loaded still work; account actions need a connection.</>:<>{I("check")} Back online.</>}
  </div>;
 }

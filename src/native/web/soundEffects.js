@@ -66,7 +66,7 @@ export function noticeSound(message){
  if(!text)return null;
  if(/NEW PUPPY|Duplicate capsule/.test(text))return 'gacha';
  const payout=text.match(/\+(\d[\d,]*)\s+(?:Casino\s+)?Chips/);
- if(payout&&/[🎰🎡🔵🃏🎟️]/.test(text))
+ if(payout)
   return Number(payout[1].replaceAll(',',''))>0?'casinoWin':'casinoLose';
  if(/Upgrade Ticket found|achievement.*earned/.test(text))return 'reward';
  if(/already pending|temporary tap hold|Tap hold|unavailable|needs attention/i.test(text))return 'warning';

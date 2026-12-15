@@ -25,11 +25,11 @@ export function ProfileAvatar({account,className=""}){
  const [failed,setFailed]=useState(false);
  const src=account?.avatarUrl||discordAvatar(account);
  useEffect(()=>setFailed(false),[src]);
- const initial=Array.from(displayName(account))[0]?.toLocaleUpperCase()||"🐾";
+ const initial=Array.from(displayName(account))[0]?.toLocaleUpperCase();
  return <span className={"pup-avatar "+className} role="img"
    aria-label={"Profile avatar for "+displayName(account)}>
   {src&&!failed?<img src={src} alt="" loading="lazy" referrerPolicy="no-referrer"
-    onError={()=>setFailed(true)}/>:<span className="pup-avatar-initial" aria-hidden="true">{initial}</span>}
+    onError={()=>setFailed(true)}/>:<span className="pup-avatar-initial" aria-hidden="true">{initial||<i className="fas fa-paw"/>}</span>}
  </span>;
 }
 
@@ -132,14 +132,14 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
    onClick={()=>{setSignOutError("");setOpen(value=>!value);}}>
    <ProfileAvatar account={account} className="site-account-trigger-avatar"/>
    <span className="site-account-trigger-identity"><strong>{name}</strong><small>{username}</small></span>
-   <span className="site-account-chevron" aria-hidden="true">{open?"⌃":"⌄"}</span>
+   <span className="site-account-chevron" aria-hidden="true"><i className={"fas "+(open?"fa-chevron-up":"fa-chevron-down")}/></span>
   </button>
   {open?<div className="site-account-dropdown" id={dropdownId} data-testid="site-account-dropdown">
    <div className="site-account-preview">
     <ProfileAvatar account={account} className="site-account-preview-avatar"/>
     <div className="site-account-preview-info">
      <strong>{name}</strong><span>{username}</span>
-     <small>✓ {account.status==="VERIFIED"||!account.status?"Verified Pup Account":account.status} · {roleLabel(account.guildRole)}</small>
+     <small><i className="fas fa-check" aria-hidden="true"/> {account.status==="VERIFIED"||!account.status?"Verified Pup Account":account.status} · {roleLabel(account.guildRole)}</small>
     </div>
    </div>
    {account.friendCode?<div className="site-account-friend-code"><span>Friend Code</span><strong>{account.friendCode}</strong></div>:null}

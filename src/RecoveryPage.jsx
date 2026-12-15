@@ -196,7 +196,7 @@ export default function RecoveryPage(){
  };
  return <div className="account-content recovery-content">
   <div className="account-heading">
-   <p className="eyebrow">🔐 PUP ACCOUNT · SECURE RECOVERY</p>
+   <p className="eyebrow"><i className="fas fa-lock" aria-hidden="true"/> PUP ACCOUNT · SECURE RECOVERY</p>
    <h1>Recover your Pup Account</h1>
    <p>Restore account access without creating a new player or losing your linked Android game progress.</p>
   </div>
@@ -212,13 +212,13 @@ export default function RecoveryPage(){
   <div className="recovery-grid">
    <section className="portal-card" id="recovery-discord">
     <div className="recovery-step">01 · FASTEST OPTION</div>
-    <h2>🐾 Recover with Discord</h2>
+    <h2><i className="fas fa-paw" aria-hidden="true"/> Recover with Discord</h2>
     {checking?<p role="status">Checking your current Pup Account session…</p>:
      account?<div className="recovery-verified">
-      <p className="recovery-success">✓ Verified account: <strong>@{account.username}</strong></p>
+      <p className="recovery-success"><i className="fas fa-check" aria-hidden="true"/> Verified account: <strong>@{account.username}</strong></p>
       <p>Your username is shown above. Password reset is available only for this verified Pup Account.</p>
       <div className="recovery-email-enrollment">
-       <h3>📨 Verified recovery email</h3>
+       <h3><i className="fas fa-envelope-open-text" aria-hidden="true"/> Verified recovery email</h3>
        <p>{account.recoveryEmail
         ?"Verified recovery email: "+account.recoveryEmail
         :"No verified recovery email is connected. A support contact email alone cannot receive a password reset."}</p>
@@ -264,7 +264,7 @@ export default function RecoveryPage(){
    </section>
    <section className="portal-card" id="recovery-email">
     <div className="recovery-step">02 · VERIFIED EMAIL</div>
-    <h2>✉️ Recover with email</h2>
+    <h2><i className="fas fa-envelope" aria-hidden="true"/> Recover with email</h2>
     <p>Already linked and verified a recovery email on your account? Request a one-time password-reset link. A support contact email from an earlier request is not automatically eligible.</p>
     <form className="profile-form" onSubmit={requestEmailReset}>
      <label htmlFor="pupRecoveryResetEmail">Verified recovery email (already linked to your account)</label>
@@ -281,7 +281,7 @@ export default function RecoveryPage(){
    </section>
    <section className="portal-card" id="recovery-manual">
     <div className="recovery-step">03 · NO ACCESS TO DISCORD OR EMAIL?</div>
-    <h2>🛟 Request manual recovery</h2>
+    <h2><i className="fas fa-life-ring" aria-hidden="true"/> Request manual recovery</h2>
     <p>Can't access your password or linked Discord account? Submit a private support request. Staff must independently verify account ownership before making changes.</p>
     {reference?<div className="recovery-receipt" role="status">
       <small>YOUR RECOVERY REFERENCE</small>

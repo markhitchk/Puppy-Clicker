@@ -3,10 +3,10 @@
 // Local Android reminders never grant currency or bypass account enforcement.
 export const ATTENTION_INTERVAL_MS=2*60*60*1000;
 const titles=[
- '🐾 Human? Attention required.',
- '🐶 Your puppy is looking for you',
- '🎾 AFK detected: puppy demands playtime',
- '🍪 A very serious puppy request'
+ 'Human? Attention required.',
+ 'Your puppy is looking for you',
+ 'AFK detected: puppy demands playtime',
+ 'A very serious puppy request'
 ];
 const careScore=value=>Number.isFinite(value)?Math.max(0,Math.min(100,value)):100;
 export function attentionMessage(game,now){

@@ -19,14 +19,14 @@ test('achievements group renders rows directly: no nested legacy Card, one heade
  assert.ok(!rewards.includes('ACHIEVEMENTS"'),'legacy inner Card title is gone');
  assert.ok(!rewards.includes("subtitle={achievementsDone+' / '+ACHIEVEMENTS.length+' awarded'}"),'duplicated count subtitle is gone');
  // Exactly one achievements header: the group itself, with the dynamic count.
- assert.equal((rewards.match(/tr\("achievements"\)/g)||[]).length,1);
+ assert.equal((rewards.match(/label=\{tr\("achievements"\)\}/g)||[]).length,1);
  assert.match(rewards,/tr\("completedAwards",\{done:achievementsDone,total:ACHIEVEMENTS\.length\}\)/);
  // The XP explainer survives exactly once, as a muted line in the group.
  assert.equal((rewards.match(/Earn \+50 XP for completed achievements/g)||[]).length,1);
  // Unawarded rows show progress; the Completed collapsible still exists.
  assert.match(rewards,/Math\.min\(item\.progress,item\.target\)\+' \/ '\+item\.target/);
  assert.match(rewards,/tr\("completedAchievements"\)/);
- assert.match(rewards,/✓ \+50 XP/);
+ assert.match(rewards,/fa-check" size=\{12\}\/> \+50 XP/);
 });
 
 test('the original nine achievements are unchanged in id, target and order',()=>{

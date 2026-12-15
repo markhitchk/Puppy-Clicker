@@ -67,7 +67,7 @@ export default function AndroidAppBanner() {
   if (!visible) return null;
   return (
     <aside className="puppy-android-banner" aria-label="Official Puppy Clicker Android app">
-      <div className="puppy-android-banner-icon" aria-hidden="true">🐶</div>
+      <div className="puppy-android-banner-icon" aria-hidden="true"><i className="fas fa-dog"/></div>
       <div className="puppy-android-banner-body">
         <strong>You're on Android!</strong>
         <p>{signedIn

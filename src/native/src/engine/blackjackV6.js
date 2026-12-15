@@ -8,7 +8,7 @@ export const BLACKJACK_V6=Object.freeze({
  viewportReserve:300,largeTextReserve:370,tableMinHeight:280,tableMaxHeight:500,
  actionRowThreshold:520,actionHeight:48,actionGap:8,actionRowGap:6,
  dealerStand:17,splitHandLimit:3,
- chipWalletLabel:'🐾 Casino Chip Wallet',
+ chipWalletLabel:'Casino Chip Wallet',
  rules:Object.freeze([
   ['Dealer','Stands on soft 17'],
   ['Natural Blackjack','3:2 profit · 2.5× total'],

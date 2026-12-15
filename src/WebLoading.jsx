@@ -16,9 +16,9 @@ export default function WebLoading({stage="startup",detail,compact=false}){
   <div className="web-loading-panel">
    <div className="web-loading-mascot" aria-hidden="true">
     <img src="/assets/logos/puppy_clicker.png" alt="" width="108" height="108"/>
-    <span className="web-loading-spark">✦</span>
+    <span className="web-loading-spark"><i className="fas fa-star" aria-hidden="true"/></span>
    </div>
-   <p className="web-loading-eyebrow">🐾 {content.eyebrow}</p>
+   <p className="web-loading-eyebrow"><i className="fas fa-paw" aria-hidden="true"/> {content.eyebrow}</p>
    <h1>{content.title}</h1>
    <p className="web-loading-detail">{detail||content.detail}</p>
    <div className="web-loading-track" aria-hidden="true"><div className="web-loading-indicator"/></div>

@@ -23,7 +23,7 @@ export default function ConfirmSignOut({open,busy=false,error="",onCancel,onConf
   aria-labelledby={title} aria-describedby={description}
   onCancel={event=>{event.preventDefault();if(!busy)onCancel();}}
   onClick={event=>{if(event.target===event.currentTarget&&!busy)onCancel();}}>
-  <div className="pup-signout-icon" aria-hidden="true">🐾</div>
+  <div className="pup-signout-icon" aria-hidden="true"><i className="fas fa-paw"/></div>
   <h2 id={title}>Sign out of Puppy Clicker?</h2>
   <p id={description}>You'll need to sign in again to access your Pup Account and saved puppy progress.</p>
   {error?<p className="pup-signout-error" role="alert">{error}</p>:null}

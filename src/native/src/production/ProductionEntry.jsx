@@ -3,6 +3,7 @@ import {ActivityIndicator,NativeModules,Pressable,ScrollView,StatusBar,StyleShee
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {classifyOriginalInstall,classifyVerifiedAccount} from './authority.js';
 import BetaAccountEntry from './BetaAccountEntry.jsx';
+import GameIcon from '../components/GameIcon.jsx';
 
 const key=process.env.EXPO_PUBLIC_PUPPY_SUPABASE_KEY||'';
 const bridge=()=>NativeModules.PuppyProductionAuthority;
@@ -53,7 +54,7 @@ function OriginalEntry(){
  return <View style={[styles.root,{paddingTop:insets.top+16,paddingBottom:insets.bottom+20}]}>
   <StatusBar barStyle="light-content" backgroundColor="#101921"/>
   <ScrollView contentContainerStyle={styles.content}>
-   <Text style={styles.logo}>🐶 Puppy Clicker</Text>
+   <Text style={styles.logo}><GameIcon name="fa-dog" size={24}/> Puppy Clicker</Text>
    <Text style={styles.heading}>Pup Account migration</Text>
    <Text style={styles.body}>Your existing Pup Account, cloud progress and PupEye device identity must be verified before the React Native game can replace Kotlin.</Text>
    <View style={styles.status}>

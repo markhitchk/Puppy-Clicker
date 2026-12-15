@@ -6,6 +6,7 @@ import PupAccountReview from "../../PupAccountReview.jsx";
 import {client} from "../../supabase.js";
 import WebRegister from "../../WebRegister.jsx";
 import PasswordField from "../../PasswordField.jsx";
+import GameIcon from "../src/components/GameIcon.jsx";
 import {DISCORD_ICON_URL} from "../../discordIcon.js";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp} from "./puppyOAuth.js";
@@ -161,10 +162,10 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  };
  if(callbackFailed)return <div role="presentation" style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
   <section role="alertdialog" aria-modal="true" aria-labelledby="pup-auth-error-title" style={{width:"min(100%,420px)",boxSizing:"border-box",background:"#111827",border:"1px solid #245568",borderRadius:22,padding:22,boxShadow:"0 24px 80px rgba(0,0,0,.55)",display:"grid",gap:14,color:"#f5fcff"}}>
-   <div style={{fontSize:30,textAlign:"center"}}>🔐</div>
+   <div style={{fontSize:30,textAlign:"center"}}><i className="fas fa-lock" aria-hidden="true"/></div>
    <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>{callbackLinkFailed?"Discord linking could not complete":"Pup Account verification failed"}</Text>
    <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}</Text>
-   {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href} style={{textAlign:"center",color:"#9fdff5",fontSize:14}}>{puppyAuthHelp(errorCode).label} →</a>}
+   {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href} style={{textAlign:"center",color:"#9fdff5",fontSize:14}}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
    {!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0",textAlign:"center"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
    <a className="pup-link-button" href={callbackLinkFailed?"/account":"/account"} style={{display:"block",textAlign:"center",padding:14,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,textDecoration:"none"}}>Return to sign-in</a>
    <a className="pup-link-button" href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
@@ -184,22 +185,22 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  if((!user||!pupAccount)&&guestFallback!==null)return guestFallback;
  if(!user||!pupAccount)return <div className="pup-auth-page" data-testid="pup-auth-page">
   <aside className="pup-auth-intro" aria-label="Welcome to Pup Account">
-   <a className="pup-auth-home pup-link-button" href="/">← Back to Puppy Clicker Home</a>
+   <a className="pup-auth-home pup-link-button" href="/"><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Puppy Clicker Home</a>
    <div className="pup-auth-intro-body">
     <img className="pup-auth-intro-logo" src="/assets/logos/puppy_clicker.png" alt="" />
     <p className="pup-auth-eyebrow">PUPPY CLICKER · PUP ACCOUNT</p>
     <h1>{recovery?"Recover your Pup Account":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
     <p>One Pup Account for your puppies, rewards and linked progress across the website and Android.</p>
-    <div className="pup-auth-benefits"><span>🐾 Your puppy collection</span><span>🔒 Verified account protection</span><span>☁️ Linked cloud progress</span></div>
-    {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot">🎮 Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Pup Account keeps its own progress.</p>:null;})()}
+    <div className="pup-auth-benefits"><span><i className="fas fa-paw" aria-hidden="true"/> Your puppy collection</span><span><i className="fas fa-lock" aria-hidden="true"/> Verified account protection</span><span><i className="fas fa-cloud" aria-hidden="true"/> Linked cloud progress</span></div>
+    {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Pup Account keeps its own progress.</p>:null;})()}
    </div>
    <p className="pup-auth-intro-foot">Harley's Studios · Puppy Clicker</p>
   </aside>
   <section ref={panelRef} className="pup-auth-form" aria-label="Pup Account authentication" data-testid="pup-auth-form">
    <Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{height:85,width:110,alignSelf:"center"}}/>
    <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · {guestPage.label}</Text>
-   <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?"🔐 Pup Account Recovery":mode==="register"?"🐶 Create your Pup Account":"🐶 "+guestPage.title}</Text>
-   {!recovery?<div className="pup-auth-guest-why"><p>{guestPage.why}</p><p>After signing in you will stay on this page.</p>{guestPage.links?.length?<p>{guestPage.links.map(([href,label])=><a key={href} className="pup-link-button" href={href}>{label} →</a>)}</p>:null}</div>:null}
+   <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?<><GameIcon name="fa-lock" size={24}/> Pup Account Recovery</>:mode==="register"?<><GameIcon name="fa-dog" size={24}/> Create your Pup Account</>:<><GameIcon name="fa-dog" size={24}/> {guestPage.title}</>}</Text>
+   {!recovery?<div className="pup-auth-guest-why"><p>{guestPage.why}</p><p>After signing in you will stay on this page.</p>{guestPage.links?.length?<p>{guestPage.links.map(([href,label])=><a key={href} className="pup-link-button" href={href}>{label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>)}</p>:null}</div>:null}
    {!recovery?<View style={{flexDirection:"row",backgroundColor:"#0d1e29",borderRadius:14,padding:4,gap:5}} accessibilityRole="tablist">
     <button type="button" role="tab" aria-selected={mode==="signin"}
      disabled={busy} onClick={()=>chooseMode("signin")}
@@ -244,13 +245,13 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </section>
     {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Pup Accounts have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
-    {!!error&&!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} →</a>}
+    {!!error&&!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
     {!!error&&!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
     {recovery?<Text style={{...text,fontSize:12,color:"#bbccdc",lineHeight:20}}>
      No access to Discord or your password? Use the Android app's Settings → Support or another official Puppy Clicker support channel. Support requires independent proof of ownership.
     </Text>:null}
     <a className="pup-link-button" href={recovery?"/account":"/recovery"}>
-     {recovery?"← Back to Pup Account sign-in":"Forgot your username or password? Recover account"}
+     {recovery?<><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Pup Account sign-in</>:"Forgot your username or password? Recover account"}
     </a>
     <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Pup Account verification protects your identity and cloud progress on web and Android.</Text>
    </>:<>
@@ -263,10 +264,10 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   </section>
    {error&&mode!=="register"?<div role="presentation" onClick={()=>setError("")} style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
     <section role="alertdialog" aria-modal="true" aria-labelledby="pup-auth-error-title" onClick={event=>event.stopPropagation()} style={{width:"min(100%,420px)",boxSizing:"border-box",background:"#111827",border:"1px solid #245568",borderRadius:22,padding:22,boxShadow:"0 24px 80px rgba(0,0,0,.55)",display:"grid",gap:14,color:"#f5fcff"}}>
-     <div style={{fontSize:30,textAlign:"center"}}>🔐</div>
+     <div style={{fontSize:30,textAlign:"center"}}><i className="fas fa-lock" aria-hidden="true"/></div>
      <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>{/_UNAVAILABLE$|_FAILED$/.test(errorCode)?"Server error — please try again shortly":"Sign-in could not complete"}</Text>
      <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error}</Text>
-     {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href} style={{textAlign:"center",color:"#9fdff5",fontSize:14}}>{puppyAuthHelp(errorCode).label} →</a>}
+     {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href} style={{textAlign:"center",color:"#9fdff5",fontSize:14}}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
      {!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0",textAlign:"center"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
      <button type="button" onClick={()=>setError("")} style={{padding:14,border:0,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,fontSize:15}}>Close and retry</button>
      <a href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
@@ -277,11 +278,11 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const expirySoon=sessionExpiresAt>0&&sessionExpiresAt-nowTick<10*60*1000&&sessionExpiresAt>nowTick&&expiryDismissed!==sessionExpiresAt;
  return <C.Provider value={{user,client,pupAccount,signOut:()=>client.auth.signOut()}}>{children}
   {expirySoon?<div role="alert" style={{position:"fixed",left:12,right:12,bottom:12,zIndex:99998,maxWidth:520,margin:"0 auto",background:"#111827",border:"1px solid #245568",borderRadius:16,padding:"12px 14px",display:"flex",gap:10,alignItems:"center",color:"#f5fcff",boxShadow:"0 18px 50px rgba(0,0,0,.5)"}}>
-   <span style={{flex:1,fontSize:14}}>⏰ Your session ends in about {Math.max(1,Math.round((sessionExpiresAt-nowTick)/60000))} min. Stay signed in?</span>
+   <span style={{flex:1,fontSize:14}}><i className="fas fa-clock" aria-hidden="true"/> Your session ends in about {Math.max(1,Math.round((sessionExpiresAt-nowTick)/60000))} min. Stay signed in?</span>
    <button type="button" style={{padding:"10px 14px",border:0,borderRadius:10,background:"#00b8f0",color:"#001622",fontWeight:900,cursor:"pointer"}}
     onClick={async()=>{try{const {data}=await client.auth.refreshSession();if(data?.session?.expires_at)setSessionExpiresAt(data.session.expires_at*1000);}catch{}}}>Stay signed in</button>
    <button type="button" aria-label="Dismiss session warning" style={{padding:"10px 12px",border:"1px solid #426173",borderRadius:10,background:"transparent",color:"#eaf7ff",cursor:"pointer"}}
-    onClick={()=>setExpiryDismissed(sessionExpiresAt)}>✕</button>
+    onClick={()=>setExpiryDismissed(sessionExpiresAt)}><i className="fas fa-xmark" aria-hidden="true"/></button>
   </div>:null}
  </C.Provider>;
 }

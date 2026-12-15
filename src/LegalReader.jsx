@@ -51,7 +51,7 @@ function RenderBlock({block,copied,onCopyLink}){
   if(block.level===1)return <h1 id={block.id}>{content}</h1>;
   const copyButton=<button type="button" className="legal-copy-link"
    aria-label={"Copy link to section: "+block.title}
-   onClick={()=>onCopyLink(block)}>{copied===block.id?"Link copied":copied==="fallback-"+block.id?"Link in address bar":"🔗 Copy link"}</button>;
+   onClick={()=>onCopyLink(block)}>{copied===block.id?"Link copied":copied==="fallback-"+block.id?"Link in address bar":<><i className="fas fa-link" aria-hidden="true"/> Copy link</>}</button>;
   if(block.level===2)return <h2 id={block.id}>{content} {copyButton}</h2>;
   if(block.level===3)return <h3 id={block.id}>{content} {copyButton}</h3>;
   return <h4 id={block.id}>{content} {copyButton}</h4>;
@@ -94,11 +94,11 @@ export default function LegalReader({type="privacy"}){
    aria-valuemin={0} aria-valuemax={100} aria-valuenow={readProgress}>
    <span style={{width:readProgress+"%"}}/>
   </div>
-  <div className="legal-hero"><p className="eyebrow">🐾 PUPPY CLICKER · LEGAL</p><p className="legal-hero-title">{tr("legalTitle")}</p>
+  <div className="legal-hero"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · LEGAL</p><p className="legal-hero-title">{tr("legalTitle")}</p>
    <p>{tr("legalIntro")}</p>
    <nav aria-label="Legal documents" className="legal-tabs">
-    <a className="pup-link-button" href="/legal/privacy" aria-current={kind==="privacy"?"page":undefined}>🔒 {tr("privacy")}</a>
-    <a className="pup-link-button" href="/legal/terms" aria-current={kind==="terms"?"page":undefined}>📜 {tr("terms")}</a>
+    <a className="pup-link-button" href="/legal/privacy" aria-current={kind==="privacy"?"page":undefined}><i className="fas fa-lock" aria-hidden="true"/> {tr("privacy")}</a>
+    <a className="pup-link-button" href="/legal/terms" aria-current={kind==="terms"?"page":undefined}><i className="fas fa-scroll" aria-hidden="true"/> {tr("terms")}</a>
     <a className="pup-link-button" href="/privacy">{tr("websitePrivacy")}</a>
    </nav>
   </div>
@@ -125,11 +125,11 @@ export default function LegalReader({type="privacy"}){
       </section>:null}
      </React.Fragment>)}
      <footer className="legal-document-footer">
-      <span className="legal-document-brand">🐾 Puppy Clicker · Harley's Studios</span>
+      <span className="legal-document-brand"><i className="fas fa-paw" aria-hidden="true"/> Puppy Clicker · Harley's Studios</span>
       <nav aria-label="Document actions" className="legal-document-actions">
        <a className="pup-link-button" href={kind==="terms"?"/legal/privacy":"/legal/terms"}>{kind==="terms"?tr("privacy"):tr("terms")}</a>
        <a className="pup-link-button" href="/account/privacy">Privacy Center</a>
-       <a className="pup-link-button" href="#legal-top">↑ Back to top</a>
+       <a className="pup-link-button" href="#legal-top"><i className="fas fa-arrow-up" aria-hidden="true"/> Back to top</a>
        <button className="pup-link-button is-primary" type="button" onClick={()=>window.print()}>{tr("print")}</button>
       </nav>
      </footer>

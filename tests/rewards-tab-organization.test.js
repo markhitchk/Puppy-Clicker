@@ -60,7 +60,7 @@ test("only overview and daily rewards start open; the rest start collapsed", () 
     /tr\("completedAwards",\{done:achievementsDone,total:ACHIEVEMENTS\.length\}\)/,
   );
   // Claimed today only renders once something is claimed, collapsed.
-  assert.match(rewards, /\{todayDone>0\?<RewardsGroup title=\{"✓ "\+tr\("claimedToday"\)\}/);
+  assert.match(rewards, /\{todayDone>0\?<RewardsGroup label=\{tr\("claimedToday"\)\}/);
 });
 
 test("overview is slimmed to the level card; the streak lives in the summary strip", () => {
@@ -140,7 +140,7 @@ test("claim-all dispatch sequence credits gift and ready goals exactly once", ()
   const goalTreats = ready.reduce((sum, goal) => sum + goal.rewardTreats, 0);
 
   let s = transition(state, { type: "daily", epochDay: today, now: NOW });
-  assert.match(s.notice, /^🎁 Daily reward collected/);
+  assert.match(s.notice, /^Daily reward collected/);
   for (const goal of ready)
     s = transition(s, { type: "claimDailyGoal", goalId: goal.id, now: NOW });
 

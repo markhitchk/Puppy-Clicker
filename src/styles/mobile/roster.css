@@ -52,9 +52,9 @@ html [data-testid="puppy-roster-grid"]{
   display:grid;place-items:center;font-size:0;
   background:transparent;color:#e4efff;line-height:1;
  }
- html .play-pupdex-card .play-pupdex-favorite::before{content:"♡";font-size:20px}
+ html .play-pupdex-card .play-pupdex-favorite::before{content:"\f004";font-family:"Font Awesome 6 Free";font-weight:900;font-size:18px;opacity:.45}
  html .play-pupdex-card .play-pupdex-favorite[aria-pressed="true"]{color:#ff9cc4;background:#512b40}
- html .play-pupdex-card .play-pupdex-favorite[aria-pressed="true"]::before{content:"♥"}
+ html .play-pupdex-card .play-pupdex-favorite[aria-pressed="true"]::before{opacity:1}
  html .play-pupdex-card .play-pupdex-favorite:disabled{display:none}
  html .play-pupdex-card .play-pupdex-retry{grid-column:1/-1}
 }

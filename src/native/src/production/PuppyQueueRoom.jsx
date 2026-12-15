@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,AppState,Image,Pressable,StatusBar,Text,View,useColorScheme} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {nextQueueDelay,normalizeQueueResponse,queueError} from './queueModel.js';
+import GameIcon from '../components/GameIcon.jsx';
 
 /** Runs before App.js, PupEye startup, cloud saves, notifications or gameplay. */
 export default function PuppyQueueRoom({native,endpoint,publishableKey,onAdmitted}){
@@ -73,7 +74,7 @@ export default function PuppyQueueRoom({native,endpoint,publishableKey,onAdmitte
   </View>
   <View style={{backgroundColor:palette.panel,borderRadius:27,padding:26,alignItems:'center',gap:18,
     borderWidth:1,borderColor:dark?'#34515d':'#dce7ed'}}>
-   <Text style={{fontSize:49}} accessible accessibilityLabel="Puppy paw">🐾</Text>
+   <View accessible accessibilityLabel="Puppy paw"><GameIcon name="fa-paw" size={49}/></View>
    <Text style={{fontSize:25,fontWeight:'900',textAlign:'center',color:palette.text}}>
     {status.state==='CHECKING'?'Checking entry…':error?issue.title:'Server Is Busy!'}</Text>
    <Text style={{fontSize:16,lineHeight:24,textAlign:'center',color:palette.muted}}>

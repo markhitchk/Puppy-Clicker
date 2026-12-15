@@ -22,15 +22,15 @@ export default function WebErrorPage({code=404,title,description,help,onRetry,sh
  return <div className="web-error-page">
   <section className="web-error-panel" role="alert">
    <img src="/assets/logos/puppy_clicker.png" alt="" width="84" height="84"/>
-   <p className="eyebrow">🐾 PUPPY CLICKER · ERROR</p>
+   <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · ERROR</p>
    <p className="web-error-code" aria-label={"Error "+status}>{status}</p>
    {status===404?<img src="/assets/errors/lost-puppy.webp?v=2" alt="A lost puppy holding a map" width="192" height="192" style={{display:"block",width:"min(160px, 100%)",height:"auto",margin:"0 auto 16px"}}/>:null}
    <h1>{title||details.title}</h1>
    <p className="web-error-subtitle">{description||details.subtitle}</p>
    <p className="web-error-help">{help||details.help}</p>
    <div className="web-error-actions">
-    {onRetry?<button type="button" className="cta cta-primary" onClick={onRetry}>↻ Try Again</button>:null}
-    <a href="/" className="cta cta-primary">⌂ Back to Home</a>
+    {onRetry?<button type="button" className="cta cta-primary" onClick={onRetry}><i className="fas fa-rotate-right" aria-hidden="true"/> Try Again</button>:null}
+    <a href="/" className="cta cta-primary"><i className="fas fa-house" aria-hidden="true"/> Back to Home</a>
     <a href="/account" className="cta cta-secondary">Pup Account</a>
     {showRecovery?<a href="/recovery" className="cta cta-secondary">Account Recovery</a>:null}
    </div>

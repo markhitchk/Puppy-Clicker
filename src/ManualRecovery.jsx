@@ -51,7 +51,7 @@ export default function ManualRecovery(){
   finally{setBusy(false);}
  };
  return <section className="portal-card recovery-manual" aria-label="Manual account recovery">
-  <p className="eyebrow">🔐 NEED MORE HELP?</p>
+  <p className="eyebrow"><i className="fas fa-lock" aria-hidden="true"/> NEED MORE HELP?</p>
   <h2>Request staff-assisted recovery</h2>
   <p>Lost access to your linked Discord account, your password, or your original Android device? You can submit a private recovery request for review. A request alone <strong>cannot</strong> unlock or transfer your account.</p>
   <div className="recovery-manual-tabs" role="group" aria-label="Recovery options">

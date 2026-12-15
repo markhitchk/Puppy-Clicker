@@ -6,7 +6,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import PuppyPointer from './PuppyPointer.jsx';
 import GameIcon from './GameIcon.jsx';
 import {DEVELOPER_SUPPORT_MESSAGE,visibleInboxItems} from '../engine/inbox.js';
-const tabs=[['all','All'],['reward','🎁 Reward'],['pup','🐾 Pup'],['system','⚙️ System']];
+const tabs=[['all',null,'All'],['reward','fa-gift','Reward'],['pup','fa-paw','Pup'],['system','fa-gear','System']];
 const tabsV2=[['all','All'],['reward','Reward'],['pup','Pup'],['system','System']];
 // Notifications panel style: 'v1' is the classic panel and stays the default
 // until the user picks 'v2' (compact) with the gear picker in the header.
@@ -44,7 +44,7 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
  const short=height-insets.top-insets.bottom<700;
  const items=visibleInboxItems(g.notificationInbox,filter,{hideDeveloperMessages});
  const today=dayStart(Date.now()),yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
- const groups=[['📌 Permanent message','Permanent',items.filter(n=>n.pinned)],['Today','Today',items.filter(n=>!n.pinned&&n.createdAt>=today)],['Yesterday','Yesterday',items.filter(n=>!n.pinned&&n.createdAt>=yesterday.getTime()&&n.createdAt<today)],['Earlier','Earlier',items.filter(n=>!n.pinned&&n.createdAt<yesterday.getTime())]];
+ const groups=[['pinned',<><GameIcon name="fa-thumbtack" size={13}/> Permanent message</>,'Permanent',items.filter(n=>n.pinned)],['today','Today','Today',items.filter(n=>!n.pinned&&n.createdAt>=today)],['yesterday','Yesterday','Yesterday',items.filter(n=>!n.pinned&&n.createdAt>=yesterday.getTime()&&n.createdAt<today)],['earlier','Earlier','Earlier',items.filter(n=>!n.pinned&&n.createdAt<yesterday.getTime())]];
  const unread=g.notificationInbox.filter(n=>n.id!==DEVELOPER_SUPPORT_MESSAGE.id&&!n.read).length;
  const hasRead=g.notificationInbox.some(n=>n.id!==DEVELOPER_SUPPORT_MESSAGE.id&&n.read);
  const openItem=n=>{
@@ -60,8 +60,8 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
  };
  const dateLabel=ms=>new Date(ms).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'});
  const claimRows=n=>(<>
-  {n.id===DEVELOPER_SUPPORT_MESSAGE.id?<View style={v2?s.claimRow2:s.claimRow}><Pressable accessibilityRole="link" accessibilityLabel="Join or donate to support Puppy Clicker on Ko-fi" style={[s.claim,s.supportButton]} onPress={()=>{void Linking.openURL(DEVELOPER_SUPPORT_MESSAGE.url).catch(()=>Alert.alert('Unable to open Ko-fi','Visit '+DEVELOPER_SUPPORT_MESSAGE.url));}}><Text style={s.claimText}>💙 Join or Donate on Ko-fi</Text></Pressable></View>:null}
-  {(n.action==='afkClaim'||n.action==='claimInboxReward')?<View style={v2?s.claimRow2:s.claimRow}><Pressable accessibilityRole="button" accessibilityLabel={'Claim '+n.title} style={s.claim} onPress={()=>act(n.action==='claimInboxReward'?{type:'claimInboxReward',id:n.id.slice('system:'.length)}:{type:'afkClaim',id:n.id})}><Text style={s.claimText}>🦴 Claim</Text></Pressable></View>:null}
+  {n.id===DEVELOPER_SUPPORT_MESSAGE.id?<View style={v2?s.claimRow2:s.claimRow}><Pressable accessibilityRole="link" accessibilityLabel="Join or donate to support Puppy Clicker on Ko-fi" style={[s.claim,s.supportButton]} onPress={()=>{void Linking.openURL(DEVELOPER_SUPPORT_MESSAGE.url).catch(()=>Alert.alert('Unable to open Ko-fi','Visit '+DEVELOPER_SUPPORT_MESSAGE.url));}}><Text style={s.claimText}><GameIcon name="fa-heart" size={14}/> Join or Donate on Ko-fi</Text></Pressable></View>:null}
+  {(n.action==='afkClaim'||n.action==='claimInboxReward')?<View style={v2?s.claimRow2:s.claimRow}><Pressable accessibilityRole="button" accessibilityLabel={'Claim '+n.title} style={s.claim} onPress={()=>act(n.action==='claimInboxReward'?{type:'claimInboxReward',id:n.id.slice('system:'.length)}:{type:'afkClaim',id:n.id})}><Text style={s.claimText}><GameIcon name="fa-bone" size={14}/> Claim</Text></Pressable></View>:null}
  </>);
  const gearButton=(style,color)=>(
   <Pressable accessibilityRole="button" accessibilityLabel="Notification panel style" accessibilityState={{expanded:pickerOpen}} onPress={()=>setPickerOpen(!pickerOpen)} style={style}>
@@ -76,7 +76,7 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
  </View>:null;
  const claimableRewards=g.notificationInbox.filter(n=>n.action==='claimInboxReward').length;
  const banners=(<>
-  {serverBacked&&claimableRewards>=2?<View style={{padding:10,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:C.glass}}><Text style={{flex:1,color:C.text,fontWeight:'800'}}>{claimableRewards} rewards waiting</Text><Pressable accessibilityRole="button" accessibilityLabel={'Claim all '+claimableRewards+' rewards'} style={s.claim} onPress={()=>act({type:'claimAllInboxRewards'})}><Text style={s.claimText}>🎁 Claim All</Text></Pressable></View>:null}
+  {serverBacked&&claimableRewards>=2?<View style={{padding:10,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:C.glass}}><Text style={{flex:1,color:C.text,fontWeight:'800'}}>{claimableRewards} rewards waiting</Text><Pressable accessibilityRole="button" accessibilityLabel={'Claim all '+claimableRewards+' rewards'} style={s.claim} onPress={()=>act({type:'claimAllInboxRewards'})}><Text style={s.claimText}><GameIcon name="fa-gift" size={14}/> Claim All</Text></Pressable></View>:null}
   {items.some(n=>n.action==='claimInboxReward'||n.action==='afkClaim')&&['QUEUED','SAVING','RETRYING','BLOCKED','QUEUED_OFFLINE'].includes(syncStatus?.state)?<View accessibilityRole="alert" style={{padding:10,gap:5,backgroundColor:C.glass}}><Text style={{color:C.text}}> {syncStatus.state==='RETRYING'?'Reward or gameplay sync pending — retrying automatically.':syncStatus.state==='BLOCKED'?'Cloud sync unavailable — check your connection or browser storage.':syncStatus.state==='QUEUED_OFFLINE'?'Offline — pending actions will sync when connected.':'Synchronizing gameplay actions…'}</Text>{['RETRYING','BLOCKED'].includes(syncStatus.state)&&onRetrySync?<Pressable accessibilityRole="button" onPress={onRetrySync} style={s.claim}><Text style={s.claimText}>Retry sync</Text></Pressable>:null}</View>:null}
   {claimNotice&&/reward|claim|cloud|pending|browser|sync/i.test(claimNotice)?<View accessibilityRole="alert" style={{padding:10,backgroundColor:C.glass}}><Text style={{color:C.text}}>{claimNotice}</Text></View>:null}
  </>);
@@ -84,35 +84,35 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
  if(v2)return <Modal visible={visible} transparent statusBarTranslucent navigationBarTranslucent animationType={g.reducedMotion||!g.animatedUi?'none':'fade'} onRequestClose={onClose}>
   <PuppyPointer enabled={g.puppyPointerEnabled} style={[s.scrim,{paddingTop:insets.top+18,paddingBottom:insets.bottom+18}]}>
    <View accessibilityViewIsModal style={[s.panel2,{height:short?'96%':'90%'}]}>
-    <View style={s.header2}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} resizeMode="contain" style={s.logo2}/><Text style={s.heading2}>Notifications</Text>{gearButton(s.iconBtn2,C.muted)}<Pressable accessibilityRole="button" accessibilityLabel="Close notifications" onPress={onClose} style={s.iconBtn2}><Text style={s.closeText2}>×</Text></Pressable></View>
+    <View style={s.header2}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} resizeMode="contain" style={s.logo2}/><Text style={s.heading2}>Notifications</Text>{gearButton(s.iconBtn2,C.muted)}<Pressable accessibilityRole="button" accessibilityLabel="Close notifications" onPress={onClose} style={s.iconBtn2}><GameIcon name="fa-xmark" size={20} color={C.text}/></Pressable></View>
     {picker}
     {banners}
     <View style={s.filters2}>{tabsV2.map(([id,title])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:filter===id}} onPress={()=>setFilter(id)} style={[s.segBtn,filter===id&&s.segBtnSel]}><Text style={[s.segText,filter===id&&s.segTextSel]}>{title}</Text>{id==='all'&&unread?<View style={s.unreadBadge}><Text style={s.unreadCount}>{Math.min(99,unread)}</Text></View>:null}</Pressable>)}</View>
-    <ScrollView style={{flex:1}} contentContainerStyle={s.content2}>{items.length===0?empty:groups.map(([titleV1,titleV2,list])=>list.length?<View key={titleV1} style={{gap:2}}><Text style={s.day2}>{titleV2.toUpperCase()}</Text>{list.map(n=><View key={n.id} style={[s.item2,n.pinned&&s.item2Pinned,n.action&&!n.pinned&&s.item2Claimable]}>
+    <ScrollView style={{flex:1}} contentContainerStyle={s.content2}>{items.length===0?empty:groups.map(([groupKey,,titleV2,list])=>list.length?<View key={groupKey} style={{gap:2}}><Text style={s.day2}>{titleV2.toUpperCase()}</Text>{list.map(n=><View key={n.id} style={[s.item2,n.pinned&&s.item2Pinned,n.action&&!n.pinned&&s.item2Claimable]}>
      <Pressable accessibilityRole="button" accessibilityLabel={n.title+(n.read?'':', unread')} onPress={()=>openItem(n)} style={s.item2Head}>
       <View style={s.iconBox2}><CatIcon category={n.category} variant="v2"/></View>
-      <View style={{flex:1,gap:2}}><View style={s.titleRow}><Text numberOfLines={1} style={s.itemTitle2}>{n.title}</Text><Text style={s.time}>{n.pinned?'📌 Always available':dateLabel(n.createdAt)}</Text></View><Text numberOfLines={2} style={s.itemBody2}>{n.body}</Text></View>
+      <View style={{flex:1,gap:2}}><View style={s.titleRow}><Text numberOfLines={1} style={s.itemTitle2}>{n.title}</Text><Text style={s.time}>{n.pinned?<><GameIcon name="fa-thumbtack" size={11}/> Always available</>:dateLabel(n.createdAt)}</Text></View><Text numberOfLines={2} style={s.itemBody2}>{n.body}</Text></View>
       {!n.read?<View style={s.dot}/>:null}
      </Pressable>{claimRows(n)}
     </View>)}</View>:null)}</ScrollView>
-    <View style={s.footer2}><Pressable accessibilityRole="button" disabled={!hasRead} accessibilityState={{disabled:!hasRead}} onPress={()=>{act({type:'clearReadNotifications'});if(serverBacked)act({type:'afkClearRead'});}} style={[s.footerBtn2,!hasRead&&{opacity:.55}]}><Text style={s.footerText2}>🗑 Clear Read</Text></Pressable><Pressable accessibilityRole="button" disabled={!unread} accessibilityState={{disabled:!unread}} onPress={()=>{act({type:'markNotificationsRead'});if(serverBacked)act({type:'afkMarkAllRead'});}} style={[s.footerBtn2,s.markAll2,!unread&&{opacity:.55}]}><Text style={[s.footerText2,{color:'#FFFFFF'}]}>✓ Mark All Read</Text></Pressable></View>
+    <View style={s.footer2}><Pressable accessibilityRole="button" disabled={!hasRead} accessibilityState={{disabled:!hasRead}} onPress={()=>{act({type:'clearReadNotifications'});if(serverBacked)act({type:'afkClearRead'});}} style={[s.footerBtn2,!hasRead&&{opacity:.55}]}><Text style={s.footerText2}><GameIcon name="fa-trash-can" size={13}/> Clear Read</Text></Pressable><Pressable accessibilityRole="button" disabled={!unread} accessibilityState={{disabled:!unread}} onPress={()=>{act({type:'markNotificationsRead'});if(serverBacked)act({type:'afkMarkAllRead'});}} style={[s.footerBtn2,s.markAll2,!unread&&{opacity:.55}]}><Text style={[s.footerText2,{color:'#FFFFFF'}]}><GameIcon name="fa-check" size={13}/> Mark All Read</Text></Pressable></View>
    </View>
   </PuppyPointer>
  </Modal>;
  return <Modal visible={visible} transparent statusBarTranslucent navigationBarTranslucent animationType={g.reducedMotion||!g.animatedUi?'none':'fade'} onRequestClose={onClose}>
   <PuppyPointer enabled={g.puppyPointerEnabled} style={[s.scrim,{paddingTop:insets.top+18,paddingBottom:insets.bottom+18}]}>
    <View accessibilityViewIsModal style={[s.panel,{height:short?'96%':'90%'}]}>
-    <View style={s.header}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} resizeMode="contain" style={s.logo}/><Text style={s.heading}>Notifications</Text>{gearButton(s.gear1,'#FFFFFF')}<Pressable accessibilityRole="button" accessibilityLabel="Close notifications" onPress={onClose} style={s.close}><Text style={s.closeText}>×</Text></Pressable></View>
+    <View style={s.header}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} resizeMode="contain" style={s.logo}/><Text style={s.heading}>Notifications</Text>{gearButton(s.gear1,'#FFFFFF')}<Pressable accessibilityRole="button" accessibilityLabel="Close notifications" onPress={onClose} style={s.close}><GameIcon name="fa-xmark" size={22} color="#FFFFFF"/></Pressable></View>
     {picker}
     {banners}
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.filters} contentContainerStyle={s.filterContent}>{tabs.map(([id,title])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:filter===id}} onPress={()=>setFilter(id)} style={[s.tab,filter===id&&s.selected]}><Text style={s.tabText}>{title}</Text>{id==='all'&&unread?<View style={s.unreadBadge}><Text style={s.unreadCount}>{Math.min(99,unread)}</Text></View>:null}</Pressable>)}</ScrollView>
-    <ScrollView style={{flex:1}} contentContainerStyle={s.content}>{items.length===0?empty:groups.map(([title,,list])=>list.length?<View key={title} style={{gap:8}}><Text style={s.day}>{title}</Text>{list.map(n=><View key={n.id} style={[s.item,n.action&&s.claimable,n.pinned&&s.pinnedItem]}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.filters} contentContainerStyle={s.filterContent}>{tabs.map(([id,icon,title])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:filter===id}} onPress={()=>setFilter(id)} style={[s.tab,filter===id&&s.selected]}><Text style={s.tabText}>{icon?<><GameIcon name={icon} size={14}/> </>:null}{title}</Text>{id==='all'&&unread?<View style={s.unreadBadge}><Text style={s.unreadCount}>{Math.min(99,unread)}</Text></View>:null}</Pressable>)}</ScrollView>
+    <ScrollView style={{flex:1}} contentContainerStyle={s.content}>{items.length===0?empty:groups.map(([groupKey,title,,list])=>list.length?<View key={groupKey} style={{gap:8}}><Text style={s.day}>{title}</Text>{list.map(n=><View key={n.id} style={[s.item,n.action&&s.claimable,n.pinned&&s.pinnedItem]}>
      <Pressable accessibilityRole="button" accessibilityLabel={n.title+(n.read?'':', unread')} onPress={()=>openItem(n)} style={s.itemHead}>
       <View style={s.emojiBox}><CatIcon category={n.category} variant="v1"/></View>
-      <View style={{flex:1,gap:4}}><View style={s.titleRow}><Text numberOfLines={2} style={s.itemTitle}>{n.title}</Text><View style={s.timeRow}><Text style={s.time}>{n.pinned?'📌 Always available':dateLabel(n.createdAt)}</Text>{!n.read?<View style={s.dot}/>:null}</View></View><Text style={s.itemBody}>{n.body}</Text></View>
+      <View style={{flex:1,gap:4}}><View style={s.titleRow}><Text numberOfLines={2} style={s.itemTitle}>{n.title}</Text><View style={s.timeRow}><Text style={s.time}>{n.pinned?<><GameIcon name="fa-thumbtack" size={11}/> Always available</>:dateLabel(n.createdAt)}</Text>{!n.read?<View style={s.dot}/>:null}</View></View><Text style={s.itemBody}>{n.body}</Text></View>
      </Pressable>{claimRows(n)}
     </View>)}</View>:null)}</ScrollView>
-    <View style={s.footer}><Pressable accessibilityRole="button" disabled={!hasRead} accessibilityState={{disabled:!hasRead}} onPress={()=>{act({type:'clearReadNotifications'});if(serverBacked)act({type:'afkClearRead'});}} style={[s.footerButton,!hasRead&&{opacity:.55}]}><Text style={s.footerText}>🗑 Clear Read</Text></Pressable><Pressable accessibilityRole="button" disabled={!unread} accessibilityState={{disabled:!unread}} onPress={()=>{act({type:'markNotificationsRead'});if(serverBacked)act({type:'afkMarkAllRead'});}} style={[s.footerButton,s.markAll,!unread&&{opacity:.55}]}><Text style={[s.footerText,{color:'#FFFFFF'}]}>✓ Mark All Read</Text></Pressable></View>
+    <View style={s.footer}><Pressable accessibilityRole="button" disabled={!hasRead} accessibilityState={{disabled:!hasRead}} onPress={()=>{act({type:'clearReadNotifications'});if(serverBacked)act({type:'afkClearRead'});}} style={[s.footerButton,!hasRead&&{opacity:.55}]}><Text style={s.footerText}><GameIcon name="fa-trash-can" size={13}/> Clear Read</Text></Pressable><Pressable accessibilityRole="button" disabled={!unread} accessibilityState={{disabled:!unread}} onPress={()=>{act({type:'markNotificationsRead'});if(serverBacked)act({type:'afkMarkAllRead'});}} style={[s.footerButton,s.markAll,!unread&&{opacity:.55}]}><Text style={[s.footerText,{color:'#FFFFFF'}]}><GameIcon name="fa-check" size={13}/> Mark All Read</Text></Pressable></View>
    </View>
   </PuppyPointer>
  </Modal>;

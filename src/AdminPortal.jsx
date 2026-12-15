@@ -47,7 +47,7 @@ const normalizeError=(code)=>{
  };
  return errors[code] || (code?"Request failed: "+code:"The administration service is temporarily unavailable.");
 };
-function Stat({label,value,onClick}) {const content=<><span>{label}</span><strong>{value}</strong></>;return onClick?<button type="button" className="pup-admin-stat pup-admin-stat-action" onClick={onClick} aria-label={`${label}: ${value}. View error records`}>{content}<small>View errors →</small></button>:<div className="pup-admin-stat">{content}</div>;}
+function Stat({label,value,onClick}) {const content=<><span>{label}</span><strong>{value}</strong></>;return onClick?<button type="button" className="pup-admin-stat pup-admin-stat-action" onClick={onClick} aria-label={`${label}: ${value}. View error records`}>{content}<small>View errors <i className="fas fa-arrow-right" aria-hidden="true"/></small></button>:<div className="pup-admin-stat">{content}</div>;}
 function Connection({user}){
  const connection=user.connection,network=user.network;
  if(!connection&&!network)return <small>No website connection recorded yet</small>;
@@ -260,9 +260,9 @@ export default function AdminPortal(){
   if(!window.confirm("Lift restriction "+(ban.public_ban_id||ban.id)+"?"))return;
   void run({action:"unban-account",banId:ban.id},"Restriction lifted.");
  };
- if(!ready)return <section className="pup-admin-container"><h1>🐾 Puppy Clicker Admin</h1><p>Verifying staff permissions…</p></section>;
+ if(!ready)return <section className="pup-admin-container"><h1><i className="fas fa-paw" aria-hidden="true"/> Puppy Clicker Admin</h1><p>Verifying staff permissions…</p></section>;
  if(!staff)return <section className="pup-admin-container pup-admin-locked">
-  <h1>🔒 Administration restricted</h1>
+  <h1><i className="fas fa-lock" aria-hidden="true"/> Administration restricted</h1>
   <p role="alert">{error}</p>
   <a className="pup-admin-link pup-link-button" href="/account">Return to your Pup Account</a>
  </section>;
@@ -272,7 +272,7 @@ export default function AdminPortal(){
   const restricted=target&&(target.id===staff.playerUuid||target.role==="DEVELOPER"||
    staff.role==="ADMIN"&&target.role==="ADMIN");
   return <div className="pup-admin-container pup-admin-ban-page">
-   <a className="pup-admin-link pup-link-button" href="/account/admin/users">← Registered Pup Accounts</a>
+   <a className="pup-admin-link pup-link-button" href="/account/admin/users"><i className="fas fa-arrow-left" aria-hidden="true"/> Registered Pup Accounts</a>
    <section className="pup-admin-panel pup-admin-ban-editor">
     <p className="pup-admin-kicker">PUPPY CLICKER · STAFF ACCOUNT ACTION</p>
     {emailNotice?<><p role="status" className="pup-admin-success">Account ban created. Email notice prepared, not sent.</p><AdminEnforcementNotice notice={emailNotice}/><a className="pup-link-button" href="/account/admin/bans">View restriction history</a></>:
@@ -309,12 +309,12 @@ export default function AdminPortal(){
     (!b.expires_at || new Date(b.expires_at)>new Date())).length;
  return <div className="pup-admin-container">
   <header className="pup-admin-head">
-   <div><p className="pup-admin-kicker">🐾 PUPPY CLICKER · STAFF CONSOLE</p>
+   <div><p className="pup-admin-kicker"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · STAFF CONSOLE</p>
     <h1>Administration</h1><p>Protect Pup Accounts, review activity, and manage player standing.</p>
    </div>
    <div className="pup-admin-identity"><span>{staff.role==="DEVELOPER"?"Developer":"Administrator"}</span>
     <strong>{staff.username||pupAccount.username}</strong>
-    <a className="pup-link-button" href="/account">← Account</a>
+    <a className="pup-link-button" href="/account"><i className="fas fa-arrow-left" aria-hidden="true"/> Account</a>
    </div>
   </header>
   <div className="pup-admin-stats">
@@ -325,13 +325,13 @@ export default function AdminPortal(){
    <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} onClick={()=>navigate("activity","errors")}/>
   </div>
   <nav className="pup-admin-tabs" aria-label="Administration sections">
-   {[["users","👥 Users"],["bans","🛡️ Restrictions"],["activity","🖥️ Activity & Devices"],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["audit","📋 Audit Log"],["gifts","🎁 Gifts & Requests"],["rarity","Puppy rarities"],["events","🎄 Events & holidays"]].map(([tab,label])=>
+   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>]].map(([tab,label])=>
     <button key={tab} type="button" className={section===tab?"is-selected":""}
      aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
-   <a className="pup-admin-link pup-link-button" href="/account/admin/creator">🎨 Creator review</a>
-   <a className="pup-admin-link pup-link-button" href="/account/admin/chat">💬 Chat moderation</a>
-   <a className="pup-admin-link pup-link-button" href="/account/admin/privacy">🔒 Privacy requests</a>
-   <button type="button" className="pup-admin-refresh" onClick={()=>void refresh(section)} disabled={busy||tabLoading||section==="gifts"}>↻ Refresh</button>
+   <a className="pup-admin-link pup-link-button" href="/account/admin/creator"><i className="fas fa-palette" aria-hidden="true"/> Creator review</a>
+   <a className="pup-admin-link pup-link-button" href="/account/admin/chat"><i className="fas fa-comments" aria-hidden="true"/> Chat moderation</a>
+   <a className="pup-admin-link pup-link-button" href="/account/admin/privacy"><i className="fas fa-lock" aria-hidden="true"/> Privacy requests</a>
+   <button type="button" className="pup-admin-refresh" onClick={()=>void refresh(section)} disabled={busy||tabLoading||section==="gifts"}><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh</button>
   </nav>
   {error?<p className="pup-admin-error" role="alert">{error}</p>:null}
   {message?<p className="pup-admin-success" role="status">{message}</p>:null}
@@ -399,7 +399,7 @@ export default function AdminPortal(){
  <td>{p.enforcement?<><strong>{p.enforcement.kind==="permanent"?"Permanent ban":"Temporary suspension"}</strong><small>{p.enforcement.expiresAt?formatTime(p.enforcement.expiresAt):"No expiry"}</small><button type="button" disabled={busy} onClick={()=>{const note=window.prompt("Review explanation (minimum 5 characters):","");if(note?.trim().length>=5)void run({action:"unban-account",banId:p.enforcement.banId,note:note.trim()},"PupEye restriction lifted.");}}>Lift restriction</button></>:p.restricted_until&&new Date(p.restricted_until)>new Date()?"Tap hold":"No automatic sanction"}</td></tr>)}
  </tbody></table></div>
  <div className="pup-fairplay-heading">
-   <h3>🔎 Fair-play investigations</h3>
+   <h3><i className="fas fa-magnifying-glass" aria-hidden="true"/> Fair-play investigations</h3>
    <p>Server-detected volume and rate anomalies. Browser timing reports are advisory only and cannot trigger automatic restrictions. A case is evidence for human review, not proof of cheating.</p>
  </div>
  <div className="pup-admin-table-wrap"><table className="pup-admin-table">
@@ -454,10 +454,10 @@ export default function AdminPortal(){
      <div><strong>{event.name}</strong><p className="pup-admin-note">{event.description}</p>{event.id!=="all_events"&&!eventSettings.all_events&&<small>Paused by master switch</small>}</div>
      <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={eventSettings[event.id]===true} disabled={busy} onChange={e=>void updateEventSetting(event.id,e.target.checked)}/>{eventSettings[event.id]?"Enabled":"Disabled"}</label>
     </div>):<p role="status">Event settings unavailable or loading.</p>}
-    <h3>📣 In-game announcement</h3>
+    <h3><i className="fas fa-bullhorn" aria-hidden="true"/> In-game announcement</h3>
     <p className="pup-admin-note">One banner on the Play screen for new features, accessories or maintenance. It hides while the Christmas banner is showing. Link must be a site path like /play?tab=shop. Saving a new version re-shows it to players who dismissed the old one.</p>
     {announcement?<div style={{display:"grid",gap:10,maxWidth:560}}>
-     <label>Title<input value={announcement.title} maxLength={120} disabled={busy} onChange={e=>setAnnouncement({...announcement,title:e.target.value})} placeholder="🎅 Free Santa Hat in the Shop"/></label>
+     <label>Title<input value={announcement.title} maxLength={120} disabled={busy} onChange={e=>setAnnouncement({...announcement,title:e.target.value})} placeholder="Free Santa Hat in the Shop"/></label>
      <label>Message<textarea value={announcement.body} maxLength={300} rows={3} disabled={busy} onChange={e=>setAnnouncement({...announcement,body:e.target.value})} placeholder="Claim it free in the Pup Coins tab…"/></label>
      <label>Link (optional)<input value={announcement.url} maxLength={300} disabled={busy} onChange={e=>setAnnouncement({...announcement,url:e.target.value})} placeholder="/play?tab=shop"/></label>
      <label>Ends (optional)<input type="datetime-local" value={announcement.endsAt} disabled={busy} onChange={e=>setAnnouncement({...announcement,endsAt:e.target.value})}/></label>

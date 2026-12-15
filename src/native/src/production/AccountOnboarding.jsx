@@ -3,6 +3,7 @@ import {ActivityIndicator,BackHandler,Image,KeyboardAvoidingView,Linking,Modal,P
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors as C,themedStyles} from '../theme.js';
 import {validBirthday} from '../engine/onboarding.js';
+import GameIcon from '../components/GameIcon.jsx';
 import legal from '../../assets/legal/documents.json';
 
 const titles=['Welcome','Set Up Your Account','Personalize','Permissions & Privacy','Notifications','Ready to Play'];
@@ -90,7 +91,7 @@ export default function AccountOnboarding({flow,account,notifications,onConnect}
        <><T>Birthday not set</T><Button secondary disabled={disabled} onPress={()=>setBirthdaySkipped(false)}>Add birthday instead</Button></>}
      </Card>
      <Card title="Appearance"><T muted style={styles.small}>Changes preview immediately.</T><T style={styles.bold}>Theme</T><View style={styles.choices}>{['system','light','dark'].map(mode=><Choice key={mode} label={mode[0].toUpperCase()+mode.slice(1)} selected={g.themeMode===mode} disabled={disabled} onPress={()=>set('themeMode',mode)}/>)}</View>
-      <T style={styles.bold}>Accent</T><View style={styles.accents}>{['#00B8F0','#2979FF','#8B5CF6','#EC4899'].map(hex=><Pressable key={hex} accessibilityRole="button" accessibilityLabel={'Accent '+hex} accessibilityState={{selected:g.accentHex===hex}} disabled={disabled} onPress={()=>set('accentHex',hex)} style={[styles.accent,{backgroundColor:hex,borderColor:g.accentHex===hex?C.text:'transparent'}]}><T style={{color:'#FFF',fontWeight:'900'}}>{g.accentHex===hex?'✓':''}</T></Pressable>)}</View>
+      <T style={styles.bold}>Accent</T><View style={styles.accents}>{['#00B8F0','#2979FF','#8B5CF6','#EC4899'].map(hex=><Pressable key={hex} accessibilityRole="button" accessibilityLabel={'Accent '+hex} accessibilityState={{selected:g.accentHex===hex}} disabled={disabled} onPress={()=>set('accentHex',hex)} style={[styles.accent,{backgroundColor:hex,borderColor:g.accentHex===hex?C.text:'transparent'}]}>{g.accentHex===hex?<GameIcon name="fa-check" size={14} color="#FFF"/>:null}</Pressable>)}</View>
       <T style={styles.bold}>UI Scale</T><View style={styles.choices}>{['compact','default','large'].map(scale=><Choice key={scale} label={scale[0].toUpperCase()+scale.slice(1)} selected={g.uiScale===scale} disabled={disabled} onPress={()=>set('uiScale',scale)}/>)}</View>
       <View style={styles.row}><View style={{flex:1}}><T style={styles.bold}>Reduced Motion</T><T muted style={styles.small}>Minimize onboarding and app animations.</T></View><Switch accessibilityLabel="Reduced Motion" value={g.reducedMotion} disabled={disabled} onValueChange={value=>set('reducedMotion',value)}/></View>
      </Card>
@@ -100,9 +101,9 @@ export default function AccountOnboarding({flow,account,notifications,onConnect}
      <Toggle title="Optional anonymous diagnostics" detail="Allow anonymous technical diagnostics for local troubleshooting. The support Discord webhook is not used for telemetry." value={g.anonymousDiagnosticsEnabled} disabled={disabled} onChange={v=>set('anonymousDiagnosticsEnabled',v)}/>
      <Toggle title="Optional crash reports" detail="Allow crash-report collection for troubleshooting. Remote delivery requires a separate crash destination." value={g.crashReportsEnabled} disabled={disabled} onChange={v=>set('crashReportsEnabled',v)}/>
      <Toggle title="Include account identity in support reports" detail="Optional. Support reports may include your username, public Player ID, Friend Code, and linked Discord identity. OAuth tokens, birthday, save data, and Treat balances are never included." value={g.supportIdentityEnabled} disabled={disabled} onChange={v=>set('supportIdentityEnabled',v)}/>
-     <Card title="🔔 Notifications"><T muted style={styles.small}>Notification choices are configured on the next step. Android notification permission is requested only there, when needed.</T></Card>
-     <Card title="🌐 Internet & network functionality"><T muted style={styles.small}>Network access supports streamed assets, feature flags, community links, and online features. INTERNET is an app capability, not a runtime consent prompt.</T></Card>
-     <Card title="🛡️ PupEye fair-play diagnostics"><T muted style={styles.small}>PupEye device access and integrity checks are separate from optional reporting. Declining telemetry does not disable protection.</T></Card>{legalLinks}
+     <Card title={<><GameIcon name="fa-bell" size={15}/> Notifications</>}><T muted style={styles.small}>Notification choices are configured on the next step. Android notification permission is requested only there, when needed.</T></Card>
+     <Card title={<><GameIcon name="fa-globe" size={15}/> Internet & network functionality</>}><T muted style={styles.small}>Network access supports streamed assets, feature flags, community links, and online features. INTERNET is an app capability, not a runtime consent prompt.</T></Card>
+     <Card title={<><GameIcon name="fa-shield-halved" size={15}/> PupEye fair-play diagnostics</>}><T muted style={styles.small}>PupEye device access and integrity checks are separate from optional reporting. Declining telemetry does not disable protection.</T></Card>{legalLinks}
     </>:null}
     {step===4?<>
      <T>Choose what Puppy Clicker may alert you about.</T><T muted style={styles.small}>You can change these choices later in Settings.</T>
@@ -110,7 +111,7 @@ export default function AccountOnboarding({flow,account,notifications,onConnect}
      <Toggle title="Game events" detail="Seasonal and important in-game events." value={g.gameEventNotifications} disabled={disabled} onChange={v=>set('gameEventNotifications',v)}/>
      <Toggle title="App updates" detail="Important Puppy Clicker update notices." value={g.updateNotifications} disabled={disabled} onChange={v=>set('updateNotifications',v)}/>
      {needsPermission?<><Card title="Notification permission"><T muted style={styles.small}>Android will ask for permission after you continue. You can skip this and enable it later.</T></Card><Button secondary disabled={disabled} onPress={()=>void next()}>Not Now</Button></>:
-      wantsNotifications?<T style={styles.bold}>✓ Notifications are ready.</T>:null}
+      wantsNotifications?<T style={styles.bold}><GameIcon name="fa-check" size={14}/> Notifications are ready.</T>:null}
     </>:null}
     {step===5?<>
      <T style={styles.cardTitle}>Your setup is ready.</T><T muted style={styles.small}>You can change profile, appearance, and notification options later in Settings.</T>

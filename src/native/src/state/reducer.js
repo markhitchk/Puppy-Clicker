@@ -19,7 +19,7 @@ import {nextGuestCasinoRoundId,guestRoundId,applyGuestCasinoTicketReward} from '
 export const initialState=()=>({game:freshGame(),blackjack:null,blackjackDisplay:null,slotsDisplay:null,rouletteDisplay:null,plinkoDisplay:null,scratchDisplay:null,wheelDisplay:null,notice:'Local guest mode · no official cloud sync',ready:false,monthlySchedule:fallbackSchedule()});
 const clone=game=>JSON.parse(JSON.stringify(game));
 const validCard=n=>Number.isInteger(n)&&n>=1&&n<=13;
-const ticketBonusText=reward=>reward?.status==='AWARDED'?' · 🎟️ '+reward.rarity+' Upgrade Ticket found!':'';
+const ticketBonusText=reward=>reward?.status==='AWARDED'?' · '+reward.rarity+' Upgrade Ticket found!':'';
 const awardCasinoTicket=(game,round,now)=>applyGuestCasinoTicketReward(game,round,localEpochDay(new Date(now||Date.now())));
 function casinoRound(action){
  switch(action.gameType){
@@ -41,8 +41,8 @@ function scoreBlackjack(player,dealer,wager){
 // Thus React may batch taps or re-evaluate the reducer without dropping input.
 export function transition(state,action){
  if(action.type==='webActionFailed'||action.type==='webActionNotice')return {...state,notice:action.message};
- if(action.type==='webActionBlocked')return {...state,notice:'🔒 This action requires an authoritative Pup Account server transaction.'};
- if(action.type==='betaActionBlocked')return {...state,notice:'🔒 PupEye-protected gameplay requires signed cloud-save and economy support. This beta cannot change your live progress.'};
+ if(action.type==='webActionBlocked')return {...state,notice:'This action requires an authoritative Pup Account server transaction.'};
+ if(action.type==='betaActionBlocked')return {...state,notice:'PupEye-protected gameplay requires signed cloud-save and economy support. This beta cannot change your live progress.'};
  // Kotlin V6 ViewModel's 1-second loop expires combos after 1600 ms.
  // This transient UI update must never reset the puppy's care clock.
  if(action.type==='comboTimeout'){
@@ -145,27 +145,27 @@ export function transition(state,action){
   case 'onboardFinish':
    if(g.onboardingComplete||g.onboardingStep!==ONBOARDING_STEPS.length-1)return state;
    g.onboardingComplete=true;
-   notice='🐶 Welcome, '+g.guestName+'! Your local preview is ready.';
+   notice='Welcome, '+g.guestName+'! Your local preview is ready.';
    break;
   case 'resume':applyOfflineCare(g,action.now||Date.now());if(g.combo>0&&(action.now||Date.now())-g.lastTapMs>1600)g.combo=0;rollDailyDay(g,new Date(action.now||Date.now()));break;
   case 'rollDailyDay':if(!rollDailyDay(g,new Date(action.now||Date.now())))return no();break;
   case 'tap': {
-   if((action.now||Date.now())<(g.cooldownUntilMs||0))return {...state,notice:'🐶👁️ Fair-play cooldown active'};
+   if((action.now||Date.now())<(g.cooldownUntilMs||0))return {...state,notice:'Fair-play cooldown active'};
    rollDailyDay(g,new Date(action.now||Date.now()));
    let i=0;
    const ticket=tap(g,action.now,()=>action.randoms?.[i++]??0.99);
-   if(g.totalTaps===state.game.totalTaps)return {...state,notice:'⚡ Your puppy needs rest'};
+   if(g.totalTaps===state.game.totalTaps)return {...state,notice:'Your puppy needs rest'};
    grantGuestXp(g,'MANUAL_TAP');
-   if(ticket)notice='🎟️ '+ticket+' Upgrade Ticket found!';
+   if(ticket)notice=''+ticket+' Upgrade Ticket found!';
    break;
   }
-  case 'care': rollDailyDay(g,new Date(action.now||Date.now()));if(!care(g,action.kind))return {...state,notice:'This care action is unavailable'};grantGuestXp(g,'CARE_ACTION');notice='💖 Puppy care complete';break;
+  case 'care': rollDailyDay(g,new Date(action.now||Date.now()));if(!care(g,action.kind))return {...state,notice:'This care action is unavailable'};grantGuestXp(g,'CARE_ACTION');notice='Puppy care complete';break;
   case 'purchase': {
    // Never settle from caller-provided upgrade price/effect fields.
    const upgradeId=typeof action.upgradeId==='string'?action.upgradeId:action.upgrade?.id;
    rollDailyDay(g,new Date(action.now||Date.now()));
    if(!purchase(g,{id:upgradeId}))return {...state,notice:'Upgrade unavailable or insufficient Treats, Bones or Tickets'};
-   notice='🛍️ Upgrade purchased';break;
+   notice='Upgrade purchased';break;
   }
   case 'switch': if(!switchCareProfile(g,action.id,action.now||Date.now()))return no();break;
   case 'favorite':{
@@ -177,25 +177,25 @@ export function transition(state,action){
    const result=applyGacha(g,action.payment,action.roll);
    if(!result.success)return {...state,notice:'Gacha unavailable: '+result.failure};
    if(result.isNewUnlock)grantGuestXp(g,'NEW_PUPPY');
-   gachaResult=result;notice=result.isNewUnlock?'🐶 NEW PUPPY: '+result.puppyName:'🐶 Duplicate capsule: '+result.puppyName;
+   gachaResult=result;notice=result.isNewUnlock?'NEW PUPPY: '+result.puppyName:'Duplicate capsule: '+result.puppyName;
    break;
   }
   case 'dismissGacha':return {...state,gachaResult:null};
-  case 'exchange':if(!convertTreatsToChips(g,action.amount))return {...state,notice:'Exchange requires Treats in multiples of 10'};notice='🎰 Casino Chips credited';break;
+  case 'exchange':if(!convertTreatsToChips(g,action.amount))return {...state,notice:'Exchange requires Treats in multiples of 10'};notice='Casino Chips credited';break;
   case 'daily':{
    // Kotlin resolves LocalDate.now() inside claimDailyReward, not from a UI-supplied day.
    const date=new Date(action.now||Date.now());
    rollDailyDay(g,date);
    if(!claimDailyReward(g,localEpochDay(date)))return {...state,notice:'Daily reward already claimed'};
-   notice='🎁 Daily reward collected';break;
+   notice='Daily reward collected';break;
   }
-  case 'claimDailyGoal':if(!claimDailyGoal(g,action.goalId,state.monthlySchedule,new Date(action.now||Date.now())))return {...state,notice:'Goal incomplete or already claimed'};notice='🎯 Daily goal completed · Treats, Bone and Pup Coin credited';break;
-  case 'parkStart':if(!startPark(g,action.now))return {...state,notice:'Need 20 energy, or a walk is already active'};notice='🌳 Walk started';break;
-  case 'parkClaim':if(!claimPark(g,action.now))return {...state,notice:'Walk is not finished'};notice='🌳 Park reward collected';break;
-  case 'prestige':if(blackjack||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)return {...state,notice:'Finish your current Casino round before prestiging'};if(!prestige(g,localEpochDay(new Date(action.now||Date.now()))))return {...state,notice:'Need at least 50,000 lifetime Treats'};notice='⭐ Prestige complete';blackjack=null;break;
-  case 'skill':if(!buySkillNode(g,action.skill))return {...state,notice:'Skill locked, maxed, or not enough skill points'};notice='⭐ Permanent skill unlocked';break;
-  case 'skillRespec':if(!respecPrestigeTree(g))return {...state,notice:'Respec needs at least one prestige and skill points spent in the tree'};notice='↩️ Skill tree reset — skill points refunded';break;
-  case 'ticket':if(!buyUpgradeTicket(g,action.rarity))return {...state,notice:'Not enough Pup Coins'};notice='🎟️ Ticket purchased';break;
+  case 'claimDailyGoal':if(!claimDailyGoal(g,action.goalId,state.monthlySchedule,new Date(action.now||Date.now())))return {...state,notice:'Goal incomplete or already claimed'};notice='Daily goal completed · Treats, Bone and Pup Coin credited';break;
+  case 'parkStart':if(!startPark(g,action.now))return {...state,notice:'Need 20 energy, or a walk is already active'};notice='Walk started';break;
+  case 'parkClaim':if(!claimPark(g,action.now))return {...state,notice:'Walk is not finished'};notice='Park reward collected';break;
+  case 'prestige':if(blackjack||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)return {...state,notice:'Finish your current Casino round before prestiging'};if(!prestige(g,localEpochDay(new Date(action.now||Date.now()))))return {...state,notice:'Need at least 50,000 lifetime Treats'};notice='Prestige complete';blackjack=null;break;
+  case 'skill':if(!buySkillNode(g,action.skill))return {...state,notice:'Skill locked, maxed, or not enough skill points'};notice='Permanent skill unlocked';break;
+  case 'skillRespec':if(!respecPrestigeTree(g))return {...state,notice:'Respec needs at least one prestige and skill points spent in the tree'};notice='Skill tree reset — skill points refunded';break;
+  case 'ticket':if(!buyUpgradeTicket(g,action.rarity))return {...state,notice:'Not enough Pup Coins'};notice='Ticket purchased';break;
   case 'accessory':if(!buyAccessory(g,action.name))return {...state,notice:'Not enough Pup Coins'};g.accessory=action.name;break;
   case 'equip':if(!g.ownedAccessories.includes(action.name))return no();g.accessory=action.name;break;
   case 'rename':{const name=String(action.name||'').trim().replace(/\n/g,' ').slice(0,18).trim();if(!name)return no();g.puppyName=name;g.puppyNames[g.puppyStyle]=name;break;}
@@ -207,7 +207,7 @@ export function transition(state,action){
    if(!casinoSpend(g,action.wager))return no();
    g.pendingScratch={...pending,roundId:nextGuestCasinoRoundId(g)};
    scratchDisplay=null;
-   notice='🎟️ Scratch your card to reveal the committed prize';
+   notice='Scratch your card to reveal the committed prize';
    break;
   }
   case 'wheelStart':{
@@ -217,7 +217,7 @@ export function transition(state,action){
    if(!casinoSpend(g,action.wager))return {...state,notice:'Not enough Casino Chips'};
    g.pendingWheel={...pending,roundId:nextGuestCasinoRoundId(g)};
    wheelDisplay=null;
-   notice='🎡 Lucky Pup Wheel wager accepted · Spin in progress';
+   notice='Lucky Pup Wheel wager accepted · Spin in progress';
    break;
   }
   case 'wheelReveal':{
@@ -226,7 +226,7 @@ export function transition(state,action){
    casinoPayout(g,pending.payout);
    wheelDisplay=wheelResult(pending);
    g.pendingWheel=null;
-   notice='🎡 '+wheelDisplay.prize+' · +'+wheelDisplay.payout+' Casino Chips'+ticketBonusText(awardCasinoTicket(g,pending,action.now));
+   notice=''+wheelDisplay.prize+' · +'+wheelDisplay.payout+' Casino Chips'+ticketBonusText(awardCasinoTicket(g,pending,action.now));
    break;
   }
   case 'plinkoStart':{
@@ -236,7 +236,7 @@ export function transition(state,action){
    if(!casinoSpend(g,action.wager))return {...state,notice:'Not enough Casino Chips'};
    g.pendingPlinko={...pending,roundId:nextGuestCasinoRoundId(g)};
    plinkoDisplay=null;
-   notice='🔵 Plinko wager accepted · Ball dropping';
+   notice='Plinko wager accepted · Ball dropping';
    break;
   }
   case 'plinkoReveal':{
@@ -245,7 +245,7 @@ export function transition(state,action){
    casinoPayout(g,pending.payout);
    plinkoDisplay=plinkoResult(pending);
    g.pendingPlinko=null;
-   notice='🔵 Plinko bin '+plinkoDisplay.binIndex+' · '+plinkoDisplay.payout+' Casino Chips returned'+ticketBonusText(awardCasinoTicket(g,pending,action.now));
+   notice='Plinko bin '+plinkoDisplay.binIndex+' · '+plinkoDisplay.payout+' Casino Chips returned'+ticketBonusText(awardCasinoTicket(g,pending,action.now));
    break;
   }
   case 'rouletteStart':{
@@ -255,7 +255,7 @@ export function transition(state,action){
    if(!casinoSpend(g,action.wager))return {...state,notice:'Not enough Casino Chips'};
    g.pendingRoulette={...pending,roundId:nextGuestCasinoRoundId(g)};
    rouletteDisplay=null;
-   notice='🎡 Roulette wager accepted · Wheel spinning';
+   notice='Roulette wager accepted · Wheel spinning';
    break;
   }
   case 'rouletteReveal':{
@@ -264,7 +264,7 @@ export function transition(state,action){
    casinoPayout(g,pending.payout);
    rouletteDisplay=rouletteResult(pending);
    g.pendingRoulette=null;
-   notice='🎡 '+rouletteDisplay.winningNumber+' '+rouletteDisplay.color+' · +'+rouletteDisplay.payout+' Casino Chips'+ticketBonusText(awardCasinoTicket(g,pending,action.now));
+   notice=''+rouletteDisplay.winningNumber+' '+rouletteDisplay.color+' · +'+rouletteDisplay.payout+' Casino Chips'+ticketBonusText(awardCasinoTicket(g,pending,action.now));
    break;
   }
   case 'slotsStart':{
@@ -274,7 +274,7 @@ export function transition(state,action){
    if(!casinoSpend(g,action.wager))return {...state,notice:'Not enough Casino Chips'};
    g.pendingSlots={...pending,roundId:nextGuestCasinoRoundId(g)};
    slotsDisplay=null;
-   notice='🎰 Slots wager accepted · Spin and reveal';
+   notice='Slots wager accepted · Spin and reveal';
    break;
   }
   case 'slotsReveal':{
@@ -283,7 +283,7 @@ export function transition(state,action){
    casinoPayout(g,pending.payout);
    slotsDisplay={symbols:pending.symbols,winKind:pending.winKind,payout:pending.payout,wager:pending.wager};
    g.pendingSlots=null;
-   notice='🎰 '+slotsDisplay.winKind+' · +'+slotsDisplay.payout+' Casino Chips'+ticketBonusText(awardCasinoTicket(g,pending,action.now));
+   notice=''+slotsDisplay.winKind+' · +'+slotsDisplay.payout+' Casino Chips'+ticketBonusText(awardCasinoTicket(g,pending,action.now));
    break;
   }
   case 'casino':{
@@ -302,14 +302,14 @@ export function transition(state,action){
     if(!casinoSpend(g,action.wager))return no();
     g.pendingScratch={...pending,roundId:nextGuestCasinoRoundId(g)};
     scratchDisplay=null;
-    notice='🎟️ Scratch your card to reveal the committed prize';
+    notice='Scratch your card to reveal the committed prize';
     break;
    }
    if(!Number.isSafeInteger(action.wager)||action.wager<=0||g.casinoChips<action.wager)return {...state,notice:'Not enough Casino Chips'};
    let result;try{result=casinoRound(action);}catch{return {...state,notice:'Invalid casino bet'};}
    if(!casinoSpend(g,action.wager))return no();
    casinoPayout(g,result.payout);
-   notice='🎰 '+action.gameType.toUpperCase()+' · '+(result.prize||result.winKind||result.color||'RESULT')+' · +'+result.payout+' Chips';
+   notice=''+action.gameType.toUpperCase()+' · '+(result.prize||result.winKind||result.color||'RESULT')+' · +'+result.payout+' Chips';
    break;
   }
   case 'scratchReveal':{
@@ -319,7 +319,7 @@ export function transition(state,action){
    scratchDisplay={...g.pendingScratch};
    casinoPayout(g,payout);
    g.pendingScratch=null;
-   notice='🎟️ '+prize.replaceAll('_',' ')+' · +'+payout+' Casino Chips'+ticketBonusText(awardCasinoTicket(g,scratchDisplay,action.now));
+   notice=''+prize.replaceAll('_',' ')+' · +'+payout+' Casino Chips'+ticketBonusText(awardCasinoTicket(g,scratchDisplay,action.now));
    break;
   }
   case 'blackjackStart':{
@@ -333,8 +333,8 @@ export function transition(state,action){
    if(next.complete){
     const result=blackjackOutcome(next);casinoPayout(g,result.totalPayout);
     blackjackDisplay={state:next,outcome:result};
-    notice='🃏 Natural Blackjack settled · +'+result.totalPayout+' Chips'+ticketBonusText(awardCasinoTicket(g,{roundId:next.roundId,wager:action.wager,payout:result.totalPayout},action.now));blackjack=null;
-   }else{blackjack=next;notice='🃏 Deal complete · Hit, Stand, Double or Split';}
+    notice='Natural Blackjack settled · +'+result.totalPayout+' Chips'+ticketBonusText(awardCasinoTicket(g,{roundId:next.roundId,wager:action.wager,payout:result.totalPayout},action.now));blackjack=null;
+   }else{blackjack=next;notice='Deal complete · Hit, Stand, Double or Split';}
    break;
   }
   case 'blackjackHit':
@@ -355,9 +355,9 @@ export function transition(state,action){
     // Keep the finished table visible, just like Kotlin's lastStatePayload.
     // This is display-only and never re-settles the casino wallet.
     blackjackDisplay={state:blackjack,outcome};
-    notice='🃏 '+outcome.hands.map(h=>h.result).join(' / ')+' · +'+outcome.totalPayout+' Chips'+ticketBonusText(awardCasinoTicket(g,{roundId:blackjack.roundId,wager:blackjack.hands.reduce((n,h)=>n+h.wager,0),payout:outcome.totalPayout},action.now));
+    notice=''+outcome.hands.map(h=>h.result).join(' / ')+' · +'+outcome.totalPayout+' Chips'+ticketBonusText(awardCasinoTicket(g,{roundId:blackjack.roundId,wager:blackjack.hands.reduce((n,h)=>n+h.wager,0),payout:outcome.totalPayout},action.now));
     blackjack=null;
-   }else notice='🃏 '+action.type.replace('blackjack','')+' · Hand '+(blackjack.activeHandIndex+1)+' / '+blackjack.hands.length;
+   }else notice=''+action.type.replace('blackjack','')+' · Hand '+(blackjack.activeHandIndex+1)+' / '+blackjack.hands.length;
    break;
   }
   case 'resetGuestProgress':{
@@ -385,6 +385,6 @@ export function transition(state,action){
  if(!g.careProfiles||typeof g.careProfiles!=='object')g.careProfiles={};
  g.careProfiles[g.puppyStyle]={happiness:g.happiness,fullness:g.fullness,energy:g.energy,cleanliness:g.cleanliness,bond:g.bond};
  const granted=settleGuestAchievements(g);
- if(granted.length)notice=(notice?notice+' · ':'')+'🏆 '+granted.length+' achievement'+(granted.length===1?'':'s')+' earned (+50 XP each)';
+ if(granted.length)notice=(notice?notice+' · ':'')+''+granted.length+' achievement'+(granted.length===1?'':'s')+' earned (+50 XP each)';
  return {...state,game:g,ready:true,notice,blackjack,blackjackDisplay,slotsDisplay,rouletteDisplay,plinkoDisplay,scratchDisplay,wheelDisplay,gachaResult};
 }

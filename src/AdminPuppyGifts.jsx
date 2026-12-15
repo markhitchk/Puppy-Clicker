@@ -70,8 +70,8 @@ export default function AdminPuppyGifts({request:adminRequest,role}){
  };
  const pending=requests.filter(r=>r.status==="pending");
  return <section className="pup-admin-panel pup-admin-gifts">
-  <div className="pup-admin-section-heading"><h2>🎁 System gifts</h2>
-   <button type="button" onClick={()=>void refresh()} disabled={busy||loading}>↻ Refresh gifts</button></div>
+  <div className="pup-admin-section-heading"><h2><i className="fas fa-gift" aria-hidden="true"/> System gifts</h2>
+   <button type="button" onClick={()=>void refresh()} disabled={busy||loading}><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh gifts</button></div>
   <p className="pup-admin-note">Send one puppy, ticket or currency reward to a registered player through an audited gift notification. Their collection updates only when they claim it. Restricted gifts require HarleyTG’s verified account. No friendship connection is necessary for staff-issued gifts.</p>
   {loading?<p role="status">Loading gifting options…</p>:null}
   <form className="pup-admin-gift-form" onSubmit={gift}>

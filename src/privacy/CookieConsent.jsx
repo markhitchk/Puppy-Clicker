@@ -89,7 +89,7 @@ export default function CookieConsent(){
  if(globalThis.location?.pathname==="/auth/discord/callback"||globalThis.location?.pathname==="/play")return null;
  return <>
   {!choice&&!open?<aside className="puppy-cookie-banner" aria-label={tr.bannerTitle}>
-   <div><strong>🍪 {tr.bannerTitle}</strong><p>{tr.banner}</p></div>
+   <div><strong><i className="fas fa-cookie" aria-hidden="true"/> {tr.bannerTitle}</strong><p>{tr.banner}</p></div>
    <div className="puppy-cookie-actions">
     <button type="button" className="puppy-cookie-btn secondary" onClick={()=>choose(false)}>{tr.only}</button>
     <button type="button" className="puppy-cookie-btn" onClick={()=>choose(true)}>{tr.allow}</button>
@@ -99,14 +99,14 @@ export default function CookieConsent(){
   </aside>:null}
   {open?<div className="puppy-cookie-backdrop">
    <section className="puppy-cookie-dialog" role="dialog" aria-modal="true" aria-labelledby="puppy-cookie-title" tabIndex={-1} ref={dialogRef}>
-    <div className="puppy-cookie-dialog-head"><h2 id="puppy-cookie-title">🍪 {tr.title}</h2>
-     <button type="button" aria-label={tr.close} className="puppy-cookie-close" onClick={()=>setOpen(false)}>×</button></div>
+    <div className="puppy-cookie-dialog-head"><h2 id="puppy-cookie-title"><i className="fas fa-cookie" aria-hidden="true"/> {tr.title}</h2>
+     <button type="button" aria-label={tr.close} className="puppy-cookie-close" onClick={()=>setOpen(false)}><i className="fas fa-xmark" aria-hidden="true"/></button></div>
     <p>{tr.intro}</p>
-    <div className="puppy-cookie-category"><span><strong>🔐 {tr.essential}</strong><small>{tr.essentialDetail}</small></span><strong>✓</strong></div>
-    <label className="puppy-cookie-category"><span><strong>⚙️ {tr.customization}</strong><small>{tr.customizationDetail}</small></span>
+    <div className="puppy-cookie-category"><span><strong><i className="fas fa-lock" aria-hidden="true"/> {tr.essential}</strong><small>{tr.essentialDetail}</small></span><strong><i className="fas fa-check" aria-hidden="true"/></strong></div>
+    <label className="puppy-cookie-category"><span><strong><i className="fas fa-gear" aria-hidden="true"/> {tr.customization}</strong><small>{tr.customizationDetail}</small></span>
      <input type="checkbox" role="switch" aria-label={tr.customization} checked={functional} onChange={event=>setFunctional(event.target.checked)}/></label>
-    <div className="puppy-cookie-category"><span><strong>📊 {tr.analytics}</strong><small>{tr.inactive}</small></span><span>—</span></div>
-    <div className="puppy-cookie-category"><span><strong>📢 {tr.advertising}</strong><small>{tr.inactive}</small></span><span>—</span></div>
+    <div className="puppy-cookie-category"><span><strong><i className="fas fa-chart-column" aria-hidden="true"/> {tr.analytics}</strong><small>{tr.inactive}</small></span><span>—</span></div>
+    <div className="puppy-cookie-category"><span><strong><i className="fas fa-bullhorn" aria-hidden="true"/> {tr.advertising}</strong><small>{tr.inactive}</small></span><span>—</span></div>
     <p className="puppy-cookie-note">{tr.security}</p>
     <a className="pup-link-button" href="/legal/privacy">{tr.policy}</a>
     {error?<p className="puppy-cookie-error" role="alert">{error}</p>:null}
@@ -139,14 +139,14 @@ export function CookiePrivacySettings(){
   }catch{setError(tr.clearError);}finally{setBusy(false);}
  };
  return <div className="puppy-cookie-settings" data-testid="cookie-privacy-settings">
-  <h3>🍪 {tr.title}</h3>
+  <h3><i className="fas fa-cookie" aria-hidden="true"/> {tr.title}</h3>
   <p className="browser-settings-detail">{tr.intro}</p>
   <p className="browser-settings-detail">{choice?tr.last+": "+new Date(choice.savedAt).toLocaleDateString(language==="es"?"es-ES":"en-US"):tr.stored}</p>
   <p className="browser-settings-detail"><strong>{tr.essential}:</strong> {tr.essentialDetail}</p>
   <p className="browser-settings-detail"><strong>{tr.customization}:</strong> {choice?.functional?tr.allow:tr.only}</p>
   <p className="browser-settings-detail">{tr.analytics} / {tr.advertising}: {tr.inactive}</p>
   <button type="button" className="browser-settings-action" onClick={openCookiePreferences}>{tr.change}</button>
-  <h3>🗑️ {tr.dataTitle}</h3>
+  <h3><i className="fas fa-trash-can" aria-hidden="true"/> {tr.dataTitle}</h3>
   <p className="browser-settings-detail">{tr.dataIntro}</p>
   <div className="puppy-cookie-clear-categories">
    {categories.map(([id,label])=><label key={id}><input type="checkbox" checked={Boolean(selected[id])}

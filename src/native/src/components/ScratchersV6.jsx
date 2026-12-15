@@ -2,6 +2,7 @@ import {themedStyles} from '../theme.js';
 import React,{useState} from 'react';
 import {Image,Pressable,Text,View} from 'react-native';
 import ScratchStage from './ScratchStage.jsx';
+import GameIcon,{GameEmojiIcon} from './GameIcon.jsx';
 import {SCRATCHERS} from '../engine/casinoV7.js';
 import {v6WalletFormat} from '../engine/playV6.js';
 import {SCRATCH_PUBLISHED_RTP,SCRATCH_CARD_META,SCRATCH_PRIZES} from '../engine/scratch.js';
@@ -30,7 +31,7 @@ export default function ScratchersV6({game,pending,lastResult,onAction,onBack}){
   <Text style={s.title}>Pup Scratchers</Text>
   <Text style={s.muted}>Pick a scratch card, then drag the Scratch Token across the coating. The coin has weighted movement and scratches a wider trail when you move it faster.</Text>
   <View style={s.wallet}>
-   <Text style={s.walletIcon}>🐾</Text>
+   <GameIcon name="fa-paw" size={20}/>
    <View style={{flex:1}}>
     <Text style={s.whiteBold}>Casino Chip Wallet</Text>
     <Text style={s.walletAmount}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text>
@@ -60,7 +61,7 @@ export default function ScratchersV6({game,pending,lastResult,onAction,onBack}){
     accessibilityLabel={card.name+' '+card.wager+' Casino Chips'} accessibilityState={{selected:wager===card.wager,disabled:blocking}}
     disabled={blocking} onPress={()=>setWager(card.wager)}
     style={[s.cardOption,wager===card.wager&&s.cardSelected]}>
-    <Text style={s.whiteBold}>{card.emoji} {card.shortName}</Text>
+    <Text style={s.whiteBold}><GameEmojiIcon emoji={card.emoji} size={14}/> {card.shortName}</Text>
     <Text style={s.muted}>{card.wager.toLocaleString('en-US')} Chips</Text>
    </Pressable>)}
   </View>
@@ -71,13 +72,13 @@ export default function ScratchersV6({game,pending,lastResult,onAction,onBack}){
   </Pressable>
   {message?<Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text>:null}
   <Pressable accessibilityRole="button" onPress={()=>setHelp(!help)} style={s.helpButton}>
-   <Text style={s.whiteBold}>{help?'Hide Card Odds':'ⓘ Card Odds & Rules'}</Text>
+   <Text style={s.whiteBold}>{help?'Hide Card Odds':<><GameIcon name="fa-circle-info" size={14}/> Card Odds & Rules</>}</Text>
   </Pressable>
   {help?<View style={s.odds}>
-   <Text style={s.section}>{active.emoji} {active.name} odds</Text>
+   <Text style={s.section}><GameEmojiIcon emoji={active.emoji} size={15}/> {active.name} odds</Text>
    <Text style={s.muted}>Expected Casino Chip return: {SCRATCH_PUBLISHED_RTP}</Text>
    {SCRATCH_PRIZES.map((p,i)=><View style={s.oddsRow} key={p.id}>
-    <Text style={s.muted}>{p.emoji} {p.label}</Text>
+    <Text style={s.muted}><GameEmojiIcon emoji={p.emoji} size={13}/> {p.label}</Text>
     <Text style={s.whiteBold}>{active.odds[i]}%</Text>
    </View>)}
    <Text style={s.muted}>• The outcome is committed before scratching.</Text>

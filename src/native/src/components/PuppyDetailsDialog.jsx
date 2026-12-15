@@ -5,6 +5,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {colors as C,themedStyles} from '../theme.js';
 import NeonButton from './NeonButton.jsx';
+import GameIcon from './GameIcon.jsx';
 import {suggestPuppyName} from '../../../nameSuggestions.js';
 
 /**
@@ -55,7 +56,7 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlP
         {webAssetViewer?<><View style={s.pill}><Text style={s.pillText}>{puppy.groupTitle||'Puppies'}</Text></View>
         <View style={s.pill}><Text style={s.pillText}>{rarityLabels[puppy.rarity]||'Legacy owned'}</Text></View></>:
         <View style={s.pill}><Text style={s.pillText}>{puppy.groupTitle||'Puppies'} · {rarityLabels[puppy.rarity]}</Text></View>}
-        <View style={s.pill}><Text style={s.pillText}>{current?'Current':unlocked?'Unlocked':'🔒 Locked'}</Text></View>
+        <View style={s.pill}><Text style={s.pillText}>{current?'Current':unlocked?'Unlocked':<><GameIcon name="fa-lock" size={12}/> Locked</>}</Text></View>
        </View>
       </View>
      </View>
@@ -71,11 +72,11 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlP
       {displayName!==originalName?<View style={s.section}><Text style={s.sectionHeading}>Original roster name</Text><Text style={s.sectionBody}>{originalName}</Text></View>:null}
       <View style={s.row}>
        <Pressable accessibilityRole="button" accessibilityLabel={favorite?'Remove puppy from favorites':'Add puppy to favorites'}
-        onPress={onToggleFavorite} style={s.secondary}><Text style={s.secondaryText}>{favorite?'♥ Favorite':'♡ Favorite'}</Text></Pressable>
+        onPress={onToggleFavorite} style={s.secondary}><Text style={s.secondaryText}>{favorite?<><GameIcon name="fa-heart" size={14}/> Favorite</>:<><GameIcon name="fa-heart" size={14} color={C.muted}/> Favorite</>}</Text></Pressable>
        {webAssetViewer?<Pressable accessibilityRole="button" accessibilityLabel="View Asset" onPress={onViewAsset}
         style={s.secondary}><Text style={s.secondaryText}>View Asset</Text></Pressable>:
        <Pressable accessibilityRole="button" accessibilityLabel="Retry puppy artwork" onPress={onRetryArtwork}
-        style={s.secondary}><Text style={s.secondaryText}>↻ Retry Art</Text></Pressable>}
+        style={s.secondary}><Text style={s.secondaryText}><GameIcon name="fa-rotate-right" size={14}/> Retry Art</Text></Pressable>}
       </View>
       {!current?<NeonButton variant="primary" title="Use Puppy" accessibilityLabel="Use Puppy" style={s.neonPrimary} textStyle={s.neonPrimaryText}
        onPress={()=>setMode('use')}/>:null}
@@ -87,7 +88,7 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlP
       <Text style={s.sectionBody}>{puppy.unlockSource||'Unlock instructions are not available yet.'}</Text>
       {freeTest?<NeonButton variant="primary" title="Claim Free" accessibilityLabel={'Claim '+originalName+' for free'} style={s.neonPrimary} textStyle={s.neonPrimaryText} onPress={onClaimFree}/>:null}
       {webAssetViewer?<Pressable accessibilityRole="button" accessibilityLabel="View Asset" style={s.secondary} onPress={onViewAsset}><Text style={s.secondaryText}>View Asset</Text></Pressable>:
-      <Pressable accessibilityRole="button" accessibilityLabel="Retry puppy artwork" style={s.secondary} onPress={onRetryArtwork}><Text style={s.secondaryText}>↻ Retry Art</Text></Pressable>}
+      <Pressable accessibilityRole="button" accessibilityLabel="Retry puppy artwork" style={s.secondary} onPress={onRetryArtwork}><Text style={s.secondaryText}><GameIcon name="fa-rotate-right" size={14}/> Retry Art</Text></Pressable>}
      </View>:null}
      {mode==='use'?<View style={s.section}><Text style={s.sectionHeading}>Make active puppy</Text>
       <Text style={s.sectionBody}>Use {originalName} as your active puppy?</Text></View>:null}
@@ -98,7 +99,7 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlP
       <Text style={s.muted}>{name.length}/18</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Generate random puppy name"
        style={s.secondary} onPress={()=>{try{setName(suggestPuppyName(name));}catch{setName('Buddy');}}}>
-       <Text style={s.secondaryText}>🎲 Generate puppy name</Text>
+       <Text style={s.secondaryText}><GameIcon name="fa-dice" size={14}/> Generate puppy name</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Restore original puppy name" onPress={()=>setName(originalName.slice(0,18))}>
        <Text style={s.secondaryText}>Use original name</Text></Pressable></View>:null}

@@ -60,7 +60,7 @@ export default function RedeemPage(){
     <p className="recovery-footnote">Pasted codes are cleaned up automatically — extra spaces and lowercase are fixed for you.</p>
     {error?<p className="portal-message" role="alert">{error}</p>:null}
     {result?<div role="status">
-     <p className="portal-message">✓ {result.message}</p>
+     <p className="portal-message"><i className="fas fa-check" aria-hidden="true"/> {result.message}</p>
      {(result.rewards||[]).length?<ul>{result.rewards.map((label,i)=><li key={i}>{label}</li>)}</ul>:null}
      <p>Your rewards are waiting in your inbox. <a href="/rewards">Open Rewards HQ</a> or <a href="/play">claim them in the game</a>.</p>
     </div>:null}

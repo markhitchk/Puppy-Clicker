@@ -176,7 +176,7 @@ function Header({page,eventSettings}){
     aria-controls={navId} aria-expanded={menuOpen}
     aria-label={menuOpen?tr("closeMenu"):tr("openMenu")}
     onClick={()=>setMenuOpen(open=>!open)}>
-    <span className="site-nav-toggle-icon" aria-hidden="true">{menuOpen?"✕":"☰"}</span>
+    <span className="site-nav-toggle-icon" aria-hidden="true"><i className={"fas "+(menuOpen?"fa-xmark":"fa-bars")}/></span>
     <span className="site-nav-toggle-text">{tr("menu")}</span>
    </button>
    <SiteAccountMenu active={page==="account"||page==="pupeye-status"}/>
@@ -195,7 +195,7 @@ function EventAvailabilityMessage({settings}){
 function TryDemoLink(){
  const {t:tr}=useLanguage();
  const access=useDemoAccess();
- return access==="guest"?<a className="cta cta-secondary" href="/demo">🎮 {tr("heroDemo")}</a>:null;
+ return access==="guest"?<a className="cta cta-secondary" href="/demo"><i className="fas fa-gamepad" aria-hidden="true"/> {tr("heroDemo")}</a>:null;
 }
 function DemoPage(){
  const access=useDemoAccess();
@@ -238,16 +238,16 @@ function BrandFooter(){
    <p className="site-footer-logo-subtitle">{brand.subtitle}</p>
    <h2 id={title}>{brand.name}</h2>
    <p id={description}>{brand.description}</p>
-   <a className="site-footer-logo-link pup-link-button" href={brand.href}>{brand.hrefLabel} →</a>
+   <a className="site-footer-logo-link pup-link-button" href={brand.href}>{brand.hrefLabel} <i className="fas fa-arrow-right" aria-hidden="true"/></a>
    <button ref={closeButton} type="button" className="site-footer-logo-close" onClick={close}>Close</button>
   </dialog>:null}
  </footer>;
 }
 function SupportPage(){
- return <div className="landing"><section className="portal-card"><p className="eyebrow">🐾 HELP & SUPPORT</p><h1>Support</h1><p>Find help, recover your account, or read the policies. Never share your password or Parental PIN with support.</p><p><a className="cta cta-primary" href="/help">Help &amp; Support topics</a> <a className="cta cta-secondary" href="/recovery">Account recovery</a> <a className="cta cta-secondary" href="/policies">Policies</a></p></section><section className="portal-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h2>Support Puppy Clicker</h2><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game.</p><p>Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p><a className="cta cta-secondary" href="/donate">Donate on Ko-fi</a></section></div>;
+ return <div className="landing"><section className="portal-card"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> HELP & SUPPORT</p><h1>Support</h1><p>Find help, recover your account, or read the policies. Never share your password or Parental PIN with support.</p><p><a className="cta cta-primary" href="/help">Help &amp; Support topics</a> <a className="cta cta-secondary" href="/recovery">Account recovery</a> <a className="cta cta-secondary" href="/policies">Policies</a></p></section><section className="portal-card"><p className="eyebrow"><i className="fas fa-heart" aria-hidden="true"/> SUPPORT THE GAME</p><h2>Support Puppy Clicker</h2><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game.</p><p>Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p><a className="cta cta-secondary" href="/donate">Donate on Ko-fi</a></section></div>;
 }
 function TransparencyPage(){
- return <div className="landing"><section className="portal-card"><p className="eyebrow">📋 TRANSPARENCY</p><h1>Transparency Reports</h1><p>One report per incident, listed by report ID.</p><p><a className="cta cta-secondary" href="#TR-2026-1207-001">TR-2026-1207-001 — Auth webhook leak &amp; spam — Dec 7, 2026 — Resolved</a></p></section><section className="portal-card" id="TR-2026-1207-001"><p className="eyebrow">📋 TRANSPARENCY REPORT</p><h2>Transparency Report</h2><p><strong>Report ID:</strong> TR-2026-1207-001<br/><strong>Incident date:</strong> December 7, 2026<br/><strong>Published:</strong> December 8, 2026<br/><strong>Status:</strong> Resolved</p><h3>What happened</h3><p>On December 7, 2026, someone used a leaked Discord webhook URL to post spam into our staff-only #auth-log channel. The posts pinged @everyone and linked to an unrelated Discord server. It happened twice, at about 5:05 PM and 5:11 PM Pacific. At about 5:16 PM the webhook was deleted and the spam stopped.</p><h3>How it happened</h3><p>The webhook URL had been written directly into our source code in an earlier update. We later moved it into Supabase Vault, where secrets belong, but the old copy stayed visible in the Git history of our public GitHub repository. That is where the attacker found it.</p><h3>What was not affected</h3><p>A Discord webhook is write-only: it can post messages, but it cannot read messages, pull data, or access accounts. No player data, accounts, saves, or other systems were accessed. The impact was limited to spam in a staff channel and a temporary gap in our Discord auth notifications while the webhook was replaced. Signing in and playing were never affected.</p><h3>Timeline (Pacific)</h3><p><strong>Dec 7, 5:05 PM</strong> — First spam posts appear in #auth-log.<br/><strong>Dec 7, 5:11 PM</strong> — Second spam burst.<br/><strong>Dec 7, 5:16 PM</strong> — Webhook deleted; spam stops; auth notifications to Discord pause.<br/><strong>Dec 7, evening</strong> — Investigation confirms the leaked webhook and where it came from.<br/><strong>Dec 8, 1:51 AM</strong> — New webhook created and stored as a brand-new secret in Supabase Vault; notifications restored and verified.<br/><strong>Dec 8, 1:54–1:59 AM</strong> — Spam posts removed, the channel history was re-sent through the new webhook with its original times, and recovery was marked complete.</p><h3>What we changed</h3><p>The replacement webhook URL lives only in Supabase Vault and was never written into code, chat, or this page. Our rule going forward: webhook URLs and other secrets are never committed to the repository, not even in server-only code.</p></section></div>;
+ return <div className="landing"><section className="portal-card"><p className="eyebrow"><i className="fas fa-clipboard-list" aria-hidden="true"/> TRANSPARENCY</p><h1>Transparency Reports</h1><p>One report per incident, listed by report ID.</p><p><a className="cta cta-secondary" href="#TR-2026-1207-001">TR-2026-1207-001 — Auth webhook leak &amp; spam — Dec 7, 2026 — Resolved</a></p></section><section className="portal-card" id="TR-2026-1207-001"><p className="eyebrow"><i className="fas fa-clipboard-list" aria-hidden="true"/> TRANSPARENCY REPORT</p><h2>Transparency Report</h2><p><strong>Report ID:</strong> TR-2026-1207-001<br/><strong>Incident date:</strong> December 7, 2026<br/><strong>Published:</strong> December 8, 2026<br/><strong>Status:</strong> Resolved</p><h3>What happened</h3><p>On December 7, 2026, someone used a leaked Discord webhook URL to post spam into our staff-only #auth-log channel. The posts pinged @everyone and linked to an unrelated Discord server. It happened twice, at about 5:05 PM and 5:11 PM Pacific. At about 5:16 PM the webhook was deleted and the spam stopped.</p><h3>How it happened</h3><p>The webhook URL had been written directly into our source code in an earlier update. We later moved it into Supabase Vault, where secrets belong, but the old copy stayed visible in the Git history of our public GitHub repository. That is where the attacker found it.</p><h3>What was not affected</h3><p>A Discord webhook is write-only: it can post messages, but it cannot read messages, pull data, or access accounts. No player data, accounts, saves, or other systems were accessed. The impact was limited to spam in a staff channel and a temporary gap in our Discord auth notifications while the webhook was replaced. Signing in and playing were never affected.</p><h3>Timeline (Pacific)</h3><p><strong>Dec 7, 5:05 PM</strong> — First spam posts appear in #auth-log.<br/><strong>Dec 7, 5:11 PM</strong> — Second spam burst.<br/><strong>Dec 7, 5:16 PM</strong> — Webhook deleted; spam stops; auth notifications to Discord pause.<br/><strong>Dec 7, evening</strong> — Investigation confirms the leaked webhook and where it came from.<br/><strong>Dec 8, 1:51 AM</strong> — New webhook created and stored as a brand-new secret in Supabase Vault; notifications restored and verified.<br/><strong>Dec 8, 1:54–1:59 AM</strong> — Spam posts removed, the channel history was re-sent through the new webhook with its original times, and recovery was marked complete.</p><h3>What we changed</h3><p>The replacement webhook URL lives only in Supabase Vault and was never written into code, chat, or this page. Our rule going forward: webhook URLs and other secrets are never committed to the repository, not even in server-only code.</p></section></div>;
 }
 function DonatePage(){
  // Ko-fi's embed is cross-origin and accepts no prefill parameters, so the
@@ -279,48 +279,48 @@ function DonatePage(){
   catch{setCopied("");}
  };
  const prefillField=(label,value)=>value?<label className="donate-prefill-field"><span>{label}</span><input readOnly value={value} onFocus={event=>event.target.select()}/><button type="button" onClick={()=>copy(label,value)}>Copy</button></label>:null;
- return <div className="landing donate-page"><section className="portal-card donate-card"><p className="eyebrow">💝 SUPPORT THE GAME</p><h1>Donate to Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game. Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p>{checked&&account?<div className="donate-prefill"><label className="donate-prefill-toggle"><input type="checkbox" checked={includeAccount} onChange={event=>setIncludeAccount(event.target.checked)}/> Include my Pup Account info</label>{includeAccount?<><p>Ko-fi's form can't be prefilled from here, so copy these into its Display name and Your message fields:</p>{prefillField("Display name",displayName)}{prefillField("Your message",message)}{copied?<p role="status">Copied {copied}.</p>:null}</>:null}</div>:checked?<p className="donate-prefill"><a href="/account">Sign in to your Pup Account</a> and this page will show your account details ready to copy into Ko-fi's form.</p>:null}<p className="donate-guidance">Choose a one-time or monthly amount in the Ko-fi form below — any amount helps, and donating is always optional. The Ko-fi page name is <strong>HARLEY-THE-GAMER</strong>, Harley's Studios' Ko-fi page.</p><p className="donate-fallback">Checkout not loading below? <a href="https://ko-fi.com/harleytg_#checkoutModal" target="_blank" rel="noopener noreferrer">Open the Ko-fi checkout ↗</a></p><div className="donate-frame-wrap"><iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https://ko-fi.com/harleytg_/?hidefeed=true&widget=true&embed=true&preview=true" loading="lazy" allow="payment *" referrerPolicy="strict-origin-when-cross-origin"/></div></section></div>;
+ return <div className="landing donate-page"><section className="portal-card donate-card"><p className="eyebrow"><i className="fas fa-heart" aria-hidden="true"/> SUPPORT THE GAME</p><h1>Donate to Puppy Clicker</h1><p>Enjoying Puppy Clicker? Your voluntary support helps Harley's Studios maintain and improve the game. Donations are optional and do not grant in-game items, currency, or gameplay advantages.</p>{checked&&account?<div className="donate-prefill"><label className="donate-prefill-toggle"><input type="checkbox" checked={includeAccount} onChange={event=>setIncludeAccount(event.target.checked)}/> Include my Pup Account info</label>{includeAccount?<><p>Ko-fi's form can't be prefilled from here, so copy these into its Display name and Your message fields:</p>{prefillField("Display name",displayName)}{prefillField("Your message",message)}{copied?<p role="status">Copied {copied}.</p>:null}</>:null}</div>:checked?<p className="donate-prefill"><a href="/account">Sign in to your Pup Account</a> and this page will show your account details ready to copy into Ko-fi's form.</p>:null}<p className="donate-guidance">Choose a one-time or monthly amount in the Ko-fi form below — any amount helps, and donating is always optional. The Ko-fi page name is <strong>HARLEY-THE-GAMER</strong>, Harley's Studios' Ko-fi page.</p><p className="donate-fallback">Checkout not loading below? <a href="https://ko-fi.com/harleytg_#checkoutModal" target="_blank" rel="noopener noreferrer">Open the Ko-fi checkout <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"/></a></p><div className="donate-frame-wrap"><iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https://ko-fi.com/harleytg_/?hidefeed=true&widget=true&embed=true&preview=true" loading="lazy" allow="payment *" referrerPolicy="strict-origin-when-cross-origin"/></div></section></div>;
 }
 function Home(){
  const {t:tr}=useLanguage();
  return <div className="landing">
   <section className="hero">
    <div className="hero-copy">
-    <p className="eyebrow">🐾 {tr("heroLabel")}</p>
+    <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> {tr("heroLabel")}</p>
     <h1>{tr("heroLine1")}<br/><span>{tr("heroLine2")}</span></h1>
     <p className="hero-lede">{tr("heroIntro")}</p>
-    <div className="hero-actions"><a className="cta cta-primary" href="/play">🐶 {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Pup Account</a></div>
+    <div className="hero-actions"><a className="cta cta-primary" href="/play"><i className="fas fa-dog" aria-hidden="true"/> {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Pup Account</a></div>
     <p className="hero-note">Demo needs no account. Play uses your Pup Account so progress is saved.</p>
     <p className="hero-note">Already play on Android? Use your existing Pup Account to access your linked cloud progression. Gameplay access depends on your account's verified save.</p>
    </div>
    <div className="hero-art">
     <div className="art-glow"></div>
     <div className="hero-pup"><img {...portraitSources("classic","/assets/transparent/v1/v1_classic.png")} sizes="(max-width:650px) 235px, 370px" width="640" height="640" alt="Classic Puppy Clicker puppy" loading="eager" fetchPriority="high" decoding="async" /></div>
-    <span className="art-tag tag-left">🍪 Earn Treats</span>
-    <span className="art-tag tag-right">💖 Care for pups</span>
+    <span className="art-tag tag-left"><i className="fas fa-cookie" aria-hidden="true"/> Earn Treats</span>
+    <span className="art-tag tag-right"><i className="fas fa-heart" aria-hidden="true"/> Care for pups</span>
     <span className="hero-art-caption">One puppy world. Your progress.</span>
    </div>
   </section>
   <section className="home-section">
    <div className="section-intro"><p className="eyebrow">THE ADVENTURE</p><h2>More than a clicker game</h2><p>Discover every part of the Puppy Clicker experience.</p></div>
    <div className="feature-grid">
-    <a className="feature-card" href="/demo"><div className="feature-icon">🍪</div><h3>Tap &amp; upgrade</h3><p>Earn Treats, improve your tapping power and build your puppy's economy.</p><span className="feature-card-link">Try the demo →</span></a>
-    <a className="feature-card" href="/pupdex"><div className="feature-icon">🐶</div><h3>Collect puppies</h3><p>Explore the roster, unlock companions and choose your active puppy.</p><span className="feature-card-link">Open the PupDex →</span></a>
-    <a className="feature-card" href="/demo"><div className="feature-icon">💖</div><h3>Pup Care</h3><p>Feed, play, rest and bond with your puppy to keep them happy.</p><span className="feature-card-link">Try Pup Care in the demo →</span></a>
-    <a className="feature-card" href="/rewards"><div className="feature-icon">🎁</div><h3>Rewards &amp; minigames</h3><p>Complete goals, collect rewards and explore puppy-themed games.</p><span className="feature-card-link">Open Rewards HQ →</span></a>
+    <a className="feature-card" href="/demo"><div className="feature-icon"><i className="fas fa-cookie" aria-hidden="true"/></div><h3>Tap &amp; upgrade</h3><p>Earn Treats, improve your tapping power and build your puppy's economy.</p><span className="feature-card-link">Try the demo <i className="fas fa-arrow-right" aria-hidden="true"/></span></a>
+    <a className="feature-card" href="/pupdex"><div className="feature-icon"><i className="fas fa-dog" aria-hidden="true"/></div><h3>Collect puppies</h3><p>Explore the roster, unlock companions and choose your active puppy.</p><span className="feature-card-link">Open the PupDex <i className="fas fa-arrow-right" aria-hidden="true"/></span></a>
+    <a className="feature-card" href="/demo"><div className="feature-icon"><i className="fas fa-heart" aria-hidden="true"/></div><h3>Pup Care</h3><p>Feed, play, rest and bond with your puppy to keep them happy.</p><span className="feature-card-link">Try Pup Care in the demo <i className="fas fa-arrow-right" aria-hidden="true"/></span></a>
+    <a className="feature-card" href="/rewards"><div className="feature-icon"><i className="fas fa-gift" aria-hidden="true"/></div><h3>Rewards &amp; minigames</h3><p>Complete goals, collect rewards and explore puppy-themed games.</p><span className="feature-card-link">Open Rewards HQ <i className="fas fa-arrow-right" aria-hidden="true"/></span></a>
    </div>
   </section>
   <section className="home-section split-cta" aria-labelledby="home-creator-title">
    <div className="home-account-copy">
-    <p className="eyebrow">🎨 PUP CREATOR STUDIO</p>
+    <p className="eyebrow"><i className="fas fa-palette" aria-hidden="true"/> PUP CREATOR STUDIO</p>
     <h2 id="home-creator-title">Create your own puppy</h2>
     <p>Choose a real V1 or V2 puppy from the Roster or PupDex, then make it your own with brushes, colors, layers and creative tools. Export your artwork or submit your design for review.</p>
     <div className="home-account-actions">
-     <a href="/creator" className="cta cta-primary">🎨 Open Pup Creator</a>
+     <a href="/creator" className="cta cta-primary"><i className="fas fa-palette" aria-hidden="true"/> Open Pup Creator</a>
      <a href="/pupdex" className="cta cta-secondary">Explore PupDex</a>
     </div>
    </div>
-   <div className="account-preview"><span aria-hidden="true">🎨</span><strong>Your puppy. Your design.</strong><p>Real roster templates · Paint &amp; customize · Export &amp; submit</p></div>
+   <div className="account-preview"><span aria-hidden="true"><i className="fas fa-palette"/></span><strong>Your puppy. Your design.</strong><p>Real roster templates · Paint &amp; customize · Export &amp; submit</p></div>
   </section>
   <MeetPuppies preview/>
   <section className="home-section split-cta">
@@ -334,7 +334,7 @@ function Home(){
     </div>
     <a href="/recovery" className="home-account-recovery pup-link-button">Forgot your login? Recover your Pup Account</a>
    </div>
-   <div className="account-preview"><span>🐾</span><strong>Pup Account</strong><p>Verified login · Linked progress · Account settings</p></div>
+   <div className="account-preview"><span aria-hidden="true"><i className="fas fa-paw"/></span><strong>Pup Account</strong><p>Verified login · Linked progress · Account settings</p></div>
   </section>
  </div>;
 }
@@ -369,7 +369,7 @@ function AccountSessions({client,onSignOut}){
  };
  const others=(sessions||[]).filter(s=>!s.current&&!s.endedAt);
  return <section className="portal-card" aria-labelledby="account-sessions-heading">
-  <h3 id="account-sessions-heading">📱 Sessions</h3>
+  <h3 id="account-sessions-heading"><i className="fas fa-mobile-screen-button" aria-hidden="true"/> Sessions</h3>
   <p className="account-security-note"><strong>One session per account.</strong> Signing in on another device or browser ends your other sessions. If you change your display name, username or password, or link Discord, your other sessions are cleared too and those devices must sign in again. You can remove a session here at any time.</p>
   {sessions===null?<p role="status">Loading your sessions…</p>:sessions.length===0?<p>No website sessions recorded for your account yet.</p>:
    <div className="account-sessions-list">{sessions.map(s=>{const device=describeDevice(s.userAgent);const online=sessionIsOnline(s);return <div className="profile-row" key={s.id}>
@@ -549,13 +549,13 @@ function AccountDashboard(){
  const cloudLabel=cloud.loading?"Checking protected cloud save…":
   cloud.exists===true?"Cloud backup found":cloud.exists===false?"No cloud backup found":"Cloud status unavailable";
  return <div className="account-content">
-  <div className="account-heading"><p className="eyebrow">🐾 PUP ACCOUNT</p><h1>Your account</h1><p>View your verified Puppy Clicker identity, profile picture and Android-linked account details. Only your signed-in account is shown.</p></div>
+  <div className="account-heading"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUP ACCOUNT</p><h1>Your account</h1><p>View your verified Puppy Clicker identity, profile picture and Android-linked account details. Only your signed-in account is shown.</p></div>
   <div className="account-grid">
    <div className="portal-stack account-primary-stack">
    <section className="portal-card profile-main" aria-label="Pup Account details">
-    <div className="profile-head"><ProfileAvatar account={profile} className="profile-avatar-large"/><div><small>Signed in as</small><h2>{profile.displayName||profile.username}</h2><p>@{profile.username}</p></div><span className="verified">✓ {standing}</span></div>
+    <div className="profile-head"><ProfileAvatar account={profile} className="profile-avatar-large"/><div><small>Signed in as</small><h2>{profile.displayName||profile.username}</h2><p>@{profile.username}</p></div><span className="verified"><i className="fas fa-check" aria-hidden="true"/> {standing}</span></div>
     <div className="portal-divider"></div>
-    <h3>👤 Account details</h3>
+    <h3><i className="fas fa-user" aria-hidden="true"/> Account details</h3>
     <dl className="account-details">
      {detail("Account username","@"+profile.username)}
      {detail("Display name",profile.displayName||profile.username)}
@@ -579,13 +579,13 @@ function AccountDashboard(){
     </dl>
      <p className="pup-admin-note">For account security, the website records recent signed-in visits, IP address (when available), browser information and page path for authorized staff review. These are website sessions, not Android installations. One session per account: signing in somewhere else ends your other sessions, and changing your display name, username or password, or linking Discord clears your other sessions too — you can view and remove your sessions in the Sessions card on this page.</p>
     <nav className="account-shortcut-grid" aria-label="Pup Account shortcuts">
-     <a className="cta cta-secondary" href="/pupeye/status">👁️ Check my PupEye status</a>
+     <a className="cta cta-secondary" href="/pupeye/status"><i className="fas fa-eye" aria-hidden="true"/> Check my PupEye status</a>
      <a className="cta cta-secondary" href="/pupeye">About PupEye</a>
      {["MODERATOR","MOD","ADMIN","DEVELOPER"].includes(profile.guildRole)&&<a className="cta cta-secondary" href="/account/admin/rarity">Puppy rarities</a>}
-     {["ADMIN","DEVELOPER"].includes(profile.guildRole)&&<a className="cta cta-secondary" href="/account/admin">🛡️ Open Admin Panel</a>}
+     {["ADMIN","DEVELOPER"].includes(profile.guildRole)&&<a className="cta cta-secondary" href="/account/admin"><i className="fas fa-shield-halved" aria-hidden="true"/> Open Admin Panel</a>}
      </nav>
     {inviteUrl&&<section className="profile-form" aria-label="Share Friend Code">
-     <label htmlFor="pup-friend-invite">🐾 Invite friends to Puppy Clicker</label>
+     <label htmlFor="pup-friend-invite"><i className="fas fa-paw" aria-hidden="true"/> Invite friends to Puppy Clicker</label>
      <input id="pup-friend-invite" type="url" readOnly value={inviteUrl} onFocus={e=>e.currentTarget.select()} aria-label="Friend invite link"/>
      <div className="account-shortcut-grid" role="group" aria-label="Invite link style">
       <button type="button" className={"cta "+(inviteStyle==="v2"?"cta-primary":"cta-secondary")} aria-pressed={inviteStyle==="v2"} onClick={()=>chooseInviteStyle("v2")}>v2 · Username link</button>
@@ -600,29 +600,29 @@ function AccountDashboard(){
      <ReferralRewards key={profile.id} client={client} accountId={profile.id}/>
     </section>}
     <div className="portal-divider"></div>
-    <h3 id="profile-settings">✏️ Profile settings</h3>
+    <h3 id="profile-settings"><i className="fas fa-pen" aria-hidden="true"/> Profile settings</h3>
      <ProfileAvatarEditor account={profile} onChanged={avatarUrl=>setProfile(old=>({...old,avatarUrl}))}/>
     {editing?<form onSubmit={save} className="profile-form"><label htmlFor="pupDisplayName">Display name</label><input id="pupDisplayName" name="nickname" value={displayName} maxLength={24} onChange={e=>setDisplayName(e.target.value)} autoComplete="nickname"/>
      <button className="account-auth-text-button" type="button" disabled={saving}
-      onClick={()=>{try{setDisplayName(suggestDisplayName(displayName));setStatus('');}catch{setStatus('Secure name suggestions are unavailable in this browser.');}}}>🎲 Suggest display name</button>
+      onClick={()=>{try{setDisplayName(suggestDisplayName(displayName));setStatus('');}catch{setStatus('Secure name suggestions are unavailable in this browser.');}}}><i className="fas fa-dice" aria-hidden="true"/> Suggest display name</button>
      <div className="form-actions"><button className="cta cta-primary" disabled={saving} type="submit">{saving?"Saving…":"Save display name"}</button><button className="cta cta-secondary" type="button" onClick={()=>{setEditing(false);setDisplayName(profile.displayName||profile.username);}}>Cancel</button></div></form>:
      <div className="profile-row"><span><small>Display name</small><strong>{profile.displayName||profile.username}</strong></span><button className="small-action" type="button" onClick={()=>setEditing(true)}>Edit name</button></div>}
     {status?<p className="portal-message" role="status">{status}</p>:null}
    </section>
-    <section className="portal-card"><h3>☁️ Cloud game progress</h3><p>Your website and Android game use the same protected Pup Account save when linked. No backend credentials or private save identifiers are displayed.</p><p className="cloud-status" role="status">{cloudLabel}</p>
+    <section className="portal-card"><h3><i className="fas fa-cloud" aria-hidden="true"/> Cloud game progress</h3><p>Your website and Android game use the same protected Pup Account save when linked. No backend credentials or private save identifiers are displayed.</p><p className="cloud-status" role="status">{cloudLabel}</p>
      {cloud.updatedAt?<p className="cloud-updated">Last cloud update: {new Date(cloud.updatedAt).toLocaleString()}</p>:null}
-     <a href="/play" className="cta cta-primary stretch">🐾 Continue playing</a>
+     <a href="/play" className="cta cta-primary stretch"><i className="fas fa-paw" aria-hidden="true"/> Continue playing</a>
     </section>
 
     <section className="portal-card" aria-labelledby="pup-inventory-account-heading">
-     <h3 id="pup-inventory-account-heading">🎒 Your inventory</h3>
+     <h3 id="pup-inventory-account-heading"><i className="fas fa-suitcase" aria-hidden="true"/> Your inventory</h3>
      <p>Browse your collected puppies, accessories, upgrade tickets, purchased upgrades and current wallet from your protected game save.</p>
-     <a href="/account/inventory" className="cta cta-primary stretch">🎒 Open inventory</a>
+     <a href="/account/inventory" className="cta cta-primary stretch"><i className="fas fa-suitcase" aria-hidden="true"/> Open inventory</a>
     </section>
    </div>
    <div className="portal-stack account-secondary-stack">
     <section className="portal-card" aria-labelledby="discord-account-heading">
-     <h3 id="discord-account-heading">🔗 Discord account</h3>
+     <h3 id="discord-account-heading"><i className="fas fa-link" aria-hidden="true"/> Discord account</h3>
      {profile.discordUserId?<>
       <p><strong>Connected</strong> — {profile.discordProfile?.displayName||profile.discordProfile?.username||"Discord user"}.</p>
       <p className="account-security-note">Discord signs you in to this same Pup Account. Your Pup username and password remain available if enabled.</p>
@@ -637,7 +637,7 @@ function AccountDashboard(){
      {discordLinkMessage?<p className="portal-message" role="status">{discordLinkMessage}</p>:null}
     </section>
     <section className="portal-card">
-     <h3 id="account-security">🔐 Username &amp; password login</h3>
+     <h3 id="account-security"><i className="fas fa-lock" aria-hidden="true"/> Username &amp; password login</h3>
      <p>{profile.passwordLoginEnabled===true?"Password login is enabled for your Pup Account. You can change your password here.":"Add a username and password to the Pup Account you're already signed into with Discord. Your cloud progress, Friend Code, and game ownership are preserved."}</p>
      <form className="profile-form account-credentials" onSubmit={saveCredentials} autoComplete="on">
       <label htmlFor="pupCredentialUsername">Pup Account username</label>
@@ -646,14 +646,14 @@ function AccountDashboard(){
        value={credentialUsername} onChange={e=>setCredentialUsername(e.target.value)}
        name="username" autoComplete="username"/>
       <button className="account-auth-text-button" type="button" disabled={credentialBusy}
-       onClick={()=>{try{setCredentialUsername(suggestUsername(credentialUsername));setCredentialMessage('');}catch{setCredentialMessage('Secure username suggestions are unavailable in this browser.');}}}>🎲 Generate username</button>
+       onClick={()=>{try{setCredentialUsername(suggestUsername(credentialUsername));setCredentialMessage('');}catch{setCredentialMessage('Secure username suggestions are unavailable in this browser.');}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
       <label htmlFor="pupCredentialPassword">{profile.passwordLoginEnabled?"New password":"Password"}</label>
       <PasswordField id="pupCredentialPassword" visibilityLabel="account password" name="new-password" minLength={8} maxLength={128}
        required value={credentialPassword} onChange={e=>setCredentialPassword(e.target.value)} onInput={e=>setCredentialPassword(e.currentTarget.value)}
        autoComplete="new-password"/>
       <p className="account-security-note">Use your browser or password manager's suggested strong password, or generate one below. Save it in your password manager before submitting.</p>
       <button type="button" className="account-auth-text-button" disabled={credentialBusy}
-       onClick={()=>{try{const strong=generateStrongPassword();setCredentialPassword(strong);setCredentialConfirmation(strong);setCredentialMessage('Strong password generated. Save it to your password manager before updating.');}catch{setCredentialMessage('Secure password generation is unavailable in this browser.');}}}>🔐 Generate strong password</button>
+       onClick={()=>{try{const strong=generateStrongPassword();setCredentialPassword(strong);setCredentialConfirmation(strong);setCredentialMessage('Strong password generated. Save it to your password manager before updating.');}catch{setCredentialMessage('Secure password generation is unavailable in this browser.');}}}><i className="fas fa-lock" aria-hidden="true"/> Generate strong password</button>
       <label htmlFor="pupCredentialConfirm">Confirm password</label>
       <PasswordField id="pupCredentialConfirm" visibilityLabel="account confirmation password" name="confirm-password" minLength={8} maxLength={128}
        required value={credentialConfirmation} onChange={e=>setCredentialConfirmation(e.target.value)} onInput={e=>setCredentialConfirmation(e.currentTarget.value)}
@@ -671,7 +671,7 @@ function AccountDashboard(){
      <h3 id="account-management">Account management</h3>
      <p>Refresh your verified account connection, reset a forgotten password, or request account recovery.</p>
      <div className="account-management-actions">
-      <a href="/recovery" className="cta cta-secondary">🔐 Account recovery</a>
+      <a href="/recovery" className="cta cta-secondary"><i className="fas fa-lock" aria-hidden="true"/> Account recovery</a>
       <button type="button" className="cta cta-secondary" onClick={()=>void refresh()} disabled={refreshing}>{refreshing?"Refreshing…":"Refresh account details"}</button>
       <button type="button" className="cta cta-secondary" onClick={()=>{setSignOutError("");setConfirmSignOut(true);}}>Sign out</button>
      </div>

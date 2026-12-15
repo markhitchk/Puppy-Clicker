@@ -65,7 +65,7 @@ function StaffChat(){
  };
  return <div className="community-chat-page staff-chat-page">
   <header className="community-chat-header"><p className="eyebrow">PUPPY CLICKER · PUPEYE</p>
-   <h1>🛡️ Chat moderation</h1>
+   <h1><i className="fas fa-shield-halved" aria-hidden="true"/> Chat moderation</h1>
    <p>PupEye automatically publishes messages that pass screening. Review flagged or uncertain messages here, and remove reported content when necessary. Automated screening can miss harmful content; staff decisions still require a recorded reason.</p>
    <a className="pup-link-button" href="/account/admin">Back to Administration</a>
   </header>

@@ -5,6 +5,7 @@ import {Animated,AppState,Easing,Modal,Pressable,ScrollView,Text,View} from 'rea
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors as C,themedStyles} from '../theme.js';
 import PuppyPointer from './PuppyPointer.jsx';
+import GameIcon from './GameIcon.jsx';
 
 const actions={
  settings:{title:'Reset settings?',description:'Restore theme, accent, motion, UI scale and gameplay preferences to their defaults. Your profile, birthday and saved game progress are not reset.',button:'Hold to Reset Settings'},
@@ -61,7 +62,7 @@ export default function DangerHoldDialog({action,g,onDismiss,onConfirmed}){
     {action!=='settings'?<DangerTape reducedMotion={g.reducedMotion||!g.animatedUi}/>:null}
     <View style={s.center}><ScrollView bounces={false} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
      <View style={s.card}>
-      <Text style={[s.warning,action==='settings'&&s.warningSettings]}>{action==='settings'?'⚙️ PREFERENCES':'⚠️ DANGER ZONE'}</Text><Text accessibilityRole="header" style={s.title}>{definition.title}</Text>
+      <Text style={[s.warning,action==='settings'&&s.warningSettings]}>{action==='settings'?<><GameIcon name="fa-gear" size={13}/> PREFERENCES</>:<><GameIcon name="fa-triangle-exclamation" size={13}/> DANGER ZONE</>}</Text><Text accessibilityRole="header" style={s.title}>{definition.title}</Text>
       <Text style={s.body}>{definition.description}</Text><Text style={s.detail}>Hold the button continuously for 10 seconds. Release, move off the button or leave the app to cancel.</Text>
       <View accessible accessibilityRole="button" accessibilityLabel={definition.button} accessibilityHint="Hold continuously for 10 seconds to confirm. Release to cancel."
        onLayout={e=>{bounds.current=e.nativeEvent.layout;}} onStartShouldSetResponder={()=>true}

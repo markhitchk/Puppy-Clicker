@@ -39,7 +39,7 @@ export default function InAppBrowserWall({app}){
     <li>Choose <strong>“Open in Browser”</strong> (or “Open in Safari” / “Open in Chrome”).</li>
     <li>Sign in there — your Pup Account and progress are the same.</li>
    </ol>
-   <button type="button" style={styles.button} onClick={copyLink}>{copied?'✓ Link copied':'Copy the game link'}</button>
+   <button type="button" style={styles.button} onClick={copyLink}>{copied?<><i className="fas fa-check" aria-hidden="true"/> Link copied</>:'Copy the game link'}</button>
    <input ref={urlRef} style={styles.url} value={url} readOnly aria-label="Game link" onFocus={e=>e.target.select()}/>
    <p style={styles.note}>No “Open in Browser” option? Copy the link above and paste it into Safari or Chrome.</p>
   </div>

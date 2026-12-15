@@ -10,12 +10,12 @@ export default function PuppyCollectionCard({area='pupdex',puppy,name,image,grou
  href,onSelect,label,cardClass='',contentClass='',buttonClass='',data={},artVersion=0}){
  const tier=rarity||'common';
  const caps=collectionCapabilities(area);
- const rarityName=rarityLabels[rarity]?.replace(/^\S+\s+/u,'')||'Legacy owned';
+ const rarityName=rarityLabels[rarity]||'Legacy owned';
  const content=<>
   <div className="meet-puppy-art">
    <PuppyArtwork key={puppy.id+':'+artVersion} id={puppy.id} name={name+' puppy artwork'} uri={image} size={215} lazy/>
    <span className="meet-puppy-group">{group}</span>
-   {caps.showFavorites&&favorite&&<span className="collection-card-favorite" aria-label="Favorite">♥</span>}
+   {caps.showFavorites&&favorite&&<span className="collection-card-favorite" aria-label="Favorite"><i className="fas fa-heart" aria-hidden="true"/></span>}
   </div>
   <div className="meet-puppy-body">
    <h3>{name}</h3>

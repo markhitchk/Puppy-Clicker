@@ -152,7 +152,7 @@ export default function MeetPuppies({preview=false}){
   rememberRecent(QOL_KEYS.recentPuppies,next.id);setSelectedId(puppyAssetId(next));};
  return <section className={"meet-puppies "+(preview?"meet-puppies-preview":"meet-puppies-full")}>
   <div className="section-intro">
-   <p className="eyebrow">🐶 OFFICIAL PUPPY ROSTER</p>
+   <p className="eyebrow"><i className="fas fa-dog" aria-hidden="true"/> OFFICIAL PUPPY ROSTER</p>
    <h2>{preview?"Meet the puppies":"PupDex"}</h2>
    <p>Meet the original companions, developer pups, community rewards and test puppies. Special and testing puppies are not automatically unlocked.</p>
   </div>
@@ -176,13 +176,13 @@ export default function MeetPuppies({preview=false}){
    </div>
   </div>:null}
   <div className="meet-puppy-grid">
-   {puppies.map(p=><div key={p.id} className="meet-puppy-wrap"><PuppyCard p={p} artVersion={girlTick} onSelect={selectPuppy}/>{!preview?<button type="button" className="meet-puppy-fav" aria-pressed={favorites.includes(p.id)} aria-label={(favorites.includes(p.id)?'Remove ':'Add ')+p.name+(favorites.includes(p.id)?' from favorites':' to favorites')} onClick={()=>setFavorites(toggleFavorite(p.id))}>{favorites.includes(p.id)?'♥ Favorite':'♡ Favorite'}</button>:null}</div>)}
+   {puppies.map(p=><div key={p.id} className="meet-puppy-wrap"><PuppyCard p={p} artVersion={girlTick} onSelect={selectPuppy}/>{!preview?<button type="button" className="meet-puppy-fav" aria-pressed={favorites.includes(p.id)} aria-label={(favorites.includes(p.id)?'Remove ':'Add ')+p.name+(favorites.includes(p.id)?' from favorites':' to favorites')} onClick={()=>setFavorites(toggleFavorite(p.id))}>{favorites.includes(p.id)?<><i className="fas fa-heart" aria-hidden="true"/> Favorite</>:<><i className="fas fa-heart" aria-hidden="true" style={{opacity:.45}}/> Favorite</>}</button>:null}</div>)}
    {catalogState.loading&&!publicPuppies.length&&Array.from({length:preview?featuredIds.length:8},(_,i)=>
     <div key={"skeleton-"+i} className="meet-puppy-card meet-puppy-skeleton" aria-hidden="true"/>)}
   </div>
   {!puppies.length&&!catalogState.loading?<WebEmptyState title={catalogState.error?"PupDex unavailable":"No puppies match"} message={catalogState.error?"Please try again in a moment.":"Try clearing search and filters."} actionLabel="Clear filters" onAction={()=>{setQuery("");setCategory("all");setTier("all");setOwnedFilter("all");}}/>:null}
-  {preview?<div className="meet-more"><a href="/pupdex" className="cta cta-secondary">See the full puppy roster →</a></div>:
-   <div className="meet-more"><p>Want to collect these puppies? Your unlocks are managed securely in the game.</p><p><a href="/play" className="cta cta-primary">🐾 Play Puppy Clicker</a> <a href="/demo" className="cta cta-secondary">Try the demo</a> <button type="button" className="cta cta-secondary" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}>↑ Back to top</button></p></div>}
+  {preview?<div className="meet-more"><a href="/pupdex" className="cta cta-secondary">See the full puppy roster <i className="fas fa-arrow-right" aria-hidden="true"/></a></div>:
+   <div className="meet-more"><p>Want to collect these puppies? Your unlocks are managed securely in the game.</p><p><a href="/play" className="cta cta-primary"><i className="fas fa-paw" aria-hidden="true"/> Play Puppy Clicker</a> <a href="/demo" className="cta cta-secondary">Try the demo</a> <button type="button" className="cta cta-secondary" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><i className="fas fa-arrow-up" aria-hidden="true"/> Back to top</button></p></div>}
   {selectedPuppy?<PublicPuppyDetails key={selectedPuppy.id} puppy={selectedPuppy} onDismiss={dismissPuppy} onPrevious={selectedIndex>0?()=>stepPuppy(-1):null} onNext={selectedIndex>=0&&selectedIndex<puppies.length-1?()=>stepPuppy(1):null}/>:null}
  </section>;
 }

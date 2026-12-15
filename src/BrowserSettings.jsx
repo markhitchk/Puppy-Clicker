@@ -22,10 +22,10 @@ function pointerPreviewSource(prefs,state,systemDark){
  const appearance=pointerThemeFor(prefs,systemDark);
  return `/assets/cursors/themes/puppy_pointer_${appearance}_${state}_${size}.png`;
 }
-function BrowserOption({label,detail,checked,onChange,disabled=false}){
+function BrowserOption({label,ariaLabel,detail,checked,onChange,disabled=false}){
  return <label className="browser-settings-option">
   <span><strong>{label}</strong>{detail?<small>{detail}</small>:null}</span>
-  <input type="checkbox" role="switch" aria-label={label} checked={Boolean(checked)} disabled={disabled} onChange={event=>onChange(event.target.checked)}/>
+  <input type="checkbox" role="switch" aria-label={ariaLabel||label} checked={Boolean(checked)} disabled={disabled} onChange={event=>onChange(event.target.checked)}/>
  </label>;
 }
 function BrowserChoices({label,value,choices,onChange}){
@@ -294,7 +294,7 @@ export default function BrowserSettings(){
       <span style={{background:color,borderRadius:99,width:23,height:23,display:'inline-block'}}/>{name}</label>)}
     </div></fieldset>
     <BrowserChoices label="Interface size" value={prefs.uiScale} choices={[["compact","Compact"],["default","Default"],["large","Large"]]} onChange={value=>change('uiScale',value)}/>
-    <BrowserOption label="❄ Winter theme" detail="Global website setting. Turn snow on or off sitewide. Trees and lights are exclusive to the Christmas event. The winter theme also changes website colors." checked={prefs.winterSnow} onChange={changeWinterTheme}/>
+    <BrowserOption label={<><i className="fas fa-snowflake" aria-hidden="true"/> Winter theme</>} ariaLabel="Winter theme" detail="Global website setting. Turn snow on or off sitewide. Trees and lights are exclusive to the Christmas event. The winter theme also changes website colors." checked={prefs.winterSnow} onChange={changeWinterTheme}/>
     <BrowserOption label="High contrast" checked={prefs.highContrast} onChange={value=>change('highContrast',value)}/>
     <BrowserOption label="Reduced motion" detail="Disable animated GPU effects and reduce other game movement." checked={prefs.reducedMotion} onChange={value=>change('reducedMotion',value)}/>
     {sectionReset(['themeMode','seasonalTheme','winterSnow','accentHex','uiScale','highContrast','reducedMotion'],'Appearance preferences reset.')}

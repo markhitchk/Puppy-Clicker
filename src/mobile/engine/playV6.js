@@ -60,6 +60,6 @@ export function v6CooldownSeconds(game,now=Date.now()){
 }
 export function v6PlayTapLabel(game,now=Date.now()){
  const remaining=v6CooldownSeconds(game,now);
- if(remaining)return '🐶👁️ Fair-play cooldown · '+remaining+'s';
- return 'Tap '+game.puppyName+' · +'+v6Format(game.clickPower,game.compactNumbers!==false)+' 🍪';
+ if(remaining)return 'Fair-play cooldown · '+remaining+'s';
+ return 'Tap '+game.puppyName+' · +'+v6Format(game.clickPower,game.compactNumbers!==false)+' Treats';
 }

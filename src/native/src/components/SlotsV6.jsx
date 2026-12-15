@@ -1,4 +1,5 @@
 import {themedStyles} from '../theme.js';
+import GameIcon,{GameEmojiIcon} from './GameIcon.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {Animated,Easing,Image,Pressable,Text,View,useWindowDimensions} from 'react-native';
 import {SLOTS_V6,SLOT_SYMBOLS,SLOTS_RULES,slotsFrame,slotsResultLabel,validSlotsWager,slotDrawIndex,slotsResultFromRound} from '../engine/slotsV6.js';
@@ -90,7 +91,7 @@ export default function SlotsV6({game,pending,lastResult,onAction,onBack}){
   <Text style={s.title}>Puppy Slots</Text>
   <Text style={s.muted}>Three weighted reels. The outcome is saved before it is revealed.</Text>
   <View style={s.wallet}>
-   <Text style={s.walletPaw}>🐾</Text><View style={{flex:1}}>
+   <GameIcon name="fa-paw" size={20}/><View style={{flex:1}}>
     <Text style={s.whiteBold}>Casino Chip Wallet</Text>
     <Text style={s.walletTotal}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text>
    </View>
@@ -141,7 +142,7 @@ export default function SlotsV6({game,pending,lastResult,onAction,onBack}){
   </Pressable>
   {message?<Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text>:null}
   <Pressable accessibilityRole="button" onPress={()=>setHelp(!help)} style={s.helpButton}>
-   <Text style={s.whiteBold}>{help?'Hide Rules':'ⓘ Slots Rules'}</Text>
+   <Text style={s.whiteBold}>{help?'Hide Rules':<><GameIcon name="fa-circle-info" size={14}/> Slots Rules</>}</Text>
   </Pressable>
   {help?<View style={s.rules}>
    <Text style={s.section}>How Puppy Slots works</Text>
@@ -151,14 +152,14 @@ export default function SlotsV6({game,pending,lastResult,onAction,onBack}){
    <Text style={s.section}>Published payout table</Text>
    <View style={s.ruleRow}><Text style={s.white}>Any matching pair</Text><Text style={s.whiteBold}>0.5×</Text></View>
    {SLOT_SYMBOLS.map(symbol=><View key={symbol.id} style={s.ruleRow}>
-    <Text style={s.white}>3× {symbol.emoji} {symbol.name}</Text><Text style={s.whiteBold}>{symbol.multiplier}×</Text>
+    <Text style={s.white}>3× <GameEmojiIcon emoji={symbol.emoji} size={14}/> {symbol.name}</Text><Text style={s.whiteBold}>{symbol.multiplier}×</Text>
    </View>)}
   </View>
   <View style={s.rules}>
    <Text style={s.section}>Published reel weights</Text>
    <Text style={s.muted}>Each reel uses the same 100-point distribution.</Text>
    {SLOT_SYMBOLS.map(symbol=><View key={symbol.id} style={s.ruleRow}>
-    <Text style={s.white}>{symbol.emoji} {symbol.name}</Text><Text style={s.whiteBold}>{symbol.weight}%</Text>
+    <Text style={s.white}><GameEmojiIcon emoji={symbol.emoji} size={14}/> {symbol.name}</Text><Text style={s.whiteBold}>{symbol.weight}%</Text>
    </View>)}
   </View>
   <Text style={s.muted}>Guest preview only — no production casino balance, authoritative server settlement or cash prizes.</Text>

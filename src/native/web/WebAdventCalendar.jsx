@@ -20,7 +20,7 @@ const adventRewardLabel=(reward,game)=>{
  if(day===5||day===15||day===24)return '1 Rare Upgrade Ticket';
  return [(500+day*25)+' Treats','5 Bones','10 Pup Coins','100 Casino Chips','1 Common Upgrade Ticket'][(day-1)%5];
 };
-const stateIcons={locked:'🔒',available:'✦',claimed:'✓',expired:'–'};
+const stateIcons={locked:'fa-lock',available:'fa-star',claimed:'fa-check',expired:'fa-minus'};
 const isMilestone=r=>r.day%5===0||r.day===24;
 function GiftArt({reward,opened=false}){
  const special=reward.bonus, milestone=isMilestone(reward);
@@ -58,7 +58,7 @@ export default function WebAdventCalendar({game,act,clock,readOnly,guest=false})
  React.useEffect(()=>{
   if(claimingAll&&claimsBeforeAll.current!==null&&claims.length>claimsBeforeAll.current){
    setClaimingAll(false);claimsBeforeAll.current=null;
-   setMessage('🎉 All caught up! Your gifts were added to your balances and puppies.');
+   setMessage('All caught up! Your gifts were added to your balances and puppies.');
   }
  },[claimingAll,claims.length]);
  React.useEffect(()=>{
@@ -86,7 +86,7 @@ export default function WebAdventCalendar({game,act,clock,readOnly,guest=false})
  const allDoorsOpen=now>=Date.UTC(2026,11,25);
  return <section className="pup-advent" aria-label="Puppy Advent Calendar">
   <header className="pup-advent-hero">
-   <span className="pup-advent-kicker">❄ WINTER EVENT · 2026</span>
+   <span className="pup-advent-kicker"><i className="fas fa-snowflake" aria-hidden="true"/> WINTER EVENT · 2026</span>
    <h2>Santa Paws Advent Calendar</h2>
    <p>25 festive gifts. A special Christmas Day jackpot!</p>
    <span className="pup-advent-clock">{phase==='upcoming'?'Opens in '+countdown(ADVENT_START-now):phase==='active'?(allDoorsOpen?'Catch-up open until December 31':'Next reset in '+countdown(next-now)):'Event ended'}</span>
@@ -98,7 +98,7 @@ export default function WebAdventCalendar({game,act,clock,readOnly,guest=false})
   <p className="pup-advent-note">Doors unlock December 1–25 · UTC. Missed days stay open through December 31. One reward per door — open gifts here and claim each reward in game notifications, or use Claim All to collect everything at once.</p>
   {!readOnly&&available>1&&<button type="button" className="pup-advent-claim pup-advent-claim-all" disabled={claimingAll||pending!==null}
    onClick={()=>{claimsBeforeAll.current=claims.length;setClaimingAll(true);setMessage('Opening '+available+' gifts…');act({type:'claimAdventAll'});}}>
-   {claimingAll?'Claiming…':'🎁 Claim all '+available+' gifts'}
+   {claimingAll?'Claiming…':<><i className="fas fa-gift" aria-hidden="true"/> Claim all {available} gifts</>}
   </button>}
   {readOnly&&<p className="pup-advent-note">{guest?(phase==="active"?"The event is open. Doors unlock at midnight UTC, which may be the evening before in your local time. Sign in to open ready doors and claim rewards from game notifications.":"Sign in to collect your gifts when the event opens."):"Connect your Pup Account cloud save to collect gifts."}</p>}
   <div className="pup-advent-grid">
@@ -108,23 +108,23 @@ export default function WebAdventCalendar({game,act,clock,readOnly,guest=false})
      aria-label={'December '+r.day+', '+state} aria-haspopup="dialog" onClick={e=>{trigger.current=e.currentTarget;setSelected(r.id);setMessage('');setOpeningId(null);setRevealedId(null);}}>
      <span className="pup-advent-door-art"><span className="pup-advent-door-pill">Day {r.day}</span><GiftArt reward={r} opened={state==='claimed'}/></span>
      <span className="pup-advent-door-body"><strong>{r.bonus?'Christmas Gift':isMilestone(r)?'Bonus Gift':'Holiday Gift'}</strong>
-     <span className="pup-advent-door-tag"><span aria-hidden="true">{stateIcons[state]}</span> {stateLabels[state]}</span></span>
+     <span className="pup-advent-door-tag"><span aria-hidden="true"><i className={"fas "+stateIcons[state]}/></span> {stateLabels[state]}</span></span>
     </button>;
    })}
   </div>
   {reward&&<dialog ref={dialog} className="pup-advent-dialog" aria-label={'December '+reward.day+' gift'} onCancel={e=>{e.preventDefault();closeDetails();}} onClick={e=>{if(e.target===dialog.current)closeDetails();}}>
    <div className={'pup-advent-detail'+(reward.bonus?' finale':'')}>
-    <div className="pup-advent-detail-header"><span className="pup-advent-door-tag">December {reward.day}</span><button type="button" className="pup-advent-close" onClick={closeDetails} aria-label="Close gift details">×</button></div>
+    <div className="pup-advent-detail-header"><span className="pup-advent-door-tag">December {reward.day}</span><button type="button" className="pup-advent-close" onClick={closeDetails} aria-label="Close gift details"><i className="fas fa-xmark" aria-hidden="true"/></button></div>
     <div className={'pup-advent-detail-art'+(opening?' is-opening':'')+(revealed?' is-revealed':'')}><GiftArt reward={reward} opened={status==='claimed'}/>
-    {revealed&&<span className="pup-advent-burst" aria-hidden="true">{[['✦',-72,-58,0,17],['✧',70,-64,.06,14],['✦',-90,4,.1,15],['✧',88,-4,.04,18],['✦',-38,-86,.13,14],['✧',46,-88,.09,16]].map(([ch,x,y,d,size],i)=><i key={i} style={{'--tx':x+'px','--ty':y+'px',animationDelay:d+'s',fontSize:size}}>{ch}</i>)}</span>}
+    {revealed&&<span className="pup-advent-burst" aria-hidden="true">{[[-72,-58,0,17],[70,-64,.06,14],[-90,4,.1,15],[88,-4,.04,18],[-38,-86,.13,14],[46,-88,.09,16]].map(([x,y,d,size],i)=><i key={i} className="fas fa-star" style={{'--tx':x+'px','--ty':y+'px',animationDelay:d+'s',fontSize:size}}/>)}</span>}
     </div>
     <div className="pup-advent-detail-copy"><strong>{reward.bonus?'Christmas Jackpot':isMilestone(reward)?'Bonus Gift':'Holiday Gift'}</strong>
-    <p>{opening?'Opening your gift…':revealed?'🎉 You got: '+gotLabel+'! It is waiting in your game notifications — open them to claim it.':status==='locked'?'This gift opens on December '+reward.day+' (UTC).':status==='expired'?'The claim period has ended.':status==='claimed'?'This door has been opened. You got: '+gotLabel+'. If you have not claimed it yet, it is waiting in your game notifications.':'Your festive gift is ready!'}</p>
+    <p>{opening?'Opening your gift…':revealed?'You got: '+gotLabel+'! It is waiting in your game notifications — open them to claim it.':status==='locked'?'This gift opens on December '+reward.day+' (UTC).':status==='expired'?'The claim period has ended.':status==='claimed'?'This door has been opened. You got: '+gotLabel+'. If you have not claimed it yet, it is waiting in your game notifications.':'Your festive gift is ready!'}</p>
     {unlock&&<dl className="pup-advent-unlock-times"><div><dt>Unlock time (UTC)</dt><dd><time dateTime={new Date(unlock.timestamp).toISOString()}>{unlock.utc}</time></dd></div><div><dt>Your local time</dt><dd><time dateTime={new Date(unlock.timestamp).toISOString()}>{unlock.local}</time></dd></div></dl>}
-    {(status!=='locked'||reward.bonus)&&<div className="pup-advent-reward-row"><span>{status==='claimed'?'🎁 You got: '+gotLabel:'🎁 One surprise reward: puppy, ticket or currency'}</span></div>}</div>
+    {(status!=='locked'||reward.bonus)&&<div className="pup-advent-reward-row"><span>{status==='claimed'?<><i className="fas fa-gift" aria-hidden="true"/> You got: {gotLabel}</>:<><i className="fas fa-gift" aria-hidden="true"/> One surprise reward: puppy, ticket or currency</>}</span></div>}</div>
     <button type="button" className="pup-advent-claim" disabled={readOnly||status!=='available'||pending!==null}
      onClick={()=>{setOpeningId(reward.id);setRevealedId(null);setPending(reward.id);setMessage('Sending gift to notifications…');act({type:'claimAdvent',id:reward.id});}}>
-     {status==='claimed'?'✓ Opened':status==='locked'?'Locked':status==='expired'?'Expired':readOnly?(guest?'Sign in to collect':'Cloud sync required'):pending===reward.id?'Sending…':'Open Gift'}
+     {status==='claimed'?<><i className="fas fa-check" aria-hidden="true"/> Opened</>:status==='locked'?'Locked':status==='expired'?'Expired':readOnly?(guest?'Sign in to collect':'Cloud sync required'):pending===reward.id?'Sending…':'Open Gift'}
     </button>
     {status==='claimed'&&<button type="button" className="pup-advent-claim" onClick={()=>window.location.assign('/play?notifications=1')}>Open game notifications</button>}
     <p className="pup-advent-note" role="status" aria-live="polite">{message}</p>

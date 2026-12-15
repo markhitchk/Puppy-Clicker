@@ -1,4 +1,5 @@
 import {themedStyles} from '../theme.js';
+import GameIcon from './GameIcon.jsx';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Animated,Easing,Image,Pressable,Text,View,useWindowDimensions} from 'react-native';
 import {PLINKO_V6,PLINKO_BINS,validPlinkoWager,plinkoLabel,plinkoFrame,
@@ -108,7 +109,7 @@ export default function PlinkoV6({game,pending,lastResult,onAction,onBack}){
   <Text style={s.title}>Pup Plinko</Text>
   <Text style={s.muted}>Drop the Plinko ball through eight rows of pegs into one of nine blue-felt prize pockets. The path is committed before the animation.</Text>
   <View style={s.wallet}>
-   <Text style={{fontSize:28}}>🐾</Text>
+   <GameIcon name="fa-paw" size={28}/>
    <View style={{flex:1}}><Text style={s.whiteBold}>Casino Chip Wallet</Text>
     <Text style={s.walletAmount}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text></View>
    <Text style={s.rtp}>{PLINKO_V6.rtp} RTP</Text>
@@ -126,7 +127,7 @@ export default function PlinkoV6({game,pending,lastResult,onAction,onBack}){
   </Pressable>
   {error?<Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>:null}
   <Pressable accessibilityRole="button" onPress={()=>setShowRules(!showRules)} style={s.ruleToggle}>
-   <Text style={s.whiteBold}>{showRules?'Hide Plinko Rules':'ⓘ Plinko Rules'}</Text>
+   <Text style={s.whiteBold}>{showRules?'Hide Plinko Rules':<><GameIcon name="fa-circle-info" size={14}/> Plinko Rules</>}</Text>
   </Pressable>
   {showRules?<View style={s.rules}>
    <Text style={s.section}>How Pup Plinko works</Text>

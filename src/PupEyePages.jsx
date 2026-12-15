@@ -11,12 +11,12 @@ const displayTime=value=>{
  return date.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
 };
 const FEATURES=[
- {icon:"🔐",title:"Verified Pup Accounts",text:"Protected game requests are linked to your signed-in Pup Account. A browser cannot claim another player's identity by supplying a username."},
- {icon:"🐾",title:"Fair-play tap checks",text:"The game server enforces tap spacing and validates rewards before saving. Excessively fast requests can be rejected without awarding Treats."},
- {icon:"📈",title:"Suspicious activity review",text:"PupEye tracks unusual sustained tap volume and repeated rate violations. Browser timing summaries are only supporting clues, never proof by themselves."},
- {icon:"🛡️",title:"Protected cloud progress",text:"Gameplay uses server-checked cloud saves and checks for conflicting or repeated transactions to help prevent duplicated rewards."},
- {icon:"⏳",title:"Proportionate responses",text:"PupEye can show warnings and briefly pause tapping for repeated extreme behavior. A temporary tap hold is not a permanent account ban."},
- {icon:"👁️",title:"Human oversight",text:"Authorized staff can review fair-play cases, dismiss false positives and clear temporary holds. Permanent sanctions are not automatically issued by the web detector."}
+ {icon:"fa-user-lock",title:"Verified Pup Accounts",text:"Protected game requests are linked to your signed-in Pup Account. A browser cannot claim another player's identity by supplying a username."},
+ {icon:"fa-paw",title:"Fair-play tap checks",text:"The game server enforces tap spacing and validates rewards before saving. Excessively fast requests can be rejected without awarding Treats."},
+ {icon:"fa-chart-line",title:"Suspicious activity review",text:"PupEye tracks unusual sustained tap volume and repeated rate violations. Browser timing summaries are only supporting clues, never proof by themselves."},
+ {icon:"fa-shield-halved",title:"Protected cloud progress",text:"Gameplay uses server-checked cloud saves and checks for conflicting or repeated transactions to help prevent duplicated rewards."},
+ {icon:"fa-hourglass-half",title:"Proportionate responses",text:"PupEye can show warnings and briefly pause tapping for repeated extreme behavior. A temporary tap hold is not a permanent account ban."},
+ {icon:"fa-eye",title:"Human oversight",text:"Authorized staff can review fair-play cases, dismiss false positives and clear temporary holds. Permanent sanctions are not automatically issued by the web detector."}
 ];
 const QUESTIONS=[
  {q:"Can PupEye tell if I have an autoclicker installed?",a:"No. Ordinary websites cannot reliably identify software installed on your device. PupEye Web monitors authorized game requests and unusual tapping behavior instead of scanning your computer or phone."},
@@ -53,7 +53,7 @@ export function PupEyeOverview(){
     <p className="pupeye-lead">A watchful guardian for fair gameplay and safer Pup Accounts.</p>
     <p>PupEye protects Puppy Clicker's browser game through verified accounts, gameplay rules enforced by the server, rate limits and fair-play signals staff can review. Its job is to protect the puppies, players and the game economy while leaving room to correct mistakes.</p>
     <div className="pupeye-actions">
-     <a className="pupeye-button pupeye-button--primary" href="/pupeye/status">👁️ Check my PupEye status</a>
+     <a className="pupeye-button pupeye-button--primary" href="/pupeye/status"><i className="fas fa-eye" aria-hidden="true"/> Check my PupEye status</a>
      <a className="pupeye-button pupeye-button--quiet" href="/account">Manage Pup Account</a>
     </div>
     <small className="pupeye-footnote">Sign-in required: the status page checks only your own verified Pup Account, so you will be asked to sign in first. No public player lookup is provided.</small>
@@ -61,13 +61,13 @@ export function PupEyeOverview(){
    <div className="pupeye-hero-art" aria-hidden="true">
     <div className="pupeye-hero-halo"/>
     <img src="/assets/logos/PupEye.png" alt=""/>
-    <div className="pupeye-hero-art-caption"><span>●</span> WEB PUP EYE · ACTIVE SERVER GUARDS</div>
+    <div className="pupeye-hero-art-caption"><span><i className="fas fa-circle"/></span> WEB PUP EYE · ACTIVE SERVER GUARDS</div>
    </div>
   </section>
   <section className="pupeye-section" aria-labelledby="pupeye-features">
    <div className="pupeye-section-heading"><p className="pupeye-eyebrow">WHAT IT DOES</p><h2 id="pupeye-features">Six layers of protection</h2><p>These are the protections currently supported by the web integration.</p></div>
    <div className="pupeye-feature-grid">{FEATURES.map(feature=><article className="pupeye-feature" key={feature.title}>
-    <div className="pupeye-feature-icon" aria-hidden="true">{feature.icon}</div>
+    <div className="pupeye-feature-icon" aria-hidden="true"><i className={"fas "+feature.icon}/></div>
     <h3>{feature.title}</h3><p>{feature.text}</p>
    </article>)}</div>
   </section>
@@ -149,7 +149,7 @@ export function PupEyeAccountStatus(){
    <div className="pupeye-actions">
     <button className="pupeye-button pupeye-button--primary" type="button" disabled={loading}
      onClick={banned?()=>window.location.reload():()=>void refresh()}>
-     {loading?"Checking PupEye…":"↻ Refresh my status"}
+     {loading?"Checking PupEye…":<><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh my status</>}
     </button>
     <a className="pupeye-button pupeye-button--quiet" href="/pupeye">About PupEye</a>
    </div>

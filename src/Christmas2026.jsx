@@ -197,7 +197,7 @@ function ChristmasGiftChoice({game,act,clock,readOnly=false,guest=false,onSignIn
  const owned=new Set(Array.isArray(game?.unlockedPuppies)?game.unlockedPuppies:[]);
  useEffect(()=>{if(chosen)setPicked(null);},[chosen?.id]);
  const status=chosen
-  ? '🎁 You chose '+chosen.name+'! Claim your gift from game notifications. Merry Christmas from HarleyTG!'
+  ? 'You chose '+chosen.name+'! Claim your gift from game notifications. Merry Christmas from HarleyTG!'
   : phase==='upcoming'
    ? 'Opens Christmas Day. Pick one puppy to keep — you can choose through December 31.'
    : phase==='ended'
@@ -207,7 +207,7 @@ function ChristmasGiftChoice({game,act,clock,readOnly=false,guest=false,onSignIn
      : 'Pick one puppy to keep. Your gift goes to game notifications to claim.';
  return <section className="xmas26-panel xmas26-gift" aria-label="Christmas Day gift">
   <span className="xmas26-kicker">DECEMBER 25 · CHRISTMAS DAY GIFT</span>
-  <h2>🎁 Choose Elf or Reindeer</h2>
+  <h2><i className="fas fa-gift" aria-hidden="true"/> Choose Elf or Reindeer</h2>
   <p>{status}</p>
   <div className="xmas26-gift-pups">
    {CHRISTMAS_GIFT_PUPPIES.map(pup=>{
@@ -273,8 +273,8 @@ export default function Christmas2026({winterEffects=true}){
      <h1>Santa Paws Christmas 2026</h1>
      <p>December 1–25 · 25 festive gifts</p>
      <div className="xmas26-actions">
-      <button className="xmas26-primary" type="button" onClick={()=>document.getElementById('xmas26-calendar')?.scrollIntoView({block:'start'})}>🎁 Calendar</button>
-      {winterEffects&&<button className="xmas26-secondary" type="button" onClick={()=>setDecor(v=>!v)} aria-pressed={decor}>{decor?'❄ Hide winter effects':'❄ Show winter effects'}</button>}
+      <button className="xmas26-primary" type="button" onClick={()=>document.getElementById('xmas26-calendar')?.scrollIntoView({block:'start'})}><i className="fas fa-gift" aria-hidden="true"/> Calendar</button>
+      {winterEffects&&<button className="xmas26-secondary" type="button" onClick={()=>setDecor(v=>!v)} aria-pressed={decor}>{decor?<><i className="fas fa-snowflake" aria-hidden="true"/> Hide winter effects</>:<><i className="fas fa-snowflake" aria-hidden="true"/> Show winter effects</>}</button>}
      </div>
     </div>
     <div className="xmas26-hero-scene">{decor&&winterEffects&&<><ChristmasTree className="xmas26-tree tree-left"/><ChristmasTree className="xmas26-tree tree-right"/><span className="xmas26-snowbank" aria-hidden="true"/></>}<PuppyArtwork id="santa" name="Santa Paws" uri="/assets/transparent/v1/v1_santa.png" size={100}/></div>
@@ -282,8 +282,8 @@ export default function Christmas2026({winterEffects=true}){
    <section className="xmas26-stats" aria-label="Event rewards">
     <div><strong>25</strong><span>Gift doors</span></div>
     <div><strong>3</strong><span>Winter puppies</span></div>
-    <div><strong>🎟️</strong><span>Upgrade tickets in doors</span></div>
-    <div><strong>🪙</strong><span>Currency gifts in doors</span></div>
+    <div><strong><i className="fas fa-ticket" aria-hidden="true"/></strong><span>Upgrade tickets in doors</span></div>
+    <div><strong><i className="fas fa-coins" aria-hidden="true"/></strong><span>Currency gifts in doors</span></div>
    </section>
    <div className="xmas26-layout">
     <div className="xmas26-calendar" id="xmas26-calendar">
@@ -292,8 +292,8 @@ export default function Christmas2026({winterEffects=true}){
      </WebAccountGate>
     </div>
     <aside className="xmas26-side">
-     <section className="xmas26-panel"><span className="xmas26-kicker">DECEMBER 25</span><h2>🎁 Christmas jackpot</h2><div className="xmas26-jackpot-rewards"><div><strong>🐶</strong><span>Special puppy or Treats fallback</span></div></div><p>Open the final gift on Christmas Day, then claim it from game notifications.</p><p><a href="/play?notifications=1">Open game notifications</a> · <a href="/rewards">Rewards HQ</a></p></section>
-     <section className="xmas26-panel"><h2>Event rules</h2><ul className="xmas26-rules-list"><li>Doors unlock at 00:00 UTC (midnight UTC — that can be the evening before in your local time; each door shows your local unlock time).</li><li>Catch up through December 31 — missed doors stay open.</li><li>One reward per door. Claim each reward from game notifications, or use Claim All on the calendar to collect everything at once.</li><li>🎅 The Santa Hat accessory is free in the Shop (Pup Coins tab) — claim it and wear it on any puppy.</li></ul></section>
+     <section className="xmas26-panel"><span className="xmas26-kicker">DECEMBER 25</span><h2><i className="fas fa-gift" aria-hidden="true"/> Christmas jackpot</h2><div className="xmas26-jackpot-rewards"><div><strong><i className="fas fa-dog" aria-hidden="true"/></strong><span>Special puppy or Treats fallback</span></div></div><p>Open the final gift on Christmas Day, then claim it from game notifications.</p><p><a href="/play?notifications=1">Open game notifications</a> · <a href="/rewards">Rewards HQ</a></p></section>
+     <section className="xmas26-panel"><h2>Event rules</h2><ul className="xmas26-rules-list"><li>Doors unlock at 00:00 UTC (midnight UTC — that can be the evening before in your local time; each door shows your local unlock time).</li><li>Catch up through December 31 — missed doors stay open.</li><li>One reward per door. Claim each reward from game notifications, or use Claim All on the calendar to collect everything at once.</li><li><i className="fas fa-gift" aria-hidden="true"/> The Santa Hat accessory is free in the Shop (Pup Coins tab) — claim it and wear it on any puppy.</li></ul></section>
     </aside>
    </div>
    <section className="xmas26-collection"><div><span className="xmas26-kicker">PUPDEX COLLECTION</span><h2>Winter puppies</h2><p>Meet the seasonal catalog. Selected winter puppies can be awarded by opening Advent doors and claiming the notification.</p></div><div className="xmas26-pups">

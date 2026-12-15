@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors as C,themedStyles} from '../theme.js';
 import NeonButton from './NeonButton.jsx';
+import GameIcon,{GameEmojiIcon} from './GameIcon.jsx';
 import {UPGRADES,RARITIES} from '../engine/game.js';
 import {LEGACY_V6_PUPPIES} from '../engine/rosterV6.js';
 import {PUPPY_IMAGES} from '../assets/puppies.js';
@@ -22,19 +23,20 @@ import {rarityLabels,rarityOrder,unlockText} from '../../../puppyRarity.js';
 const numeric=value=>Number.isFinite(Number(value))?Math.max(0,Math.trunc(Number(value))):0;
 const number=value=>numeric(value).toLocaleString('en-US');
 const currencies=[
- ['🍪','Treats','treats'],
- ['🦴','Bones','bones'],
- ['🪙','Pup Coins','pupCoins'],
- ['🐾','Casino Chips','casinoChips']
+ ['fa-cookie','Treats','treats'],
+ ['fa-bone','Bones','bones'],
+ ['fa-coins','Pup Coins','pupCoins'],
+ ['fa-paw','Casino Chips','casinoChips']
 ];
-const accessoryIcons={Bandana:'🧣',Bow:'🎀',Crown:'👑'};
-const rarityIcons={COMMON:'⚪',UNCOMMON:'🟢',RARE:'🔵',EPIC:'🟣',LEGENDARY:'🟡'};
+const accessoryIcons={Bandana:'fa-shirt',Bow:'fa-ribbon',Crown:'fa-crown'};
+// Ticket dot colors match the rarity hues the emoji circles used.
+const rarityDotColors={COMMON:'#e8e8e8',UNCOMMON:'#3ddc84',RARE:'#3d9bdc',EPIC:'#b45ce0',LEGENDARY:'#f2c94c'};
 const sections=[
- ['puppies','🐶','Puppies'],
- ['accessories','🎀','Accessories'],
- ['tickets','🎟️','Tickets'],
- ['upgrades','⬆️','Upgrades'],
- ['wallet','🍪','Wallet']
+ ['puppies','fa-dog','Puppies'],
+ ['accessories','fa-ribbon','Accessories'],
+ ['tickets','fa-ticket','Tickets'],
+ ['upgrades','fa-arrow-up','Upgrades'],
+ ['wallet','fa-cookie','Wallet']
 ];
 const sortOptions=[['roster','Roster order'],['rarity','Rarity'],['name','Name A–Z'],['favorites','Favorites first']];
 const puppyInfo=new Map(LEGACY_V6_PUPPIES.map(p=>[p.id,p]));
@@ -71,13 +73,13 @@ function FilterSelect({label,value,options,onSelect}){
   </Pressable>
   {open?<View style={s.options}>{options.map(([id,text])=><Pressable key={id} accessibilityRole="radio"
    accessibilityState={{checked:value===id}} onPress={()=>{onSelect(id);setOpen(false);}} style={s.option}>
-   <Text style={s.optionText}>{text}{value===id?' ✓':''}</Text></Pressable>)}</View>:null}
+   <Text style={s.optionText}>{text}{value===id?<> <GameIcon name="fa-check" size={12}/></>:''}</Text></Pressable>)}</View>:null}
  </>;
 }
 
 function PuppyArtwork({puppy,size,girlMap}){
  const uri=artworkUri(puppy,girlMap);
- if(!uri)return <Text style={{fontSize:size*0.5}}>🐾</Text>;
+ if(!uri)return <GameIcon name="fa-paw" size={size*0.5}/>;
  return <Image source={{uri}} resizeMode="contain" accessibilityLabel={puppy.name+' artwork'} style={{width:size,height:size}}/>;
 }
 
@@ -104,7 +106,7 @@ function InventoryPuppyDetails({puppy,game,onClose,girlMap,onPickGirl}){
         <View style={s.pill}><Text style={s.pillText}>{puppyGroup(puppy)}</Text></View>
         <View style={s.pill}><Text style={s.pillText}>{rarityLabels[puppy.rarity]||'Rarity unavailable'}</Text></View>
         <View style={s.pill}><Text style={s.pillText}>{current?'Current':'Owned'}</Text></View>
-        {favorite?<View style={s.pill}><Text style={s.pillText}>♥ Favorite</Text></View>:null}
+        {favorite?<View style={s.pill}><Text style={s.pillText}><GameIcon name="fa-heart" size={12}/> Favorite</Text></View>:null}
        </View>
       </View>
      </View>
@@ -168,20 +170,20 @@ export default function GameInventoryScreen({game,registry}){
  const counts={puppies:ownedIds.length,accessories:accessories.length,tickets:RARITIES.reduce((n,r)=>n+numeric(game.ticketInventory?.[r]),0),upgrades:purchasedUpgrades.length,wallet:4};
  const inspectedPuppy=detailsId?knownPuppies.find(p=>p.id===detailsId):null;
  return <View testID="pup-inventory" style={s.root}>
-  <Text style={s.eyebrow}>🎒 PUP ACCOUNT COLLECTION</Text>
+  <Text style={s.eyebrow}><GameIcon name="fa-suitcase" size={11}/> PUP ACCOUNT COLLECTION</Text>
   <Text style={s.mutedText}>Your owned puppies, items and balances from your protected game progress.</Text>
   <View style={s.stats} accessibilityLabel="Inventory totals">
-   {[['🐶 Puppies',ownedIds.length],['🎀 Accessories',accessories.length],['🎟️ Tickets',counts.tickets],['⬆️ Upgrade types',purchasedUpgrades.length]].map(([label,value])=>
-    <View key={label} style={s.stat}><Text style={s.statLabel}>{label}</Text><Text style={s.statValue}>{number(value)}</Text></View>)}
+   {[['fa-dog','Puppies',ownedIds.length],['fa-ribbon','Accessories',accessories.length],['fa-ticket','Tickets',counts.tickets],['fa-arrow-up','Upgrade types',purchasedUpgrades.length]].map(([icon,label,value])=>
+    <View key={label} style={s.stat}><Text style={s.statLabel}><GameIcon name={icon} size={11}/> {label}</Text><Text style={s.statValue}>{number(value)}</Text></View>)}
   </View>
   <View style={s.tabs} accessibilityLabel="Inventory categories">
-   {sections.map(([id,emoji,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:selected===id}}
+   {sections.map(([id,icon,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:selected===id}}
     onPress={()=>setSelected(id)} style={[s.tab,selected===id&&s.tabSelected]}>
-    <Text style={[s.tabText,selected===id&&s.tabTextSelected]}>{emoji} {label}</Text>
+    <Text style={[s.tabText,selected===id&&s.tabTextSelected]}><GameIcon name={icon} size={13}/> {label}</Text>
     <Text style={[s.tabCount,selected===id&&s.tabTextSelected]}>{number(counts[id])}</Text></Pressable>)}
   </View>
   {selected==='puppies'?<>
-   <Text style={s.sectionTitle}>🐶 Puppy collection</Text>
+   <Text style={s.sectionTitle}><GameIcon name="fa-dog" size={16}/> Puppy collection</Text>
    <Text style={s.mutedText}>Only puppies owned by this Pup Account. Switch puppies in the game Roster.</Text>
    <TextInput accessibilityLabel="Search inventory puppies" placeholder="Name or asset ID…" placeholderTextColor={C.muted}
     value={search} onChangeText={setSearch} maxLength={64} style={s.search}/>
@@ -202,12 +204,12 @@ export default function GameInventoryScreen({game,registry}){
       <View style={s.badges}>
        <View style={s.pill}><Text style={s.pillText}>Owned</Text></View>
        {current?<View style={s.pill}><Text style={s.pillText}>Current</Text></View>:null}
-       {pup.favorite?<Text style={s.favorite}>♥</Text>:null}
+       {pup.favorite?<GameIcon name="fa-heart" size={14}/>:null}
       </View>
      </Pressable>;
     })}
     {visibleOther.map(id=><View key={id} style={s.unknownRow}>
-     <Text style={{fontSize:30}}>🐾</Text>
+     <GameIcon name="fa-paw" size={30}/>
      <View style={{flex:1,minWidth:0}}>
       <Text style={s.itemName}>{game.puppyNames?.[id]||id.replaceAll('_',' ')}</Text>
       <Text style={s.mutedText}>Owned puppy · artwork and rarity unavailable</Text>
@@ -220,22 +222,22 @@ export default function GameInventoryScreen({game,registry}){
    </View>}
   </>:null}
   {selected==='accessories'?<>
-   <Text style={s.sectionTitle}>🎀 Accessories</Text>
+   <Text style={s.sectionTitle}><GameIcon name="fa-ribbon" size={16}/> Accessories</Text>
    <Text style={s.mutedText}>Purchased accessories are permanent. Equip them in the game Shop.</Text>
    {accessories.length?<View style={s.items}>
     {accessories.map(name=><View key={name} style={s.itemRow}>
-     <Text style={s.itemIcon}>{accessoryIcons[name]||'🎁'}</Text>
+     <GameIcon name={accessoryIcons[name]||"fa-gift"} size={20}/>
      <View style={{flex:1,minWidth:0}}><Text style={s.itemName}>{name}</Text><Text style={s.mutedText}>Owned permanently</Text></View>
      <View style={s.pill}><Text style={s.pillText}>{game.accessory===name?'Equipped':'Owned'}</Text></View>
     </View>)}
    </View>:<Text style={s.mutedText}>No purchased accessories yet. Visit the Shop to collect some.</Text>}
   </>:null}
   {selected==='tickets'?<>
-   <Text style={s.sectionTitle}>🎟️ Upgrade tickets</Text>
+   <Text style={s.sectionTitle}><GameIcon name="fa-ticket" size={16}/> Upgrade tickets</Text>
    <Text style={s.mutedText}>Ticket colors match their rarity. Spend them on eligible Shop upgrades.</Text>
    <View style={s.items}>
     {RARITIES.map(rarity=><View key={rarity} style={s.itemRow}>
-     <Text style={s.itemIcon}>{rarityIcons[rarity]}</Text>
+     <GameIcon name="fa-circle" size={18} color={rarityDotColors[rarity]}/>
      <View style={{flex:1,minWidth:0}}><Text style={s.itemName}>{rarity.charAt(0)+rarity.slice(1).toLowerCase()} ticket</Text>
       <Text style={s.mutedText}>{rarityLabels[rarity.toLowerCase()]}</Text></View>
      <Text style={s.itemValue}>×{number(game.ticketInventory?.[rarity])}</Text>
@@ -243,11 +245,11 @@ export default function GameInventoryScreen({game,registry}){
    </View>
   </>:null}
   {selected==='upgrades'?<>
-   <Text style={s.sectionTitle}>⬆️ Purchased upgrades</Text>
+   <Text style={s.sectionTitle}><GameIcon name="fa-arrow-up" size={16}/> Purchased upgrades</Text>
    <Text style={s.mutedText}>Only purchased upgrade levels, not Shop offers.</Text>
    {purchasedUpgrades.length?<View style={s.items}>
     {purchasedUpgrades.map(upgrade=><View key={upgrade.id} style={s.itemRow}>
-     <Text style={s.itemIcon}>{upgrade.emoji}</Text>
+     <GameEmojiIcon emoji={upgrade.emoji} size={20}/>
      <View style={{flex:1,minWidth:0}}><Text style={s.itemName}>{upgrade.name}</Text>
       <Text style={s.mutedText}>{upgrade.description}</Text>
       {upgrade.rarity?<Text style={s.mutedText}>{rarityLabels[upgrade.rarity.toLowerCase()]}</Text>:null}</View>
@@ -256,17 +258,17 @@ export default function GameInventoryScreen({game,registry}){
    </View>:<Text style={s.mutedText}>You haven't purchased any upgrades yet.</Text>}
   </>:null}
   {selected==='wallet'?<>
-   <Text style={s.sectionTitle}>🍪 Wallet</Text>
+   <Text style={s.sectionTitle}><GameIcon name="fa-cookie" size={16}/> Wallet</Text>
    <Text style={s.mutedText}>Current protected game balances. Viewing inventory never changes them.</Text>
    <View style={s.items}>
-    {currencies.map(([emoji,label,key])=><View key={key} style={s.itemRow}>
-     <Text style={s.itemIcon}>{emoji}</Text>
+    {currencies.map(([icon,label,key])=><View key={key} style={s.itemRow}>
+     <GameIcon name={icon} size={20}/>
      <View style={{flex:1,minWidth:0}}><Text style={s.itemName}>{label}</Text><Text style={s.mutedText}>Available balance</Text></View>
      <Text style={s.itemValue}>{number(game[key])}</Text>
     </View>)}
    </View>
   </>:null}
-  <Text style={s.footer}>🔒 Read-only inventory · Your protected cloud save remains the source of truth.</Text>
+  <Text style={s.footer}><GameIcon name="fa-lock" size={12}/> Read-only inventory · Your protected cloud save remains the source of truth.</Text>
   {inspectedPuppy?<InventoryPuppyDetails puppy={inspectedPuppy} game={game} onClose={()=>setDetailsId(null)} girlMap={girlMap} onPickGirl={pickGirl}/>:null}
  </View>;
 }

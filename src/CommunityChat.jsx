@@ -102,8 +102,8 @@ function CommunityChatBody(){
   composerRef.current?.focus();
  };
  return <div className="community-chat-page">
-  <header className="community-chat-header"><p className="eyebrow">🐾 PUPPY CLICKER · PUPEYE</p>
-   <h1>💬 {tr("chat")}</h1>
+  <header className="community-chat-header"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · PUPEYE</p>
+   <h1><i className="fas fa-comments" aria-hidden="true"/> {tr("chat")}</h1>
    <p>{tr("chatSafety")}</p>
   </header>
   {error?<p role="alert" className="community-chat-alert">{error}</p>:null}
@@ -133,7 +133,7 @@ function CommunityChatBody(){
         onClick={()=>insertMention(part.username)} title={"Mention "+part.value}>{part.value}</button>:<React.Fragment key={index}>{part.value}</React.Fragment>)}</p><div className="community-chat-message-actions"><button type="button" onClick={()=>void report(m.id)}>{tr("report")}</button><button type="button" onClick={()=>void blockAuthor(m.id)}>{tr("block")}</button></div>
       </article>):<p>{tr("noMessages")}</p>}
      </div>
-     {blockedPlayers.length?<details className="community-chat-own"><summary>🚫 Blocked players ({blockedPlayers.length})</summary>
+     {blockedPlayers.length?<details className="community-chat-own"><summary><i className="fas fa-ban" aria-hidden="true"/> Blocked players ({blockedPlayers.length})</summary>
       {blockedPlayers.map(b=><article key={b.accountId}><p><strong>{b.displayName||("@"+b.username)}</strong> <small>@{b.username}</small></p>
        <button type="button" disabled={busy} onClick={()=>void unblock(b.accountId)}>Unblock</button></article>)}
      </details>:null}

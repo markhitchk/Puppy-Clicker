@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {ActivityIndicator,Alert,NativeModules,Platform,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import {isValidPupFriendCode,normalizePupFriendCode} from './pupFriendCode';
 import {authErrorUser} from '../../web/auth-errors.js';
+import GameIcon from './GameIcon.jsx';
 
 // Kotlin Exchange parity: Friends / Connect / Gifts / Trade / History.
 // Transfers are never applied by React state; a signed PupEye request must
@@ -165,13 +166,13 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
     return <Pressable key={p.id} accessibilityRole="checkbox"
      accessibilityState={{checked}} onPress={()=>setChosen(old=>checked?old.filter(id=>id!==p.id):
       old.length>=max?old:[...old,p.id])} style={[styles.chip,checked&&styles.chipOn]}>
-     <Text style={styles.chipText}>{checked?'✓ ':''}{p.name}</Text>
+     <Text style={styles.chipText}>{checked?<><GameIcon name="fa-check" size={12}/> </>:''}{p.name}</Text>
     </Pressable>;
    })}</View>
   </View>;
  };
  const offerCard=(o)=><View key={o.id} style={styles.offer}>
-   <Text style={styles.bold}>{o.incoming?'From':'To'} {o.peer?.name||'Pup Account'} · {o.kind==='gift'?'🎁 Gift':'⇄ Trade'}</Text>
+   <Text style={styles.bold}>{o.incoming?'From':'To'} {o.peer?.name||'Pup Account'} · {o.kind==='gift'?<><GameIcon name="fa-gift" size={14}/> Gift</>:<><GameIcon name="fa-arrow-right-arrow-left" size={14}/> Trade</>}</Text>
    <Text style={styles.muted}>Status: {o.state.replaceAll('_',' ')}</Text>
    <Text style={styles.body}>Sender offers: {details(o.offered)}</Text>
    {o.kind==='trade'?<Text style={styles.body}>Recipient offers: {details(o.requested)}</Text>:null}
@@ -197,7 +198,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
   </View>;
  return <View style={styles.root}>
   <View style={styles.header}>
-   {button('← Back',onBack,false,true)}
+   {button(<><GameIcon name="fa-arrow-left" size={14}/> Back</>,onBack,false,true)}
   </View>
   {panel(<>
    <Text style={styles.bold}>{data.profile?.username||'Pup Account'}</Text>
@@ -282,7 +283,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
   </>):null}
   {tab==='gifts'||tab==='trade'?<View style={styles.section}>
    {panel(<>
-    <Text style={styles.heading}>{tab==='gifts'?'🎁 Send a puppy gift':'⇄ Trade puppies'}</Text>
+    <Text style={styles.heading}>{tab==='gifts'?<><GameIcon name="fa-gift" size={18}/> Send a puppy gift</>:<><GameIcon name="fa-arrow-right-arrow-left" size={18}/> Trade puppies</>}</Text>
     <Text style={styles.muted}>{tab==='gifts'
      ?(canGiftDirect
        ?'Developer gift: send to any eligible account using their Friend Code, without connecting. The recipient must claim in Notifications.'

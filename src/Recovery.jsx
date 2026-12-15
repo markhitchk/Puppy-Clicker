@@ -58,18 +58,18 @@ export default function RecoveryPage(){
  };
  return <div className="recovery-content">
   <div className="recovery-intro">
-   <p className="eyebrow">🐾 PUP ACCOUNT SECURITY</p>
+   <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUP ACCOUNT SECURITY</p>
    <h1>Recover your Pup Account</h1>
    <p>Your identity has been verified. You can recover your username and create a new password without replacing your Android account or losing your cloud save.</p>
   </div>
   <div className="recovery-grid">
    <section className="portal-card recovery-main" aria-label="Recover account credentials">
-    <div className="recovery-verified"><span aria-hidden="true">✓</span><div><strong>Verified account</strong><small>Connected to the same protected Pup Account identity</small></div></div>
-    <h2>👤 Your Pup username</h2>
+    <div className="recovery-verified"><span aria-hidden="true"><i className="fas fa-check"/></span><div><strong>Verified account</strong><small>Connected to the same protected Pup Account identity</small></div></div>
+    <h2><i className="fas fa-user" aria-hidden="true"/> Your Pup username</h2>
     <div className="recovery-username" aria-label="Recovered Pup Account username">{username}</div>
     <p>This is your current login username. You can use it to sign in on the website or Android app after configuring your password.</p>
     <div className="portal-divider"/>
-    <h2>🔑 Reset your password</h2>
+    <h2><i className="fas fa-key" aria-hidden="true"/> Reset your password</h2>
     <form className="profile-form" onSubmit={reset}>
      <label htmlFor="recoveryNewPassword">New password</label>
      <PasswordField id="recoveryNewPassword" visibilityLabel="recovery password" required minLength={8} maxLength={128}
@@ -84,7 +84,7 @@ export default function RecoveryPage(){
     {complete?<a className="cta cta-secondary" href="/account">Return to your account</a>:null}
    </section>
    <aside className="portal-stack">
-    <section className="portal-card"><h3>🛡️ What stays protected?</h3>
+    <section className="portal-card"><h3><i className="fas fa-shield-halved" aria-hidden="true"/> What stays protected?</h3>
      <p>Recovering your login does not create another Pup Account or reset your saved puppies, inventory, Treats, XP, Friend Code, or Android ownership.</p>
      <p>Discord sign-in remains available as long as that connection is linked and your account is in good standing.</p>
     </section>

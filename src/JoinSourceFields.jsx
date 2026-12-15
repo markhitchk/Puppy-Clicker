@@ -20,7 +20,7 @@ export default function JoinSourceFields({idPrefix,source,onSourceChange,details
  const sourceId=idPrefix+"-join-source",detailsId=idPrefix+"-join-details",helpId=idPrefix+"-join-help";
  const [detailLabel,placeholder]=detailCopy[source]||["Where did you see us?","Account, creator or post"];
  const fields=<div className="account-join-source">
-  <div className="account-discovery-title"><span aria-hidden="true">🐾</span><div><strong>Discover Puppy Clicker</strong><small>Help us understand how players find the game.</small></div></div>
+  <div className="account-discovery-title"><span aria-hidden="true"><i className="fas fa-paw"/></span><div><strong>Discover Puppy Clicker</strong><small>Help us understand how players find the game.</small></div></div>
   <label htmlFor={sourceId}>How did you find us? <span className="account-discovery-optional">Optional</span></label>
   <select id={sourceId} name="join-source" value={source} disabled={disabled} aria-describedby={helpId}
    onChange={event=>{onSourceChange(event.target.value);onDetailsChange("");}}>

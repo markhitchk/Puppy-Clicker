@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {Image as RNImage,Platform,Text as RNText} from 'react-native';
 import manifest from './portraitManifest.json';
+import GameIcon from '../src/components/GameIcon.jsx';
 
 export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,fullResolution=false,onUnavailable}){
  const bundled=manifest[id];
@@ -35,13 +36,13 @@ export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,ful
   // browser-only optimizations. The fallback chain mirrors the web one —
   // primary source, then the bundled fallback, then the unavailable
   // placeholder — and the web branch below is byte-for-byte unchanged.
-  if(!source||unavailable)return <RNText accessibilityLabel={name+' artwork unavailable'} style={{fontSize:size*0.5}}>🐾</RNText>;
+  if(!source||unavailable)return <GameIcon name="fa-paw" size={size*0.5}/>;
   return <RNImage source={{uri:source}} accessibilityLabel={name} resizeMode="contain"
    onError={()=>{if(!fullResolution&&!failed&&bundled&&source!==(bundled.fallback||uri))setFailed(true);else {setUnavailable(true);onUnavailable?.();}}}
    onLoad={()=>setLoaded(true)}
    style={{width:size,height:size}}/>;
  }
- if(!source||unavailable)return <span className="puppy-art-unavailable" role="img" aria-label={name+' artwork unavailable'}>🐾</span>;
+ if(!source||unavailable)return <span className="puppy-art-unavailable" role="img" aria-label={name+' artwork unavailable'}><i className="fas fa-paw" aria-hidden="true"/></span>;
  return <img className="puppy-artwork" alt={name} src={source}
   srcSet={srcSet} sizes={srcSet?Math.round(size)+'px':undefined}
   width={size} height={size}

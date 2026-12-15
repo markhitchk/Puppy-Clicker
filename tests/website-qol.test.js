@@ -32,7 +32,7 @@ test('winter theme is one global browser setting, not an event-panel toggle',()=
  const advent=read('src/native/web/WebAdventCalendar.jsx');
  const app=read('src/App.jsx');
  const preferences=read('src/native/web/preferences.js');
- assert.match(settings,/label="❄ Winter theme"/);
+ assert.match(settings,/ariaLabel="Winter theme"/);
  assert.match(settings,/checked=\{prefs\.winterSnow\}/);
  assert.match(settings,/updateWebPreference\(prefs,'seasonalTheme',value\?'winter':'default'\)/);
  assert.match(settings,/updateWebPreference\(next,'winterSnow',value\)/);

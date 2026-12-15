@@ -51,7 +51,7 @@ export default function ProfileAvatarEditor({account,onChanged}){
    {url.trim()&&!normalized?<small role="alert" className="pup-avatar-url-error">Enter a public HTTPS image URL (not a private address).</small>:null}
    <div className="pup-avatar-editor-actions">
     <button className="cta cta-primary" type="submit" disabled={busy||!normalized||normalized===existing}>
-     {busy?"Saving…":"🔗 Save avatar URL"}
+     {busy?"Saving…":<><i className="fas fa-link" aria-hidden="true"/> Save avatar URL</>}
     </button>
     {existing?<button className="cta cta-secondary" type="button"
      disabled={busy} onClick={remove}>Remove picture</button>:null}

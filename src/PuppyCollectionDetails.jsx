@@ -39,7 +39,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
   try{await navigator.clipboard.writeText(new URL(href,window.location.origin).href);setCopyStatus('Puppy link copied!');}
   catch{setCopyStatus('Clipboard unavailable. You can copy the link from the PupDex.');}
  };
- const status=inventory?'Owned':roster?current?'Current':owned?'Unlocked':'🔒 Locked':collectionStatus;
+ const status=inventory?'Owned':roster?current?'Current':owned?'Unlocked':<><i className="fas fa-lock" aria-hidden="true"/> Locked</>:collectionStatus;
  return <dialog ref={ref} className={'meet-puppy-dialog collection-details '+(inventory?'pup-inventory-detail-dialog':roster?'play-collection-detail-dialog':'')}
   data-collection-mode={area} aria-labelledby={titleId} aria-describedby={stage==='preview'?aboutId:undefined}
   onCancel={event=>{event.preventDefault();dismiss();}}
@@ -54,7 +54,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
      <div className="meet-detail-name"><h3>{name}</h3>
       <div className="meet-detail-pills"><span>{group}</span><span className="meet-detail-rarity">{rarity}</span>
        <span>{unlock}</span>{transfer&&<span>{transfer}</span>}{status&&<span className={inventory?'pup-inventory-owned-pill':''}>{status}</span>}
-       {current&&inventory&&<span>Current puppy</span>}{caps.showFavorites&&favorite&&<span>♥ Favorite</span>}
+       {current&&inventory&&<span>Current puppy</span>}{caps.showFavorites&&favorite&&<span><i className="fas fa-heart" aria-hidden="true"/> Favorite</span>}
       </div></div>
     </div>
     <div className="meet-detail-aside">
@@ -65,24 +65,24 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
       </div>}
       <section className="meet-detail-about"><h3>About</h3><p id={aboutId}>{puppy.description||'No additional puppy details are available yet.'}</p>
        {puppy.personality&&<p><em>{puppy.personality}</em></p>}
-       {puppy.funFact&&<p>✨ <strong>Fun fact:</strong> {puppy.funFact}</p>}
-       {puppy.favorite&&<p>❤️ <strong>Favorite thing:</strong> {puppy.favorite}</p>}
+       {puppy.funFact&&<p><i className="fas fa-wand-magic-sparkles" aria-hidden="true"/> <strong>Fun fact:</strong> {puppy.funFact}</p>}
+       {puppy.favorite&&<p><i className="fas fa-heart" aria-hidden="true"/> <strong>Favorite thing:</strong> {puppy.favorite}</p>}
        {roster&&!owned&&<><h3>Unlock requirement</h3><p>{unlock}</p></>}
        {puppy.creatorCredit&&<p>Created by @{puppy.creatorCredit}</p>}
        {roster&&name!==originalName&&<p>Original roster name: {originalName}</p>}
       </section>
       <div className="meet-detail-actions" aria-label="Puppy tools">
-       {onPrevious?<button type="button" className="meet-detail-secondary" onClick={onPrevious}>← Previous puppy</button>:null}
-       {onNext?<button type="button" className="meet-detail-secondary" onClick={onNext}>Next puppy →</button>:null}
+       {onPrevious?<button type="button" className="meet-detail-secondary" onClick={onPrevious}><i className="fas fa-arrow-left" aria-hidden="true"/> Previous puppy</button>:null}
+       {onNext?<button type="button" className="meet-detail-secondary" onClick={onNext}>Next puppy <i className="fas fa-arrow-right" aria-hidden="true"/></button>:null}
        {caps.copyLink&&<button type="button" className="meet-detail-secondary" onClick={()=>void copyLink()}>Copy Link</button>}
        {(area==='pupdex'||area==='roster')&&creatorTemplateHref(puppy.id)&&<a className="meet-detail-secondary" href={creatorTemplateHref(puppy.id)}>Create from this puppy</a>}
        {caps.viewAsset&&<button type="button" className="meet-detail-secondary" onClick={()=>setAssetOpen(true)}>View full artwork</button>}
       </div>
-      {artFailed&&<button type="button" className="meet-detail-retry" onClick={()=>{setArtVersion(v=>v+1);setArtFailed(false);}}>↻ Retry Art</button>}
+      {artFailed&&<button type="button" className="meet-detail-retry" onClick={()=>{setArtVersion(v=>v+1);setArtFailed(false);}}><i className="fas fa-rotate-right" aria-hidden="true"/> Retry Art</button>}
       {copyStatus&&<p className="meet-detail-copy-status" role="status">{copyStatus}</p>}
       {!caps.gameActions&&<p className="meet-detail-disclaimer">{inventory?'Inventory is read-only. Use the game Roster to switch puppies or update favorites.':'Public roster preview. Ownership and unlock status are checked in your Pup Account when playing.'}</p>}
       <div className="meet-detail-main-actions">
-       {caps.canFavorite&&typeof onFavorite==='function'&&<button type="button" className="meet-detail-secondary" aria-pressed={favorite} aria-label={favorite?'Remove puppy from favorites':'Add puppy to favorites'} onClick={onFavorite}>{favorite?'♥ Favorite':'♡ Favorite'}</button>}
+       {caps.canFavorite&&typeof onFavorite==='function'&&<button type="button" className="meet-detail-secondary" aria-pressed={favorite} aria-label={favorite?'Remove puppy from favorites':'Add puppy to favorites'} onClick={onFavorite}>{favorite?<><i className="fas fa-heart" aria-hidden="true"/> Favorite</>:<><i className="fas fa-heart" aria-hidden="true" style={{opacity:.45}}/> Favorite</>}</button>}
        {caps.canUse&&typeof onUse==='function'&&<button type="button" className="meet-detail-primary" onClick={()=>setStage('use')}>Use Puppy</button>}
        {caps.canRename&&typeof onRename==='function'&&<button type="button" className="meet-detail-secondary" onClick={()=>{setDraft(name);setStage('rename');}}>Rename Puppy</button>}
        {caps.canClaim&&typeof onClaim==='function'&&<button type="button" className="meet-detail-primary" aria-label={'Claim '+originalName+' for free'} onClick={onClaim}>Claim Free</button>}

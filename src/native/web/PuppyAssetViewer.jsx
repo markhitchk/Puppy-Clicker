@@ -61,7 +61,7 @@ export default function PuppyAssetViewer({puppy,assetId,name,uri,collection,onCl
     <button type="button" className="meet-detail-secondary" onClick={()=>void copyId()}>Copy Asset ID</button>
     {failed&&<button type="button" className="meet-detail-retry"
      onClick={()=>{setFailed(false);setArtVersion(v=>v+1);setStatus('Artwork reloading.');}}>
-     ↻ Retry Art</button>}
+     <i className="fas fa-rotate-right" aria-hidden="true"/> Retry Art</button>}
     <button type="button" className="meet-detail-done" onClick={onClose}>Close Viewer</button>
    </div>
    {status&&<p className="meet-detail-copy-status" role="status">{status}</p>}

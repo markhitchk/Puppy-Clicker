@@ -1,4 +1,5 @@
 import PuppyPointer from './PuppyPointer.jsx';
+import GameIcon from './GameIcon.jsx';
 import {themedStyles} from '../theme.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {Animated,Easing,Image,Modal,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
@@ -131,7 +132,7 @@ export default function RouletteV6({game,pending,lastResult,onAction,onBack}){
   <Text style={styles.title}>Puppy Roulette</Text>
   <Text style={styles.muted}>European single-zero roulette. Your bet is saved before the wheel resolves.</Text>
   <View style={styles.wallet}>
-   <Text style={{fontSize:30}}>🐾</Text>
+   <GameIcon name="fa-paw" size={30}/>
    <View style={{flex:1}}>
     <Text style={styles.whiteBold}>Casino Chip Wallet</Text>
     <Text style={styles.walletAmount}>{v6WalletFormat(game.casinoChips,game.compactNumbers!==false)} Casino Chips</Text>
@@ -164,7 +165,7 @@ export default function RouletteV6({game,pending,lastResult,onAction,onBack}){
   </Pressable>
   {message?<Text style={styles.error} accessibilityLiveRegion="polite">{message}</Text>:null}
   <Pressable accessibilityRole="button" onPress={()=>setHelp(!help)} style={styles.outlineButton}>
-   <Text style={styles.whiteBold}>{help?'Hide Roulette Rules':'ⓘ Roulette Rules'}</Text>
+   <Text style={styles.whiteBold}>{help?'Hide Roulette Rules':<><GameIcon name="fa-circle-info" size={14}/> Roulette Rules</>}</Text>
   </Pressable>
   {help?<View style={styles.rules}>
    <Text style={styles.section}>Published Roulette rules</Text>

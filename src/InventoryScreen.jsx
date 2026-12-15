@@ -13,23 +13,25 @@ import {puppyDetailsHref,puppyAssetId} from './puppyLinks.js';
 import {useWebAccount} from './native/web/AccountGate.jsx';
 import {projectKotlinCloudSave} from './native/src/production/kotlinCloudPreview.js';
 import {recallViewState,rememberViewState} from './qol/qol.js';
+import {faIconForEmoji} from './emojiFaIcons.js';
 
 const numeric=value=>Number.isFinite(Number(value))?Math.max(0,Math.trunc(Number(value))):0;
 const number=value=>numeric(value).toLocaleString('en-US');
 const currencies=[
- ['🍪','Treats','treats'],
- ['🦴','Bones','bones'],
- ['🪙','Pup Coins','pupCoins'],
- ['🐾','Casino Chips','casinoChips']
+ ['fa-cookie','Treats','treats'],
+ ['fa-bone','Bones','bones'],
+ ['fa-coins','Pup Coins','pupCoins'],
+ ['fa-paw','Casino Chips','casinoChips']
 ];
-const accessoryIcons={Bandana:'🧣',Bow:'🎀',Crown:'👑'};
-const rarityIcons={COMMON:'⚪',UNCOMMON:'🟢',RARE:'🔵',EPIC:'🟣',LEGENDARY:'🟡'};
+const accessoryIcons={Bandana:'fa-shirt',Bow:'fa-ribbon',Crown:'fa-crown'};
+// Ticket dot colors match the rarity hues the emoji circles used.
+const rarityDotColors={COMMON:'#e8e8e8',UNCOMMON:'#3ddc84',RARE:'#3d9bdc',EPIC:'#b45ce0',LEGENDARY:'#f2c94c'};
 const sections=[
- ['puppies','🐶','Puppies'],
- ['accessories','🎀','Accessories'],
- ['tickets','🎟️','Tickets'],
- ['upgrades','⬆️','Upgrades'],
- ['wallet','🍪','Wallet']
+ ['puppies','fa-dog','Puppies'],
+ ['accessories','fa-ribbon','Accessories'],
+ ['tickets','fa-ticket','Tickets'],
+ ['upgrades','fa-arrow-up','Upgrades'],
+ ['wallet','fa-cookie','Wallet']
 ];
 const puppyInfo=new Map(LEGACY_V6_PUPPIES.map(p=>[p.id,p]));
 const puppyGroup=p=>p.groupId==='creator'?'Community Creations':p.groupId==='test'||p.id.startsWith('test_')?'Test puppies':
@@ -106,30 +108,30 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
  return <section className={'pup-inventory '+(origin==='play'?'pup-inventory-play':'pup-inventory-account')}
   aria-label="Puppy Clicker Inventory" data-testid="pup-inventory">
   <header className="pup-inventory-heading">
-   <div><p className="pup-inventory-eyebrow">🎒 PUP ACCOUNT COLLECTION</p>
+   <div><p className="pup-inventory-eyebrow"><i className="fas fa-suitcase" aria-hidden="true"/> PUP ACCOUNT COLLECTION</p>
     {origin!=='play'?<h1>Inventory</h1>:null}<p>Your owned puppies, items and balances from your protected game progress.</p>
    </div>
    <div className="pup-inventory-actions">
-    {onBack?<button type="button" className="pup-inventory-button" onClick={onBack}>← Back to game</button>:
-     <a className="pup-inventory-button" href="/account">← Account</a>}
-    {onRefresh?<button type="button" className="pup-inventory-button primary" disabled={refreshing} onClick={onRefresh}>{refreshing?'Refreshing…':'↻ Refresh'}</button>:null}
+    {onBack?<button type="button" className="pup-inventory-button" onClick={onBack}><i className="fas fa-arrow-left" aria-hidden="true"/> Back to game</button>:
+     <a className="pup-inventory-button" href="/account"><i className="fas fa-arrow-left" aria-hidden="true"/> Account</a>}
+    {onRefresh?<button type="button" className="pup-inventory-button primary" disabled={refreshing} onClick={onRefresh}>{refreshing?'Refreshing…':<><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh</>}</button>:null}
    </div>
   </header>
   <div className="pup-inventory-stats" aria-label="Inventory totals">
-   <div><span>🐶 Puppies</span><strong>{number(ownedIds.length)}</strong></div>
-   <div><span>🎀 Accessories</span><strong>{number(accessories.length)}</strong></div>
-   <div><span>🎟️ Tickets</span><strong>{number(counts.tickets)}</strong></div>
-   <div><span>⬆️ Upgrade types</span><strong>{number(purchasedUpgrades.length)}</strong></div>
+   <div><span><i className="fas fa-dog" aria-hidden="true"/> Puppies</span><strong>{number(ownedIds.length)}</strong></div>
+   <div><span><i className="fas fa-ribbon" aria-hidden="true"/> Accessories</span><strong>{number(accessories.length)}</strong></div>
+   <div><span><i className="fas fa-ticket" aria-hidden="true"/> Tickets</span><strong>{number(counts.tickets)}</strong></div>
+   <div><span><i className="fas fa-arrow-up" aria-hidden="true"/> Upgrade types</span><strong>{number(purchasedUpgrades.length)}</strong></div>
   </div>
   <nav className="pup-inventory-tabs" aria-label="Inventory categories">
-   {sections.map(([id,emoji,label])=><button key={id} type="button" aria-current={selected===id?'page':undefined}
+   {sections.map(([id,icon,label])=><button key={id} type="button" aria-current={selected===id?'page':undefined}
     className={selected===id?'active':''} onClick={()=>setSelected(id)}>
-    {emoji} {label}<span>{number(counts[id])}</span></button>)}
+    <i className={"fas "+icon} aria-hidden="true"/> {label}<span>{number(counts[id])}</span></button>)}
   </nav>
   <div className="pup-inventory-panel">
    {selected==='puppies'?<>
     <div className="pup-inventory-section-head">
-     <div><h2>🐶 Puppy collection</h2>
+     <div><h2><i className="fas fa-dog" aria-hidden="true"/> Puppy collection</h2>
       <p>Only puppies owned by this Pup Account. Switch puppies in the game Roster.</p>
      </div>
      <div className="pup-inventory-filter-controls">
@@ -159,7 +161,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
     {visiblePuppies.length||visibleOther.length?<div className="pup-inventory-puppies">
      {visiblePuppies.map(pup=><OwnedPuppyCard key={pup.id} puppy={pup} game={game} onInspect={setDetailsId}/>)}
      {visibleOther.map(id=><article key={id} className="pup-inventory-unknown">
-      <div className="pup-inventory-art" aria-hidden="true">🐾</div>
+      <div className="pup-inventory-art" aria-hidden="true"><i className="fas fa-paw"/></div>
       <div><strong>{game.puppyNames?.[id]||id.replaceAll('_',' ')}</strong>
        <small>Owned puppy · artwork and rarity unavailable</small>
       </div>
@@ -170,22 +172,22 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
     </div>}
    </>:null}
    {selected==='accessories'?<>
-    <div className="pup-inventory-section-head"><div><h2>🎀 Accessories</h2>
+    <div className="pup-inventory-section-head"><div><h2><i className="fas fa-ribbon" aria-hidden="true"/> Accessories</h2>
      <p>Purchased accessories are permanent. Equip them in the game Shop.</p></div></div>
     {accessories.length?<div className="pup-inventory-items">
      {accessories.map(name=><article className="pup-inventory-item" data-rarity="neutral" key={name}>
-      <span className="pup-inventory-item-icon" aria-hidden="true">{accessoryIcons[name]||'🎁'}</span>
+      <span className="pup-inventory-item-icon" aria-hidden="true"><i className={"fas "+(accessoryIcons[name]||"fa-gift")}/></span>
       <div><strong>{name}</strong><small>Owned permanently</small></div>
       {game.accessory===name?<span className="pup-inventory-equipped">Equipped</span>:<span className="meet-puppy-badge meet-puppy-badge-status">Owned</span>}
      </article>)}
     </div>:<p className="pup-inventory-empty">No purchased accessories yet. Visit the Shop to collect some.</p>}
    </>:null}
    {selected==='tickets'?<>
-    <div className="pup-inventory-section-head"><div><h2>🎟️ Upgrade tickets</h2>
+    <div className="pup-inventory-section-head"><div><h2><i className="fas fa-ticket" aria-hidden="true"/> Upgrade tickets</h2>
      <p>Ticket colors match their rarity. Spend them on eligible Shop upgrades.</p></div></div>
     <div className="pup-inventory-items">
      {RARITIES.map(rarity=><article className="pup-inventory-item" data-rarity={rarity.toLowerCase()} key={rarity}>
-      <span className="pup-inventory-item-icon" aria-hidden="true">{rarityIcons[rarity]}</span>
+      <span className="pup-inventory-item-icon" aria-hidden="true"><i className="fas fa-circle" style={{color:rarityDotColors[rarity]}}/></span>
       <div><strong>{rarity.charAt(0)+rarity.slice(1).toLowerCase()} ticket</strong>
        <small>{rarityLabels[rarity.toLowerCase()]}</small></div>
       <b>×{number(game.ticketInventory?.[rarity])}</b>
@@ -193,12 +195,12 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
     </div>
    </>:null}
    {selected==='upgrades'?<>
-    <div className="pup-inventory-section-head"><div><h2>⬆️ Purchased upgrades</h2>
+    <div className="pup-inventory-section-head"><div><h2><i className="fas fa-arrow-up" aria-hidden="true"/> Purchased upgrades</h2>
      <p>Only purchased upgrade levels, not Shop offers.</p></div></div>
     {purchasedUpgrades.length?<div className="pup-inventory-items">
      {purchasedUpgrades.map(upgrade=><article key={upgrade.id} className="pup-inventory-item"
       data-rarity={upgrade.rarity?.toLowerCase()||'neutral'}>
-      <span className="pup-inventory-item-icon" aria-hidden="true">{upgrade.emoji}</span>
+      <span className="pup-inventory-item-icon" aria-hidden="true"><i className={"fas "+faIconForEmoji(upgrade.emoji)}/></span>
       <div><strong>{upgrade.name}</strong><small>{upgrade.description}</small>
        {upgrade.rarity?<span className="pup-inventory-item-rarity">{rarityLabels[upgrade.rarity.toLowerCase()]}</span>:null}
       </div><b>Lv. {number(game.upgrades[upgrade.id])}</b>
@@ -206,11 +208,11 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
     </div>:<p className="pup-inventory-empty">You haven't purchased any upgrades yet.</p>}
    </>:null}
    {selected==='wallet'?<>
-    <div className="pup-inventory-section-head"><div><h2>🍪 Wallet</h2>
+    <div className="pup-inventory-section-head"><div><h2><i className="fas fa-cookie" aria-hidden="true"/> Wallet</h2>
      <p>Current protected game balances. Viewing inventory never changes them.</p></div></div>
     <div className="pup-inventory-items">
-     {currencies.map(([emoji,label,key])=><article className="pup-inventory-item" data-rarity="neutral" key={key}>
-      <span className="pup-inventory-item-icon" aria-hidden="true">{emoji}</span>
+     {currencies.map(([icon,label,key])=><article className="pup-inventory-item" data-rarity="neutral" key={key}>
+      <span className="pup-inventory-item-icon" aria-hidden="true"><i className={"fas "+icon}/></span>
       <div><strong>{label}</strong><small>Available balance</small></div>
       <b>{number(game[key])}</b>
      </article>)}
@@ -218,7 +220,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
    </>:null}
   </div>
   <footer className="pup-inventory-footer">
-   <span>🔒 Read-only inventory · Your protected cloud save remains the source of truth.</span>
+   <span><i className="fas fa-lock" aria-hidden="true"/> Read-only inventory · Your protected cloud save remains the source of truth.</span>
    {safeDate?<span>Last server save: {safeDate}</span>:null}
    <span className="pup-inventory-shortcuts"><a className="pup-link-button" href="/play">Open game</a><a className="pup-link-button" href="/account">Pup Account</a></span>
   </footer>
@@ -255,9 +257,9 @@ export function AccountInventoryPage(){
  },[client,pupAccount?.id,request]);
  return <div className="pup-inventory-account-wrap" data-testid="account-inventory-page">
   {result.game?<InventoryScreen game={result.game} origin="account" updatedAt={result.updatedAt} onRefresh={()=>setRequest(n=>n+1)} refreshing={result.loading}/>:
-  <section className="pup-inventory-status" role="status"><p className="pup-inventory-eyebrow">🎒 PUP ACCOUNT COLLECTION</p><h1>Inventory</h1>
+  <section className="pup-inventory-status" role="status"><p className="pup-inventory-eyebrow"><i className="fas fa-suitcase" aria-hidden="true"/> PUP ACCOUNT COLLECTION</p><h1>Inventory</h1>
    <p>{result.loading?'Loading your verified inventory…':result.error}</p>
-   {!result.loading?<div className="pup-inventory-actions"><button type="button" className="pup-inventory-button primary" onClick={()=>setRequest(n=>n+1)}>Try again</button><a href="/account" className="pup-inventory-button">← Back to account</a></div>:null}
+   {!result.loading?<div className="pup-inventory-actions"><button type="button" className="pup-inventory-button primary" onClick={()=>setRequest(n=>n+1)}>Try again</button><a href="/account" className="pup-inventory-button"><i className="fas fa-arrow-left" aria-hidden="true"/> Back to account</a></div>:null}
   </section>}
  </div>;
 }

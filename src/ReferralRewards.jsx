@@ -15,7 +15,7 @@ export default function ReferralRewards({client,accountId}){
  }
  useEffect(()=>{void refresh();return ()=>{active.current++;};},[client,accountId]);
  return <div className="profile-form" aria-label="Invite rewards">
-  <h3>🎁 Invite rewards</h3>
+  <h3><i className="fas fa-gift" aria-hidden="true"/> Invite rewards</h3>
   <p>Earn one gift per eligible new Pup Account created through your invite link: treats, tickets, bones, Pup Coins, casino chips or a puppy. Rewards arrive one at a time in game notifications. Your friend must have an active account for at least 24 hours and record 100 legitimate website taps.</p>
   {summary&&<>
    <dl className="referral-stats">

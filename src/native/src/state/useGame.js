@@ -223,7 +223,7 @@ export function useGame(){
    setCloudState("LIVE_SYNCED");
    // Cross-device conflict, explained instead of silently swapping saves:
    // the newest cloud progress won and queued actions re-apply on top.
-   if(changed)dispatch({type:"webActionNotice",message:"☁️ Progress changed on another device — loaded your latest cloud save. Your queued actions will re-apply on top; nothing was lost."});
+   if(changed)dispatch({type:"webActionNotice",message:"Progress changed on another device — loaded your latest cloud save. Your queued actions will re-apply on top; nothing was lost."});
    return true;
   }catch{return false;}
  },[client,pupAccount.id,decorateGame,applyParental]);
@@ -255,7 +255,7 @@ export function useGame(){
       Date.parse(fairplayRef.current.restrictedUntil||"")>Date.now()){
      await acknowledgeGameplayIntent(accountId,op.id);
      setQueuedTaps(n=>Math.max(0,n-1));
-     dispatch({type:"webActionFailed",message:"🐶👁️ PupEye temporary tap hold. Other gameplay remains available."});
+     dispatch({type:"webActionFailed",message:"PupEye temporary tap hold. Other gameplay remains available."});
      continue;
     }
     setSyncStatus({state:"SAVING",revision:revision.current,errorCode:null});
@@ -279,10 +279,10 @@ export function useGame(){
       }
       if(op.intent.type==="claimAdvent"||op.intent.type==="claimAdventAll"||op.intent.type==="claimChristmasGift"||op.intent.type==="claimInboxReward"||op.intent.type==="claimAllInboxRewards")void notificationSyncRef.current?.();
       if(op.intent.type==="claimInboxReward")dispatch({type:"webActionNotice",message:"Reward claimed: "+(data.rewardLabel||"Gift")});
-      if(op.intent.type==="claimAllInboxRewards")dispatch({type:"webActionNotice",message:Array.isArray(data.rewardLabels)&&data.rewardLabels.length?"🎁 Claim All: "+data.rewardLabels.length+" reward"+(data.rewardLabels.length===1?"":"s")+" claimed — "+data.rewardLabels.slice(0,4).join(", ")+(data.rewardLabels.length>4?", and more":"")+"."+(data.rewardSkipped?" "+data.rewardSkipped+" gift"+(data.rewardSkipped===1?" was":"s were")+" skipped (sender no longer eligible).":""):"No rewards were waiting to claim."});
+      if(op.intent.type==="claimAllInboxRewards")dispatch({type:"webActionNotice",message:Array.isArray(data.rewardLabels)&&data.rewardLabels.length?"Claim All: "+data.rewardLabels.length+" reward"+(data.rewardLabels.length===1?"":"s")+" claimed — "+data.rewardLabels.slice(0,4).join(", ")+(data.rewardLabels.length>4?", and more":"")+"."+(data.rewardSkipped?" "+data.rewardSkipped+" gift"+(data.rewardSkipped===1?" was":"s were")+" skipped (sender no longer eligible).":""):"No rewards were waiting to claim."});
       if(op.intent.type==="claimAdvent"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"Advent gift opened: "+data.rewardLabel+" \u2014 claim it in Notifications."});
-      if(op.intent.type==="claimAdventAll"&&Array.isArray(data.adventLabels)&&data.adventLabels.length)dispatch({type:"webActionNotice",message:"🎁 Advent Claim All: "+data.adventLabels.length+" gift"+(data.adventLabels.length===1?"":"s")+" claimed — "+data.adventLabels.slice(0,4).join(", ")+(data.adventLabels.length>4?", and more":"")+"."});
-      if(op.intent.type==="claimChristmasGift"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"🎁 Christmas gift: "+data.rewardLabel+" \u2014 claim it in Notifications. Merry Christmas from HarleyTG!"});
+      if(op.intent.type==="claimAdventAll"&&Array.isArray(data.adventLabels)&&data.adventLabels.length)dispatch({type:"webActionNotice",message:"Advent Claim All: "+data.adventLabels.length+" gift"+(data.adventLabels.length===1?"":"s")+" claimed — "+data.adventLabels.slice(0,4).join(", ")+(data.adventLabels.length>4?", and more":"")+"."});
+      if(op.intent.type==="claimChristmasGift"&&data.rewardLabel)dispatch({type:"webActionNotice",message:"Christmas gift: "+data.rewardLabel+" \u2014 claim it in Notifications. Merry Christmas from HarleyTG!"});
       setCloudState("LIVE_SYNCED");
      }catch{
       setSyncStatus({state:"SAVED_DISPLAY_ERROR",revision:revision.current,
@@ -439,7 +439,7 @@ export function useGame(){
    }
    if(fairplayRef.current.status==="restricted"&&
       Date.parse(fairplayRef.current.restrictedUntil||"")>Date.now()){
-    dispatch({type:"webActionFailed",message:"🐶👁️ Temporary tap hold is active. You may still care for your puppy."});
+    dispatch({type:"webActionFailed",message:"Temporary tap hold is active. You may still care for your puppy."});
     return;
    }
   }

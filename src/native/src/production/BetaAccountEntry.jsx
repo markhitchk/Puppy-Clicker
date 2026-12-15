@@ -3,6 +3,7 @@ import {ActivityIndicator,Linking,Modal,NativeModules,Pressable,ScrollView,Statu
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import legal from '../../assets/legal/documents.json';
 import {authErrorUser} from '../../web/auth-errors.js';
+import GameIcon from '../components/GameIcon.jsx';
 
 // This is the project's public publishable key, not an admin/service-role secret.
 const publishableKey=process.env.EXPO_PUBLIC_PUPPY_SUPABASE_KEY||
@@ -157,9 +158,9 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
  const consentNeeded=verified&&state.legalAccepted!==true;
  const agreements=<View style={styles.card}>
   <Text style={styles.cardTitle}>Required agreements</Text>
-  <Pressable accessibilityRole="checkbox" accessibilityLabel="Accept Terms of Use" accessibilityState={{checked:tos}} onPress={()=>setTos(v=>!v)}><Text style={styles.body}>{tos?'☑':'☐'} I accept the Terms of Use (version 1)</Text></Pressable>
+  <Pressable accessibilityRole="checkbox" accessibilityLabel="Accept Terms of Use" accessibilityState={{checked:tos}} onPress={()=>setTos(v=>!v)}><Text style={styles.body}><GameIcon name={tos?'fa-square-check':'fa-square'} size={15}/> I accept the Terms of Use (version 1)</Text></Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel="Read Terms of Use" onPress={()=>setPolicy('terms')}><Text style={styles.secondaryText}>Read Terms of Use</Text></Pressable>
-  <Pressable accessibilityRole="checkbox" accessibilityLabel="Accept Privacy Policy" accessibilityState={{checked:privacy}} onPress={()=>setPrivacy(v=>!v)}><Text style={styles.body}>{privacy?'☑':'☐'} I have read and accept the Privacy Policy (version 1)</Text></Pressable>
+  <Pressable accessibilityRole="checkbox" accessibilityLabel="Accept Privacy Policy" accessibilityState={{checked:privacy}} onPress={()=>setPrivacy(v=>!v)}><Text style={styles.body}><GameIcon name={privacy?'fa-square-check':'fa-square'} size={15}/> I have read and accept the Privacy Policy (version 1)</Text></Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel="Read Privacy Policy" onPress={()=>setPolicy('privacy')}><Text style={styles.secondaryText}>Read Privacy Policy</Text></Pressable>
   <Text style={styles.body}>Optional diagnostics and notifications are separate choices.</Text>
  </View>;
@@ -167,8 +168,8 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
  <View style={[styles.root,{paddingTop:insets.top+18,paddingBottom:insets.bottom+20}]}>
   <StatusBar barStyle="light-content" backgroundColor="#0F1A23"/>
   <ScrollView contentContainerStyle={styles.content}>
-   {!requiredAtStartup?<Pressable accessibilityRole="button" onPress={close} style={styles.secondary}><Text style={styles.secondaryText}>{onboarding?'← Back to account setup':'← Back to Puppy Clicker'}</Text></Pressable>:null}
-   <Text style={styles.logo}>🐶 Puppy Clicker [Beta]</Text>
+   {!requiredAtStartup?<Pressable accessibilityRole="button" onPress={close} style={styles.secondary}><Text style={styles.secondaryText}>{onboarding?<><GameIcon name="fa-arrow-left" size={14}/> Back to account setup</>:<><GameIcon name="fa-arrow-left" size={14}/> Back to Puppy Clicker</>}</Text></Pressable>:null}
+   <Text style={styles.logo}><GameIcon name="fa-dog" size={24}/> Puppy Clicker [Beta]</Text>
    <Text style={styles.title}>{verified?'Pup Account connected':onboarding?'Set up Pup Account':'Sign in to Puppy Clicker'}</Text>
    <Text style={styles.body}>{onboarding?'Use a Pup username and password, or connect Discord instead. A support email is optional.':'Pup Account is Puppy Clicker’s own login system. You can use credentials or Discord, without replacing your Play app.'}</Text>
    <View style={styles.card}>
@@ -202,7 +203,7 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
       <Text style={[styles.modeText,mode===item&&styles.modeSelectedText]}>{item==='signin'?'Sign in':item==='signup'?'Create account':'Discord'}</Text>
      </Pressable>)}
     </View>:<Pressable accessibilityRole="button" style={styles.secondary} onPress={()=>{setLinkNative(false);setPassword('');setProblem('');}}>
-     <Text style={styles.secondaryText}>← Back to your Pup Account</Text>
+     <Text style={styles.secondaryText}><GameIcon name="fa-arrow-left" size={14}/> Back to your Pup Account</Text>
     </Pressable>}
     {mode!=='discord'?<View style={styles.card}>
      <Text style={styles.cardTitle}>{linkNative?'Add username/password sign-in':mode==='signup'?'Create a Pup Account':'Sign in to your Pup Account'}</Text>

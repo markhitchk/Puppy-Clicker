@@ -17,7 +17,7 @@ export default function PupAccountReview({account,onRefresh,onSignOut}){
  const [signOutError,setSignOutError]=useState("");
  return <main className="pup-banned-wrap" data-testid="pup-account-review">
   <section className="pup-banned-card" aria-labelledby="pup-review-title">
-   <div className="pup-banned-symbol" aria-hidden="true">🔍</div>
+   <div className="pup-banned-symbol" aria-hidden="true"><i className="fas fa-magnifying-glass"/></div>
    <p className="pup-banned-eyebrow">PUPPY CLICKER · ACCOUNT STANDING</p>
    <h1 id="pup-review-title">Account Under Review</h1>
    <p className="pup-banned-player">Pup Account <strong>@{username}</strong></p>
@@ -29,7 +29,7 @@ export default function PupAccountReview({account,onRefresh,onSignOut}){
    </dl>
    <p className="pup-banned-note">Reviews are normally finished within a day. If it has been longer, contact official Puppy Clicker support and quote your username. You can also check again later — this page updates as soon as the review is cleared.</p>
    <div className="pup-banned-actions">
-    <button type="button" className="pup-banned-primary" onClick={onRefresh}>↻ Check review status</button>
+    <button type="button" className="pup-banned-primary" onClick={onRefresh}><i className="fas fa-rotate-right" aria-hidden="true"/> Check review status</button>
     <a href="/recovery" className="pup-banned-secondary">Account recovery</a>
     <button type="button" className="pup-banned-secondary" onClick={()=>{setSignOutError("");setConfirmSignOut(true);}}>Sign out</button>
    </div>

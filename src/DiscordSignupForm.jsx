@@ -63,7 +63,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
  return <div className="discord-signup">
   <div className="discord-signup-profile">
    <div className="discord-signup-avatar">
-    {profile.avatarUrl?<img src={profile.avatarUrl} alt="Discord avatar" referrerPolicy="no-referrer"/>:<span aria-hidden="true">🎮</span>}
+    {profile.avatarUrl?<img src={profile.avatarUrl} alt="Discord avatar" referrerPolicy="no-referrer"/>:<span aria-hidden="true"><i className="fas fa-gamepad"/></span>}
    </div>
    <div className="discord-signup-identity">
     <span className="discord-signup-tag">Discord identity verified</span>
@@ -79,7 +79,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     onChange={e=>setUsername(e.target.value)} disabled={busy||registered}
     autoCapitalize="none" autoCorrect="off" spellCheck="false"/>
    <button type="button" className="account-auth-text-button" disabled={busy||registered}
-    onClick={()=>{try{setUsername(suggestUsername(username));setMessage('');setMessageCode('');}catch{setMessage('Secure name suggestions are not available in this browser.');setMessageCode('');}}}>🎲 Generate username</button>
+    onClick={()=>{try{setUsername(suggestUsername(username));setMessage('');setMessageCode('');}catch{setMessage('Secure name suggestions are not available in this browser.');setMessageCode('');}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
    <p className="account-security-note">Discord sign-in does not require a password. You can add a Pup Account password later under Account Management.</p>
    <div className="discord-signup-email">
     <strong>Discord email</strong>
@@ -110,7 +110,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     disabled={busy||registered||!client}>{busy?"Creating Pup Account…":registered?"Account created":"Create Pup Account with Discord"}</button>
   </form>
   {message?<p role={messageCode?"alert":"status"} className="portal-message">{message}</p>:null}
-  {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} →</a></p>:null}
+  {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a></p>:null}
   {message&&messageCode?<p className="account-security-note">Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</p>:null}
   <button type="button" className="account-auth-text-button" disabled={busy} onClick={cancel}>Back to sign in</button>
  </div>;

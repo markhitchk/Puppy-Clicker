@@ -36,7 +36,7 @@ export default function PupGiftRequests(){
   }finally{setBusy(false);}
  };
  return <section className="portal-card pup-request-card" id="puppy-requests">
-  <h3>🎁 Request a puppy</h3>
+  <h3><i className="fas fa-gift" aria-hidden="true"/> Request a puppy</h3>
   <p>Request a system puppy for staff review. Requests do not automatically unlock puppies. Developer-only and account-bound puppies cannot be requested.</p>
   <form onSubmit={submit} className="pup-request-form">
    <label htmlFor="pup-request-puppy">Puppy</label>

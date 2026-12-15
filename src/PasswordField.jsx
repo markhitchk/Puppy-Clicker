@@ -11,7 +11,7 @@ export default function PasswordField({id,visibilityLabel="password",value,disab
    aria-controls={id} aria-pressed={visible}
    aria-label={(visible?"Hide ":"Show ")+visibilityLabel}
    onClick={()=>setVisible(current=>!current)}>
-   <span aria-hidden="true">{visible?"🙈":"👁️"}</span>
+   <span aria-hidden="true"><i className={"fas "+(visible?"fa-eye-slash":"fa-eye")}/></span>
    <span>{visible?"Hide":"Show"}</span>
   </button>
  {caps?<p id={id+"-caps"} role="status">Caps Lock is on.</p>:null}

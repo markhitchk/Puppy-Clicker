@@ -145,17 +145,17 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
     pattern="[A-Za-z0-9_-]{3,20}" value={username} onChange={e=>setUsername(e.target.value)}
     disabled={busy||registered} spellCheck="false" autoCapitalize="none" autoCorrect="off"/>
    <button className="account-auth-text-button" type="button" disabled={busy||registered}
-    onClick={()=>{try{setUsername(suggestUsername(username));setMessage("");setMessageCode("");}catch{failPlain("Secure name suggestions are not available in this browser.");}}}>🎲 Generate username</button>
+    onClick={()=>{try{setUsername(suggestUsername(username));setMessage("");setMessageCode("");}catch{failPlain("Secure name suggestions are not available in this browser.");}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
    <label htmlFor="reg-pass">Password</label>
    <PasswordField id="reg-pass" visibilityLabel="registration password" name="new-password" autoComplete="new-password" required minLength={8}
     maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} onInput={e=>setPassword(e.currentTarget.value)} disabled={busy||registered}/>
    <p className="account-security-note">Tap the password field to use Google Password Manager, Samsung Pass, Bitwarden, 1Password, or your browser's suggested strong password. You can also generate one here.</p>
    <button className="account-auth-text-button" type="button" disabled={busy||registered}
-    onClick={()=>{try{const suggested=generateStrongPassword();setPassword(suggested);setConfirm(suggested);failPlain("Strong password generated. Save it in your password manager before completing registration.");}catch{failPlain("Secure password generation is unavailable in this browser.");}}}>🔐 Generate strong password</button>
+    onClick={()=>{try{const suggested=generateStrongPassword();setPassword(suggested);setConfirm(suggested);failPlain("Strong password generated. Save it in your password manager before completing registration.");}catch{failPlain("Secure password generation is unavailable in this browser.");}}}><i className="fas fa-lock" aria-hidden="true"/> Generate strong password</button>
    <div className="account-password-rules" aria-label="Password requirements">
     {passwordRules(password).map(rule=><span key={rule.label}
      className={"account-password-rule"+(rule.passed?" satisfied":"")}>
-     {rule.passed?"✓":"○"} {rule.label}
+     {rule.passed?<i className="fas fa-check" aria-hidden="true"/>:<i className="fas fa-circle" aria-hidden="true" style={{opacity:.45}}/>} {rule.label}
     </span>)}
    </div>
    <label htmlFor="reg-confirm">Confirm password</label>
@@ -165,7 +165,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    <input id="reg-email" type="email" name="email" autoComplete="email" maxLength={254}
     value={contactEmail} onChange={e=>setContactEmail(e.target.value)} disabled={busy||registered}/>
    <p className="account-security-note">This contact address is unverified and used for manual support only, not automatic password recovery.</p>
-   {inviteCode&&<p className="account-security-note" role={inviteCheck==="invalid"?"alert":undefined}>{inviteCheck==="valid"?<>🎉 You were invited by <strong>@{inviterName}</strong>. They can see your public username, signup date and referral reward status and may earn a gift when you qualify.</>:inviteCheck==="invalid"?"⚠️ This invite link does not match an active Puppy Clicker player, so no invite reward can be linked to it. You can still create your account.":"Invite link detected — checking it now…"}</p>}
+   {inviteCode&&<p className="account-security-note" role={inviteCheck==="invalid"?"alert":undefined}>{inviteCheck==="valid"?<><i className="fas fa-champagne-glasses" aria-hidden="true"/> You were invited by <strong>@{inviterName}</strong>. They can see your public username, signup date and referral reward status and may earn a gift when you qualify.</>:inviteCheck==="invalid"?<><i className="fas fa-triangle-exclamation" aria-hidden="true"/> This invite link does not match an active Puppy Clicker player, so no invite reward can be linked to it. You can still create your account.</>:"Invite link detected — checking it now…"}</p>}
     <JoinSourceFields idPrefix="pup-register" inviteCode={inviteCode} source={joinSource} onSourceChange={setJoinSource}
     details={joinDetails} onDetailsChange={setJoinDetails} disabled={busy||registered}/>
    <label className="account-auth-consent">
@@ -181,7 +181,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    </button>
   </form></section>}
   {message?<p className="portal-message" role={messageCode?"alert":"status"} aria-live="polite">{message}</p>:null}
-  {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} →</a></p>:null}
+  {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a></p>:null}
   {message&&messageCode?<p className="account-security-note">Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</p>:null}
   {registered&&onSignIn?<button type="button" className="account-auth-text-button" onClick={onSignIn}>Sign in with your new account</button>:null}
  </div>;
