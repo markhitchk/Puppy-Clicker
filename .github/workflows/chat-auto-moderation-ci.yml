@@ -6,11 +6,11 @@ on:
     paths:
       - 'api/chat.js'
       - 'api/_lib/chatScreening.js'
-      - 'src/pages/CommunityChat.jsx'
-      - 'src/admin/AdminChat.jsx'
-      - 'src/lib/communityI18n.js'
-      - 'tests/chat*.test.js'
-      - 'supabase/migrations/*chat*'
+      - 'private/src/pages/CommunityChat.jsx'
+      - 'private/src/admin/AdminChat.jsx'
+      - 'private/src/lib/communityI18n.js'
+      - 'private/tests/chat*.test.js'
+      - 'private/supabase/migrations/*chat*'
       - '.github/workflows/chat-auto-moderation-ci.yml'
   workflow_dispatch:
 permissions:

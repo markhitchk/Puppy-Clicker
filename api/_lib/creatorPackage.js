@@ -1,4 +1,4 @@
-import {TEMPLATES,TEMPLATE_VERSION,deriveTemplate,constrainPixels,validTemplateIdentity} from "../../src/creator/pupCreatorMask.js";
+import {TEMPLATES,TEMPLATE_VERSION,deriveTemplate,constrainPixels,validTemplateIdentity} from "../../private/src/creator/pupCreatorMask.js";
 export const MAX_BODY=3_800_000;
 const pattern=/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
 const clean=(x,max,min=0)=>{if(typeof x!=="string"||x.length>max||x.trim().length<min||/[\u0000-\u001f\u007f]/.test(x))throw Error("INVALID_TEXT");return x.trim();};

@@ -5,9 +5,9 @@ dist/
 .vercel/
 .DS_Store
 
-mobile/android/
-mobile/ios/
-mobile/.expo/
+private/mobile/android/
+private/mobile/ios/
+private/mobile/.expo/
 test-results/
 playwright-report/
 .superpowers/
@@ -15,10 +15,10 @@ playwright-report/
 # Kotlin-style transparent puppy portraits (generated for bundling)
 public/assets/transparent/
 public/assets/portraits/
-src/game/web/portraitManifest.json
-mobile/transparent-assets.js
+private/src/game/web/portraitManifest.json
+private/mobile/transparent-assets.js
 
-# Copied from assets/ by scripts/gen-roster.mjs
+# Copied from assets/ by private/scripts/gen-roster.mjs
 public/assets/v1/
 public/assets/v2/
 public/assets/test/

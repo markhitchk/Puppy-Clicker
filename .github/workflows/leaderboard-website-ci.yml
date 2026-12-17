@@ -6,9 +6,9 @@ on:
     paths:
       - 'api/leaderboard.js'
       - 'api/_lib/leaderboardAccess.js'
-      - 'src/pages/Leaderboard.jsx'
-      - 'src/lib/communityI18n.js'
-      - 'tests/leaderboardAccess.test.js'
+      - 'private/src/pages/Leaderboard.jsx'
+      - 'private/src/lib/communityI18n.js'
+      - 'private/tests/leaderboardAccess.test.js'
       - '.github/workflows/leaderboard-website-ci.yml'
   workflow_dispatch:
 permissions:
