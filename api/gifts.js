@@ -2,7 +2,7 @@ import {checkWebPupEye,WebPupEyeError} from './_lib/webPupEye.js';
 import {randomUUID,createHash} from "node:crypto";
 import {dbClient,ensure,validateRequest,getPupIdentity,PupError,fail,isStaff} from "./_lib/pupIdentity.js";
 import {createClient} from "@supabase/supabase-js";
-import {normalizeAvatarUrl} from "../src/lib/avatarUrl.js";
+import {normalizeAvatarUrl} from "../private/src/lib/avatarUrl.js";
 import {LEADERBOARD_METRICS,scoreFromVerifiedSave,publicLeaderboard,publicUnifiedLeaderboard,isLeaderboardExcludedByParental} from "./_lib/leaderboardCore.js";
 import {isLeaderboardActionAllowed,leaderboardParticipation,isRankedAccountEligible} from "./_lib/leaderboardAccess.js";
 

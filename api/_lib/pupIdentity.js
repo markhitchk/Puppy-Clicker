@@ -1,4 +1,4 @@
-import {puppyReadFrom} from "../../src/lib/dbSchemaLayout.js";
+import {puppyReadFrom} from "../../private/src/lib/dbSchemaLayout.js";
 import {createClient} from "@supabase/supabase-js";
 import {assertIpNotBanned,WebPupEyeError} from "./webPupEye.js";
 

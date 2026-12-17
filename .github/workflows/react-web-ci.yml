@@ -24,7 +24,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Verify website header on phone, tablet and desktop
-        run: npx playwright test e2e/responsive-site-navigation.spec.js --workers=2
+        run: npx playwright test private/e2e/responsive-site-navigation.spec.js --workers=2
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
@@ -35,14 +35,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: mobile
+        working-directory: private/mobile
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: mobile/package-lock.json
+          cache-dependency-path: private/mobile/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -58,7 +58,7 @@ jobs:
           APP_VARIANT: preview
       - name: Build standalone React preview APK
         run: ./gradlew :app:assembleRelease --no-daemon
-        working-directory: mobile/android
+        working-directory: private/mobile/android
       - name: Verify release contains the JS bundle
         run: |
           python3 - <<'PY'
@@ -71,4 +71,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: puppy-clicker-react-preview-apk
-          path: mobile/android/app/build/outputs/apk/release/*.apk
+          path: private/mobile/android/app/build/outputs/apk/release/*.apk

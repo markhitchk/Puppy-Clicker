@@ -6,13 +6,13 @@ on:
     paths:
       - 'api/privacy.js'
       - 'api/_lib/privacy*.js'
-      - 'src/privacy/**'
-      - 'src/App.jsx'
-      - 'src/account/SiteAccountMenu.jsx'
-      - 'src/admin/AdminPrivacy.jsx'
-      - 'src/admin/AdminPortal.jsx'
-      - 'src/components/WebPrivacy.jsx'
-      - 'e2e/privacy-center.spec.js'
+      - 'private/src/privacy/**'
+      - 'private/src/App.jsx'
+      - 'private/src/account/SiteAccountMenu.jsx'
+      - 'private/src/admin/AdminPrivacy.jsx'
+      - 'private/src/admin/AdminPortal.jsx'
+      - 'private/src/components/WebPrivacy.jsx'
+      - 'private/e2e/privacy-center.spec.js'
       - '.github/workflows/privacy-center-ci.yml'
   workflow_dispatch:
 permissions:
@@ -33,4 +33,4 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test e2e/privacy-center.spec.js --workers=1
+      - run: npx playwright test private/e2e/privacy-center.spec.js --workers=1

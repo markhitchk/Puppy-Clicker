@@ -28,14 +28,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- src/mobile/engine; then
+          if git diff --quiet -- private/src/mobile/engine; then
             echo "Website engine already matches mobile source."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C sync/mobile-engine
-          git add src/mobile/engine
+          git add private/src/mobile/engine
           git commit -m "chore: sync mobile game engine to website"
           git push --force-with-lease origin HEAD:sync/mobile-engine
           gh pr create --base main --head sync/mobile-engine \
