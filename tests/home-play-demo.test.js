@@ -47,10 +47,10 @@ test("homepage demo changes puppies, restores energy, and resets without an acco
 });
 
 test("the demo lives at /demo and is not embedded in the homepage",()=>{
- const app=read("src/App.jsx"),demo=read("src/HomePlayDemo.jsx");
+ const app=read("src/App.jsx"),demo=read("src/pages/HomePlayDemo.jsx");
  const state=read("src/lib/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
  const home=app.slice(app.indexOf("function Home(){"),app.indexOf("const accountRole="));
- assert.match(app,/import HomePlayDemo from "\.\/HomePlayDemo\.jsx"/);
+ assert.match(app,/import HomePlayDemo from "\.\/pages\/HomePlayDemo\.jsx"/);
  assert.match(app,/function TryDemoLink\(\)/);
  assert.match(app,/access==="guest"\?<a className="cta cta-secondary" href="\/demo"/);
  assert.match(app,/function DemoPage\(\)/);
@@ -87,7 +87,7 @@ test("only /demo (or the older /play demo links) opens the public demo",()=>{
 
 test("explicit demo route bypasses only its own frontend screen, never the live game gate",()=>{
  const app=read("src/App.jsx");
- const demo=read("src/HomePlayDemo.jsx");
+ const demo=read("src/pages/HomePlayDemo.jsx");
  assert.match(app,/demo\?"demo":path==="\/play"\?"play"/);
  assert.match(app,/page==="demo"\?<DemoPage\/>/);
  assert.match(app,/page==="error"\?<WebErrorPage[^\n]+:<NativeApp\/>/);

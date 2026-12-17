@@ -42,11 +42,11 @@ test('patch notes page is routed, in nav, search, sitemap and middleware',async(
  const {readFileSync}=await import('node:fs');
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const app=read('src/App.jsx');
- assert.match(app,/import PatchNotesPage from ".\/PatchNotesPage\.jsx"/);
+ assert.match(app,/import PatchNotesPage from "\.\/pages\/PatchNotesPage\.jsx"/);
  assert.match(app,/\["\/patch-notes","fa-bullhorn","Patch Notes",page==="patch-notes"\]/);
  assert.match(app,/patch-notes/);
  assert.match(app,/page==="patch-notes"\?<PatchNotesPage\/>/);
- const page=read('src/PatchNotesPage.jsx');
+ const page=read('src/pages/PatchNotesPage.jsx');
  assert.match(page,/export const PATCH_NOTES=\[/);
  assert.match(page,/Copy latest patch notes/);
  assert.match(page,/September 26, 2026/);

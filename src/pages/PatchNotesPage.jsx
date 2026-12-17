@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from "react";
-import {copyText,normalizeText} from "./qol/qol.js";
+import {copyText,normalizeText} from "../qol/qol.js";
 
 // Patch notes for Puppy Clicker — the full history, day one to now,
 // newest first. Add a new entry at the top of PATCH_NOTES per release.

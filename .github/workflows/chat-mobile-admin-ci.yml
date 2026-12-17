@@ -9,7 +9,7 @@ on:
       - 'api/_lib/chatScreening.js'
       - 'src/lib/chatMentions.js'
       - 'src/account/UserAvatar*'
-      - 'src/CommunityChat*'
+      - 'src/pages/CommunityChat*'
       - 'src/admin/AdminPortal*'
       - 'tests/chatMentions*.test.js'
       - 'tests/chatMobileAdmin.test.js'

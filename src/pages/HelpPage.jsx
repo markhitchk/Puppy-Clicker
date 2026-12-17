@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from "react";
-import {copyText,normalizeText} from "./qol/qol.js";
+import {copyText,normalizeText} from "../qol/qol.js";
 
 export const HELP_TOPICS=[
  {id:"sign-in",title:"Sign-in help",platform:"Web Edition",body:"Use your Pup Account username and password, or Discord if it is linked. Wrong sign-in always reads “Wrong username or password.” One session per account: signing in elsewhere ends other sessions.",href:"/account",action:"Open Pup Account"},

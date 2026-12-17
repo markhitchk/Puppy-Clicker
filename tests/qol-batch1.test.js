@@ -61,7 +61,7 @@ test('website pages get a compact offline banner outside the game',()=>{
 });
 
 test('rewards empty states use the shared component with a next action',()=>{
- const rewards=read('src/RewardsPage.jsx');
+ const rewards=read('src/pages/RewardsPage.jsx');
  assert.equal((rewards.match(/<WebEmptyState/g)||[]).length,3);
  assert.match(rewards,/actionHref="\/redeem"/);
 });

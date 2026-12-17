@@ -21,7 +21,7 @@ test("website sign-out buttons show the same confirmation dialog",()=>{
  }
 });
 test("legal policies are bundled into styled website pages, not fetched as Markdown URLs",()=>{
- const reader=read("src/LegalReader.jsx");
+ const reader=read("src/pages/LegalReader.jsx");
  assert.match(reader,/privacy-policy\.md\?raw/);
  assert.match(reader,/terms-of-use\.md\?raw/);
  assert.doesNotMatch(reader,/fetch\(doc\.path/);

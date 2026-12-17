@@ -1,5 +1,5 @@
 import React from "react";
-import {notFoundSuggestions} from "./qol/qol.js";
+import {notFoundSuggestions} from "../qol/qol.js";
 
 export const WEB_ERROR_CATALOG=Object.freeze({
  400:{title:"Invalid request",subtitle:"That request couldn't be understood.",help:"Check the website address and try again."},

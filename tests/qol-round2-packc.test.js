@@ -71,7 +71,7 @@ test('creator export formats are explained and Reference spacing is fixed',()=>{
 });
 
 test('press kit lists real asset sizes, dimensions and zip contents',()=>{
- const jsx=read('src/PressKit.jsx');
+ const jsx=read('src/pages/PressKit.jsx');
  const assets=[
   ['public/assets/logos/puppy_clicker.png','1024 × 1024 · 0.92 MB'],
   ['public/assets/logos/harleys_studios.png','1254 × 1254 · 1.56 MB'],
@@ -92,7 +92,7 @@ test('press kit lists real asset sizes, dimensions and zip contents',()=>{
 });
 
 test('press kit date, demo CTA and copy labels',()=>{
- const jsx=read('src/PressKit.jsx');
+ const jsx=read('src/pages/PressKit.jsx');
  assert.match(jsx,/className="press-updated">Press kit updated December 5, 2026</);
  assert.match(jsx,/<a className="pup-link-button" href="\/demo">Play the web edition<\/a>/);
  assert.doesNotMatch(jsx,/href="\/play">Play/);

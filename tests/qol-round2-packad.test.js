@@ -9,12 +9,12 @@ test('sign-in gate is page-aware with return note and demo link',()=>{
  assert.match(gate,/Try the free demo/);
  assert.match(gate,/After signing in you will stay on this page/);
  assert.doesNotMatch(gate,/SET UP YOUR ACCOUNT/);
- assert.match(read('src/Leaderboard.jsx'),/guestTitle="Leaderboard"/);
- assert.match(read('src/CommunityChat.jsx'),/guestTitle="Community Chat"/);
+ assert.match(read('src/pages/Leaderboard.jsx'),/guestTitle="Leaderboard"/);
+ assert.match(read('src/pages/CommunityChat.jsx'),/guestTitle="Community Chat"/);
  assert.match(gate,/not end-to-end encrypted/);
 });
 test('rewards and redeem guest states explain and prioritize sign-in',()=>{
- const rewards=read('src/RewardsPage.jsx'),redeem=read('src/RedeemPage.jsx');
+ const rewards=read('src/pages/RewardsPage.jsx'),redeem=read('src/pages/RedeemPage.jsx');
  assert.match(rewards,/cta cta-primary" href="\/account">Sign in/);
  assert.match(rewards,/pending claims wait here/);
  assert.match(redeem,/PUP-XXXX-2026/);
@@ -22,7 +22,7 @@ test('rewards and redeem guest states explain and prioritize sign-in',()=>{
  assert.match(redeem,/Where Puppy Codes come from/);
 });
 test('home cards link and demo explains itself',()=>{
- const app=read('src/App.jsx'),demo=read('src/HomePlayDemo.jsx');
+ const app=read('src/App.jsx'),demo=read('src/pages/HomePlayDemo.jsx');
  assert.match(app,/<a className="feature-card" href="\/pupdex">/);
  assert.match(app,/Demo needs no account\. Play uses your Pup Account/);
  assert.match(demo,/more Treats/);
@@ -46,11 +46,11 @@ test('policies hub is routed, in nav, metadata, sitemap and search',()=>{
  assert.match(read('src/qol/qol.js'),/\['Policies','\/policies'/);
 });
 test('honest states: notifications, storage, help, overlays, xmas',()=>{
- const settings=read('src/BrowserSettings.jsx');
+ const settings=read('src/pages/BrowserSettings.jsx');
  assert.match(settings,/checked=\{permission==='granted'&&notifCats\[cat\]\} disabled=\{permission!=='granted'\}/);
  assert.match(settings,/is-danger/);
  assert.match(settings,/' GB'/);
- const help=read('src/HelpPage.jsx');
+ const help=read('src/pages/HelpPage.jsx');
  assert.match(help,/help-search-input/);assert.match(help,/help-jump-chips/);
  assert.doesNotMatch(help,/Meet the puppies/);
  const notices=read('src/components/QolNotices.jsx');
@@ -61,7 +61,7 @@ test('honest states: notifications, storage, help, overlays, xmas',()=>{
  assert.match(cal,/midnight UTC/);
 });
 test('pupdex compact filters, counts, no internal id in details',()=>{
- const meet=read('src/MeetPuppies.jsx');
+ const meet=read('src/pages/MeetPuppies.jsx');
  assert.doesNotMatch(meet,/v2_dev_pup","test_v1/);
  assert.match(meet,/meet-puppy-filter-count/);
  assert.match(meet,/Back to top/);

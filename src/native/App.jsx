@@ -12,7 +12,7 @@ import {saveStatusPresentation} from './web/saveStatus.js';
 import {playWebSound,gameActionSound,noticeSound} from './web/soundEffects.js';
 import GameInventoryScreen from './src/components/GameInventoryScreen.jsx';
 import GlassCard from './src/components/GlassCard.jsx';
-import WebErrorPage from "../WebErrorPage.jsx";
+import WebErrorPage from "../pages/WebErrorPage.jsx";
 import {client as webClient} from "../lib/supabase.js";
 import {requestWebPuppyExchange} from "./web/exchangeClient.js";
 import ProductionEntry from './src/production/ProductionEntry.jsx';

@@ -31,7 +31,7 @@ test('guest browser settings route and shared navigation remain accessible witho
  const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
  assert.match(app,/page==="browser-settings"\?<BrowserSettings\/>/);
  assert.match(app,/\["\/settings","fa-gear","Browser Settings"/);
- const guest=readFileSync(new URL('../src/HomePlayDemo.jsx',import.meta.url),'utf8');
+ const guest=readFileSync(new URL('../src/pages/HomePlayDemo.jsx',import.meta.url),'utf8');
  assert.match(guest,/href="\/settings"/);
 });
 

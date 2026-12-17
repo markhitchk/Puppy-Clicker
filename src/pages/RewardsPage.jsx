@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
-import {pupRewardsApi} from "./lib/pupWebApi.js";
-import WebEmptyState from "./components/WebEmptyState.jsx";
-import {formatLocalDateTime,normalizeText,timeUntilLabel} from "./qol/qol.js";
+import {pupRewardsApi} from "../lib/pupWebApi.js";
+import WebEmptyState from "../components/WebEmptyState.jsx";
+import {formatLocalDateTime,normalizeText,timeUntilLabel} from "../qol/qol.js";
 
 const SOURCE_LABELS={advent:"Advent gift",referral:"Invite reward",admin:"System gift",player:"Player gift",redeem:"Puppy Code",christmas:"Christmas gift"};
 const when=value=>formatLocalDateTime(value);

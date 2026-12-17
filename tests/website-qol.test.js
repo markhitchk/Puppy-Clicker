@@ -14,7 +14,7 @@ test('content navigation keeps anchor semantics while buttonifying textual links
 });
 
 test('browser settings has category search, shortcuts, undo and six independently hideable panels',()=>{
- const settings=read('src/BrowserSettings.jsx');
+ const settings=read('src/pages/BrowserSettings.jsx');
  const styles=read('src/styles/shared/settings.css');
  assert.match(settings,/id="browser-settings-search" type="search"/);
  assert.match(settings,/aria-label="Jump to settings"/);
@@ -27,8 +27,8 @@ test('browser settings has category search, shortcuts, undo and six independentl
 });
 
 test('winter theme is one global browser setting, not an event-panel toggle',()=>{
- const settings=read('src/BrowserSettings.jsx');
- const christmas=read('src/Christmas2026.jsx');
+ const settings=read('src/pages/BrowserSettings.jsx');
+ const christmas=read('src/pages/Christmas2026.jsx');
  const advent=read('src/native/web/WebAdventCalendar.jsx');
  const app=read('src/App.jsx');
  const preferences=read('src/native/web/preferences.js');

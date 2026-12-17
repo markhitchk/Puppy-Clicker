@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from "react";
-import "./styles/shared/press.css";
+import "../styles/shared/press.css";
 
 const SITE="https://puppy-clicker.vercel.app";
 const CONTACT="harleytg.hq@gmail.com";

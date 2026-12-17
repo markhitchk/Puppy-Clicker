@@ -35,20 +35,20 @@ test('route aliases and smart 404 suggestions',()=>{
  assert.equal(routeAlias('/help'),null);assert.equal(routeAlias('/help/'),null);
  assert.equal(routeAlias('/pupeye'),null);
  assert.ok(notFoundSuggestions('/rewardz').length>=1);
- assert.match(read('src/WebErrorPage.jsx'),/notFoundSuggestions/);
+ assert.match(read('src/pages/WebErrorPage.jsx'),/notFoundSuggestions/);
  assert.match(read('src/App.jsx'),/skip-link/);assert.match(read('src/App.jsx'),/rememberViewState\(key/);
 });
 test('view state and favorites persist through shared helpers',()=>{
  const s=mem();rememberViewState('pupdex',{query:'frost',category:'v2'},s);
  assert.deepEqual(recallViewState('pupdex',{query:''},s),{query:'frost',category:'v2'});
  assert.deepEqual(toggleFavorite('classic',s),['classic']);assert.deepEqual(toggleFavorite('classic',s),[]);
- const meet=read('src/MeetPuppies.jsx');
+ const meet=read('src/pages/MeetPuppies.jsx');
  assert.match(meet,/recallViewState\('pupdex'/);assert.match(meet,/Owned only/);assert.match(meet,/Missing only/);
  assert.match(meet,/Recently viewed/);assert.match(meet,/V1 classics/);
 });
 test('redeem cleanup, number formatting, performance offer',()=>{
  assert.equal(normalizeRedeemCode(' pup ember_2026 '),'PUP-EMBER-2026');
- assert.match(read('src/RedeemPage.jsx'),/normalizeRedeemCode/);
+ assert.match(read('src/pages/RedeemPage.jsx'),/normalizeRedeemCode/);
  assert.match(formatNumber(1500000,{compact:true}),/1\.5M/);
  assert.equal(formatNumber(1500000),'1,500,000');
  assert.equal(shouldOfferPerformanceMode({deviceMemory:2}),true);
@@ -59,8 +59,8 @@ test('help, PWA, metadata and discovery files',()=>{
  assert.match(read('src/App.jsx'),/\["\/help","fa-circle-question","Help & Support",page==="help"\]/);
  assert.match(read('src/App.jsx'),/page==="help"\?<HelpPage\/>/);
  assert.match(read('src/App.jsx'),/page==="pupeye"\?<PupEyeOverview\/>/);
- assert.match(read('src/HelpPage.jsx'),/Parental Controls \(for parents\)/);
- assert.match(read('src/HelpPage.jsx'),/Android App/);
+ assert.match(read('src/pages/HelpPage.jsx'),/Parental Controls \(for parents\)/);
+ assert.match(read('src/pages/HelpPage.jsx'),/Android App/);
  const manifest=JSON.parse(read('public/manifest.webmanifest'));
  assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/play');
  const sw=read('public/sw.js');
@@ -72,7 +72,7 @@ test('help, PWA, metadata and discovery files',()=>{
  assert.match(read('public/sitemap.xml'),/\/help/);
 });
 test('comfort presets, notification categories, whats new',()=>{
- const settings=read('src/BrowserSettings.jsx');
+ const settings=read('src/pages/BrowserSettings.jsx');
  assert.match(settings,/QOL_PRESETS/);assert.match(settings,/NOTIFICATION_CATEGORIES/);
  assert.deepEqual(filterNotifications([{category:'reward'},{category:'pup'}],{reward:false,pup:true}).length,1);
  assert.equal(shouldShowWhatsNew(mem()),true);

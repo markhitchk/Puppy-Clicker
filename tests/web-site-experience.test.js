@@ -7,8 +7,8 @@ import {LEGACY_V6_PUPPIES} from "../src/native/src/engine/rosterV6.js";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("public roster uses published roster metadata rather than hardcoded placeholder puppies",()=>{
- const gallery=read("src/MeetPuppies.jsx");
- assert.match(gallery,/import roster from "\.\/data\/roster\.js"/);
+ const gallery=read("src/pages/MeetPuppies.jsx");
+ assert.match(gallery,/import roster from "\.\.\/data\/roster\.js"/);
  assert.match(gallery,/LEGACY_V6_PUPPIES/);
  assert.doesNotMatch(gallery,/\.filter\(p=>p\.group!=="test"\)/);
  assert.match(gallery,/Object\.keys\(PUPPY_IMAGES\)/);
@@ -35,7 +35,7 @@ test("site routing exposes puppy roster and explicit 400 and 404 errors",()=>{
  assert.match(app,/page==="error"\?<WebErrorPage/);
  assert.ok(app.includes('path==="/"?"home"'));
  assert.match(app,/errorRoute\?Number\(errorRoute\[1\]\):404/);
- const errors=read("src/WebErrorPage.jsx");
+ const errors=read("src/pages/WebErrorPage.jsx");
  for(const code of [400,401,403,404,408,409,429,500,502,503,504])
   assert.match(errors,new RegExp(" "+code+":\\{title:"));
  assert.doesNotMatch(errors,/\.stack|service_role|session\.access_token/);
@@ -76,7 +76,7 @@ test("legacy register URL canonicalizes to /account and retains registration mod
 
 test("published catalog keeps both crash test puppies as well as developers and V2 pups",()=>{
  const catalog=read("src/data/roster.js");
- const gallery=read("src/MeetPuppies.jsx");
+ const gallery=read("src/pages/MeetPuppies.jsx");
  for(const id of ["test_v1_crash_dummy","test_v2_crash_dummy","v2_dev_pup","v2_rory"]){
   assert.match(catalog,new RegExp('id: "'+id+'"'));
  }

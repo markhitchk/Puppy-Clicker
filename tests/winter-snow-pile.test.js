@@ -67,10 +67,10 @@ test('resize keeps existing heights and reseeds new columns under the cap',()=>{
 });
 
 test('WinterSnow renders the pile through the guarded helper and clears in device pixels',()=>{
- const source=readFileSync(new URL('../src/Christmas2026.jsx',import.meta.url),'utf8');
+ const source=readFileSync(new URL('../src/pages/Christmas2026.jsx',import.meta.url),'utf8');
  // Pile state comes from the clamped helper, not ad-hoc local math.
  assert.match(source,/createSnowPile\(\)/);
- assert.match(source,/from '\.\/lib\/snowPile\.js'/);
+ assert.match(source,/from '\.\.\/lib\/snowPile\.js'/);
  assert.doesNotMatch(source,/pile\[i\]=Math\.min\(PILE_MAX/);
  // The frame clear covers the whole backing store in device pixels under an
  // identity transform, so a stale scaled transform can never leave part of

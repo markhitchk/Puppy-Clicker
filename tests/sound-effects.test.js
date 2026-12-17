@@ -117,7 +117,7 @@ test('website listener classifies nav vs ui and skips disabled/no-sound',()=>{
 });
 
 test('web-only wiring: settings UI, game guard, non-game website listener',()=>{
- const browser=read('src/BrowserSettings.jsx');
+ const browser=read('src/pages/BrowserSettings.jsx');
  assert.match(browser,/Sound effects/);assert.match(browser,/sound-effects-volume/);
  assert.match(browser,/Test sound/);
  const game=read('src/native/src/components/SettingsScreen.jsx');
@@ -127,7 +127,7 @@ test('web-only wiring: settings UI, game guard, non-game website listener',()=>{
  assert.match(native,/Platform\.OS==='web'\)\{const sound=gameActionSound/);
  const app=read('src/App.jsx');
  assert.match(app,/gameRoute\?undefined:installWebsiteSoundEffects\(\)/);
- assert.match(read('src/RedeemPage.jsx'),/playWebSound\("reward"\)/);
+ assert.match(read('src/pages/RedeemPage.jsx'),/playWebSound\("reward"\)/);
  // Shared Android preference model gains no sound fields.
  assert.doesNotMatch(read('src/native/src/engine/settings.js'),/soundEffects/);
 });

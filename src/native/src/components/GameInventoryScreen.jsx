@@ -16,7 +16,7 @@ import {rarityLabels,rarityOrder,unlockText} from '../../../lib/puppyRarity.js';
  * variant: same sections, counts, filters and read-only content, rendered
  * with RN primitives so the Backpack works on web and Android from one
  * implementation. The website account page keeps using the DOM
- * InventoryScreen (src/InventoryScreen.jsx), which also loads its own
+ * InventoryScreen (src/pages/InventoryScreen.jsx), which also loads its own
  * verified cloud save; this component renders the live game state it is
  * handed by the shared game tree.
  */

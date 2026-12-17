@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
-const component=read('../src/MeetPuppies.jsx');
+const component=read('../src/pages/MeetPuppies.jsx');
 const details=read('../src/components/PuppyCollectionDetails.jsx');
 const css=read('../src/styles/shared/puppy-dialog.css')+read('../src/styles/mobile/puppy-dialog.css');
 const globalCss=read('../src/styles/index.css');
 
 test('public puppy dialog imports its CSS directly, independently of site-wide stylesheet',()=>{
- assert.match(component,/import\s+["']\.\/styles\/puppy-details\.css["']/);
+ assert.match(component,/import\s+["']\.\.\/styles\/puppy-details\.css["']/);
  assert.ok(!globalCss.includes('@import "./styles/puppy-details.css"'));
 });
 

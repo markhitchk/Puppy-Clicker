@@ -30,7 +30,7 @@ test('footer keeps three official logos as modal triggers and copyright',()=>{
  assert.match(home,/className="home-account-recovery pup-link-button"/);
 });
 test('legal and privacy routes retain proper hrefs with button-style navigation',()=>{
- const legal=read('src/LegalReader.jsx');
+ const legal=read('src/pages/LegalReader.jsx');
  const privacy=read('src/components/WebPrivacy.jsx');
  const rights=read('src/privacy/PrivacyCenter.jsx');
  const styles=read('src/styles/shared/layout.css');
