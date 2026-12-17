@@ -1,6 +1,6 @@
 // Shared Puppy Clicker error catalog for the whole site (auth, gameplay,
 // cloud save, exchange, recovery, PupEye). GENERATED from one definition
-// with src/native/web/auth-errors.js - tests/auth-error-catalog.test.js
+// with src/game/web/auth-errors.js - tests/auth-error-catalog.test.js
 // keeps both copies and every thrown code in sync. Do not edit one copy alone.
 export type AuthErrorInfo={user:string;support:string;plain?:string;
  category:'user'|'account'|'server';help?:{label:string;href:string}};

@@ -1,11 +1,11 @@
 // Vercel middleware renders puppy-specific metadata into the initial HTML.
 // Social preview scrapers (Discord, Google Messages/RCS, etc.) do not execute JS.
 // Return the normal Vite document with its scripts intact for human visitors.
-import {applyPuppySharePreview,getPuppySharePreview} from "./src/puppySharePreview.js";
+import {applyPuppySharePreview,getPuppySharePreview} from "./src/lib/puppySharePreview.js";
 
-import {invitePreview,lookupInviteUsername} from "./src/friendInvitePreview.js";
-import {pagePreviewFor} from "./src/pageMetadata.js";
-import {puppyService} from "./src/supabaseConfig.js";
+import {invitePreview,lookupInviteUsername} from "./src/lib/friendInvitePreview.js";
+import {pagePreviewFor} from "./src/lib/pageMetadata.js";
+import {puppyService} from "./src/lib/supabaseConfig.js";
 
 export const config={matcher:["/pupdex","/puppies","/account","/register","/play","/26xmas","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/bansys/user"]};
 

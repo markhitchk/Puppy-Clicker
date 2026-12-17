@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildEnforcementEmail,noticeFromHistory} from '../src/enforcementEmail.js';
+import {buildEnforcementEmail,noticeFromHistory} from '../src/lib/enforcementEmail.js';
 const sample={type:'suspension',username:'pup',displayName:'<img onerror=alert(1)>',accountId:'PUP-TEST',reason:'<script>alert(1)</script>',expiresAt:'2030-01-01T00:00:00Z',contactEmail:'private@example.com'};
 test('suspension uses amber, UTC, official assets, and escaped player fields',()=>{
  const n=buildEnforcementEmail(sample);

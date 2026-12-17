@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {cost} from "../src/native/src/engine/game.js";
-import {isPlayDemoRoute} from "../src/playDemoRoute.js";
+import {cost} from "../src/game/src/engine/game.js";
+import {isPlayDemoRoute} from "../src/lib/playDemoRoute.js";
 import {
  createHomePlayDemo,reduceHomePlayDemo,HOME_DEMO_PUPPIES,
  HOME_DEMO_UPGRADE,HOME_DEMO_GOAL,
-} from "../src/homePlayDemoState.js";
+} from "../src/lib/homePlayDemoState.js";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
@@ -47,14 +47,14 @@ test("homepage demo changes puppies, restores energy, and resets without an acco
 });
 
 test("the demo lives at /demo and is not embedded in the homepage",()=>{
- const app=read("src/App.jsx"),demo=read("src/HomePlayDemo.jsx");
- const state=read("src/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx")),demo=read("src/pages/HomePlayDemo.jsx");
+ const state=read("src/lib/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
  const home=app.slice(app.indexOf("function Home(){"),app.indexOf("const accountRole="));
  assert.match(app,/import HomePlayDemo from "\.\/HomePlayDemo\.jsx"/);
  assert.match(app,/function TryDemoLink\(\)/);
  assert.match(app,/access==="guest"\?<a className="cta cta-secondary" href="\/demo"/);
  assert.match(app,/function DemoPage\(\)/);
- assert.match(app,/page==="demo"\?<DemoPage\/>/);
+ assert.match(app,/"demo":\(\)=><DemoPage\/>/);
  assert.match(app,/window.location.replace\("\/play"\)/);
  assert.doesNotMatch(home,/<HomePlayDemo/);
  assert.match(demo,/data-testid="home-play-demo"/);
@@ -86,13 +86,13 @@ test("only /demo (or the older /play demo links) opens the public demo",()=>{
 });
 
 test("explicit demo route bypasses only its own frontend screen, never the live game gate",()=>{
- const app=read("src/App.jsx");
- const demo=read("src/HomePlayDemo.jsx");
- assert.match(app,/demo\?"demo":path==="\/play"\?"play"/);
- assert.match(app,/page==="demo"\?<DemoPage\/>/);
- assert.match(app,/page==="error"\?<WebErrorPage[^\n]+:<NativeApp\/>/);
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
+ const demo=read("src/pages/HomePlayDemo.jsx");
+ assert.match(app,/\["\/play","play"\]/);
+ assert.match(app,/"demo":\(\)=><DemoPage\/>/);
+ assert.match(app,/"error":\(\)=><WebErrorPage/);
  assert.match(app,/href="\/demo"/);
  assert.match(demo,/standalone=false/);
  assert.match(demo,/href="\/demo"/);
- assert.doesNotMatch(read("src/playDemoRoute.js"),/(?:import .*AccountGate|verifyPuppySession|signInPupUsername|functions\.invoke)/i);
+ assert.doesNotMatch(read("src/lib/playDemoRoute.js"),/(?:import .*AccountGate|verifyPuppySession|signInPupUsername|functions\.invoke)/i);
 });

@@ -9,7 +9,7 @@ test("admin navigation styles all buttons and links with one responsive grid",()
  assert.match(mobile,/@media\s*\(max-width:650px\)[^{]*\{[^}]*\.pup-admin-tabs/);
 });
 test("chat UI includes avatars, mention suggestion controls, and usable username mention action",()=>{
- const source=readFileSync(new URL("../src/CommunityChat.jsx",import.meta.url),"utf8");
+ const source=readFileSync(new URL("../src/pages/CommunityChat.jsx",import.meta.url),"utf8");
  assert.match(source,/chat-user-avatar/);
  assert.match(source,/chat-mention-suggestions/);
  assert.match(source,/insertMention/);

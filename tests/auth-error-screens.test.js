@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("sign-in error dialog shows the real error, not a generic replacement",()=>{
- const gate=read("src/native/web/AccountGate.jsx");
+ const gate=read("src/game/web/AccountGate.jsx");
  // The old dialog had a ternary whose two branches were the same generic
  // string, so every specific catalog message was thrown away on screen.
  assert.doesNotMatch(gate,/error==="Pup Account verification could not complete/);
@@ -17,7 +17,7 @@ test("sign-in error dialog shows the real error, not a generic replacement",()=>
 });
 
 test("a session ended by the one-session rule explains itself on the sign-in form",()=>{
- const gate=read("src/native/web/AccountGate.jsx");
+ const gate=read("src/game/web/AccountGate.jsx");
  assert.match(gate,/You were signed out\. Pup Accounts have one session at a time/);
  assert.match(gate,/removing this session from your account page/);
  assert.match(gate,/setSessionEnded\(true\)/);
@@ -27,7 +27,7 @@ test("a session ended by the one-session rule explains itself on the sign-in for
 });
 
 test("registration errors use the catalog and carry help + support ref",()=>{
- const register=read("src/WebRegister.jsx");
+ const register=read("src/account/WebRegister.jsx");
  for(const code of ["PUP_USERNAME_INVALID","PUP_PASSWORD_COMPLEXITY_REQUIRED",
   "PUP_CONTACT_EMAIL_INVALID","PUP_LEGAL_ACCEPTANCE_REQUIRED","PUP_SIGNUP_UNAVAILABLE"])
   assert.match(register,new RegExp(code));
@@ -40,7 +40,7 @@ test("registration errors use the catalog and carry help + support ref",()=>{
 });
 
 test("Discord registration errors use the catalog and carry help + support ref",()=>{
- const form=read("src/DiscordSignupForm.jsx");
+ const form=read("src/account/DiscordSignupForm.jsx");
  assert.match(form,/puppyAuthMessage\("PUP_USERNAME_INVALID"\)/);
  assert.match(form,/puppyAuthMessage\("PUP_LEGAL_ACCEPTANCE_REQUIRED"\)/);
  assert.match(form,/puppyAuthHelp\(messageCode\)/);

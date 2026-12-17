@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {
  normalizeSystemNotifications,mergeSystemNotifications,
  isSystemNotificationId,systemNotificationUuid,systemNotificationMarkAction
-} from '../src/native/src/state/systemNotifications.js';
-import {readNotificationUiState,saveNotificationUiAction,applyNotificationUiState} from '../src/native/src/state/notificationUiState.js';
+} from '../src/game/src/state/systemNotifications.js';
+import {readNotificationUiState,saveNotificationUiAction,applyNotificationUiState} from '../src/game/src/state/notificationUiState.js';
 
 const accountId='11111111-1111-4111-8111-111111111111';
 const giftId='aaaa1111-2222-4333-8444-555555555555';
@@ -81,8 +81,8 @@ test('read/cleared gift state survives cloud rehydrate while keeping unrelated r
 });
 
 test('website surfaces server notifications in the bell and keeps actions synced',()=>{
- const hook=readFileSync(new URL('../src/native/src/state/useGame.js',import.meta.url),'utf8');
- const app=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
+ const hook=readFileSync(new URL('../src/game/src/state/useGame.js',import.meta.url),'utf8');
+ const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
  assert.match(hook,/action:'notifications-read'/);
  assert.match(hook,/systemNotificationMarkAction\(action\)/);
  assert.match(hook,/notificationQueue\.current=notificationQueue\.current/);

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {freshGame,sanitizeGame,accessoryPrices,buyAccessory} from '../src/native/src/engine/game.js';
-import {ACCESSORY_ART,ACCESSORY_PLACEMENT} from '../src/native/src/assets/accessories.js';
+import {freshGame,sanitizeGame,accessoryPrices,buyAccessory} from '../src/game/src/engine/game.js';
+import {ACCESSORY_ART,ACCESSORY_PLACEMENT} from '../src/game/src/assets/accessories.js';
 import {applyBetaEconomy,newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
 
 test('Santa Hat is a free accessory with art and placement',()=>{

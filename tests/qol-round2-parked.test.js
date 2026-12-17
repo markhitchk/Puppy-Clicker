@@ -13,7 +13,7 @@ test('terms carry age eligibility, chat rules and donations/virtual currency',()
  // law requires it, with no fixed age, in the terms and the summary.
  assert.doesNotMatch(terms,/\b(13|16|18) years (old|of age)\b/);
  assert.doesNotMatch(terms,/\b13 or older\b|\bmust be 13\b/i);
- const reader=read('src/LegalReader.jsx');
+ const reader=read('src/pages/LegalReader.jsx');
  assert.doesNotMatch(reader,/\b13 or older\b|\bmust be 13\b/i);
  assert.match(reader,/below the age where you can consent to online services where you live, a parent or guardian must agree and supervise/);
  assert.match(terms,/## 4\. Community chat rules/);
@@ -36,18 +36,18 @@ test('legal docs are versioned with what-changed and consistent dates',()=>{
   assert.match(doc,/\*\*Version:\*\* 2/,file);
   assert.match(doc,/\*\*What changed in this version:\*\*/,file);
  }
- const reader=read('src/LegalReader.jsx');
+ const reader=read('src/pages/LegalReader.jsx');
  assert.match(reader,/WHAT_CHANGED/);
  assert.match(reader,/legal-summary-changed/);
  assert.match(reader,/donations are voluntary/i);
- const hub=read('src/PoliciesHub.jsx');
+ const hub=read('src/pages/PoliciesHub.jsx');
  assert.equal((hub.match(/Effective December 6, 2026 · Version 2/g)||[]).length,2);
  // Website Activity Notice was not changed, so its date stays.
  assert.match(hub,/Last updated October 31, 2026/);
 });
 
 test('legal pages show a reading-progress indicator',()=>{
- const reader=read('src/LegalReader.jsx');
+ const reader=read('src/pages/LegalReader.jsx');
  assert.match(reader,/legal-reading-progress/);
  assert.match(reader,/role="progressbar"/);
  assert.match(reader,/aria-valuenow=\{readProgress\}/);
@@ -66,13 +66,13 @@ test('leaderboard guest board serves only the opt-in public projection',()=>{
  assert.match(api,/if\(!account\)res\.setHeader\("Cache-Control","public, max-age=60, s-maxage=300/);
  const core=read('api/_lib/leaderboardCore.js');
  assert.match(core,/const publicRow=\(\{rank,username,displayName,score\}\)=>\(\{rank,username,displayName,score\}\)/);
- const page=read('src/Leaderboard.jsx');
+ const page=read('src/pages/Leaderboard.jsx');
  assert.match(page,/guestFallback=\{<LeaderboardBody guest\/>\}/);
  assert.match(page,/Sign in to join the board/);
 });
 
 test('guest leaderboard loads without a session or Authorization header',()=>{
- const page=read('src/Leaderboard.jsx');
+ const page=read('src/pages/Leaderboard.jsx');
  // Regression: guests render outside the account context, so client is
  // undefined; request() must not touch client.auth or demand a token
  // before the guest GET (live bug: "Cannot read properties of undefined

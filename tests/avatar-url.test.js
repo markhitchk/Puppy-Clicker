@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {normalizeAvatarUrl} from "../src/avatarUrl.js";
+import {normalizeAvatarUrl} from "../src/lib/avatarUrl.js";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
@@ -21,7 +21,7 @@ test("unsafe, private or malformed avatar URLs cannot be stored",()=>{
 });
 
 test("website avatar editor is URL-based and API persists the dedicated field",()=>{
- const editor=read("src/ProfileAvatarEditor.jsx");
+ const editor=read("src/account/ProfileAvatarEditor.jsx");
  const api=read("api/gifts.js");
  const identity=read("api/_lib/pupIdentity.js");
  assert.match(editor,/type="url"/);

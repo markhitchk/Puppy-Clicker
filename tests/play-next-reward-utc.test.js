@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {nextPlayReward} from '../src/native/src/engine/playRevamp.js';
-import {fallbackSchedule,goalsForDay,localEpochDay,webServerEpochDay,webServerRewardsDate,progressForGoal} from '../src/native/src/engine/monthlyRewards.js';
+import {nextPlayReward} from '../src/game/src/engine/playRevamp.js';
+import {fallbackSchedule,goalsForDay,localEpochDay,webServerEpochDay,webServerRewardsDate,progressForGoal} from '../src/game/src/engine/monthlyRewards.js';
 
 const atUtcRollover='2026-11-03T07:46:00Z'; // Nov 2, 11:46 PM Los Angeles; Nov 3 UTC.
 function withPacificClock(fn){
@@ -51,7 +51,7 @@ test('Play progress increases as cloud taps are confirmed, and the next unclaime
 });
 
 test('Play screen passes browser server-day mode and pending tap count through both layouts',()=>{
- const app=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
+ const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
  assert.match(app,/nextPlayReward\(g,schedule,clock,\{serverDay:Platform\.OS==='web'\}\)/);
  assert.match(app,/pendingTaps=\{queuedTaps\}/);
  assert.match(app,/Progress is pending cloud confirmation/);

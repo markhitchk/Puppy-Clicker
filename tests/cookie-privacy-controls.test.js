@@ -8,8 +8,8 @@ import {clearSelectedWebsiteData} from "../src/privacy/clearWebsiteData.js";
 import {
  WEB_PREFERENCES_KEY,WEB_PREFERENCE_DEFAULTS,
  loadWebPreferences,saveWebPreferences,resetVolatileWebPreferences
-} from "../src/native/web/preferences.js";
-import {LANGUAGE_KEY} from "../src/communityI18n.js";
+} from "../src/game/web/preferences.js";
+import {LANGUAGE_KEY} from "../src/lib/communityI18n.js";
 
 function createStorage(seed={}){
  const map=new Map(Object.entries(seed));

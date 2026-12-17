@@ -8,10 +8,10 @@ import {crossplayDb} from "./helpers/crossplay-db.js";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("sign-in and registration use the same Pup Account screen",()=>{
- const app=read("src/App.jsx"),gate=read("src/native/web/AccountGate.jsx");
- assert.match(app,/path==="\/account"\|\|path==="\/register"\?"account"/);
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx")),gate=read("src/game/web/AccountGate.jsx");
+ assert.match(app,/p==="\/account"\|\|p==="\/register","account"/);
  assert.match(app,/href="\/account\?mode=register"/);
- assert.doesNotMatch(app,/page==="register"\?<WebRegister\/>/);
+ assert.doesNotMatch(app,/"register":\(\)=><WebRegister\/>/);
  assert.match(gate,/accessibilityRole="tablist"/);
  assert.match(gate,/role="tab" aria-selected=/);
  assert.match(gate,/Sign In/);
@@ -32,7 +32,7 @@ test("public registration enforces both legal consents and server owned save",()
    "newBetaKotlinSave","admin.auth.admin.createUser","deleteUser(created.user.id)"])
   assert.ok(signup.includes(check),check);
  assert.doesNotMatch(signup,/body\.(player_uuid|account_uuid|installation_uuid|save_data|revision)/);
- const form=read("src/WebRegister.jsx");
+ const form=read("src/account/WebRegister.jsx");
  assert.match(form,/autoComplete="new-password"/);
  assert.match(form,/Terms of Use/);
  assert.match(form,/Privacy Policy/);
@@ -66,14 +66,14 @@ test("web-only exception does not bypass existing Android ownership enforcement"
 });
 
 test("registration never places service secret in browser",()=>{
- const form=read("src/WebRegister.jsx");
- const oauth=read("src/native/web/puppyOAuth.js");
+ const form=read("src/account/WebRegister.jsx");
+ const oauth=read("src/game/web/puppyOAuth.js");
  assert.doesNotMatch(form+oauth,/SUPABASE_SERVICE_ROLE_KEY|service_role/);
 });
 
 test("web registration checks each Supabase password class and exposes rejection reason",()=>{
- const form=read("src/WebRegister.jsx");
- const oauth=read("src/native/web/puppyOAuth.js");
+ const form=read("src/account/WebRegister.jsx");
+ const oauth=read("src/game/web/puppyOAuth.js");
  const edge=read("supabase/functions/pup-web-auth/index.ts");
  for(const rule of ["Uppercase letter","Lowercase letter","Number","Special character","8–128 characters"])
   assert.ok(form.includes(rule),rule);

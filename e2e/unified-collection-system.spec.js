@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {collectionCapabilities} from '../src/puppyCollectionModes.js';
+import {collectionCapabilities} from '../src/lib/puppyCollectionModes.js';
 
 test('collection permissions are area-specific and fail closed',()=>{
  for(const area of ['inventory','pupdex','unknown']){

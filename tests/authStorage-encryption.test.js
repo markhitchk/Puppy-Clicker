@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {webcrypto} from "node:crypto";
 import {readFileSync} from "node:fs";
-import {createEncryptedAuthStorage,AUTH_STORAGE_PREFIX} from "../src/authStorage.js";
+import {createEncryptedAuthStorage,AUTH_STORAGE_PREFIX} from "../src/account/authStorage.js";
 
 const key=()=>webcrypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 const storage=()=>{
@@ -81,7 +81,7 @@ test("legacy plaintext is removed from disk when encryption is blocked",async()=
 });
 
 test("the Supabase client uses encrypted storage without changing PKCE and refresh",()=>{
- const source=readFileSync(new URL("../src/supabase.js",import.meta.url),"utf8");
+ const source=readFileSync(new URL("../src/lib/supabase.js",import.meta.url),"utf8");
  assert.match(source,/storage:\s*authStorage/);
  assert.match(source,/persistSession:\s*true/);
  assert.match(source,/autoRefreshToken:\s*true/);
@@ -90,8 +90,8 @@ test("the Supabase client uses encrypted storage without changing PKCE and refre
  // module re-exports the browser vault unchanged, and a .native variant
  // (same factory, AsyncStorage injected) exists for React Native, where
  // the browser vault's IndexedDB/localStorage backing does not exist.
- const platform=readFileSync(new URL("../src/authStoragePlatform.js",import.meta.url),"utf8");
+ const platform=readFileSync(new URL("../src/account/authStoragePlatform.js",import.meta.url),"utf8");
  assert.match(platform,/export const authStorage=encryptedAuthStorage/);
- const native=readFileSync(new URL("../src/authStoragePlatform.native.js",import.meta.url),"utf8");
+ const native=readFileSync(new URL("../src/account/authStoragePlatform.native.js",import.meta.url),"utf8");
  assert.match(native,/createEncryptedAuthStorage\(\{\s*storage:AsyncStorage/);
 });

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {webServerRewardsDate,webServerEpochDay,localEpochDay,monthKey,goalsForDay,fallbackSchedule} from '../src/native/src/engine/monthlyRewards.js';
-import {WEB_PREFERENCE_DEFAULTS,loadWebPreferences,saveWebPreferences,updateWebPreference} from '../src/native/web/preferences.js';
+import {webServerRewardsDate,webServerEpochDay,localEpochDay,monthKey,goalsForDay,fallbackSchedule} from '../src/game/src/engine/monthlyRewards.js';
+import {WEB_PREFERENCE_DEFAULTS,loadWebPreferences,saveWebPreferences,updateWebPreference} from '../src/game/web/preferences.js';
 
 test('web daily rewards use the authoritative UTC date even before local midnight',()=>{
  const now=new Date('2026-11-02T22:37:00-08:00');
@@ -28,15 +28,15 @@ test('guest and signed-in browser preferences share safe local storage, not clou
  assert.equal(JSON.stringify(loadWebPreferences(fake)).includes('treats'),false);
 });
 test('guest browser settings route and shared navigation remain accessible without Pup Account',()=>{
- const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
- assert.match(app,/page==="browser-settings"\?<BrowserSettings\/>/);
+ const app=(readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/components/SiteHeader.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/components/SiteFooter.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/pages/Home.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/pages/InfoPages.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/account/AccountDashboard.jsx',import.meta.url),'utf8'));
+ assert.match(app,/"browser-settings":\(\)=><BrowserSettings\/>/);
  assert.match(app,/\["\/settings","fa-gear","Browser Settings"/);
- const guest=readFileSync(new URL('../src/HomePlayDemo.jsx',import.meta.url),'utf8');
+ const guest=readFileSync(new URL('../src/pages/HomePlayDemo.jsx',import.meta.url),'utf8');
  assert.match(guest,/href="\/settings"/);
 });
 
 test('each individual web reward card uses the same UTC day as the parent rewards list',()=>{
- const component=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
+ const component=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
  const card=component.slice(component.indexOf('function DailyGoalCard'),component.indexOf('function PlayScreen'));
  assert.match(card,/date=webServerRewardsDate\(clock\),today=webServerEpochDay\(clock\)/);
  assert.match(component,/readOnly=\{Platform\.OS==='web'\?account\?\.gameplayWritable!==true/);

@@ -7,8 +7,8 @@
 // the art into public/assets, regenerates src/data/roster.js, refreshes
 // src/data/redeem-codes.json, mobile/assets.js and
 // docs/parity/asset-manifest.json, and regenerates the shared game tree's
-// bundled roster (src/native/src/engine/bundledRoster.js,
-// src/native/src/engine/rosterV6.js, src/native/src/assets/puppies.js)
+// bundled roster (src/game/src/engine/bundledRoster.js,
+// src/game/src/engine/rosterV6.js, src/game/src/assets/puppies.js)
 // — no other files need hand-editing.
 //
 // (Replaces the old workflow of running scripts/sync-assets.mjs against a
@@ -38,7 +38,7 @@ const keepCopiedFile = async (src) => {
     return true;
   }
 };
-for (const folder of ["v1", "v2", "test", "discord_rewards", "logos", "cursors", "legal", "rewards", "girl"]) {
+for (const folder of ["v1", "v2", "test", "discord_rewards", "logos", "cursors", "rewards", "girl"]) {
   const from = path.join(srcAssets, folder);
   if (existsSync(from)) await cp(from, path.join(out, folder), { recursive: true, filter: keepCopiedFile });
 }
@@ -213,9 +213,9 @@ const bundled = puppies
     description: descriptionOf(p),
     ...storyFields(p),
   }));
-await mkdir(path.join(root, "src/native/src/engine"), { recursive: true });
+await mkdir(path.join(root, "src/game/src/engine"), { recursive: true });
 await writeFile(
-  path.join(root, "src/native/src/engine/bundledRoster.js"),
+  path.join(root, "src/game/src/engine/bundledRoster.js"),
   "// Generated from the asset manifests in /assets by scripts/gen-roster.mjs. Do not edit by hand.\n" +
     "// Bundled base roster for the shared game tree: every puppy ships with the\n" +
     "// app/website bundle so the full roster is available on first run and\n" +
@@ -253,7 +253,7 @@ export const unlockedLegacyCount=owned=>LEGACY_V6_PUPPIES.filter(p=>owned.includ
 export function canEquipLegacyPuppy(owned,id){return LEGACY_V6_IDS.has(id)&&owned.includes(id);}
 `;
 await writeFile(
-  path.join(root, "src/native/src/engine/rosterV6.js"),
+  path.join(root, "src/game/src/engine/rosterV6.js"),
   "// Generated from the asset manifests in /assets by scripts/gen-roster.mjs. Do not edit by hand.\n" +
     "// Puppy identity metadata (display name, emoji, description) for every\n" +
     "// puppy in the roster, used by the collection screens and share previews.\n" +
@@ -269,9 +269,9 @@ await writeFile(
 // 5c. Native artwork map: one local /assets entry per puppy, in roster
 //     order. On the web these resolve from public/assets; the Expo app
 //     resolves the same paths through mobile/assets.js (generated above).
-await mkdir(path.join(root, "src/native/src/assets"), { recursive: true });
+await mkdir(path.join(root, "src/game/src/assets"), { recursive: true });
 await writeFile(
-  path.join(root, "src/native/src/assets/puppies.js"),
+  path.join(root, "src/game/src/assets/puppies.js"),
   "// Generated from the asset manifests in /assets by scripts/gen-roster.mjs. Do not edit by hand.\n" +
     "/* Original artwork, with Kotlin legacy-matte cleanup applied during asset preparation. */\n" +
     "export const PUPPY_IMAGES={\n" +

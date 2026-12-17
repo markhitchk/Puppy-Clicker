@@ -4,16 +4,16 @@ import {readFileSync,existsSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("website sign-out buttons show the same confirmation dialog",()=>{
- const dialog=read("src/ConfirmSignOut.jsx");
+ const dialog=read("src/account/ConfirmSignOut.jsx");
  assert.match(dialog,/Sign out of Puppy Clicker\?/);
  assert.match(dialog,/Stay signed in/);
  assert.match(dialog,/Yes, sign out/);
  assert.match(dialog,/onCancel=\{/);
  for(const path of [
-  "src/SiteAccountMenu.jsx",
-  "src/App.jsx",
-  "src/native/src/components/SettingsScreen.jsx",
-  "src/PupAccountBanned.jsx"
+  "src/account/SiteAccountMenu.jsx",
+  "src/account/AccountDashboard.jsx",
+  "src/game/src/components/SettingsScreen.jsx",
+  "src/account/PupAccountBanned.jsx"
  ]){
   const source=read(path);
   assert.match(source,/import ConfirmSignOut from/);
@@ -21,7 +21,7 @@ test("website sign-out buttons show the same confirmation dialog",()=>{
  }
 });
 test("legal policies are bundled into styled website pages, not fetched as Markdown URLs",()=>{
- const reader=read("src/LegalReader.jsx");
+ const reader=read("src/pages/LegalReader.jsx");
  assert.match(reader,/privacy-policy\.md\?raw/);
  assert.match(reader,/terms-of-use\.md\?raw/);
  assert.doesNotMatch(reader,/fetch\(doc\.path/);
@@ -36,7 +36,7 @@ test("legal policies are bundled into styled website pages, not fetched as Markd
  ]){
   assert.ok(config.redirects.some(route=>route.source===source&&route.destination===destination&&route.permanent===true));
  }
- for(const path of ["src/WebRegister.jsx","src/DiscordSignupForm.jsx","src/native/src/components/SettingsScreen.jsx"]){
+ for(const path of ["src/account/WebRegister.jsx","src/account/DiscordSignupForm.jsx","src/game/src/components/SettingsScreen.jsx"]){
   const source=read(path);
   assert.match(source,/\/legal\/privacy/);
   assert.match(source,/\/legal\/terms/);

@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import {crossPlay} from '../supabase/functions/pup-web-auth/crossPlay.ts';
 import {newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
 import {crossplayDb} from './helpers/crossplay-db.js';
-import {UPGRADES} from '../src/native/src/engine/game.js';
-import {fallbackGoals,webServerRewardsDate} from '../src/native/src/engine/monthlyRewards.js';
-import {hasCompletedUpgradeShop,webGoalState} from '../src/native/web/webGoalState.js';
+import {UPGRADES} from '../src/game/src/engine/game.js';
+import {fallbackGoals,webServerRewardsDate} from '../src/game/src/engine/monthlyRewards.js';
+import {hasCompletedUpgradeShop,webGoalState} from '../src/game/web/webGoalState.js';
 
 globalThis.Deno={env:{get:()=> 'unit-test-only-casino-secret-at-least-24-characters'}};
 const today=Date.parse('2026-11-03T12:00:00Z');
@@ -93,7 +93,7 @@ test('website shows remaining work and actionable routes instead of inert Claim 
  assert.equal(webGoalState(maxed,goals[2],date).complete,true);
  assert.equal(webGoalState(maxed,goals[2],date).progress,1);
  assert.equal(webGoalState({...maxed,upgrades:{...maxed.upgrades,better_treats:99}},goals[2],date).complete,false);
- const app=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
+ const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
  assert.match(app,/onOpen\?\.\(destination\)/);
  assert.match(app,/complete\?'Claim Reward':continueLabel/);
  // The progress hint (webGoalState status, e.g. remaining work) renders in

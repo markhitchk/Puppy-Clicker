@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {detectInAppBrowser} from '../src/native/web/inAppBrowser.js';
+import {detectInAppBrowser} from '../src/game/web/inAppBrowser.js';
 
 const UA={
  snapchat:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Snapchat/14.33.1.0 (like Safari/8621.3.11.10.3, panda)',

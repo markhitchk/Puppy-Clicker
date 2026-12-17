@@ -21,14 +21,14 @@ function jsxFiles(dir){
  const out=[];
  for(const entry of readdirSync(new URL("../"+dir,import.meta.url),{withFileTypes:true})){
   const path=dir+"/"+entry.name;
-  if(entry.isDirectory()){if(path!=="src/app"&&path!=="src/native/assets")out.push(...jsxFiles(path));}
+  if(entry.isDirectory()){if(path!=="src/app"&&path!=="src/game/assets")out.push(...jsxFiles(path));}
   else if(entry.name.endsWith(".jsx"))out.push(path);
  }
  return out;
 }
 
 test("password Show/Hide uses fas fa-eye / fa-eye-slash",()=>{
- const source=read("src/PasswordField.jsx");
+ const source=read("src/account/PasswordField.jsx");
  assert.match(source,/fa-eye-slash/);
  assert.match(source,/fa-eye"/);
  assert.doesNotMatch(source,/👁|🙈/);
@@ -45,8 +45,8 @@ test("no emoji UI icons remain in JSX surfaces",()=>{
 });
 
 test("emoji catalog data maps to registered FA icons",()=>{
- const map=read("src/emojiFaIcons.js");
- const registry=read("src/native/src/components/GameIcon.jsx");
+ const map=read("src/components/emojiFaIcons.js");
+ const registry=read("src/game/src/components/GameIcon.jsx");
  const keys=new Set([...registry.matchAll(/"(fa-[a-z0-9-]+)":fa[A-Z]/g)].map(m=>m[1]));
  for(const m of map.matchAll(/:"(fa-[a-z0-9-]+)"/g))
   assert.ok(keys.has(m[1]),"emojiFaIcons maps to unregistered "+m[1]);

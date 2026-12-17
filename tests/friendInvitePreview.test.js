@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {invitePreview,lookupInviteUsername} from "../src/friendInvitePreview.js";
-import {applyPuppySharePreview} from "../src/puppySharePreview.js";
+import {invitePreview,lookupInviteUsername} from "../src/lib/friendInvitePreview.js";
+import {applyPuppySharePreview} from "../src/lib/puppySharePreview.js";
 import middleware from "../middleware.js";
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const search="?mode=register&invite=PUP-HARLEYTG-DEV";

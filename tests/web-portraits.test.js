@@ -5,7 +5,7 @@ import sharp from 'sharp';
 
 test('bundled thumbnails retain transparency and cut the total roster artwork below 800 KB',async()=>{
  const root=new URL('../public',import.meta.url);
- const entries=JSON.parse(await readFile(new URL('../src/native/web/portraitManifest.json',import.meta.url),'utf8'));
+ const entries=JSON.parse(await readFile(new URL('../src/game/web/portraitManifest.json',import.meta.url),'utf8'));
  assert.ok(Object.keys(entries).length>=30);
  let original=0,small=0;
  for(const entry of Object.values(entries)){

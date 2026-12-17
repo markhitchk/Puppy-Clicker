@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshGame,care} from '../src/native/src/engine/game.js';
-import {applyOfflineCare} from '../src/native/src/engine/careDecay.js';
-import {canPerformCare,careTreatCost} from '../src/native/src/engine/careV6.js';
-import {setParentalSettings,DEFAULT_PARENTAL_SETTINGS,PARENTAL_EASY_PRESET} from '../src/native/src/engine/parentalSettings.js';
-import {transition,initialState} from '../src/native/src/state/reducer.js';
-import {projectKotlinCloudSave} from '../src/native/src/production/kotlinCloudPreview.js';
+import {freshGame,care} from '../src/game/src/engine/game.js';
+import {applyOfflineCare} from '../src/game/src/engine/careDecay.js';
+import {canPerformCare,careTreatCost} from '../src/game/src/engine/careV6.js';
+import {setParentalSettings,DEFAULT_PARENTAL_SETTINGS,PARENTAL_EASY_PRESET} from '../src/game/src/engine/parentalSettings.js';
+import {transition,initialState} from '../src/game/src/state/reducer.js';
+import {projectKotlinCloudSave} from '../src/game/src/production/kotlinCloudPreview.js';
 import {applyBetaLiveGameplay} from '../supabase/functions/_shared/beta-live-gameplay.ts';
 import {applyBetaEconomy,newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
 

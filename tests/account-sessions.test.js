@@ -38,7 +38,7 @@ test("account changes and new sign-ins clear the other sessions",()=>{
 });
 
 test("account page shows the sessions card, the note and remove controls",()=>{
- const ui=read("src/App.jsx");
+ const ui=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
  assert.match(ui,/One session per account/);
  assert.match(ui,/your other sessions are cleared too/);
  assert.match(ui,/Remove all other sessions/);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {parseLegalMarkdown,safeLegalHref,legalSlug} from "../src/legalMarkdown.js";
+import {parseLegalMarkdown,safeLegalHref,legalSlug} from "../src/lib/legalMarkdown.js";
 test("safe legal links allow only expected URLs",()=>{
  assert.equal(safeLegalHref("javascript:alert(1)"),null);
  assert.equal(safeLegalHref("data:text/html,evil"),null);

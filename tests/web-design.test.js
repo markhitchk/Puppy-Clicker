@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyAppearance} from '../src/native/src/theme.js';
+import {applyAppearance} from '../src/game/src/theme.js';
 test('website defaults to exact Kawaii-Cyber tokens and preserves explicit light theme',()=>{
  const p=applyAppearance({accentHex:'#00B8F0'},false);
  assert.equal(p.bg,'#0A0C12');assert.equal(p.accent,'#00E5FF');

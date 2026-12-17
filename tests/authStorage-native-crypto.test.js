@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {webcrypto} from "node:crypto";
-import {aesGcmEncrypt,aesGcmDecrypt} from "../src/authAesGcm.js";
-import {createEncryptedAuthStorage,AUTH_STORAGE_PREFIX} from "../src/authStorage.js";
+import {aesGcmEncrypt,aesGcmDecrypt} from "../src/account/authAesGcm.js";
+import {createEncryptedAuthStorage,AUTH_STORAGE_PREFIX} from "../src/account/authStorage.js";
 
-// The React Native auth storage (src/authStoragePlatform.native.js) runs
+// The React Native auth storage (src/account/authStoragePlatform.native.js) runs
 // the same encrypted-storage factory as the web vault, but its
-// subtle.encrypt/decrypt are the pure-JS AES-256-GCM in src/authAesGcm.js
+// subtle.encrypt/decrypt are the pure-JS AES-256-GCM in src/account/authAesGcm.js
 // (Hermes has no WebCrypto AES-GCM). These tests pin that implementation
 // to WebCrypto byte for byte, in both directions, so a native ciphertext
 // is indistinguishable from a web one.
@@ -40,7 +40,7 @@ test("pure-JS AES-256-GCM rejects tampered ciphertext and wrong keys",async()=>{
 });
 
 test("the storage factory runs end to end on async storage + the native crypto shim",async()=>{
- // Mirrors src/authStoragePlatform.native.js's injected pieces with an
+ // Mirrors src/account/authStoragePlatform.native.js's injected pieces with an
  // in-memory async store standing in for AsyncStorage: sessions must
  // persist as ciphertext and survive a fresh adapter instance (the cold
  // start that used to sign Android players out).

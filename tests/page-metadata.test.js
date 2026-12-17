@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pageMetadataFor,pagePreviewFor,METADATA_PATHS} from '../src/pageMetadata.js';
+import {pageMetadataFor,pagePreviewFor,METADATA_PATHS} from '../src/lib/pageMetadata.js';
 
 test('every content route has its own metadata, home page has none',()=>{
  assert.equal(pagePreviewFor('/'),null);
@@ -41,12 +41,12 @@ test('admin and personal pages are noindex; trailing slashes normalize',()=>{
 test('patch notes page is routed, in nav, search, sitemap and middleware',async()=>{
  const {readFileSync}=await import('node:fs');
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
- const app=read('src/App.jsx');
- assert.match(app,/import PatchNotesPage from ".\/PatchNotesPage\.jsx"/);
+ const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
+ assert.match(app,/import PatchNotesPage from "\.\/pages\/PatchNotesPage\.jsx"/);
  assert.match(app,/\["\/patch-notes","fa-bullhorn","Patch Notes",page==="patch-notes"\]/);
  assert.match(app,/patch-notes/);
- assert.match(app,/page==="patch-notes"\?<PatchNotesPage\/>/);
- const page=read('src/PatchNotesPage.jsx');
+ assert.match(app,/"patch-notes":\(\)=><PatchNotesPage\/>/);
+ const page=read('src/pages/PatchNotesPage.jsx');
  assert.match(page,/export const PATCH_NOTES=\[/);
  assert.match(page,/Copy latest patch notes/);
  assert.match(page,/September 26, 2026/);

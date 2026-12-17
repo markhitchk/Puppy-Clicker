@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('policies hub links every policy page with plain-language cards',()=>{
- const hub=read('src/PoliciesHub.jsx');
+ const hub=read('src/pages/PoliciesHub.jsx');
  assert.match(hub,/export default function PoliciesHub\(\)/);
  for(const [title,href] of [
   ['Privacy Policy','/legal/privacy'],['Terms of Use','/legal/terms'],
@@ -19,7 +19,7 @@ test('policies hub links every policy page with plain-language cards',()=>{
 });
 
 test('legal shell has one H1 (the document title), summary box and section links',()=>{
- const reader=read('src/LegalReader.jsx');
+ const reader=read('src/pages/LegalReader.jsx');
  // Hero title is a styled paragraph, not a second H1.
  assert.match(reader,/className="legal-hero-title">\{tr\("legalTitle"\)\}/);
  assert.doesNotMatch(reader,/<h1>\{tr\("legalTitle"\)\}/);
@@ -49,7 +49,7 @@ test('legal section numbering is sequential and date wording is consistent',()=>
 });
 
 test('privacy pages no longer collide by name',()=>{
- const activity=read('src/WebPrivacy.jsx');
+ const activity=read('src/components/WebPrivacy.jsx');
  assert.match(activity,/<h1>Website Activity Notice<\/h1>/);
  assert.match(activity,/Last updated October 31, 2026/);
  for(const href of ['/settings','/account/privacy','/legal/privacy'])
@@ -60,7 +60,7 @@ test('privacy pages no longer collide by name',()=>{
 });
 
 test('pupeye FAQ expands/collapses and status/appeal routes are plain',()=>{
- const pupeye=read('src/PupEyePages.jsx');
+ const pupeye=read('src/pages/PupEyePages.jsx');
  assert.match(pupeye,/Expand all answers/);
  assert.match(pupeye,/Collapse all answers/);
  assert.match(pupeye,/Sign-in required/);
@@ -71,7 +71,7 @@ test('pupeye FAQ expands/collapses and status/appeal routes are plain',()=>{
 });
 
 test('recovery triage, disambiguated emails and no provider jargon in player copy',()=>{
- const recovery=read('src/RecoveryPage.jsx');
+ const recovery=read('src/account/RecoveryPage.jsx');
  assert.doesNotMatch(recovery,/Supabase Auth/);
  assert.match(recovery,/What do you need\?/);
  for(const anchor of ['#recovery-email','#recovery-discord','#recovery-status'])

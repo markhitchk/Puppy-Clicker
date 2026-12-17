@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("password setup uses the authenticated Supabase Auth client",()=>{
- const ui=read("src/App.jsx");
+ const ui=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
  assert.match(ui,/client\.auth\.updateUser\(\{password\}\)/);
  assert.match(ui,/credential-check/);
  assert.match(ui,/credential-link/);

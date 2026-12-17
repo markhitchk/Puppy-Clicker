@@ -5,12 +5,12 @@ import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("the public recovery page is routed and linked from sign-in and account",()=>{
- const app=read("src/App.jsx");
- const ui=read("src/RecoveryPage.jsx");
- const gate=read("src/native/web/AccountGate.jsx");
- const oauth=read("src/native/web/puppyOAuth.js");
- assert.match(app,/path==="\/recovery"\?"recovery"/);
- assert.match(app,/page==="recovery"\?<RecoveryPage\/>/);
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
+ const ui=read("src/account/RecoveryPage.jsx");
+ const gate=read("src/game/web/AccountGate.jsx");
+ const oauth=read("src/game/web/puppyOAuth.js");
+ assert.match(app,/\["\/recovery","recovery"\]/);
+ assert.match(app,/"recovery":\(\)=><RecoveryPage\/>/);
  assert.match(gate,/href=\{recovery\?"\/account":"\/recovery"\}/);
  assert.match(oauth,/previous==="\/account"\|\|previous==="\/recovery"/);
  assert.match(ui,/beginPuppyDiscord\(\)/);
@@ -19,7 +19,7 @@ test("the public recovery page is routed and linked from sign-in and account",()
 });
 
 test("password reset requires a verified account session",()=>{
- const page=read("src/RecoveryPage.jsx");
+ const page=read("src/account/RecoveryPage.jsx");
  assert.match(page,/await verifyPuppySession\(client\)/);
  assert.match(page,/client\.auth\.updateUser\(\{password:newPassword\}\)/);
  assert.match(page,/account\.passwordLoginEnabled/);
@@ -43,12 +43,12 @@ test("manual recovery is support-only, rate limited, and RLS protected",()=>{
 });
 
 test("email recovery is restricted to Supabase-verified addresses with PKCE callback",()=>{
- const page=read("src/RecoveryPage.jsx");
+ const page=read("src/account/RecoveryPage.jsx");
  const backend=read("supabase/functions/pup-web-auth/index.ts");
  assert.match(page,/client\.auth\.updateUser\(\{email\}/);
  assert.match(page,/client\.auth\.resetPasswordForEmail\(address/);
- assert.match(read("src/native/web/recoveryCallback.js"),/client\.auth\.exchangeCodeForSession\(code\)/);
- assert.match(read("src/native/web/recoveryCallback.js"),/globalThis\.history\.replaceState/);
+ assert.match(read("src/game/web/recoveryCallback.js"),/client\.auth\.exchangeCodeForSession\(code\)/);
+ assert.match(read("src/game/web/recoveryCallback.js"),/globalThis\.history\.replaceState/);
  assert.match(page,/await verifyPuppySession\(client\)/);
  assert.match(backend,/user\.email_confirmed_at/);
  assert.match(backend,/@accounts\.puppyclicker\.invalid/);

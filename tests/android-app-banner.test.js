@@ -7,7 +7,7 @@ import {
   getConfiguredAndroidUrl,
   isAndroidPhone,
   shouldShowAndroidBanner,
-} from "../src/androidBannerPolicy.js";
+} from "../src/lib/androidBannerPolicy.js";
 
 const storage = () => {
   const data = new Map();

@@ -4,7 +4,7 @@ import {
  PUPPY_DISCORD_REDIRECT_URI,PUPPY_ANDROID_DISCORD_REDIRECT_URI,
  beginPuppyDiscord,completePuppyDiscordCallback,getPendingDiscord,
  hasPuppyDiscordCallback
-} from "../src/native/web/puppyOAuth.js";
+} from "../src/game/web/puppyOAuth.js";
 
 const ORIGIN="https://puppy-clicker.vercel.app";
 test('caught OAuth callback errors emit safe browser diagnostics without codes or query strings',async()=>{

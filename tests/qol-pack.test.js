@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {normalizeAnnouncement} from '../supabase/functions/_shared/announcement.js';
-import {quietShift,reminderPlan} from '../src/native/src/engine/inbox.js';
-import {sanitizePreferences} from '../src/native/src/engine/settings.js';
-import {freshGame,sanitizeGame,purchase,UPGRADES} from '../src/native/src/engine/game.js';
+import {quietShift,reminderPlan} from '../src/game/src/engine/inbox.js';
+import {sanitizePreferences} from '../src/game/src/engine/settings.js';
+import {freshGame,sanitizeGame,purchase,UPGRADES} from '../src/game/src/engine/game.js';
 import {applyBetaEconomy,newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
@@ -64,7 +64,7 @@ test('migration + wiring contract',()=>{
  assert.match(migration,/pup_announcement_public/);
  assert.match(migration,/grant execute on function public\.pup_announcement_public\(\) to anon,authenticated,service_role/);
  assert.match(read('supabase/functions/pup-web-auth/crossPlay.ts'),/claimAllInboxRewards/);
- assert.match(read('src/native/src/components/NotificationInbox.jsx'),/Claim All/);
+ assert.match(read('src/game/src/components/NotificationInbox.jsx'),/Claim All/);
  assert.match(read('api/chat.js'),/listBlocks/);
  assert.match(read('api/admin.js'),/announcement-update/);
  const manifest=JSON.parse(read('public/manifest.webmanifest'));

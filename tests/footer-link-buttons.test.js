@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 test('footer keeps three official logos as modal triggers and copyright',()=>{
- const home=read('src/App.jsx');
+ const home=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  const css=read('src/styles/shared/layout.css');
  for(const [asset,alt] of [
   ['harleys_studios.png',"Harley's Studios logo"],
@@ -30,8 +30,8 @@ test('footer keeps three official logos as modal triggers and copyright',()=>{
  assert.match(home,/className="home-account-recovery pup-link-button"/);
 });
 test('legal and privacy routes retain proper hrefs with button-style navigation',()=>{
- const legal=read('src/LegalReader.jsx');
- const privacy=read('src/WebPrivacy.jsx');
+ const legal=read('src/pages/LegalReader.jsx');
+ const privacy=read('src/components/WebPrivacy.jsx');
  const rights=read('src/privacy/PrivacyCenter.jsx');
  const styles=read('src/styles/shared/layout.css');
  assert.ok(legal.includes('legal-document-actions'));

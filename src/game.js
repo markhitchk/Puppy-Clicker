@@ -1,5 +1,5 @@
 import roster from "./data/roster.js";
-import { validateRound } from "./blackjack.js";
+import { validateRound } from "./lib/blackjack.js";
 // Ported from pup-clinker/Web and Android's GameViewModel: web-specific schema v1.
 export const SOURCE = "/assets";
 export const logo = SOURCE + "/logos/puppy_clicker.png";

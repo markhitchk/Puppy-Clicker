@@ -142,7 +142,7 @@ function recordPurchase(v:Dict,t:Dict,now:number,label:string,detail:string){
 const skillKey=(r:string)=>"prestige_skill_"+r.toLowerCase()+"_v6";
 /**
  * Unified skill tree (server port). Mirrors PRESTIGE_TREE_NODES and
- * UPGRADE_PREREQUISITES in src/native/src/engine/game.js exactly: roots and
+ * UPGRADE_PREREQUISITES in src/game/src/engine/game.js exactly: roots and
  * follow-ons cost 1+floor(rank/2) skill points (the legacy skillCost curve),
  * capstones cost a flat 3, follow-ons unlock at root rank 3 and capstones
  * when both follow-ons of the branch are rank 1 or more. Every node lives
@@ -256,7 +256,7 @@ export function awardBetaXp(v:Dict,t:Dict,event:"MANUAL_TAP"|"CARE_ACTION"){
 export function rollBetaDay(v:Dict,t:Dict,now:number){rollDay(v,t,day(now));}
 export function settleBetaAchievements(v:Dict,t:Dict){
  // The Kotlin V6 achievements are fixed/immutable and pay once per id.
- // This list mirrors ACHIEVEMENTS in src/native/src/engine/progression.js
+ // This list mirrors ACHIEVEMENTS in src/game/src/engine/progression.js
  // exactly (same ids, same thresholds, derived from the stored cloud keys);
  // the two must be extended together or signed-in players lose the XP.
  const original=own(v,"achievement_rewarded_v1"),awarded=new Set(original);

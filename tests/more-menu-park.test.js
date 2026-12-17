@@ -1,20 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parkPreview } from "../src/native/src/engine/careV6.js";
-import { initialState, transition } from "../src/native/src/state/reducer.js";
+import { parkPreview } from "../src/game/src/engine/careV6.js";
+import { initialState, transition } from "../src/game/src/state/reducer.js";
 
-const app = readFileSync(new URL("../src/native/App.jsx", import.meta.url), "utf8");
+const app = readFileSync(new URL("../src/game/App.jsx", import.meta.url), "utf8");
 const inbox = readFileSync(
-  new URL("../src/native/src/components/NotificationInbox.jsx", import.meta.url),
+  new URL("../src/game/src/components/NotificationInbox.jsx", import.meta.url),
   "utf8",
 );
 const inboxEngine = readFileSync(
-  new URL("../src/native/src/engine/inbox.js", import.meta.url),
+  new URL("../src/game/src/engine/inbox.js", import.meta.url),
   "utf8",
 );
 const gameIcon = readFileSync(
-  new URL("../src/native/src/components/GameIcon.jsx", import.meta.url),
+  new URL("../src/game/src/components/GameIcon.jsx", import.meta.url),
   "utf8",
 );
 

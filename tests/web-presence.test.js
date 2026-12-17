@@ -21,7 +21,7 @@ test("verified presence captures request-header User-Agent and server-derived IP
   const {readFileSync}=await import("node:fs");
   const presence=readFileSync(new URL("../api/chat.js",import.meta.url),"utf8");
   const admin=readFileSync(new URL("../api/admin.js",import.meta.url),"utf8");
-  const ui=readFileSync(new URL("../src/AdminPortal.jsx",import.meta.url),"utf8");
+  const ui=readFileSync(new URL("../src/admin/AdminPortal.jsx",import.meta.url),"utf8");
   assert.match(presence,/getClientIp\(req\.headers,process\.env\.VERCEL==="1"\)/);
   assert.match(presence,/req\.headers\["user-agent"\]/);
   assert.match(presence,/account_uuid:account\.id,auth_user_id:authUserId/);

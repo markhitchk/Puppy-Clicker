@@ -4,7 +4,7 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "postinstall": "node ../scripts/prepare-puppy-art.mjs",
+    "postinstall": "node ../scripts/gen-roster.mjs && node ../scripts/prepare-puppy-art.mjs",
     "start": "node ../scripts/prepare-puppy-art.mjs && expo start",
     "android": "node ../scripts/prepare-puppy-art.mjs && expo run:android",
     "export:android": "node ../scripts/prepare-puppy-art.mjs && expo export --platform android --output-dir dist",

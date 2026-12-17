@@ -13,7 +13,7 @@ test("attribution is optional and validates input",()=>{
  assert.throws(()=>parseJoinSource({joinSource:"",joinDetails:"x"},PublicError),/PUP_JOIN_SOURCE_INVALID/);
 });
 test("both sign-up providers send the answer and server validates it",()=>{
- const web=read("src/WebRegister.jsx"),discord=read("src/DiscordSignupForm.jsx");
+ const web=read("src/account/WebRegister.jsx"),discord=read("src/account/DiscordSignupForm.jsx");
  const edge=read("supabase/functions/pup-web-auth/index.ts"),handler=read("supabase/functions/pup-web-auth/discordRegistration.ts");
  for(const form of [web,discord]){assert.ok(form.includes("JoinSourceFields"));assert.ok(form.includes("joinSource:joinSource||null"));}
  for(const source of [edge,handler]){assert.ok(source.includes("parseJoinSource(body,PublicError)"));assert.ok(source.includes("recordJoinSource(admin,created.user.id,joinSource,"));}
@@ -30,7 +30,7 @@ test("server derives account from verified user; never accepts a player ID",asyn
 });
 test("staff directory and service-only referral endpoint read attribution",()=>{
  assert.ok(read("api/admin.js").includes('db.from("pup_registration_sources")'));
- assert.ok(read("src/AdminPortal.jsx").includes("Joined via"));
+ assert.ok(read("src/admin/AdminPortal.jsx").includes("Joined via"));
  const sql=read("supabase/migrations/20261104162300_web_registration_sources.sql");
  assert.ok(sql.includes("enable row level security"));
  assert.ok(sql.includes("revoke all on public.pup_registration_sources from public, anon, authenticated"));
@@ -89,12 +89,12 @@ test("unverified or self invites retain the optional manual answer",async()=>{
 });
 test("staff discovery takes precedence for existing verified invitation records",()=>{
  assert.ok(read("api/admin.js").includes('inviter_account_uuid?"invite_link"'));
- assert.ok(read("src/AdminPortal.jsx").includes('invite_link:"Invite link (automatic)"'));
- for(const path of ["src/WebRegister.jsx","src/DiscordSignupForm.jsx"])assert.ok(read(path).includes("inviteCode={inviteCode}"));
+ assert.ok(read("src/admin/AdminPortal.jsx").includes('invite_link:"Invite link (automatic)"'));
+ for(const path of ["src/account/WebRegister.jsx","src/account/DiscordSignupForm.jsx"])assert.ok(read(path).includes("inviteCode={inviteCode}"));
 });
 
 test("grouped discovery options stay aligned across signup, backend, admin and staged SQL",()=>{
- const ui=read("src/JoinSourceFields.jsx"),admin=read("src/AdminPortal.jsx"),sql=read("supabase/registration-attribution.sql");
+ const ui=read("src/account/JoinSourceFields.jsx"),admin=read("src/admin/AdminPortal.jsx"),sql=read("supabase/registration-attribution.sql");
  for(const source of ["snapchat","facebook","x","twitch"]){
   assert.deepEqual(parseJoinSource({joinSource:source},PublicError),{source,details:null});
   assert.ok(ui.includes('["'+source+'",'));
@@ -115,7 +115,7 @@ test("legacy accounts detect linked authentication without inventing original si
  assert.deepEqual(resolveRegistrationMethod({auditMethod:"discord",hasPassword:true}),{registrationMethod:"discord",detectedAuthMethods:["password"]});
  assert.deepEqual(resolveRegistrationMethod({storedMethod:"tiktok",discordUserId:"invalid"}),{registrationMethod:null,detectedAuthMethods:[]});
  assert.deepEqual(resolveRegistrationMethod(),{registrationMethod:null,detectedAuthMethods:[]});
- const api=read("api/admin.js"),ui=read("src/AdminPortal.jsx");
+ const api=read("api/admin.js"),ui=read("src/admin/AdminPortal.jsx");
  assert.ok(api.includes('db.from("pup_credential_links").select("account_uuid")'));
  assert.ok(ui.includes("Detected from account"));
  assert.ok(ui.includes("Method not recorded"));

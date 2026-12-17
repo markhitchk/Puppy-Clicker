@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as auth from "../src/nativeAuth.js";
+import * as auth from "../src/account/nativeAuth.js";
 test("cold callback exchanges PKCE code and warm/event duplicates exchange only once", async () => {
   let count = 0,
     release;

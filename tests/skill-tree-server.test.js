@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {crossPlay} from '../supabase/functions/pup-web-auth/crossPlay.ts';
 import {newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
 import {applyBetaLiveGameplay} from '../supabase/functions/_shared/beta-live-gameplay.ts';
-import {projectKotlinCloudSave} from '../src/native/src/production/kotlinCloudPreview.js';
+import {projectKotlinCloudSave} from '../src/game/src/production/kotlinCloudPreview.js';
 import {
  freshGame,sanitizeGame,tap,purchase,buyUpgradeTicket,ticketShopCost,
  buySkillNode,respecPrestigeTree,prestigeTreePointsSpent,claimDailyReward,
-} from '../src/native/src/engine/game.js';
+} from '../src/game/src/engine/game.js';
 import {crossplayDb} from './helpers/crossplay-db.js';
 
 globalThis.Deno={env:{get:()=>'unit-test-only-casino-secret-at-least-24-characters'}};

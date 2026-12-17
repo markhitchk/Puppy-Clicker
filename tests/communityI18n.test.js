@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readLanguage,writeLanguage,t,missingKeys,normalizeLanguage} from "../src/communityI18n.js";
+import {readLanguage,writeLanguage,t,missingKeys,normalizeLanguage} from "../src/lib/communityI18n.js";
 test("English and Spanish dictionaries have matching keys",()=>{
  assert.deepEqual(missingKeys(),[]);
  assert.equal(t("es","rewards"),"Recompensas");

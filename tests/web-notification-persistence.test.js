@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {applyNotificationUiState,readNotificationUiState,saveNotificationUiAction} from '../src/native/src/state/notificationUiState.js';
-import {checkInbox,visibleInboxItems,DEVELOPER_SUPPORT_MESSAGE} from '../src/native/src/engine/inbox.js';
-import {localEpochDay} from '../src/native/src/engine/monthlyRewards.js';
+import {applyNotificationUiState,readNotificationUiState,saveNotificationUiAction} from '../src/game/src/state/notificationUiState.js';
+import {checkInbox,visibleInboxItems,DEVELOPER_SUPPORT_MESSAGE} from '../src/game/src/engine/inbox.js';
+import {localEpochDay} from '../src/game/src/engine/monthlyRewards.js';
 
 const accountA='11111111-1111-4111-8111-111111111111';
 const accountB='22222222-2222-4222-8222-222222222222';
@@ -80,7 +80,7 @@ test('permanent developer support message stays pinned outside removable inbox d
 });
 
 test('the website toolbar renders Puppy Clicker logo rather than the Game controls label',()=>{
- const app=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
+ const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
  assert.doesNotMatch(app,/>Game controls<\/Txt>/);
  assert.match(app,/accessibilityLabel="Puppy Clicker" style=\{\{width:42,height:42\}\}/);
 });

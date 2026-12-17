@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEVELOPER_SUPPORT_MESSAGE,visibleInboxItems,checkInbox} from '../src/native/src/engine/inbox.js';
+import {DEVELOPER_SUPPORT_MESSAGE,visibleInboxItems,checkInbox} from '../src/game/src/engine/inbox.js';
 
 const emptyInbox=()=>({
  notificationInbox:[],

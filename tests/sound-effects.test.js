@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import {
  SOUND_CATALOG,SOUND_NAMES,createSoundPlayer,gameActionSound,
  installWebsiteSoundEffects,noticeSound,soundPreferences,
-} from '../src/native/web/soundEffects.js';
+} from '../src/game/web/soundEffects.js';
 import {
  WEB_PREFERENCE_DEFAULTS,loadWebPreferences,saveWebPreferences,updateWebPreference,
-} from '../src/native/web/preferences.js';
+} from '../src/game/web/preferences.js';
 import {QOL_PRESETS} from '../src/qol/qol.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const mem=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
@@ -117,17 +117,17 @@ test('website listener classifies nav vs ui and skips disabled/no-sound',()=>{
 });
 
 test('web-only wiring: settings UI, game guard, non-game website listener',()=>{
- const browser=read('src/BrowserSettings.jsx');
+ const browser=read('src/pages/BrowserSettings.jsx');
  assert.match(browser,/Sound effects/);assert.match(browser,/sound-effects-volume/);
  assert.match(browser,/Test sound/);
- const game=read('src/native/src/components/SettingsScreen.jsx');
+ const game=read('src/game/src/components/SettingsScreen.jsx');
  assert.match(game,/web\?<>\s*\{toggle\('soundEffectsEnabled'/);
  assert.match(game,/SOUND VOLUME/);
- const native=read('src/native/App.jsx');
+ const native=read('src/game/App.jsx');
  assert.match(native,/Platform\.OS==='web'\)\{const sound=gameActionSound/);
  const app=read('src/App.jsx');
  assert.match(app,/gameRoute\?undefined:installWebsiteSoundEffects\(\)/);
- assert.match(read('src/RedeemPage.jsx'),/playWebSound\("reward"\)/);
+ assert.match(read('src/pages/RedeemPage.jsx'),/playWebSound\("reward"\)/);
  // Shared Android preference model gains no sound fields.
- assert.doesNotMatch(read('src/native/src/engine/settings.js'),/soundEffects/);
+ assert.doesNotMatch(read('src/game/src/engine/settings.js'),/soundEffects/);
 });

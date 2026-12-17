@@ -29,7 +29,7 @@ test("short-lived signed ticket works with valid identity and expires",()=>{
  assert.throws(()=>verifyDiscordSignupTicket(head+"."+(tail[0]==="A"?"B":"A")+tail.slice(1),secret,1_000_100));
 });
 test("web OAuth always requests identify and email, never shared Supabase OAuth",()=>{
- const web=readFileSync(new URL("../src/native/web/puppyOAuth.js",import.meta.url),"utf8");
+ const web=readFileSync(new URL("../src/game/web/puppyOAuth.js",import.meta.url),"utf8");
  assert.match(web,/scope:"identify email"/);
  assert.match(web,/registration_required/);
  assert.ok(web.includes('sessionStorage?.setItem(SIGNUP_KEY'));

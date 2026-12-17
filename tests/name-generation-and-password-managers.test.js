@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {suggestUsername,suggestPuppyName,suggestDisplayName,generateStrongPassword} from '../src/nameSuggestions.js';
+import {suggestUsername,suggestPuppyName,suggestDisplayName,generateStrongPassword} from '../src/lib/nameSuggestions.js';
 
 const random=()=>{
  let n=13;
@@ -42,9 +42,9 @@ test('password generation never silently falls back to Math.random',()=>{
  assert.throws(()=>suggestUsername('',{}),/SECURE_RANDOM_UNAVAILABLE/);
 });
 test('signup and sign-in expose password manager autocomplete and correct native form values',()=>{
- const register=readFileSync(new URL('../src/WebRegister.jsx',import.meta.url),'utf8');
- const login=readFileSync(new URL('../src/native/web/AccountGate.jsx',import.meta.url),'utf8');
- const profile=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+ const register=readFileSync(new URL('../src/account/WebRegister.jsx',import.meta.url),'utf8');
+ const login=readFileSync(new URL('../src/game/web/AccountGate.jsx',import.meta.url),'utf8');
+ const profile=(readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/components/SiteHeader.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/components/SiteFooter.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/pages/Home.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/pages/InfoPages.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/account/AccountDashboard.jsx',import.meta.url),'utf8'));
  assert.match(register,/name="new-password" autoComplete="new-password"/);
  assert.match(register,/name="confirm-password" autoComplete="new-password"/);
  assert.match(register,/new FormData\(event\.currentTarget\)/);
@@ -59,8 +59,8 @@ test('signup and sign-in expose password manager autocomplete and correct native
  assert.match(profile,/Generate strong password/);
 });
 test('all user-facing puppy-name editors provide a random name control',()=>{
- const a=readFileSync(new URL('../src/native/web/WebsiteDesign.jsx',import.meta.url),'utf8');
- const b=readFileSync(new URL('../src/native/src/components/PuppyDetailsDialog.jsx',import.meta.url),'utf8');
- const c=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
+ const a=readFileSync(new URL('../src/game/web/WebsiteDesign.jsx',import.meta.url),'utf8');
+ const b=readFileSync(new URL('../src/game/src/components/PuppyDetailsDialog.jsx',import.meta.url),'utf8');
+ const c=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
  for(const content of [a,b,c])assert.match(content,/Generate puppy name/);
 });
