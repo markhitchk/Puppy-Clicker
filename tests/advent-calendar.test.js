@@ -5,7 +5,7 @@ import {ADVENT_REWARDS,ADVENT_START,ADVENT_END,ADVENT_CLAIMS_KEY,adventClaims,ad
 import {christmasBannerState} from '../supabase/functions/_shared/christmas-gift.js';
 import {crossPlay} from '../supabase/functions/pup-web-auth/crossPlay.ts';
 import {newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
-import {projectKotlinCloudSave} from '../src/native/src/production/kotlinCloudPreview.js';
+import {projectKotlinCloudSave} from '../src/game/src/production/kotlinCloudPreview.js';
 import {crossplayDb} from './helpers/crossplay-db.js';
 
 test('25 doors and exact UTC event boundaries',()=>{
@@ -96,12 +96,12 @@ test('Play banner announces waiting gifts, then the Elf/Reindeer choice',()=>{
  // so they stop squeezing the stage/energy/tap items, the Christmas
  // dismissal is stored so it survives tab switches, and the puppy
  // platform can actually shrink below its old floors on short screens.
- const app=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
+ const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
  assert.match(app,/<ChristmasEventBanner banner=\{christmasBanner\} compact\/>/);
  assert.match(app,/<AnnouncementBanner announcement=\{announcement\} compact\/>/);
  assert.match(app,/pup-christmas-banner-dismissed/);
  assert.match(app,/paddingVertical:compact\?6:9/);
- const design=readFileSync(new URL('../src/native/web/WebsiteDesign.jsx',import.meta.url),'utf8');
+ const design=readFileSync(new URL('../src/game/web/WebsiteDesign.jsx',import.meta.url),'utf8');
  assert.match(design,/minHeight:desktop\?376:196/);
 });
 

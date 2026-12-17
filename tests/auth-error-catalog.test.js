@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
-import {AUTH_ERRORS as FRONTEND} from '../src/native/web/auth-errors.js';
+import {AUTH_ERRORS as FRONTEND} from '../src/game/web/auth-errors.js';
 import {AUTH_ERRORS as FUNCTION} from '../supabase/functions/_shared/auth-errors.ts';
 
 // Literals that look like error codes but are not errors: secret names, an

@@ -13,7 +13,7 @@ const TABS=[['friends','Friends'],['connect','Connect'],['gifts','Gifts'],
  ['trade','Trade'],['history','History']];
 const empty={profile:null,connections:[],offers:[],policies:[]};
 // Exchange errors resolve through the shared error catalog
-// (src/native/web/auth-errors.js), like every other screen: every EXCHANGE_*
+// (src/game/web/auth-errors.js), like every other screen: every EXCHANGE_*
 // code the server or web client can throw has a catalog entry. Only codes
 // the catalog does not know keep a local fallback below: the native-bridge
 // codes this screen itself produces (EXCHANGE_NATIVE_UNAVAILABLE and the

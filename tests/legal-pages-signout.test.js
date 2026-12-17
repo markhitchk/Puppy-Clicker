@@ -12,7 +12,7 @@ test("website sign-out buttons show the same confirmation dialog",()=>{
  for(const path of [
   "src/account/SiteAccountMenu.jsx",
   "src/App.jsx",
-  "src/native/src/components/SettingsScreen.jsx",
+  "src/game/src/components/SettingsScreen.jsx",
   "src/account/PupAccountBanned.jsx"
  ]){
   const source=read(path);
@@ -36,7 +36,7 @@ test("legal policies are bundled into styled website pages, not fetched as Markd
  ]){
   assert.ok(config.redirects.some(route=>route.source===source&&route.destination===destination&&route.permanent===true));
  }
- for(const path of ["src/account/WebRegister.jsx","src/account/DiscordSignupForm.jsx","src/native/src/components/SettingsScreen.jsx"]){
+ for(const path of ["src/account/WebRegister.jsx","src/account/DiscordSignupForm.jsx","src/game/src/components/SettingsScreen.jsx"]){
   const source=read(path);
   assert.match(source,/\/legal\/privacy/);
   assert.match(source,/\/legal\/terms/);

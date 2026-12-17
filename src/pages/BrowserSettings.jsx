@@ -3,16 +3,16 @@ import LanguagePicker from '../components/LanguagePicker.jsx';
 import {CookiePrivacySettings} from '../privacy/CookieConsent.jsx';
 import {canPersistCustomization} from '../privacy/cookiePreferences.js';
 import {client} from '../lib/supabase.js';
-import {verifyPuppySession} from '../native/web/puppyOAuth.js';
+import {verifyPuppySession} from '../game/web/puppyOAuth.js';
 import {PUP_ACCOUNT_CHANGED} from '../account/SiteAccountMenu.jsx';
-import {ACCENT_PRESETS} from '../native/src/engine/settings.js';
+import {ACCENT_PRESETS} from '../game/src/engine/settings.js';
 import {
  WEB_PREFERENCES_CHANGED,WEB_PREFERENCE_DEFAULTS,pointerThemeFor,effectivePointerSize,pointerSizeLimit,systemLikePointerSize,usesNativePointer,
  loadWebPreferences,saveWebPreferences,updateWebPreference
-} from '../native/web/preferences.js';
+} from '../game/web/preferences.js';
 import {GRAPHICS_BACKENDS} from '../graphics/graphicsCapabilities.js';
 import {NOTIFICATION_CATEGORIES,QOL_KEYS,QOL_PRESETS,notificationPrefs,writeJson} from '../qol/qol.js';
-import {playWebSound} from '../native/web/soundEffects.js';
+import {playWebSound} from '../game/web/soundEffects.js';
 
 const qualityOptions=[['automatic','Automatic'],['quality','Quality'],['battery_saver','Battery saver']];
 const themeOptions=[['system','Follow device'],['dark','Dark'],['light','Light']];

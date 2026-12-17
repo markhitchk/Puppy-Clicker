@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from "react";
-import WebAccountGate,{useWebAccount} from "../native/web/AccountGate.jsx";
+import WebAccountGate,{useWebAccount} from "../game/web/AccountGate.jsx";
 import {useLanguage} from "../components/LanguagePicker.jsx";
 const METRICS=Object.freeze({treats:["fa-cookie","lifetimeTreats"],xp:["fa-star","playerXp"],puppies:["fa-dog","puppiesOwned"]});
 function LeaderboardBody({guest=false}={}){

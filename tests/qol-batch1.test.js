@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {saveStatusPresentation,formatLastSaved} from '../src/native/web/saveStatus.js';
+import {saveStatusPresentation,formatLastSaved} from '../src/game/web/saveStatus.js';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 test('save status wording is consistent and never leaks raw codes',()=>{
@@ -32,11 +32,11 @@ test('last saved formatting is honest when unknown',()=>{
 });
 
 test('game surfaces offline/retrying/blocked save state with retry on web',()=>{
- const app=read('src/native/App.jsx');
+ const app=read('src/game/App.jsx');
  assert.match(app,/saveStatusPresentation\(syncStatus,\{pendingActions,queuedTaps\}\)/);
  assert.match(app,/Platform\.OS==='web'/);
  assert.match(app,/Retry sync/);
- const game=read('src/native/src/state/useGame.js');
+ const game=read('src/game/src/state/useGame.js');
  assert.match(game,/window\.addEventListener\("offline",offline\)/);
  assert.match(game,/state:"QUEUED_OFFLINE"/);
  assert.match(game,/beforeunload/);
@@ -44,7 +44,7 @@ test('game surfaces offline/retrying/blocked save state with retry on web',()=>{
 });
 
 test('settings shows cloud backup status on web too, with last saved',()=>{
- const settings=read('src/native/src/components/SettingsScreen.jsx');
+ const settings=read('src/game/src/components/SettingsScreen.jsx');
  assert.match(settings,/\(betaMode\|\|webMode\)\?<View/);
  assert.match(settings,/formatLastSaved\(lastSavedAt\)/);
  assert.match(settings,/saveStatusPresentation\(syncStatus/);

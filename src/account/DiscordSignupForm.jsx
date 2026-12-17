@@ -1,6 +1,6 @@
 import React,{useState} from "react";
 import {requestPuppyAuth,verifyPuppySession,puppyAuthMessage,puppyAuthHelp,
- clearPendingDiscordSignup} from "../native/web/puppyOAuth.js";
+ clearPendingDiscordSignup} from "../game/web/puppyOAuth.js";
 import {getActivitySessionId} from "../lib/webActivity.js";
 import {client} from "../lib/supabase.js";
 import {suggestUsername} from "../lib/nameSuggestions.js";

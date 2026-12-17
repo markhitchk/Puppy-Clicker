@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {requestPuppyAuth,puppyAuthMessage,puppyAuthHelp,verifyPuppySession,
- beginPuppyDiscord,getPendingDiscordSignup} from "../native/web/puppyOAuth.js";
+ beginPuppyDiscord,getPendingDiscordSignup} from "../game/web/puppyOAuth.js";
 import {getActivitySessionId} from "../lib/webActivity.js";
 import DiscordSignupForm from "./DiscordSignupForm.jsx";
 import {DISCORD_ICON_URL} from "../lib/discordIcon.js";

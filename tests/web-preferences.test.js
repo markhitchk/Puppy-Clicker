@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 test('browser preferences survive reload without accepting cloud progression as settings',async()=>{
- const {loadWebPreferences,saveWebPreferences,updateWebPreference,withWebPreferences}=await import('../src/native/web/preferences.js');
+ const {loadWebPreferences,saveWebPreferences,updateWebPreference,withWebPreferences}=await import('../src/game/web/preferences.js');
  let saved=null;const storage={getItem:()=>saved,setItem:(_key,value)=>{saved=value;}};
  const defaults=loadWebPreferences(storage);
  assert.equal(defaults.themeMode,'dark');
@@ -15,7 +15,7 @@ test('browser preferences survive reload without accepting cloud progression as 
 });
 
 test('invalid or blocked browser storage falls back safely',async()=>{
- const {loadWebPreferences,saveWebPreferences,updateWebPreference}=await import('../src/native/web/preferences.js');
+ const {loadWebPreferences,saveWebPreferences,updateWebPreference}=await import('../src/game/web/preferences.js');
  const blocked={getItem:()=>{throw Error('blocked');},setItem:()=>{throw Error('blocked');}};
  const defaults=loadWebPreferences(blocked);
  assert.equal(defaults.themeMode,'dark');assert.equal(saveWebPreferences(defaults,blocked),false);
@@ -26,7 +26,7 @@ test('invalid or blocked browser storage falls back safely',async()=>{
 
 
 test('browser cursor defaults to system-like size and enabled click feedback',async()=>{
- const {loadWebPreferences,saveWebPreferences,updateWebPreference,SYSTEM_LIKE_POINTER_SIZE,POINTER_SIZE_STEPS,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey}=await import('../src/native/web/preferences.js');
+ const {loadWebPreferences,saveWebPreferences,updateWebPreference,SYSTEM_LIKE_POINTER_SIZE,POINTER_SIZE_STEPS,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey}=await import('../src/game/web/preferences.js');
  let stored=null;
  const storage={getItem:()=>stored,setItem:(_key,value)=>{stored=value;}};
  const defaults=loadWebPreferences(storage);
@@ -69,7 +69,7 @@ test('browser cursor defaults to system-like size and enabled click feedback',as
 });
 
 test('legacy profiles that saved the old off-by-default halo migrate once',async()=>{
- const {loadWebPreferences,updateWebPreference,saveWebPreferences}=await import('../src/native/web/preferences.js');
+ const {loadWebPreferences,updateWebPreference,saveWebPreferences}=await import('../src/game/web/preferences.js');
  let stored=JSON.stringify({themeMode:'light',puppyPointerEnabled:true,puppyPointerClickHighlight:false,uiScale:'large'});
  const storage={getItem:()=>stored,setItem:(_key,value)=>{stored=value;}};
  const migrated=loadWebPreferences(storage);
@@ -83,7 +83,7 @@ test('legacy profiles that saved the old off-by-default halo migrate once',async
 });
 
 test('system-size mode ignores interface size and hybrid pointer environment',async()=>{
- const {isMobilePointerEnvironment,effectivePointerSize,effectivePointerSizeKey}=await import('../src/native/web/preferences.js');
+ const {isMobilePointerEnvironment,effectivePointerSize,effectivePointerSizeKey}=await import('../src/game/web/preferences.js');
  const compact={uiScale:'compact',puppyPointerSizeMode:'system',puppyPointerCustomSize:96};
  assert.equal(effectivePointerSize(compact),32);
  assert.equal(effectivePointerSize({...compact,uiScale:'large'}),32);
@@ -96,7 +96,7 @@ test('system-size mode ignores interface size and hybrid pointer environment',as
 });
 
 test('Android match-system pointer size is detected from display density',async()=>{
- const {pointerSizeLimit,effectivePointerSize,effectivePointerSizeKey,systemLikePointerSize,detectedAndroidPointerSize}=await import('../src/native/web/preferences.js');
+ const {pointerSizeLimit,effectivePointerSize,effectivePointerSizeKey,systemLikePointerSize,detectedAndroidPointerSize}=await import('../src/game/web/preferences.js');
  const android=density=>({navigator:{userAgent:'Mozilla/5.0 (Linux; Android 17; SM-A176U1)'},devicePixelRatio:density});
  const custom={puppyPointerSizeMode:'custom',puppyPointerCustomSize:96};
  // The native Puppy canvas is 64 device px: CSS size = 64 / density,
@@ -118,7 +118,7 @@ test('Android match-system pointer size is detected from display density',async(
 });
 
 test('Android match system size keeps the Puppy pointer; only System pointer delegates to the native cursor',async()=>{
- const {usesNativePointer}=await import('../src/native/web/preferences.js');
+ const {usesNativePointer}=await import('../src/game/web/preferences.js');
  const android={navigator:{userAgent:'Android'},devicePixelRatio:2.8125};
  const desktop={navigator:{userAgent:'CrOS'},devicePixelRatio:3};
  const prefs={puppyPointerEnabled:true,puppyPointerSizeMode:'system'};

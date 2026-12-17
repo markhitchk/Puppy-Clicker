@@ -15,7 +15,7 @@ playwright-report/
 # Kotlin-style transparent puppy portraits (generated for bundling)
 public/assets/transparent/
 public/assets/portraits/
-src/native/web/portraitManifest.json
+src/game/web/portraitManifest.json
 mobile/transparent-assets.js
 
 # Copied from assets/ by scripts/gen-roster.mjs

@@ -7,8 +7,8 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 test("the public recovery page is routed and linked from sign-in and account",()=>{
  const app=read("src/App.jsx");
  const ui=read("src/account/RecoveryPage.jsx");
- const gate=read("src/native/web/AccountGate.jsx");
- const oauth=read("src/native/web/puppyOAuth.js");
+ const gate=read("src/game/web/AccountGate.jsx");
+ const oauth=read("src/game/web/puppyOAuth.js");
  assert.match(app,/path==="\/recovery"\?"recovery"/);
  assert.match(app,/page==="recovery"\?<RecoveryPage\/>/);
  assert.match(gate,/href=\{recovery\?"\/account":"\/recovery"\}/);
@@ -47,8 +47,8 @@ test("email recovery is restricted to Supabase-verified addresses with PKCE call
  const backend=read("supabase/functions/pup-web-auth/index.ts");
  assert.match(page,/client\.auth\.updateUser\(\{email\}/);
  assert.match(page,/client\.auth\.resetPasswordForEmail\(address/);
- assert.match(read("src/native/web/recoveryCallback.js"),/client\.auth\.exchangeCodeForSession\(code\)/);
- assert.match(read("src/native/web/recoveryCallback.js"),/globalThis\.history\.replaceState/);
+ assert.match(read("src/game/web/recoveryCallback.js"),/client\.auth\.exchangeCodeForSession\(code\)/);
+ assert.match(read("src/game/web/recoveryCallback.js"),/globalThis\.history\.replaceState/);
  assert.match(page,/await verifyPuppySession\(client\)/);
  assert.match(backend,/user\.email_confirmed_at/);
  assert.match(backend,/@accounts\.puppyclicker\.invalid/);

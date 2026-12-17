@@ -12,7 +12,7 @@ import {readFileSync} from "node:fs";
 // @fortawesome/free-solid-svg-icons 6.5.2 (the version the website's
 // CDN stylesheet serves, so web and app draw identical glyphs).
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
-const gameIcon=read("src/native/src/components/GameIcon.jsx");
+const gameIcon=read("src/game/src/components/GameIcon.jsx");
 const registryKeys=new Set([...gameIcon.matchAll(/"(fa-[a-z0-9-]+)":fa[A-Z]/g)].map(m=>m[1]));
 
 test("GameIcon registry covers every icon the migrated surfaces use",()=>{
@@ -21,26 +21,26 @@ test("GameIcon registry covers every icon the migrated surfaces use",()=>{
  // they reference must resolve in the registry, or GameIcon would
  // silently draw fa-paw on Android.
  for(const path of [
-  "src/native/App.jsx",
-  "src/native/src/components/NotificationInbox.jsx",
-  "src/native/src/components/SettingsScreen.jsx",
-  "src/native/src/components/GameInventoryScreen.jsx",
-  "src/native/src/components/PuppyDetailsDialog.jsx",
-  "src/native/src/components/PuppyExchangeScreen.jsx",
-  "src/native/src/components/AccountDetailsScreen.jsx",
-  "src/native/src/components/DangerHoldDialog.jsx",
-  "src/native/src/components/LuckyWheelV6.jsx",
-  "src/native/src/components/PlinkoV6.jsx",
-  "src/native/src/components/RouletteV6.jsx",
-  "src/native/src/components/ScratchersV6.jsx",
-  "src/native/src/components/SlotsV6.jsx",
-  "src/native/src/production/AccountOnboarding.jsx",
-  "src/native/src/production/BetaAccountEntry.jsx",
-  "src/native/src/production/ProductionEntry.jsx",
-  "src/native/src/production/PuppyQueueRoom.jsx",
-  "src/native/web/AccountGate.jsx",
-  "src/native/web/WebsiteDesign.jsx",
-  "src/native/web/PuppyArtwork.jsx",
+  "src/game/App.jsx",
+  "src/game/src/components/NotificationInbox.jsx",
+  "src/game/src/components/SettingsScreen.jsx",
+  "src/game/src/components/GameInventoryScreen.jsx",
+  "src/game/src/components/PuppyDetailsDialog.jsx",
+  "src/game/src/components/PuppyExchangeScreen.jsx",
+  "src/game/src/components/AccountDetailsScreen.jsx",
+  "src/game/src/components/DangerHoldDialog.jsx",
+  "src/game/src/components/LuckyWheelV6.jsx",
+  "src/game/src/components/PlinkoV6.jsx",
+  "src/game/src/components/RouletteV6.jsx",
+  "src/game/src/components/ScratchersV6.jsx",
+  "src/game/src/components/SlotsV6.jsx",
+  "src/game/src/production/AccountOnboarding.jsx",
+  "src/game/src/production/BetaAccountEntry.jsx",
+  "src/game/src/production/ProductionEntry.jsx",
+  "src/game/src/production/PuppyQueueRoom.jsx",
+  "src/game/web/AccountGate.jsx",
+  "src/game/web/WebsiteDesign.jsx",
+  "src/game/web/PuppyArtwork.jsx",
   "src/components/emojiFaIcons.js",
  ]){
   const source=read(path);

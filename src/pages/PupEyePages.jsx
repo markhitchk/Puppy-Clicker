@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useState} from "react";
 import PupEyeBrand from "../components/PupEyeBrand.jsx";
-import {useWebAccount} from "../native/web/AccountGate.jsx";
+import {useWebAccount} from "../game/web/AccountGate.jsx";
 import {accountStandingPresentation,androidConnectionPresentation,
  fairplayPresentation,gameplayPresentation} from "../lib/pupeyeStatusPresentation.js";
 

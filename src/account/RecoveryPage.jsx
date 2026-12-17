@@ -1,9 +1,9 @@
 import PasswordField from "./PasswordField.jsx";
 import React,{useEffect,useState} from "react";
 import {client} from "../lib/supabase.js";
-import {beginPuppyDiscord,verifyPuppySession} from "../native/web/puppyOAuth.js";
+import {beginPuppyDiscord,verifyPuppySession} from "../game/web/puppyOAuth.js";
 
-import {completeRecoveryCallback} from "../native/web/recoveryCallback.js";
+import {completeRecoveryCallback} from "../game/web/recoveryCallback.js";
 
 const ISSUES=[
  ["lost_password","Forgot my Pup password"],

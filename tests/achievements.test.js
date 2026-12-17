@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ACHIEVEMENTS,achievementStatuses,settleGuestAchievements} from '../src/native/src/engine/progression.js';
-import {freshGame} from '../src/native/src/engine/game.js';
+import {ACHIEVEMENTS,achievementStatuses,settleGuestAchievements} from '../src/game/src/engine/progression.js';
+import {freshGame} from '../src/game/src/engine/game.js';
 import {crossPlay} from '../supabase/functions/pup-web-auth/crossPlay.ts';
 import {newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
 import {crossplayDb} from './helpers/crossplay-db.js';
 
 globalThis.Deno={env:{get:()=>'unit-test-only-casino-secret-at-least-24-characters'}};
 
-const app=readFileSync(new URL('../src/native/App.jsx',import.meta.url),'utf8');
+const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
 const rewards=app.slice(app.indexOf('function RewardsScreen'),app.indexOf('const CASINO_ART'));
 const LEGACY_IDS=['first_treat','snack_stash','puppy_pro','combo_hero','ticket_hunter','big_taps','auto_pup','happy_home','level_ten'];
 

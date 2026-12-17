@@ -5,7 +5,7 @@ import {
  COOKIE_CHOICE_CHANGED,COOKIE_PREFERENCES_OPEN,readCookieChoice,
  saveCookieChoice,openCookiePreferences
 } from "./cookiePreferences.js";
-import {loadWebPreferences,saveWebPreferences,resetVolatileWebPreferences} from "../native/web/preferences.js";
+import {loadWebPreferences,saveWebPreferences,resetVolatileWebPreferences} from "../game/web/preferences.js";
 import {readWebLanguage as readLanguage,writeWebLanguage as writeLanguage,resetVolatileWebLanguage as resetVolatileLanguage} from "./webLanguagePreference.js";
 import {clearSelectedWebsiteData} from "./clearWebsiteData.js";
 

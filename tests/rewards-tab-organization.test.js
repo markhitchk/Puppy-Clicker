@@ -6,12 +6,12 @@ import {
   goalsForDay,
   webServerEpochDay,
   webServerRewardsDate,
-} from "../src/native/src/engine/monthlyRewards.js";
-import { level } from "../src/native/src/engine/game.js";
-import { webGoalState } from "../src/native/web/webGoalState.js";
-import { initialState, transition } from "../src/native/src/state/reducer.js";
+} from "../src/game/src/engine/monthlyRewards.js";
+import { level } from "../src/game/src/engine/game.js";
+import { webGoalState } from "../src/game/web/webGoalState.js";
+import { initialState, transition } from "../src/game/src/state/reducer.js";
 
-const app = readFileSync(new URL("../src/native/App.jsx", import.meta.url), "utf8");
+const app = readFileSync(new URL("../src/game/App.jsx", import.meta.url), "utf8");
 const rewards = app.slice(
   app.indexOf("function RewardsScreen"),
   app.indexOf("const CASINO_ART"),

@@ -1,5 +1,5 @@
 import React from 'react';
-import PuppyArtwork from '../native/web/PuppyArtwork.jsx';
+import PuppyArtwork from '../game/web/PuppyArtwork.jsx';
 import {rarityLabels} from '../lib/puppyRarity.js';
 import {collectionCapabilities} from '../lib/puppyCollectionModes.js';
 import '../styles/collection-card.css';

@@ -29,9 +29,9 @@ test('browser settings has category search, shortcuts, undo and six independentl
 test('winter theme is one global browser setting, not an event-panel toggle',()=>{
  const settings=read('src/pages/BrowserSettings.jsx');
  const christmas=read('src/pages/Christmas2026.jsx');
- const advent=read('src/native/web/WebAdventCalendar.jsx');
+ const advent=read('src/game/web/WebAdventCalendar.jsx');
  const app=read('src/App.jsx');
- const preferences=read('src/native/web/preferences.js');
+ const preferences=read('src/game/web/preferences.js');
  assert.match(settings,/ariaLabel="Winter theme"/);
  assert.match(settings,/checked=\{prefs\.winterSnow\}/);
  assert.match(settings,/updateWebPreference\(prefs,'seasonalTheme',value\?'winter':'default'\)/);

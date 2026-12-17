@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import roster from "../src/data/roster.js";
-import {LEGACY_V6_PUPPIES} from "../src/native/src/engine/rosterV6.js";
+import {LEGACY_V6_PUPPIES} from "../src/game/src/engine/rosterV6.js";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
@@ -17,7 +17,7 @@ test("public roster uses published roster metadata rather than hardcoded placeho
  assert.doesNotMatch(gallery,/featuredIds=\[[^\]]*(dev_pup|crash_dummy)/);
  const card=read("src/components/PuppyCollectionCard.jsx");
  assert.match(gallery,/<PuppyCollectionCard puppy=\{p\}/);
- assert.match(card,/import PuppyArtwork from ['"]\.\.\/native\/web\/PuppyArtwork\.jsx['"]/);
+ assert.match(card,/import PuppyArtwork from ['"]\.\.\/game\/web\/PuppyArtwork\.jsx['"]/);
  assert.match(card,/<PuppyArtwork[^>]*id=\{puppy\.id\}/);
  assert.match(card,/size=\{215\} lazy/);
  assert.match(gallery,/\/assets\/transparent\/\$1/);
@@ -42,7 +42,7 @@ test("site routing exposes puppy roster and explicit 400 and 404 errors",()=>{
 });
 
 test("sign-in and sign-up use standard browser password manager autofill semantics",()=>{
- const signIn=read("src/native/web/AccountGate.jsx");
+ const signIn=read("src/game/web/AccountGate.jsx");
  const register=read("src/account/WebRegister.jsx");
  assert.match(signIn,/autoComplete="on"/);
  assert.match(signIn,/name="username" autoComplete="username"/);
@@ -54,8 +54,8 @@ test("sign-in and sign-up use standard browser password manager autofill semanti
 });
 
 test("loading phases use one branded component without fake progress",()=>{
- const gate=read("src/native/web/AccountGate.jsx");
- const native=read("src/native/App.jsx");
+ const gate=read("src/game/web/AccountGate.jsx");
+ const native=read("src/game/App.jsx");
  const page=read("src/App.jsx");
  const loading=read("src/components/WebLoading.jsx");
  assert.match(gate,/<WebLoading[^>]*stage=\{hasPuppyDiscordCallback/);
@@ -67,7 +67,7 @@ test("loading phases use one branded component without fake progress",()=>{
 });
 
 test("legacy register URL canonicalizes to /account and retains registration mode",()=>{
- const app=read("src/App.jsx"),gate=read("src/native/web/AccountGate.jsx");
+ const app=read("src/App.jsx"),gate=read("src/game/web/AccountGate.jsx");
  assert.match(app,/replaceState\?\./);
  assert.match(app,/\/account\?mode=register/);
  assert.match(gate,/get\("mode"\)==="register"/);
@@ -84,8 +84,8 @@ test("published catalog keeps both crash test puppies as well as developers and 
 });
 
 test("desktop and mobile play retain roster switching with a desktop-only yard scene",()=>{
- const platform=read("src/native/web/WebsiteDesign.jsx");
- const play=read("src/native/App.jsx");
+ const platform=read("src/game/web/WebsiteDesign.jsx");
+ const play=read("src/game/App.jsx");
  assert.doesNotMatch(platform,/platform-arrow|onPrevious|onNext/);
  assert.doesNotMatch(play,/cycle\(-1\)|cycle\(1\)|onPrevious=\{|onNext=\{/);
  // Roster switching is an RN Pressable (testID switch-puppy-action) that

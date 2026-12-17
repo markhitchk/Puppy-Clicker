@@ -4,7 +4,7 @@
  * Stored on puppy_accounts.pup_accounts.parental_settings (jsonb) and read
  * from the account row that currentSession()/crossPlay() already load, so
  * gameplay reads them with zero extra queries. The matching client mirror
- * lives in src/native/src/engine/parentalSettings.js and must apply the
+ * lives in src/game/src/engine/parentalSettings.js and must apply the
  * same allowlist and clamps.
  *
  * easyMode is a stored marker that the "Easy Mode for Kids" preset was

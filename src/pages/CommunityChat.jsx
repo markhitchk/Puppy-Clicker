@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
-import WebAccountGate,{useWebAccount} from "../native/web/AccountGate.jsx";
+import WebAccountGate,{useWebAccount} from "../game/web/AccountGate.jsx";
 import {createChatClient} from "../lib/communityChatClient.js";
 import {useLanguage} from "../components/LanguagePicker.jsx";
 import {activeMentionQuery,splitChatText} from "../lib/chatMentions.js";

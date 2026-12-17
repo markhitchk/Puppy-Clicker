@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {fallbackGoals,parseMonthlySchedule,goalsForDay} from '../src/native/src/engine/monthlyRewards.js';
+import {fallbackGoals,parseMonthlySchedule,goalsForDay} from '../src/game/src/engine/monthlyRewards.js';
 
 for(const [month,year,monthIndex,count] of [['2026-10',2026,9,31],['2026-11',2026,10,30]]){
  test('web public '+month+' reward schedule matches the server-authoritative feed',()=>{

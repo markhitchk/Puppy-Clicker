@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("sign-in error dialog shows the real error, not a generic replacement",()=>{
- const gate=read("src/native/web/AccountGate.jsx");
+ const gate=read("src/game/web/AccountGate.jsx");
  // The old dialog had a ternary whose two branches were the same generic
  // string, so every specific catalog message was thrown away on screen.
  assert.doesNotMatch(gate,/error==="Pup Account verification could not complete/);
@@ -17,7 +17,7 @@ test("sign-in error dialog shows the real error, not a generic replacement",()=>
 });
 
 test("a session ended by the one-session rule explains itself on the sign-in form",()=>{
- const gate=read("src/native/web/AccountGate.jsx");
+ const gate=read("src/game/web/AccountGate.jsx");
  assert.match(gate,/You were signed out\. Pup Accounts have one session at a time/);
  assert.match(gate,/removing this session from your account page/);
  assert.match(gate,/setSessionEnded\(true\)/);

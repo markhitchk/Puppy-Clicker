@@ -29,7 +29,7 @@ test("roster, PupDex and inventory cards use the shared GIF assets", () => {
   const card = read("src/components/PuppyCollectionCard.jsx");
   assert.match(card, /puppyGifUri\(puppy,image\)/);
   assert.match(card, /animatedUri=/);
-  const inventory = read("src/native/src/components/GameInventoryScreen.jsx");
+  const inventory = read("src/game/src/components/GameInventoryScreen.jsx");
   assert.match(inventory, /puppyGifUri\(puppy,uri\)/);
   const helper = read("src/lib/puppyGif.js");
   assert.match(helper, /\/assets\/puppies-gif\//);

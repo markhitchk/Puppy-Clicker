@@ -1,6 +1,6 @@
 import {ANDROID_BANNER_LAST_SEEN,ANDROID_BANNER_PERMANENTLY_DISMISSED} from "../lib/androidBannerPolicy.js";
 import {COOKIE_CHOICE_KEY,clearCookieChoice} from "./cookiePreferences.js";
-import {WEB_PREFERENCES_KEY,WEB_PREFERENCES_CHANGED,resetVolatileWebPreferences} from "../native/web/preferences.js";
+import {WEB_PREFERENCES_KEY,WEB_PREFERENCES_CHANGED,resetVolatileWebPreferences} from "../game/web/preferences.js";
 import {LANGUAGE_KEY,LANGUAGE_CHANGED} from "../lib/communityI18n.js";
 import {resetVolatileWebLanguage as resetVolatileLanguage} from "./webLanguagePreference.js";
 

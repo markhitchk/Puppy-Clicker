@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {projectKotlinCloudSave} from "../src/native/src/production/kotlinCloudPreview.js";
+import {projectKotlinCloudSave} from "../src/game/src/production/kotlinCloudPreview.js";
 const source=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("Kotlin Pup Account save projection recovers existing currencies, roster and XP",()=>{
@@ -28,7 +28,7 @@ test("Kotlin Pup Account save projection recovers existing currencies, roster an
  assert.ok(g.favoritePuppies.includes("v2_frost"));
 });
 test("web game never writes legacy-only save blobs",()=>{
- const sourceText=source("src/native/src/state/useGame.js");
+ const sourceText=source("src/game/src/state/useGame.js");
  assert.doesNotMatch(sourceText,/\.from\(["']puppy_web_saves/);
  assert.doesNotMatch(sourceText,/\.rpc\(["']puppy_web_save_commit/);
  assert.match(sourceText,/projectKotlinCloudSave/);

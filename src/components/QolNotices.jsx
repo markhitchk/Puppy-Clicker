@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {ONBOARDING_STEPS,QOL_KEYS,markWhatsNewSeen,onboardingState,readJson,shouldOfferPerformanceMode,shouldShowWhatsNew,writeJson} from "../qol/qol.js";
-import {loadWebPreferences,saveWebPreferences,updateWebPreference} from "../native/web/preferences.js";
+import {loadWebPreferences,saveWebPreferences,updateWebPreference} from "../game/web/preferences.js";
 import {COOKIE_CHOICE_CHANGED,readCookieChoice} from "../privacy/cookiePreferences.js";
 
 // Dismissible, non-blocking website notices: What's New, getting-started

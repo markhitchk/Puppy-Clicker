@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {cost} from "../src/native/src/engine/game.js";
+import {cost} from "../src/game/src/engine/game.js";
 import {isPlayDemoRoute} from "../src/lib/playDemoRoute.js";
 import {
  createHomePlayDemo,reduceHomePlayDemo,HOME_DEMO_PUPPIES,

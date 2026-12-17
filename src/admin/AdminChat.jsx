@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useState} from "react";
-import WebAccountGate,{useWebAccount} from "../native/web/AccountGate.jsx";
+import WebAccountGate,{useWebAccount} from "../game/web/AccountGate.jsx";
 import {createChatClient} from "../lib/communityChatClient.js";
 function StaffChat(){
  const {client}=useWebAccount(),request=useMemo(()=>createChatClient(client),[client]);

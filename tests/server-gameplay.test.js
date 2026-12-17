@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crossPlay,publicCloudSnapshot} from '../supabase/functions/pup-web-auth/crossPlay.ts';
 import {newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
-import {projectKotlinCloudSave} from '../src/native/src/production/kotlinCloudPreview.js';
-import {transition,initialState} from '../src/native/src/state/reducer.js';
+import {projectKotlinCloudSave} from '../src/game/src/production/kotlinCloudPreview.js';
+import {transition,initialState} from '../src/game/src/state/reducer.js';
 import {crossplayDb} from './helpers/crossplay-db.js';
 
 globalThis.Deno={env:{get:()=> 'unit-test-only-casino-secret-at-least-24-characters'}};

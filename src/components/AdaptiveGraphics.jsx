@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {loadWebPreferences,WEB_PREFERENCES_CHANGED} from '../native/web/preferences.js';
+import {loadWebPreferences,WEB_PREFERENCES_CHANGED} from '../game/web/preferences.js';
 import {mountAdaptiveGraphics} from '../graphics/adaptiveRenderer.js';
 
 function GraphicsLayer(){

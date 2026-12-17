@@ -7,7 +7,7 @@ import {
 } from '../supabase/functions/_shared/christmas-gift.js';
 import {crossPlay} from '../supabase/functions/pup-web-auth/crossPlay.ts';
 import {newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
-import {projectKotlinCloudSave} from '../src/native/src/production/kotlinCloudPreview.js';
+import {projectKotlinCloudSave} from '../src/game/src/production/kotlinCloudPreview.js';
 import {crossplayDb} from './helpers/crossplay-db.js';
 
 test('gift window is Christmas Day through December 31 Pacific',()=>{

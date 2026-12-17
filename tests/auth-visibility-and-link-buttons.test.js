@@ -16,7 +16,7 @@ test('password visibility component preserves the native input and password-mana
 
 test('all website password flows share the same visibility widget',()=>{
  const count=(p)=>(read(p).match(/<PasswordField\b/g)||[]).length;
- assert.equal(count('src/native/web/AccountGate.jsx'),1,'sign-in');
+ assert.equal(count('src/game/web/AccountGate.jsx'),1,'sign-in');
  assert.equal(count('src/account/WebRegister.jsx'),2,'registration and confirm');
  assert.equal(count('src/App.jsx'),2,'account credentials and confirm');
  assert.equal(count('src/account/Recovery.jsx'),2,'verified password recovery');
@@ -27,7 +27,7 @@ test('all website password flows share the same visibility widget',()=>{
 });
 
 test('remaining website text links use action-shaped anchors; footer only has logo modal controls',()=>{
- const paths=['src/pages/CommunityChat.jsx','src/account/DiscordSignupForm.jsx','src/admin/AdminPortal.jsx','src/admin/AdminChat.jsx','src/pages/PupEyePages.jsx','src/pages/InventoryScreen.jsx','src/pages/LegalReader.jsx','src/account/SiteAccountMenu.jsx','src/native/web/AccountGate.jsx'];
+ const paths=['src/pages/CommunityChat.jsx','src/account/DiscordSignupForm.jsx','src/admin/AdminPortal.jsx','src/admin/AdminChat.jsx','src/pages/PupEyePages.jsx','src/pages/InventoryScreen.jsx','src/pages/LegalReader.jsx','src/account/SiteAccountMenu.jsx','src/game/web/AccountGate.jsx'];
  for(const p of paths)assert.match(read(p),/pup-link-button/,p);
  const homepage=read('src/App.jsx');
  const footer=homepage.slice(homepage.indexOf('<footer className="site-footer"'),homepage.indexOf('</footer>',homepage.indexOf('<footer className="site-footer"')));

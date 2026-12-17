@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { freshGame } from "../src/native/src/engine/game.js";
+import { freshGame } from "../src/game/src/engine/game.js";
 import {
   upgradeBranchesForShopTab,
   prestigeBranches,
@@ -9,8 +9,8 @@ import {
   skillTreeLayout,
   SKILL_TREE_PANEL_WIDTH,
   SKILL_TREE_PANEL_HEIGHT,
-} from "../src/native/src/engine/shopV6.js";
-import { initialState, transition } from "../src/native/src/state/reducer.js";
+} from "../src/game/src/engine/shopV6.js";
+import { initialState, transition } from "../src/game/src/state/reducer.js";
 
 const ids = (list) => list.map((x) => x.id);
 
@@ -183,7 +183,7 @@ test("skill tree layout edges follow the prerequisite structure", () => {
 
 test("screens render the tree and wire the respec action", () => {
   const app = readFileSync(
-    new URL("../src/native/App.jsx", import.meta.url),
+    new URL("../src/game/App.jsx", import.meta.url),
     "utf8",
   );
   assert.match(app, /upgradeBranchesForShopTab\(shopTab\)/);
@@ -198,7 +198,7 @@ test("screens render the tree and wire the respec action", () => {
   assert.match(app, /type:'skillRespec'/);
   assert.doesNotMatch(app, /PRESTIGE_SKILLS\.map/);
   const useGame = readFileSync(
-    new URL("../src/native/src/state/useGame.js", import.meta.url),
+    new URL("../src/game/src/state/useGame.js", import.meta.url),
     "utf8",
   );
   assert.match(useGame, /"skill","skillRespec"/);

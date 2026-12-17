@@ -1,4 +1,4 @@
-import {normalizePupFriendCode,isValidPupFriendCode} from '../native/src/components/pupFriendCode.js';
+import {normalizePupFriendCode,isValidPupFriendCode} from '../game/src/components/pupFriendCode.js';
 // Invite links come in two styles: v1 is the player's friend code
 // (PUP-XXXX-XXXX-XXXX), v2 is their public username. Both are accepted
 // everywhere; the server verifies the inviter actually exists and is active.

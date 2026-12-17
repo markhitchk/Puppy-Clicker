@@ -8,7 +8,7 @@ import {crossplayDb} from "./helpers/crossplay-db.js";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("sign-in and registration use the same Pup Account screen",()=>{
- const app=read("src/App.jsx"),gate=read("src/native/web/AccountGate.jsx");
+ const app=read("src/App.jsx"),gate=read("src/game/web/AccountGate.jsx");
  assert.match(app,/path==="\/account"\|\|path==="\/register"\?"account"/);
  assert.match(app,/href="\/account\?mode=register"/);
  assert.doesNotMatch(app,/page==="register"\?<WebRegister\/>/);
@@ -67,13 +67,13 @@ test("web-only exception does not bypass existing Android ownership enforcement"
 
 test("registration never places service secret in browser",()=>{
  const form=read("src/account/WebRegister.jsx");
- const oauth=read("src/native/web/puppyOAuth.js");
+ const oauth=read("src/game/web/puppyOAuth.js");
  assert.doesNotMatch(form+oauth,/SUPABASE_SERVICE_ROLE_KEY|service_role/);
 });
 
 test("web registration checks each Supabase password class and exposes rejection reason",()=>{
  const form=read("src/account/WebRegister.jsx");
- const oauth=read("src/native/web/puppyOAuth.js");
+ const oauth=read("src/game/web/puppyOAuth.js");
  const edge=read("supabase/functions/pup-web-auth/index.ts");
  for(const rule of ["Uppercase letter","Lowercase letter","Number","Special character","8–128 characters"])
   assert.ok(form.includes(rule),rule);

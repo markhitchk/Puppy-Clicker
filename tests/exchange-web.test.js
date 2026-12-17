@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {requestWebPuppyExchange} from "../src/native/web/exchangeClient.js";
-import {normalizePupFriendCode,isValidPupFriendCode} from "../src/native/src/components/pupFriendCode.js";
+import {requestWebPuppyExchange} from "../src/game/web/exchangeClient.js";
+import {normalizePupFriendCode,isValidPupFriendCode} from "../src/game/src/components/pupFriendCode.js";
 
 test("web Exchange invokes protected function using Pup Account client",async()=>{
  let invocation;

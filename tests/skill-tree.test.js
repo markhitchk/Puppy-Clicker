@@ -23,12 +23,12 @@ import {
   prestigeTreePointsSpent,
   respecPrestigeTree,
   prestige,
-} from "../src/native/src/engine/game.js";
+} from "../src/game/src/engine/game.js";
 import {
   upgradeOffer,
   ticketShopOffer,
   canBuySkillNode,
-} from "../src/native/src/engine/shopV6.js";
+} from "../src/game/src/engine/shopV6.js";
 
 const byId = (id) => UPGRADES.find((u) => u.id === id);
 const rich = (g) => {

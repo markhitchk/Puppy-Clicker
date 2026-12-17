@@ -1,6 +1,6 @@
 import React from "react";
 import { useFonts } from "expo-font";
-import NativeApp from "../src/native/App.jsx";
+import NativeApp from "../src/game/App.jsx";
 
 // One game UI: this Expo (Android) entry mounts the exact same root
 // component the website's /play route renders (src/App.jsx -> <NativeApp/>),
@@ -11,7 +11,7 @@ import NativeApp from "../src/native/App.jsx";
 // game UI is the whole screen, exactly the component /play mounts.
 //
 // The one asset the entry must load first is the Font Awesome solid
-// font: GameIcon (src/native/src/components/GameIcon.jsx) draws the
+// font: GameIcon (src/game/src/components/GameIcon.jsx) draws the
 // game's icons as glyphs from fa-solid-900.ttf — version 6.5.2, the same
 // glyph set the website's CDN stylesheet serves — registered under the
 // family name GameIcon uses. Render nothing until it is ready (a failed

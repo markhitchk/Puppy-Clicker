@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import InAppBrowserWall from "./components/InAppBrowserWall.jsx";
-import { currentInAppBrowser } from "./native/web/inAppBrowser.js";
+import { currentInAppBrowser } from "./game/web/inAppBrowser.js";
 
 // Social apps' built-in browsers (Snapchat, Instagram, TikTok, ...) inject
 // scripts that error on every page and restrict storage the game needs, so

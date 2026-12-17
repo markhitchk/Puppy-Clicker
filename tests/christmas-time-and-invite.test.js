@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {adventUnlockTime} from '../src/native/web/adventUnlockTime.js';
+import {adventUnlockTime} from '../src/game/web/adventUnlockTime.js';
 import {friendInviteUrl,readInviteCode} from '../src/lib/friendInvite.js';
 test('December 1 UTC unlock falls on November 30 in Pacific time',()=>{
  const result=adventUnlockTime(1,'en-US','America/Los_Angeles');

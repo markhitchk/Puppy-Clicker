@@ -1,9 +1,9 @@
 import {useEffect,useState} from "react";
 import {client} from "../lib/supabase.js";
 import {pupRewardsApi} from "../lib/pupWebApi.js";
-import {authErrorUser} from "../native/web/auth-errors.js";
+import {authErrorUser} from "../game/web/auth-errors.js";
 import {normalizeRedeemCode} from "../qol/qol.js";
-import {playWebSound} from "../native/web/soundEffects.js";
+import {playWebSound} from "../game/web/soundEffects.js";
 
 export default function RedeemPage(){
  const [checking,setChecking]=useState(true);

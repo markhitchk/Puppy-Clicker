@@ -1,5 +1,5 @@
 import React,{useEffect,useId,useRef,useState} from "react";
-import NativeApp from "./native/App.jsx";
+import NativeApp from "./game/App.jsx";
 import ReferralRewards from "./pages/ReferralRewards.jsx";
 import Christmas2026,{WinterSnow} from "./pages/Christmas2026.jsx";
 import AdaptiveGraphics from "./components/AdaptiveGraphics.jsx";
@@ -11,14 +11,14 @@ import RedeemPage from "./pages/RedeemPage.jsx";
 import RewardsPage from "./pages/RewardsPage.jsx";
 import PressKit from "./pages/PressKit.jsx";
 import PupCreator from "./creator/PupCreator.jsx";
-import {portraitSources} from "./native/web/portraitSources.js";
+import {portraitSources} from "./game/web/portraitSources.js";
 import CreatorSubmissions from "./admin/CreatorSubmissions.jsx";
 import WebLoading from "./components/WebLoading.jsx";
 import WebErrorPage from "./pages/WebErrorPage.jsx";
 import RarityAdmin from './admin/RarityAdmin.jsx';
-import WebAccountGate,{useWebAccount} from "./native/web/AccountGate.jsx";
-import {loadWebPreferences,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey,pointerSizeLimit,isAndroidPointerEnvironment,usesNativePointer,WEB_PREFERENCES_CHANGED} from "./native/web/preferences.js";
-import {beginPuppyDiscord,verifyPuppySession,puppyAuthMessage,requestPuppyAuth} from "./native/web/puppyOAuth.js";
+import WebAccountGate,{useWebAccount} from "./game/web/AccountGate.jsx";
+import {loadWebPreferences,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey,pointerSizeLimit,isAndroidPointerEnvironment,usesNativePointer,WEB_PREFERENCES_CHANGED} from "./game/web/preferences.js";
+import {beginPuppyDiscord,verifyPuppySession,puppyAuthMessage,requestPuppyAuth} from "./game/web/puppyOAuth.js";
 import {describeDevice,formatTime,sessionIsOnline} from "./admin/adminPresentation.js";
 import {DISCORD_ICON_URL} from "./lib/discordIcon.js";
 import AndroidAppBanner from "./components/AndroidAppBanner.jsx";
@@ -60,7 +60,7 @@ import QolNotices from "./components/QolNotices.jsx";
 import HelpPage from "./pages/HelpPage.jsx";
 import PatchNotesPage from "./pages/PatchNotesPage.jsx";
 import {routeAlias,rememberViewState,recallViewState} from "./qol/qol.js";
-import {installWebsiteSoundEffects} from "./native/web/soundEffects.js";
+import {installWebsiteSoundEffects} from "./game/web/soundEffects.js";
 
 const logo="/assets/logos/puppy_clicker.png";
 function Header({page,eventSettings}){

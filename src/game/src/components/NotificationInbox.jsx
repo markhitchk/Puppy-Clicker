@@ -15,7 +15,7 @@ const tabsV2=[['all','All'],['reward','Reward'],['pup','Pup'],['system','System'
 // reads/writes localStorage synchronously under the same key and raw value
 // ('pup-notifications-panel' = 'v1'/'v2'), while native uses AsyncStorage
 // (the package the rest of the tree persists with; the web build aliases it
-// to the localStorage adapter in src/native/webStorage.js) under the
+// to the localStorage adapter in src/game/webStorage.js) under the
 // identical key and value, hydrated after mount because it is async.
 const PANEL_KEY='pup-notifications-panel';
 const readPanelVersion=()=>{try{if(Platform.OS==='web'&&typeof localStorage!=='undefined')return localStorage.getItem(PANEL_KEY)==='v2'?'v2':'v1';}catch{}return 'v1';};

@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {client} from "../lib/supabase.js";
-import {verifyPuppySession} from "../native/web/puppyOAuth.js";
+import {verifyPuppySession} from "../game/web/puppyOAuth.js";
 import {
   ANDROID_BANNER_LAST_SEEN,
   ANDROID_BANNER_PERMANENTLY_DISMISSED,

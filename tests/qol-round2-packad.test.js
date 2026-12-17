@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('sign-in gate is page-aware with return note and demo link',()=>{
- const gate=read('src/native/web/AccountGate.jsx');
+ const gate=read('src/game/web/AccountGate.jsx');
  assert.match(gate,/GUEST_PAGES/);
  assert.match(gate,/Try the free demo/);
  assert.match(gate,/After signing in you will stay on this page/);
@@ -56,7 +56,7 @@ test('honest states: notifications, storage, help, overlays, xmas',()=>{
  const notices=read('src/components/QolNotices.jsx');
  assert.match(notices,/activeNotice/);assert.match(notices,/cookieChoiceMade/);
  assert.match(read('src/components/AndroidAppBanner.jsx'),/readCookieChoice/);
- const cal=read('src/native/web/WebAdventCalendar.jsx');
+ const cal=read('src/game/web/WebAdventCalendar.jsx');
  assert.match(cal,/ready to open after sign-in/);
  assert.match(cal,/midnight UTC/);
 });

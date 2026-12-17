@@ -1,17 +1,17 @@
 import PuppyCollectionCard from '../components/PuppyCollectionCard.jsx';
 import "../styles/puppy-details.css";
 import React,{useEffect,useState} from 'react';
-import {ROSTER,UPGRADES,RARITIES} from '../native/src/engine/game.js';
-import {LEGACY_V6_PUPPIES} from '../native/src/engine/rosterV6.js';
-import {PUPPY_IMAGES} from '../native/src/assets/puppies.js';
+import {ROSTER,UPGRADES,RARITIES} from '../game/src/engine/game.js';
+import {LEGACY_V6_PUPPIES} from '../game/src/engine/rosterV6.js';
+import {PUPPY_IMAGES} from '../game/src/assets/puppies.js';
 import PuppyCollectionDetails from '../components/PuppyCollectionDetails.jsx';
 import {useCreatorRoster} from "../hooks/useCreatorRoster.js";
 import {mergeCreatorRoster} from "../creator/creatorRoster.js";
 import {usePuppyRarity} from '../hooks/usePuppyRarity.js';
 import {rarityLabels,rarityOrder,unlockText,transferText} from '../lib/puppyRarity.js';
 import {puppyDetailsHref,puppyAssetId} from '../lib/puppyLinks.js';
-import {useWebAccount} from '../native/web/AccountGate.jsx';
-import {projectKotlinCloudSave} from '../native/src/production/kotlinCloudPreview.js';
+import {useWebAccount} from '../game/web/AccountGate.jsx';
+import {projectKotlinCloudSave} from '../game/src/production/kotlinCloudPreview.js';
 import {recallViewState,rememberViewState} from '../qol/qol.js';
 import {faIconForEmoji} from '../components/emojiFaIcons.js';
 

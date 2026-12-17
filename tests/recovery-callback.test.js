@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {completeRecoveryCallback} from '../src/native/web/recoveryCallback.js';
+import {completeRecoveryCallback} from '../src/game/web/recoveryCallback.js';
 test('email PKCE exchange is single-use across remounts and precedes reading the session',async()=>{
  const previous={location:globalThis.location,history:globalThis.history};
  try{

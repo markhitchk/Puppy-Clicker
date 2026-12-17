@@ -6,7 +6,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("web Account Details exposes the same signed-in public metadata as Android",()=>{
  const web=read("src/App.jsx");
- const android=read("src/native/src/components/AccountDetailsScreen.jsx");
+ const android=read("src/game/src/components/AccountDetailsScreen.jsx");
  for(const label of ["Account username","Display name","Friend Code","Account standing","Role","Account connection","Gameplay access"]){
   assert.ok(android.includes(label),"Android details missing: "+label);
   assert.ok(web.includes(label),"Web details missing: "+label);

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {PUPPY_DISCORD_CLIENT_ID,PUPPY_DISCORD_REDIRECT_URI,PUPPY_ANDROID_DISCORD_REDIRECT_URI} from "../src/native/web/puppyOAuth.js";
+import {PUPPY_DISCORD_CLIENT_ID,PUPPY_DISCORD_REDIRECT_URI,PUPPY_ANDROID_DISCORD_REDIRECT_URI} from "../src/game/web/puppyOAuth.js";
 const source=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 test("Puppy Discord uses the Android application's client ID",()=>{
  assert.equal(PUPPY_DISCORD_CLIENT_ID,"1547982688898777118");
@@ -9,8 +9,8 @@ test("Puppy Discord uses the Android application's client ID",()=>{
  assert.equal(PUPPY_ANDROID_DISCORD_REDIRECT_URI,"discord-1547982688898777118:/authorize/callback");
 });
 test("the website cannot silently use the ARC Raiders shared Discord provider",()=>{
- const gate=source("src/native/web/AccountGate.jsx");
- const helper=source("src/native/web/puppyOAuth.js");
+ const gate=source("src/game/web/AccountGate.jsx");
+ const helper=source("src/game/web/puppyOAuth.js");
  assert.doesNotMatch(gate,/signInWithOAuth/);
  assert.doesNotMatch(helper,/signInWithOAuth/);
  assert.match(helper,/code_challenge_method:"S256"/);

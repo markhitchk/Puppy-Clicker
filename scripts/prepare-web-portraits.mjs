@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {PUPPY_IMAGES} from '../src/native/src/assets/puppies.js';
+import {PUPPY_IMAGES} from '../src/game/src/assets/puppies.js';
 
 const root=new URL('../',import.meta.url),output=new URL('public/assets/portraits/',root);
 await mkdir(output,{recursive:true});
@@ -35,5 +35,5 @@ for(const [id,{uri}] of Object.entries(PUPPY_IMAGES)){
  }
  before+=bytes.length;manifest[id]=urls;
 }
-await writeFile(new URL('src/native/web/portraitManifest.json',root),JSON.stringify(manifest));
+await writeFile(new URL('src/game/web/portraitManifest.json',root),JSON.stringify(manifest));
 console.log(`Prepared ${Object.keys(manifest).length} web portraits: ${(before/1024/1024).toFixed(1)} MB originals → ${(after/1024).toFixed(0)} KB thumbnails.`);
