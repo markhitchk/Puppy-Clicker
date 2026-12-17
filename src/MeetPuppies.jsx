@@ -3,7 +3,7 @@ import PuppyCollectionDetails from './PuppyCollectionDetails.jsx';
 import "./styles/puppy-details.css";
 import React,{useEffect,useMemo,useState} from "react";
 // Import alongside the dialog so styling cannot be omitted by a partial stylesheet deploy.
-import {usePuppyRarity} from './usePuppyRarity.js';
+import {usePuppyRarity} from './hooks/usePuppyRarity.js';
 import {client} from './supabase.js';
 import {pupWebApi} from './pupWebApi.js';
 import {useRoster} from './native/src/state/useRoster.js';

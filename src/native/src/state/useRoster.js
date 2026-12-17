@@ -1,4 +1,4 @@
-import {useCreatorRoster} from "../../../useCreatorRoster.js";
+import {useCreatorRoster} from "../../../hooks/useCreatorRoster.js";
 import {mergeCreatorRoster} from "../../../creatorRoster.js";
 import {loadRosterCatalog} from '../../web/rosterLoader.js';
 import {useEffect,useRef,useState} from 'react';

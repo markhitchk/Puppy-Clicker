@@ -24,7 +24,7 @@ import {DISCORD_ICON_URL} from "./discordIcon.js";
 import AndroidAppBanner from "./AndroidAppBanner.jsx";
 import AdViewer from "./ads/AdSlot.jsx";
 import HomePlayDemo from "./HomePlayDemo.jsx";
-import {useDemoAccess} from "./useDemoAccess.js";
+import {useDemoAccess} from "./hooks/useDemoAccess.js";
 import {isPlayDemoRoute} from "./playDemoRoute.js";
 import NetworkCheckReporter from "./NetworkCheckReporter.jsx";
 import AdminPortal from "./AdminPortal.jsx";
@@ -50,7 +50,7 @@ import PasswordField from "./PasswordField.jsx";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {friendInviteUrl} from "./friendInvite.js";
 import FooterSystemClock from "./FooterSystemClock.jsx";
-import useEventSettings from "./useEventSettings.js";
+import useEventSettings from "./hooks/useEventSettings.js";
 import {christmasEnabled,winterEnabled} from "../supabase/functions/_shared/event-settings.js";
 
 import "./styles/index.css";

@@ -1,5 +1,5 @@
 import {rarityLabels,rarityOrder,collectionStats,unlockText,transferText,poolOdds} from '../puppyRarity.js';
-import {usePuppyRarity} from '../usePuppyRarity.js';
+import {usePuppyRarity} from '../hooks/usePuppyRarity.js';
 import DesktopNavigation from './web/DesktopNavigation.jsx';
 import {useLanguage} from "../LanguagePicker.jsx";
 import PuppyArtwork from './web/PuppyArtwork.jsx';
@@ -28,8 +28,8 @@ import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context
 import {applyAppearance,interaction} from './src/theme.js';
 import {DEFAULT_PREFERENCES,effectiveMotion} from './src/engine/settings.js';
 import SettingsScreen from './src/components/SettingsScreen.jsx';
-import useEventSettings from '../useEventSettings.js';
-import useAnnouncement from '../useAnnouncement.js';
+import useEventSettings from '../hooks/useEventSettings.js';
+import useAnnouncement from '../hooks/useAnnouncement.js';
 import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.js';
 import {christmasBannerState} from '../../supabase/functions/_shared/christmas-gift.js';
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
