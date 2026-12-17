@@ -62,12 +62,7 @@ Native Discord OAuth continues to use its separate PKCE callbacks, including `pu
 
 ## Source artwork
 
-```bash
-node scripts/sync-assets.mjs /path/to/pup-clinker
-npm test
-```
-
-This copies original bytes, regenerates the roster/native static image registry, and records the Kotlin source commit and image hashes. No replacement/generated puppy artwork is used.
+`assets/` is the source of the art. To add a puppy, add the PNG to `assets/<group>/` and one entry to that folder's `manifest.json`, then push. `scripts/gen-roster.mjs` runs automatically on install, dev and build: it copies the art into `public/assets/` (generated output, not committed) and regenerates the roster/native static image registry and image hashes. No replacement/generated puppy artwork is used.
 
 © Harley’s Studios.
 

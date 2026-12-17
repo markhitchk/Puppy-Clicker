@@ -17,3 +17,21 @@ public/assets/transparent/
 public/assets/portraits/
 src/native/web/portraitManifest.json
 mobile/transparent-assets.js
+
+# Copied from assets/ by scripts/gen-roster.mjs
+public/assets/v1/
+public/assets/v2/
+public/assets/test/
+public/assets/discord_rewards/
+public/assets/logos/
+public/assets/rewards/
+public/assets/girl/
+public/assets/pup_coin.png
+public/assets/redeem-codes.json
+# Other generated output
+public/assets/creator/
+public/assets/share/
+public/assets/icons/
+public/assets/cursors/themes/
+public/assets/cursors/*.svg
+public/assets/cursors/README.md
