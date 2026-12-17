@@ -1,4 +1,4 @@
-import {rarityLabels} from '../../../puppyRarity.js';
+import {rarityLabels} from '../../../lib/puppyRarity.js';
 import React,{useEffect,useState} from 'react';
 import {Modal,Platform,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {colors as C,themedStyles} from '../theme.js';
 import NeonButton from './NeonButton.jsx';
 import GameIcon from './GameIcon.jsx';
-import {suggestPuppyName} from '../../../nameSuggestions.js';
+import {suggestPuppyName} from '../../../lib/nameSuggestions.js';
 
 /**
  * Kotlin PuppyRosterDialogSystem parity. A preview owns the Use/Rename

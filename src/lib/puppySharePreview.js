@@ -1,8 +1,8 @@
 // Share-preview metadata uses the same published roster and legacy descriptions
 // as the public puppy details page. No account or gameplay records are exposed.
-import roster from "./data/roster.js";
-import {LEGACY_V6_PUPPIES} from "./native/src/engine/rosterV6.js";
-import {PUPPY_IMAGES} from "./native/src/assets/puppies.js";
+import roster from "../data/roster.js";
+import {LEGACY_V6_PUPPIES} from "../native/src/engine/rosterV6.js";
+import {PUPPY_IMAGES} from "../native/src/assets/puppies.js";
 import {matchPuppy,puppyAssetId,readPuppyQuery} from "./puppyLinks.js";
 import {shareCardPath,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "./puppyShareCard.js";
 

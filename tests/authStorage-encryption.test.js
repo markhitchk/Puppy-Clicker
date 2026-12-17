@@ -81,7 +81,7 @@ test("legacy plaintext is removed from disk when encryption is blocked",async()=
 });
 
 test("the Supabase client uses encrypted storage without changing PKCE and refresh",()=>{
- const source=readFileSync(new URL("../src/supabase.js",import.meta.url),"utf8");
+ const source=readFileSync(new URL("../src/lib/supabase.js",import.meta.url),"utf8");
  assert.match(source,/storage:\s*authStorage/);
  assert.match(source,/persistSession:\s*true/);
  assert.match(source,/autoRefreshToken:\s*true/);

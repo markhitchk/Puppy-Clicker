@@ -5,7 +5,7 @@ import {
   MAX_PLAYER_LEVEL, MAX_PLAYER_XP, addBoundedXp, xpLevel,
 } from "../src/mobile/engine/balancedProgression.js";
 import { v6WalletFormat, v6PlaySizing } from "../src/mobile/engine/playV6.js";
-import { addXp, playerLevel } from "../src/parity.js";
+import { addXp, playerLevel } from "../src/lib/parity.js";
 
 test("web XP is bounded by the React Native rules without reducing old saves", () => {
   assert.equal(MAX_PLAYER_LEVEL, 100);

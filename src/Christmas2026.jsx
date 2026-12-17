@@ -5,7 +5,7 @@ import {useGame} from './native/src/state/useGame.js';
 import WebAdventCalendar from './native/web/WebAdventCalendar.jsx';
 import PuppyArtwork from './native/web/PuppyArtwork.jsx';
 import {loadWebPreferences,saveWebPreferences,updateWebPreference,WEB_PREFERENCES_CHANGED} from './native/web/preferences.js';
-import {createSnowPile,SNOW_PILE_MAX} from './snowPile.js';
+import {createSnowPile,SNOW_PILE_MAX} from './lib/snowPile.js';
 import {CHRISTMAS_GIFT_PUPPIES,christmasGiftPhase,christmasGiftPuppy} from '../supabase/functions/_shared/christmas-gift.js';
 import './Christmas2026.css';
 

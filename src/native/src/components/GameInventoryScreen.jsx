@@ -9,7 +9,7 @@ import {UPGRADES,RARITIES} from '../engine/game.js';
 import {LEGACY_V6_PUPPIES} from '../engine/rosterV6.js';
 import {PUPPY_IMAGES} from '../assets/puppies.js';
 import {usePuppyRarity} from '../../../hooks/usePuppyRarity.js';
-import {rarityLabels,rarityOrder,unlockText} from '../../../puppyRarity.js';
+import {rarityLabels,rarityOrder,unlockText} from '../../../lib/puppyRarity.js';
 
 /**
  * React Native port of the website InventoryScreen's in-game (origin="play")

@@ -1,7 +1,7 @@
 // Website OAuth must return to an HTTPS route in this browser.
-import {puppyService} from '../../supabaseConfig.js';
-import {getActivitySessionId,reportWebActivity} from '../../webActivity.js';
-import {readInviteCode} from '../../friendInvite.js';
+import {puppyService} from '../../lib/supabaseConfig.js';
+import {getActivitySessionId,reportWebActivity} from '../../lib/webActivity.js';
+import {readInviteCode} from '../../lib/friendInvite.js';
 import {AUTH_ERRORS,authErrorHelp} from './auth-errors.js';
 // Android retains its own app-only redirect; never use it for browser login.
 export const PUPPY_DISCORD_CLIENT_ID="1547982688898777118";

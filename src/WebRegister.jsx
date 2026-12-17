@@ -1,16 +1,16 @@
 import React,{useEffect,useState} from "react";
 import {requestPuppyAuth,puppyAuthMessage,puppyAuthHelp,verifyPuppySession,
  beginPuppyDiscord,getPendingDiscordSignup} from "./native/web/puppyOAuth.js";
-import {getActivitySessionId} from "./webActivity.js";
+import {getActivitySessionId} from "./lib/webActivity.js";
 import DiscordSignupForm from "./DiscordSignupForm.jsx";
-import {DISCORD_ICON_URL} from "./discordIcon.js";
-import {client} from "./supabase.js";
-import {suggestUsername,generateStrongPassword} from "./nameSuggestions.js";
+import {DISCORD_ICON_URL} from "./lib/discordIcon.js";
+import {client} from "./lib/supabase.js";
+import {suggestUsername,generateStrongPassword} from "./lib/nameSuggestions.js";
 import JoinSourceFields from "./JoinSourceFields.jsx";
 import PasswordField from "./PasswordField.jsx";
-import {readInviteCode} from "./friendInvite.js";
-import {lookupInviteUsername} from "./friendInvitePreview.js";
-import {puppyService} from "./supabaseConfig.js";
+import {readInviteCode} from "./lib/friendInvite.js";
+import {lookupInviteUsername} from "./lib/friendInvitePreview.js";
+import {puppyService} from "./lib/supabaseConfig.js";
 
 // Mirror the Supabase Auth password policy before submitting a new account.
 const PASSWORD_SYMBOLS=new Set(["!","@","#","$","%","^","&","*","(",")","_","+","-","=","[","]","{","}",";","'","\\",":","\"","|","<",">","?",",",".","/","`","~"]);

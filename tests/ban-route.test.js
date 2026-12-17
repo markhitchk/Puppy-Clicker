@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {banTargetFromLocation,isBanAccountRoute,banAccountUrl} from "../src/banRoute.js";
+import {banTargetFromLocation,isBanAccountRoute,banAccountUrl} from "../src/lib/banRoute.js";
 
 test("ban admin URL supports legacy @username and conventional query",()=>{
  assert.equal(banTargetFromLocation({pathname:"/account/bansys/user=",search:"?@test"}),"test");

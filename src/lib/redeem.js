@@ -1,4 +1,4 @@
-import { ROSTER, RARITIES, withGain, switchPuppy } from "./game.js";
+import { ROSTER, RARITIES, withGain, switchPuppy } from "../game.js";
 import { addXp } from "./parity.js";
 export const CODE_SALT = "PUPPY_CLICKER_LOCAL_2026_V1|";
 const seasonal = new Set(["halloween", "santa", "birthday"]),

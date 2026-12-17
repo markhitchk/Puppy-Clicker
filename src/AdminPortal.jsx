@@ -3,12 +3,12 @@ import {useWebAccount} from "./native/web/AccountGate.jsx";
 import UserAvatar from "./UserAvatar.jsx";
 import RarityAdmin from "./RarityAdmin.jsx";
 import AdminPuppyGifts from "./AdminPuppyGifts.jsx";
-import {banTargetFromLocation,banAccountUrl} from "./banRoute.js";
+import {banTargetFromLocation,banAccountUrl} from "./lib/banRoute.js";
 import AdminActivity from "./AdminActivity.jsx";
 import PupEyeBrand from "./PupEyeBrand.jsx";
 import AdminRestrictionDialog from "./AdminRestrictionDialog.jsx";
 import AdminEnforcementNotice from "./AdminEnforcementNotice.jsx";
-import {noticeFromHistory} from "./enforcementEmail.js";
+import {noticeFromHistory} from "./lib/enforcementEmail.js";
 import {EVENT_SETTINGS} from "../supabase/functions/_shared/event-settings.js";
 import {formatTime,describeDevice,presentAuditEvent} from "./adminPresentation.js";
 

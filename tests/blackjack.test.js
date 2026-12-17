@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as bj from "../src/blackjack.js";
+import * as bj from "../src/lib/blackjack.js";
 import { freshGame, sanitizeGame } from "../src/game.js";
 const deck = (...prefix) => [
   ...prefix,

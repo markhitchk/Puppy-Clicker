@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {client} from '../supabase.js';
+import {client} from '../lib/supabase.js';
 import {useLanguage} from '../LanguagePicker.jsx';
 import {privacyApi} from './privacyClient.js';
 import {openCookiePreferences} from './cookiePreferences.js';

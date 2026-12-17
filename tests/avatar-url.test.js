@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {normalizeAvatarUrl} from "../src/avatarUrl.js";
+import {normalizeAvatarUrl} from "../src/lib/avatarUrl.js";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 

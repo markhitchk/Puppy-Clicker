@@ -6,7 +6,7 @@ import {fileURLToPath} from "node:url";
 import {join} from "node:path";
 import roster from "../src/data/roster.js";
 import {PUPPY_IMAGES} from "../src/native/src/assets/puppies.js";
-import {shareCardPath,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "../src/puppyShareCard.js";
+import {shareCardPath,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "../src/lib/puppyShareCard.js";
 
 const ROOT=fileURLToPath(new URL("../",import.meta.url));
 const OUT=join(ROOT,"public/assets/share");

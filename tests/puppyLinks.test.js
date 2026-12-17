@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import roster from '../src/data/roster.js';
-import {matchPuppy,puppyAssetId,puppyDetailsHref,readPuppyQuery,withoutPuppyQuery} from '../src/puppyLinks.js';
+import {matchPuppy,puppyAssetId,puppyDetailsHref,readPuppyQuery,withoutPuppyQuery} from '../src/lib/puppyLinks.js';
 
 const midnight=roster.find(p=>p.id==='midnight');
 const frost=roster.find(p=>p.id==='v2_frost');

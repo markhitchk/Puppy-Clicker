@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {suggestUsername,suggestPuppyName,suggestDisplayName,generateStrongPassword} from '../src/nameSuggestions.js';
+import {suggestUsername,suggestPuppyName,suggestDisplayName,generateStrongPassword} from '../src/lib/nameSuggestions.js';
 
 const random=()=>{
  let n=13;

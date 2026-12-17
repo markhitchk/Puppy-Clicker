@@ -1,7 +1,7 @@
-import { addBoundedXp, xpLevel, MAX_PLAYER_XP } from "./mobile/engine/balancedProgression.js";
+import { addBoundedXp, xpLevel, MAX_PLAYER_XP } from "../mobile/engine/balancedProgression.js";
 // Contracts: Kotlin PuppyCareSystem, PuppyMonthlyRewards, PuppyProgression,
 // PuppyAchievementsV6, PuppyRosterModel and PuppyGachaEngine. Isolated React saves only.
-import { ROSTER, wellness, level, withGain } from "./game.js";
+import { ROSTER, wellness, level, withGain } from "../game.js";
 const MAX = Number.MAX_SAFE_INTEGER;
 export const epochDay = (date = new Date()) =>
   Math.floor(

@@ -3,7 +3,7 @@
 import {
  LANGUAGE_CHANGED,normalizeLanguage,
  readLanguage as readSharedLanguage,writeLanguage as writeSharedLanguage
-} from "../communityI18n.js";
+} from "../lib/communityI18n.js";
 import {canPersistCustomization} from "./cookiePreferences.js";
 let temporaryLanguage=null;
 export function readWebLanguage(storage,deviceLanguage){

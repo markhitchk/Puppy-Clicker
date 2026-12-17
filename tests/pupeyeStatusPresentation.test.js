@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {fairplayPresentation,accountStandingPresentation,gameplayPresentation,androidConnectionPresentation} from "../src/pupeyeStatusPresentation.js";
+import {fairplayPresentation,accountStandingPresentation,gameplayPresentation,androidConnectionPresentation} from "../src/lib/pupeyeStatusPresentation.js";
 
 test("clear is strictly a no-active-warning statement, not a permanent clean bill",()=>{
  const result=fairplayPresentation({status:"clear",riskScore:200,secret:"keep-private"});

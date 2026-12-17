@@ -1,11 +1,11 @@
 import React,{useEffect,useId,useRef,useState} from 'react';
 import PuppyArtwork from './native/web/PuppyArtwork.jsx';
 import PuppyAssetViewer from './native/web/PuppyAssetViewer.jsx';
-import {rarityLabels,unlockText,transferText} from './puppyRarity.js';
+import {rarityLabels,unlockText,transferText} from './lib/puppyRarity.js';
 import {creatorTemplateHref} from './creatorTemplates.js';
-import {puppyDetailsHref} from './puppyLinks.js';
-import {collectionCapabilities} from './puppyCollectionModes.js';
-import {suggestPuppyName} from './nameSuggestions.js';
+import {puppyDetailsHref} from './lib/puppyLinks.js';
+import {collectionCapabilities} from './lib/puppyCollectionModes.js';
+import {suggestPuppyName} from './lib/nameSuggestions.js';
 import './styles/puppy-details.css';
 
 export default function PuppyCollectionDetails({area='pupdex',puppy,name,originalName=name,assetId,image,group,

@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
-import {pupWebApi} from './pupWebApi.js';
-import {rarityLabels} from './puppyRarity.js';
+import {pupWebApi} from './lib/pupWebApi.js';
+import {rarityLabels} from './lib/puppyRarity.js';
 
 const classes=['standard','event','code','community','developer','retired','restricted'];
 const assignment=row=>row?.version?[rarityLabels[row.rarity],row.acquisition,row.published?'Published':'Draft'].join(' · '):'Unassigned';

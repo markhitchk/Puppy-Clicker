@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summarizeTapRegularity} from '../src/webFairplaySignals.js';
+import {summarizeTapRegularity} from '../src/lib/webFairplaySignals.js';
 
 test('regular automated-looking input is only summarized for advisory review',()=>{
  const taps=Array.from({length:101},(_,i)=>i*220);

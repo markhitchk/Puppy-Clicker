@@ -1,4 +1,4 @@
-import { advanceCare, rollDay, settleAchievements } from "./parity.js";
+import { advanceCare, rollDay, settleAchievements } from "./lib/parity.js";
 // The lifecycle mode is selected before decay, so resuming never consumes offline
 // time using foreground rates. No caller-supplied function can run while closing.
 export function applyMutation(

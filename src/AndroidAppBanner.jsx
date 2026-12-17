@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {client} from "./supabase.js";
+import {client} from "./lib/supabase.js";
 import {verifyPuppySession} from "./native/web/puppyOAuth.js";
 import {
   ANDROID_BANNER_LAST_SEEN,
@@ -7,7 +7,7 @@ import {
   getConfiguredAndroidUrl,
   isAndroidPhone,
   shouldShowAndroidBanner,
-} from "./androidBannerPolicy.js";
+} from "./lib/androidBannerPolicy.js";
 import {COOKIE_CHOICE_CHANGED, readCookieChoice} from "./privacy/cookiePreferences.js";
 
 const androidUrl = getConfiguredAndroidUrl(

@@ -2,7 +2,7 @@ import PuppyAssetViewer from './PuppyAssetViewer.jsx';
 import React from 'react';
 import PuppyCollectionCard from '../../PuppyCollectionCard.jsx';
 import PuppyCollectionDetails from '../../PuppyCollectionDetails.jsx';
-import {unlockText} from '../../puppyRarity.js';
+import {unlockText} from '../../lib/puppyRarity.js';
 import {PUPPY_IMAGES} from '../src/assets/puppies.js';
 
 // Shared artwork and rarity styles with /pupdex, while keeping all gameplay

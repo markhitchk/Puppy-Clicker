@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createSnowPile,SNOW_PILE_MAX,SNOW_PILE_STEP} from '../src/snowPile.js';
+import {createSnowPile,SNOW_PILE_MAX,SNOW_PILE_STEP} from '../src/lib/snowPile.js';
 
 test('snow pile columns never exceed the cap under concentrated landings',()=>{
  const pile=createSnowPile();
@@ -70,7 +70,7 @@ test('WinterSnow renders the pile through the guarded helper and clears in devic
  const source=readFileSync(new URL('../src/Christmas2026.jsx',import.meta.url),'utf8');
  // Pile state comes from the clamped helper, not ad-hoc local math.
  assert.match(source,/createSnowPile\(\)/);
- assert.match(source,/from '\.\/snowPile\.js'/);
+ assert.match(source,/from '\.\/lib\/snowPile\.js'/);
  assert.doesNotMatch(source,/pile\[i\]=Math\.min\(PILE_MAX/);
  // The frame clear covers the whole backing store in device pixels under an
  // identity transform, so a stale scaled transform can never leave part of

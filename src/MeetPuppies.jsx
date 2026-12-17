@@ -4,14 +4,14 @@ import "./styles/puppy-details.css";
 import React,{useEffect,useMemo,useState} from "react";
 // Import alongside the dialog so styling cannot be omitted by a partial stylesheet deploy.
 import {usePuppyRarity} from './hooks/usePuppyRarity.js';
-import {client} from './supabase.js';
-import {pupWebApi} from './pupWebApi.js';
+import {client} from './lib/supabase.js';
+import {pupWebApi} from './lib/pupWebApi.js';
 import {useRoster} from './native/src/state/useRoster.js';
-import {collectionStats,rarityLabels,rarityOrder,unlockText,transferText} from './puppyRarity.js';
+import {collectionStats,rarityLabels,rarityOrder,unlockText,transferText} from './lib/puppyRarity.js';
 import roster from "./data/roster.js";
 import {LEGACY_V6_PUPPIES} from "./native/src/engine/rosterV6.js";
 import {PUPPY_IMAGES} from "./native/src/assets/puppies.js";
-import {matchPuppy,puppyAssetId,puppyDetailsHref,readPuppyQuery,withoutPuppyQuery} from "./puppyLinks.js";
+import {matchPuppy,puppyAssetId,puppyDetailsHref,readPuppyQuery,withoutPuppyQuery} from "./lib/puppyLinks.js";
 import {QOL_KEYS,favoriteIds,readJson,recallViewState,rememberRecent,rememberViewState,toggleFavorite} from "./qol/qol.js";
 import WebEmptyState from "./WebEmptyState.jsx";
 

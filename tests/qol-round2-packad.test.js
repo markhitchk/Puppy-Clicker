@@ -40,7 +40,7 @@ test('policies hub is routed, in nav, metadata, sitemap and search',()=>{
  const app=read('src/App.jsx');
  assert.match(app,/\["\/policies","fa-file-contract"/);
  assert.match(app,/page==="policies"\?<PoliciesHub\/>/);
- assert.match(read('src/pageMetadata.js'),/"\/policies":\{title:"Policies \| Puppy Clicker"/);
+ assert.match(read('src/lib/pageMetadata.js'),/"\/policies":\{title:"Policies \| Puppy Clicker"/);
  assert.match(read('middleware.js'),/"\/policies"/);
  assert.match(read('public/sitemap.xml'),/puppy-clicker\.vercel\.app\/policies/);
  assert.match(read('src/qol/qol.js'),/\['Policies','\/policies'/);

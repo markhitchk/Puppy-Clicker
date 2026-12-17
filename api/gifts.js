@@ -2,7 +2,7 @@ import {checkWebPupEye,WebPupEyeError} from './_lib/webPupEye.js';
 import {randomUUID,createHash} from "node:crypto";
 import {dbClient,ensure,validateRequest,getPupIdentity,PupError,fail,isStaff} from "./_lib/pupIdentity.js";
 import {createClient} from "@supabase/supabase-js";
-import {normalizeAvatarUrl} from "../src/avatarUrl.js";
+import {normalizeAvatarUrl} from "../src/lib/avatarUrl.js";
 import {LEADERBOARD_METRICS,scoreFromVerifiedSave,publicLeaderboard,publicUnifiedLeaderboard,isLeaderboardExcludedByParental} from "./_lib/leaderboardCore.js";
 import {isLeaderboardActionAllowed,leaderboardParticipation,isRankedAccountEligible} from "./_lib/leaderboardAccess.js";
 
@@ -243,7 +243,7 @@ async function review(db,actor,body){
  await audit(db,actor,request.player_uuid,"WEB_PUPPY_REQUEST_DECLINED",{requestId:request.id});
  return {declined:true};
 }
-// Puppy Code redemption (Rewards HQ): codes hash exactly like src/redeem.js.
+// Puppy Code redemption (Rewards HQ): codes hash exactly like src/lib/redeem.js.
 const CODE_SALT="PUPPY_CLICKER_LOCAL_2026_V1|";
 async function redeemCode(db,actor,body){
  const code=body?.code;

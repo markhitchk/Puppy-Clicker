@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from "react";
 import {useLanguage} from "../LanguagePicker.jsx";
-import {client} from "../supabase.js";
+import {client} from "../lib/supabase.js";
 import {
  COOKIE_CHOICE_CHANGED,COOKIE_PREFERENCES_OPEN,readCookieChoice,
  saveCookieChoice,openCookiePreferences

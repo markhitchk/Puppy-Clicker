@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useState} from "react";
 import privacyMarkdown from "./legal/privacy-policy.md?raw";
 import termsMarkdown from "./legal/terms-of-use.md?raw";
-import {LEGAL_DOCS,parseLegalMarkdown,safeLegalHref} from "./legalMarkdown.js";
+import {LEGAL_DOCS,parseLegalMarkdown,safeLegalHref} from "./lib/legalMarkdown.js";
 import {useLanguage} from "./LanguagePicker.jsx";
 import {copyText} from "./qol/qol.js";
 

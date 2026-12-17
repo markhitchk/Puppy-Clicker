@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as codes from "../src/redeem.js";
+import * as codes from "../src/lib/redeem.js";
 import { freshGame } from "../src/game.js";
 test("redeem bundle is atomic and idempotent", () => {
   const g = freshGame(),

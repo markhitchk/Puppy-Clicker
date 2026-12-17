@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 import sharp from "sharp";
 import {PUPPY_FRAME,LOGO_FRAME,logoPositionForPuppy} from "../scripts/build-share-previews.mjs";
-import {shareCardPath,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "../src/puppyShareCard.js";
+import {shareCardPath,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "../src/lib/puppyShareCard.js";
 import roster from "../src/data/roster.js";
-import {puppyAssetId} from "../src/puppyLinks.js";
-import {applyPuppySharePreview,getPuppySharePreview} from "../src/puppySharePreview.js";
+import {puppyAssetId} from "../src/lib/puppyLinks.js";
+import {applyPuppySharePreview,getPuppySharePreview} from "../src/lib/puppySharePreview.js";
 import middleware,{config} from "../middleware.js";
 
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as core from "../src/game.js";
-import * as parity from "../src/parity.js";
+import * as parity from "../src/lib/parity.js";
 
 // Expected values transcribed from PuppyCareSystem/PuppyMonthlyRewards/
 // PuppyProgression/PuppyRosterModel in the Kotlin launcher, not from the JS port.

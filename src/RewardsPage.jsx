@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {pupRewardsApi} from "./pupWebApi.js";
+import {pupRewardsApi} from "./lib/pupWebApi.js";
 import WebEmptyState from "./WebEmptyState.jsx";
 import {formatLocalDateTime,normalizeText,timeUntilLabel} from "./qol/qol.js";
 

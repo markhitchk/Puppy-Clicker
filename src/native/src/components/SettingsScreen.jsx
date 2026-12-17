@@ -12,7 +12,7 @@ import {playWebSound} from '../../web/soundEffects.js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ConfirmSignOut from '../../../ConfirmSignOut.jsx';
 import LanguagePicker from '../../../LanguagePicker.jsx';
-import {suggestDisplayName} from '../../../nameSuggestions.js';
+import {suggestDisplayName} from '../../../lib/nameSuggestions.js';
 import {PARENTAL_EASY_PRESET} from '../engine/parentalSettings.js';
 
 // The one in-game settings screen for both platforms. It replaces the former

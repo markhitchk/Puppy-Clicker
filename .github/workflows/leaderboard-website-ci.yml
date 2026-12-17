@@ -7,7 +7,7 @@ on:
       - 'api/leaderboard.js'
       - 'api/_lib/leaderboardAccess.js'
       - 'src/Leaderboard.jsx'
-      - 'src/communityI18n.js'
+      - 'src/lib/communityI18n.js'
       - 'tests/leaderboardAccess.test.js'
       - '.github/workflows/leaderboard-website-ci.yml'
   workflow_dispatch:

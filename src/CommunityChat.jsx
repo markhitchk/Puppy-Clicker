@@ -1,8 +1,8 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
 import WebAccountGate,{useWebAccount} from "./native/web/AccountGate.jsx";
-import {createChatClient} from "./communityChatClient.js";
+import {createChatClient} from "./lib/communityChatClient.js";
 import {useLanguage} from "./LanguagePicker.jsx";
-import {activeMentionQuery,splitChatText} from "./chatMentions.js";
+import {activeMentionQuery,splitChatText} from "./lib/chatMentions.js";
 import UserAvatar from "./UserAvatar.jsx";
 function CommunityChatBody(){
  const {client}=useWebAccount(),request=useMemo(()=>createChatClient(client),[client]);

@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Animated,Easing,Modal,Pressable,Text,TextInput,View} from 'react-native';
-import {suggestPuppyName} from '../../nameSuggestions.js';
+import {suggestPuppyName} from '../../lib/nameSuggestions.js';
 import {level} from '../src/engine/game.js';
 import {colors as C} from '../src/theme.js';
 import {MAX_PLAYER_LEVEL,MAX_PLAYER_XP,levelXp,nextXpTarget} from '../src/engine/balancedProgression.js';

@@ -1,8 +1,8 @@
 import React,{useEffect,useId,useRef,useState} from "react";
-import {client} from "./supabase.js";
+import {client} from "./lib/supabase.js";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {verifyPuppySession} from "./native/web/puppyOAuth.js";
-import {avatarForAccount} from "./pupWebApi.js";
+import {avatarForAccount} from "./lib/pupWebApi.js";
 
 export const PUP_ACCOUNT_CHANGED="puppy-clicker:pup-account-changed";
 

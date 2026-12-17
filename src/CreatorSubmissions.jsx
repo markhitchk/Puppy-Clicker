@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from "react";
-import {client} from "./supabase.js";
+import {client} from "./lib/supabase.js";
 import "./PupCreator.css";
 import "./PupCreator.mobile.css";
 export async function creatorApi(body){

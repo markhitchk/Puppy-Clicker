@@ -1,6 +1,6 @@
 import React,{useLayoutEffect,useId,useRef,useState} from 'react';
 import PuppyArtwork from './PuppyArtwork.jsx';
-import {rarityLabels} from '../../puppyRarity.js';
+import {rarityLabels} from '../../lib/puppyRarity.js';
 import '../../styles/artwork.css';
 
 export default function PuppyAssetViewer({puppy,assetId,name,uri,collection,onClose,className=""}){

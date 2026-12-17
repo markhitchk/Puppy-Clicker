@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import LanguagePicker from './LanguagePicker.jsx';
 import {CookiePrivacySettings} from './privacy/CookieConsent.jsx';
 import {canPersistCustomization} from './privacy/cookiePreferences.js';
-import {client} from './supabase.js';
+import {client} from './lib/supabase.js';
 import {verifyPuppySession} from './native/web/puppyOAuth.js';
 import {PUP_ACCOUNT_CHANGED} from './SiteAccountMenu.jsx';
 import {ACCENT_PRESETS} from './native/src/engine/settings.js';

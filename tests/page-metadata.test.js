@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pageMetadataFor,pagePreviewFor,METADATA_PATHS} from '../src/pageMetadata.js';
+import {pageMetadataFor,pagePreviewFor,METADATA_PATHS} from '../src/lib/pageMetadata.js';
 
 test('every content route has its own metadata, home page has none',()=>{
  assert.equal(pagePreviewFor('/'),null);

@@ -8,7 +8,7 @@ import {useWebAccount} from "../../web/AccountGate.jsx";
 import {puppyFunctionError} from '../../web/puppyOAuth.js';
 import {queueGameplayIntent,pendingGameplayIntents,acknowledgeGameplayIntent} from './gameplayOutbox.js';
 import {projectPendingTapDisplay} from './optimisticTaps.js';
-import {summarizeTapRegularity} from '../../../webFairplaySignals.js';
+import {summarizeTapRegularity} from '../../../lib/webFairplaySignals.js';
 import {readNotificationUiState,applyNotificationUiState,saveNotificationUiAction} from './notificationUiState.js';
 import {normalizeSystemNotifications,mergeSystemNotifications,systemNotificationMarkAction} from './systemNotifications.js';
 import {normalizeParentalSettings,setParentalSettings as setEngineParentalSettings} from '../engine/parentalSettings.js';

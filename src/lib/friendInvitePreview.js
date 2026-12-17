@@ -1,5 +1,5 @@
 import {friendInviteUrl,readInviteCode} from "./friendInvite.js";
-import {isValidPupFriendCode} from "./native/src/components/pupFriendCode.js";
+import {isValidPupFriendCode} from "../native/src/components/pupFriendCode.js";
 const SITE="https://puppy-clicker.vercel.app";
 const usernamePattern=/^[A-Za-z0-9_-]{3,20}$/;
 export function invitePreview(search,username){

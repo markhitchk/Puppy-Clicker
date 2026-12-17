@@ -3,14 +3,14 @@ import {View,Text,Pressable,Image} from "react-native";
 import WebLoading from "../../WebLoading.jsx";
 import PupAccountBanned from "../../PupAccountBanned.jsx";
 import PupAccountReview from "../../PupAccountReview.jsx";
-import {client} from "../../supabase.js";
+import {client} from "../../lib/supabase.js";
 import WebRegister from "../../WebRegister.jsx";
 import PasswordField from "../../PasswordField.jsx";
 import GameIcon from "../src/components/GameIcon.jsx";
-import {DISCORD_ICON_URL} from "../../discordIcon.js";
+import {DISCORD_ICON_URL} from "../../lib/discordIcon.js";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp} from "./puppyOAuth.js";
-import {getActivitySessionId} from "../../webActivity.js";
+import {getActivitySessionId} from "../../lib/webActivity.js";
 import {GUEST_SAVE_KEY,parseGuestSave} from "../src/state/guestSave.js";
 // Demo/guest progress preview for the sign-in page: shows what is saved
 // on this device so creating an account never feels like losing it.

@@ -1,5 +1,5 @@
-import {puppyWeights} from '../supabase/functions/_shared/puppy-rarity.ts';
-import {CASINO_PUPPY_POOL} from '../supabase/functions/_shared/beta-casino-rewards.ts';
+import {puppyWeights} from '../../supabase/functions/_shared/puppy-rarity.ts';
+import {CASINO_PUPPY_POOL} from '../../supabase/functions/_shared/beta-casino-rewards.ts';
 export const rarityLabels={common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary',unobtainable:'Unobtainable'};
 export const rarityOrder=Object.keys(rarityLabels);
 export const unlockText=row=>{

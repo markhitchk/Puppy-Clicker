@@ -145,7 +145,7 @@ import {
   slotsOutcome,
   rouletteOutcome,
   scratcherOutcome,
-} from "../src/casinoV7.js";
+} from "../src/lib/casinoV7.js";
 
 test("Plinko has 8 bounce rows and the published V7 edge payout", () => {
   const result = plinkoOutcome(20, Array(8).fill(false));

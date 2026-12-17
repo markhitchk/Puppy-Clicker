@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {cost} from "../src/native/src/engine/game.js";
-import {isPlayDemoRoute} from "../src/playDemoRoute.js";
+import {isPlayDemoRoute} from "../src/lib/playDemoRoute.js";
 import {
  createHomePlayDemo,reduceHomePlayDemo,HOME_DEMO_PUPPIES,
  HOME_DEMO_UPGRADE,HOME_DEMO_GOAL,
-} from "../src/homePlayDemoState.js";
+} from "../src/lib/homePlayDemoState.js";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
@@ -48,7 +48,7 @@ test("homepage demo changes puppies, restores energy, and resets without an acco
 
 test("the demo lives at /demo and is not embedded in the homepage",()=>{
  const app=read("src/App.jsx"),demo=read("src/HomePlayDemo.jsx");
- const state=read("src/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
+ const state=read("src/lib/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
  const home=app.slice(app.indexOf("function Home(){"),app.indexOf("const accountRole="));
  assert.match(app,/import HomePlayDemo from "\.\/HomePlayDemo\.jsx"/);
  assert.match(app,/function TryDemoLink\(\)/);
@@ -94,5 +94,5 @@ test("explicit demo route bypasses only its own frontend screen, never the live 
  assert.match(app,/href="\/demo"/);
  assert.match(demo,/standalone=false/);
  assert.match(demo,/href="\/demo"/);
- assert.doesNotMatch(read("src/playDemoRoute.js"),/(?:import .*AccountGate|verifyPuppySession|signInPupUsername|functions\.invoke)/i);
+ assert.doesNotMatch(read("src/lib/playDemoRoute.js"),/(?:import .*AccountGate|verifyPuppySession|signInPupUsername|functions\.invoke)/i);
 });
