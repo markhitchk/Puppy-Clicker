@@ -1,8 +1,8 @@
 import React from 'react';
-import PuppyArtwork from './native/web/PuppyArtwork.jsx';
-import {rarityLabels} from './lib/puppyRarity.js';
-import {collectionCapabilities} from './lib/puppyCollectionModes.js';
-import './styles/collection-card.css';
+import PuppyArtwork from '../native/web/PuppyArtwork.jsx';
+import {rarityLabels} from '../lib/puppyRarity.js';
+import {collectionCapabilities} from '../lib/puppyCollectionModes.js';
+import '../styles/collection-card.css';
 
 // One web collection card for the game roster, inventory and public PupDex.
 // Selection only opens details; all mutations remain in the verified game modal.

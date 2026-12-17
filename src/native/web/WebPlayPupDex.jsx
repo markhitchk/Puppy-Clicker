@@ -1,7 +1,7 @@
 import PuppyAssetViewer from './PuppyAssetViewer.jsx';
 import React from 'react';
-import PuppyCollectionCard from '../../PuppyCollectionCard.jsx';
-import PuppyCollectionDetails from '../../PuppyCollectionDetails.jsx';
+import PuppyCollectionCard from '../../components/PuppyCollectionCard.jsx';
+import PuppyCollectionDetails from '../../components/PuppyCollectionDetails.jsx';
 import {unlockText} from '../../lib/puppyRarity.js';
 import {PUPPY_IMAGES} from '../src/assets/puppies.js';
 

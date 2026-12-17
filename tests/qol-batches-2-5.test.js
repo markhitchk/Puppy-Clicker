@@ -12,7 +12,7 @@ test('global search finds pages, settings topics and puppies',()=>{
  assert.equal(searchEntries(SITE_PAGES,'forgot password')[0].href,'/recovery');
  const pups=puppySearchEntries([{id:'v2_frost',name:'Frost',group:'v2',rarity:'rare'}]);
  assert.equal(searchEntries(pups,'frost')[0].href,'/pupdex?pup=v2_frost');
- const search=read('src/SiteSearch.jsx');
+ const search=read('src/components/SiteSearch.jsx');
  assert.match(search,/ctrlKey\|\|event\.metaKey/);assert.match(search,/ArrowDown/);assert.match(search,/recentSearches/);
  const app=read('src/App.jsx');
  assert.match(app,/<SiteSearch\/>/);
@@ -76,12 +76,12 @@ test('comfort presets, notification categories, whats new',()=>{
  assert.match(settings,/QOL_PRESETS/);assert.match(settings,/NOTIFICATION_CATEGORIES/);
  assert.deepEqual(filterNotifications([{category:'reward'},{category:'pup'}],{reward:false,pup:true}).length,1);
  assert.equal(shouldShowWhatsNew(mem()),true);
- assert.match(read('src/QolNotices.jsx'),/beforeinstallprompt/);
- assert.match(read('src/QolNotices.jsx'),/Getting started/);
+ assert.match(read('src/components/QolNotices.jsx'),/beforeinstallprompt/);
+ assert.match(read('src/components/QolNotices.jsx'),/Getting started/);
  // Notice actions use the site button styling, never browser-default gray:
  // primary actions (Got it / Install / Use Performance Mode) are cyan,
  // secondary actions (Dismiss / Not now / Keep) are dark with a cyan border.
- const notices=read('src/QolNotices.jsx');
+ const notices=read('src/components/QolNotices.jsx');
  assert.equal((notices.match(/qol-notice-primary/g)||[]).length,3);
  assert.match(notices,/className="qol-notice-primary" onClick=\{\(\)=>\{markWhatsNewSeen\(\)/);
  assert.doesNotMatch(notices,/className="qol-notice-primary" onClick=\{\(\)=>\{writeJson/);

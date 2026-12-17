@@ -31,7 +31,7 @@ test('footer keeps three official logos as modal triggers and copyright',()=>{
 });
 test('legal and privacy routes retain proper hrefs with button-style navigation',()=>{
  const legal=read('src/LegalReader.jsx');
- const privacy=read('src/WebPrivacy.jsx');
+ const privacy=read('src/components/WebPrivacy.jsx');
  const rights=read('src/privacy/PrivacyCenter.jsx');
  const styles=read('src/styles/shared/layout.css');
  assert.ok(legal.includes('legal-document-actions'));

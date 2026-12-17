@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from "react";
-import {playWebSound} from "./native/web/soundEffects.js";
+import {playWebSound} from "../native/web/soundEffects.js";
 
 // Compact sitewide connection banner for website pages outside the game
 // (the game has its own save-status banner). Shows only while offline, plus

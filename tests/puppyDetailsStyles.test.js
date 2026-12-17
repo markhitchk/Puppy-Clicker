@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const component=read('../src/MeetPuppies.jsx');
-const details=read('../src/PuppyCollectionDetails.jsx');
+const details=read('../src/components/PuppyCollectionDetails.jsx');
 const css=read('../src/styles/shared/puppy-dialog.css')+read('../src/styles/mobile/puppy-dialog.css');
 const globalCss=read('../src/styles/index.css');
 

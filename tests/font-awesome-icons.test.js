@@ -45,7 +45,7 @@ test("no emoji UI icons remain in JSX surfaces",()=>{
 });
 
 test("emoji catalog data maps to registered FA icons",()=>{
- const map=read("src/emojiFaIcons.js");
+ const map=read("src/components/emojiFaIcons.js");
  const registry=read("src/native/src/components/GameIcon.jsx");
  const keys=new Set([...registry.matchAll(/"(fa-[a-z0-9-]+)":fa[A-Z]/g)].map(m=>m[1]));
  for(const m of map.matchAll(/:"(fa-[a-z0-9-]+)"/g))

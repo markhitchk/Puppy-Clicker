@@ -53,9 +53,9 @@ test('honest states: notifications, storage, help, overlays, xmas',()=>{
  const help=read('src/HelpPage.jsx');
  assert.match(help,/help-search-input/);assert.match(help,/help-jump-chips/);
  assert.doesNotMatch(help,/Meet the puppies/);
- const notices=read('src/QolNotices.jsx');
+ const notices=read('src/components/QolNotices.jsx');
  assert.match(notices,/activeNotice/);assert.match(notices,/cookieChoiceMade/);
- assert.match(read('src/AndroidAppBanner.jsx'),/readCookieChoice/);
+ assert.match(read('src/components/AndroidAppBanner.jsx'),/readCookieChoice/);
  const cal=read('src/native/web/WebAdventCalendar.jsx');
  assert.match(cal,/ready to open after sign-in/);
  assert.match(cal,/midnight UTC/);
@@ -65,7 +65,7 @@ test('pupdex compact filters, counts, no internal id in details',()=>{
  assert.doesNotMatch(meet,/v2_dev_pup","test_v1/);
  assert.match(meet,/meet-puppy-filter-count/);
  assert.match(meet,/Back to top/);
- const details=read('src/PuppyCollectionDetails.jsx');
+ const details=read('src/components/PuppyCollectionDetails.jsx');
  assert.doesNotMatch(details,/meet-detail-asset-id/);
  assert.match(details,/View full artwork/);
  assert.match(read('src/CreatorSubmissions.jsx'),/>Sign in<\/a>/);

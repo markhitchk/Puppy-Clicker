@@ -41,7 +41,7 @@ test("GameIcon registry covers every icon the migrated surfaces use",()=>{
   "src/native/web/AccountGate.jsx",
   "src/native/web/WebsiteDesign.jsx",
   "src/native/web/PuppyArtwork.jsx",
-  "src/emojiFaIcons.js",
+  "src/components/emojiFaIcons.js",
  ]){
   const source=read(path);
   const used=new Set([...source.matchAll(/["'(]fa-([a-z0-9-]+)["')]/g)].map(m=>"fa-"+m[1]));

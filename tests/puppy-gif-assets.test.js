@@ -26,7 +26,7 @@ test("shared puppy GIF assets cover all 101 puppies", () => {
 test("roster, PupDex and inventory cards use the shared GIF assets", () => {
   // One collection card serves the game roster, the public PupDex and the
   // web inventory; the in-game inventory uses the same helper on web.
-  const card = read("src/PuppyCollectionCard.jsx");
+  const card = read("src/components/PuppyCollectionCard.jsx");
   assert.match(card, /puppyGifUri\(puppy,image\)/);
   assert.match(card, /animatedUri=/);
   const inventory = read("src/native/src/components/GameInventoryScreen.jsx");

@@ -11,7 +11,7 @@ import {saveStatusPresentation,formatLastSaved} from '../../web/saveStatus.js';
 import {playWebSound} from '../../web/soundEffects.js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ConfirmSignOut from '../../../ConfirmSignOut.jsx';
-import LanguagePicker from '../../../LanguagePicker.jsx';
+import LanguagePicker from '../../../components/LanguagePicker.jsx';
 import {suggestDisplayName} from '../../../lib/nameSuggestions.js';
 import {PARENTAL_EASY_PRESET} from '../engine/parentalSettings.js';
 

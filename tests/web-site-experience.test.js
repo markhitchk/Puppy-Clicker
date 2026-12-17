@@ -15,9 +15,9 @@ test("public roster uses published roster metadata rather than hardcoded placeho
  assert.match(gallery,/\["test","Test puppies"\]/);
  // Test puppies stay in the full roster (not filtered); home preview features obtainable pups.
  assert.doesNotMatch(gallery,/featuredIds=\[[^\]]*(dev_pup|crash_dummy)/);
- const card=read("src/PuppyCollectionCard.jsx");
+ const card=read("src/components/PuppyCollectionCard.jsx");
  assert.match(gallery,/<PuppyCollectionCard puppy=\{p\}/);
- assert.match(card,/import PuppyArtwork from ['"]\.\/native\/web\/PuppyArtwork\.jsx['"]/);
+ assert.match(card,/import PuppyArtwork from ['"]\.\.\/native\/web\/PuppyArtwork\.jsx['"]/);
  assert.match(card,/<PuppyArtwork[^>]*id=\{puppy\.id\}/);
  assert.match(card,/size=\{215\} lazy/);
  assert.match(gallery,/\/assets\/transparent\/\$1/);
@@ -57,7 +57,7 @@ test("loading phases use one branded component without fake progress",()=>{
  const gate=read("src/native/web/AccountGate.jsx");
  const native=read("src/native/App.jsx");
  const page=read("src/App.jsx");
- const loading=read("src/WebLoading.jsx");
+ const loading=read("src/components/WebLoading.jsx");
  assert.match(gate,/<WebLoading[^>]*stage=\{hasPuppyDiscordCallback/);
  assert.match(native,/<WebLoading stage="progress"\/>/);
  assert.match(native,/<WebLoading stage="startup" compact\/>/);

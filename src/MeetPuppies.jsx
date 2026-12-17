@@ -1,5 +1,5 @@
-import PuppyCollectionCard from './PuppyCollectionCard.jsx';
-import PuppyCollectionDetails from './PuppyCollectionDetails.jsx';
+import PuppyCollectionCard from './components/PuppyCollectionCard.jsx';
+import PuppyCollectionDetails from './components/PuppyCollectionDetails.jsx';
 import "./styles/puppy-details.css";
 import React,{useEffect,useMemo,useState} from "react";
 // Import alongside the dialog so styling cannot be omitted by a partial stylesheet deploy.
@@ -13,7 +13,7 @@ import {LEGACY_V6_PUPPIES} from "./native/src/engine/rosterV6.js";
 import {PUPPY_IMAGES} from "./native/src/assets/puppies.js";
 import {matchPuppy,puppyAssetId,puppyDetailsHref,readPuppyQuery,withoutPuppyQuery} from "./lib/puppyLinks.js";
 import {QOL_KEYS,favoriteIds,readJson,recallViewState,rememberRecent,rememberViewState,toggleFavorite} from "./qol/qol.js";
-import WebEmptyState from "./WebEmptyState.jsx";
+import WebEmptyState from "./components/WebEmptyState.jsx";
 
 const info=new Map(LEGACY_V6_PUPPIES.map(p=>[p.id,p]));
 const catalog=new Map(roster.map(p=>[p.id,p]));

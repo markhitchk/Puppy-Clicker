@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
-import {client} from './lib/supabase.js';
-import {reportWebActivity} from './lib/webActivity.js';
+import {client} from '../lib/supabase.js';
+import {reportWebActivity} from '../lib/webActivity.js';
 
 export default function NetworkCheckReporter(){
  useEffect(()=>{

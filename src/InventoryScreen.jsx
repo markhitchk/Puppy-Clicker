@@ -1,10 +1,10 @@
-import PuppyCollectionCard from './PuppyCollectionCard.jsx';
+import PuppyCollectionCard from './components/PuppyCollectionCard.jsx';
 import "./styles/puppy-details.css";
 import React,{useEffect,useState} from 'react';
 import {ROSTER,UPGRADES,RARITIES} from './native/src/engine/game.js';
 import {LEGACY_V6_PUPPIES} from './native/src/engine/rosterV6.js';
 import {PUPPY_IMAGES} from './native/src/assets/puppies.js';
-import PuppyCollectionDetails from './PuppyCollectionDetails.jsx';
+import PuppyCollectionDetails from './components/PuppyCollectionDetails.jsx';
 import {useCreatorRoster} from "./hooks/useCreatorRoster.js";
 import {mergeCreatorRoster} from "./creatorRoster.js";
 import {usePuppyRarity} from './hooks/usePuppyRarity.js';
@@ -13,7 +13,7 @@ import {puppyDetailsHref,puppyAssetId} from './lib/puppyLinks.js';
 import {useWebAccount} from './native/web/AccountGate.jsx';
 import {projectKotlinCloudSave} from './native/src/production/kotlinCloudPreview.js';
 import {recallViewState,rememberViewState} from './qol/qol.js';
-import {faIconForEmoji} from './emojiFaIcons.js';
+import {faIconForEmoji} from './components/emojiFaIcons.js';
 
 const numeric=value=>Number.isFinite(Number(value))?Math.max(0,Math.trunc(Number(value))):0;
 const number=value=>numeric(value).toLocaleString('en-US');

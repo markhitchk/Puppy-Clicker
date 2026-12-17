@@ -1,7 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
-import InAppBrowserWall from "./InAppBrowserWall.jsx";
+import InAppBrowserWall from "./components/InAppBrowserWall.jsx";
 import { currentInAppBrowser } from "./native/web/inAppBrowser.js";
 
 // Social apps' built-in browsers (Snapchat, Instagram, TikTok, ...) inject

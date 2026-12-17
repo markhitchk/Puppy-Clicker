@@ -52,9 +52,9 @@ test('settings shows cloud backup status on web too, with last saved',()=>{
 
 test('website pages get a compact offline banner outside the game',()=>{
  const app=read('src/App.jsx');
- assert.match(app,/import OfflineBanner from "\.\/OfflineBanner\.jsx"/);
+ assert.match(app,/import OfflineBanner from "\.\/components\/OfflineBanner\.jsx"/);
  assert.match(app,/\{!gameRoute&&<OfflineBanner\/>\}/);
- const banner=read('src/OfflineBanner.jsx');
+ const banner=read('src/components/OfflineBanner.jsx');
  assert.match(banner,/addEventListener\("offline"/);
  assert.match(banner,/addEventListener\("online"/);
  assert.match(banner,/role="status"/);

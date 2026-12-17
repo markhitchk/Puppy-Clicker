@@ -11,7 +11,7 @@ on:
       - 'src/SiteAccountMenu.jsx'
       - 'src/AdminPrivacy.jsx'
       - 'src/AdminPortal.jsx'
-      - 'src/WebPrivacy.jsx'
+      - 'src/components/WebPrivacy.jsx'
       - 'e2e/privacy-center.spec.js'
       - '.github/workflows/privacy-center-ci.yml'
   workflow_dispatch:

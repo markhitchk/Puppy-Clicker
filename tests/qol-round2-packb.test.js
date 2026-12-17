@@ -49,7 +49,7 @@ test('legal section numbering is sequential and date wording is consistent',()=>
 });
 
 test('privacy pages no longer collide by name',()=>{
- const activity=read('src/WebPrivacy.jsx');
+ const activity=read('src/components/WebPrivacy.jsx');
  assert.match(activity,/<h1>Website Activity Notice<\/h1>/);
  assert.match(activity,/Last updated October 31, 2026/);
  for(const href of ['/settings','/account/privacy','/legal/privacy'])

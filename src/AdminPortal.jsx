@@ -5,7 +5,7 @@ import RarityAdmin from "./RarityAdmin.jsx";
 import AdminPuppyGifts from "./AdminPuppyGifts.jsx";
 import {banTargetFromLocation,banAccountUrl} from "./lib/banRoute.js";
 import AdminActivity from "./AdminActivity.jsx";
-import PupEyeBrand from "./PupEyeBrand.jsx";
+import PupEyeBrand from "./components/PupEyeBrand.jsx";
 import AdminRestrictionDialog from "./AdminRestrictionDialog.jsx";
 import AdminEnforcementNotice from "./AdminEnforcementNotice.jsx";
 import {noticeFromHistory} from "./lib/enforcementEmail.js";

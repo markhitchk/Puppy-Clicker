@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
 import WebAccountGate,{useWebAccount} from "./native/web/AccountGate.jsx";
 import {createChatClient} from "./lib/communityChatClient.js";
-import {useLanguage} from "./LanguagePicker.jsx";
+import {useLanguage} from "./components/LanguagePicker.jsx";
 import {activeMentionQuery,splitChatText} from "./lib/chatMentions.js";
 import UserAvatar from "./UserAvatar.jsx";
 function CommunityChatBody(){

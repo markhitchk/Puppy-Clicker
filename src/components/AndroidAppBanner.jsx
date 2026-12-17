@@ -1,14 +1,14 @@
 import React, {useEffect, useState} from "react";
-import {client} from "./lib/supabase.js";
-import {verifyPuppySession} from "./native/web/puppyOAuth.js";
+import {client} from "../lib/supabase.js";
+import {verifyPuppySession} from "../native/web/puppyOAuth.js";
 import {
   ANDROID_BANNER_LAST_SEEN,
   ANDROID_BANNER_PERMANENTLY_DISMISSED,
   getConfiguredAndroidUrl,
   isAndroidPhone,
   shouldShowAndroidBanner,
-} from "./lib/androidBannerPolicy.js";
-import {COOKIE_CHOICE_CHANGED, readCookieChoice} from "./privacy/cookiePreferences.js";
+} from "../lib/androidBannerPolicy.js";
+import {COOKIE_CHOICE_CHANGED, readCookieChoice} from "../privacy/cookiePreferences.js";
 
 const androidUrl = getConfiguredAndroidUrl(
   import.meta.env.VITE_ANDROID_APP_URL ||

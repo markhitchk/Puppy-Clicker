@@ -1,6 +1,6 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from "react";
 import {View,Text,Pressable,Image} from "react-native";
-import WebLoading from "../../WebLoading.jsx";
+import WebLoading from "../../components/WebLoading.jsx";
 import PupAccountBanned from "../../PupAccountBanned.jsx";
 import PupAccountReview from "../../PupAccountReview.jsx";
 import {client} from "../../lib/supabase.js";

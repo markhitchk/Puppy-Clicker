@@ -201,7 +201,7 @@ export default function GameIcon({name,size=16,color,style}){
 }
 // Catalog data (achievements, upgrades, goals, casino symbols) still
 // carries an emoji field for save/cross-platform compatibility; render
-// it as the matching fas fa glyph via src/emojiFaIcons.js.
+// it as the matching fas fa glyph via src/components/emojiFaIcons.js.
 export function GameEmojiIcon({emoji,size=16,color,style,fallback}){
  return <GameIcon name={faIconForEmoji(emoji,fallback)} size={size} color={color} style={style}/>;
 }

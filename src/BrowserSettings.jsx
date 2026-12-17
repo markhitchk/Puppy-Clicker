@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import LanguagePicker from './LanguagePicker.jsx';
+import LanguagePicker from './components/LanguagePicker.jsx';
 import {CookiePrivacySettings} from './privacy/CookieConsent.jsx';
 import {canPersistCustomization} from './privacy/cookiePreferences.js';
 import {client} from './lib/supabase.js';

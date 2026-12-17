@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
-import roster from "./data/roster.js";
-import {QOL_KEYS,SITE_PAGES,puppySearchEntries,readJson,rememberRecent,searchEntries} from "./qol/qol.js";
+import roster from "../data/roster.js";
+import {QOL_KEYS,SITE_PAGES,puppySearchEntries,readJson,rememberRecent,searchEntries} from "../qol/qol.js";
 
 const ENTRIES=[...SITE_PAGES,...puppySearchEntries(roster)];
 const isTyping=el=>el&&(el.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(el.tagName));
