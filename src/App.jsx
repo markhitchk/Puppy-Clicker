@@ -10,7 +10,7 @@ import MeetPuppies from "./MeetPuppies.jsx";
 import RedeemPage from "./RedeemPage.jsx";
 import RewardsPage from "./RewardsPage.jsx";
 import PressKit from "./PressKit.jsx";
-import PupCreator from "./PupCreator.jsx";
+import PupCreator from "./creator/PupCreator.jsx";
 import {portraitSources} from "./native/web/portraitSources.js";
 import CreatorSubmissions from "./CreatorSubmissions.jsx";
 import WebLoading from "./components/WebLoading.jsx";

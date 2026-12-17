@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from "react";
 import {client} from "./lib/supabase.js";
-import "./PupCreator.css";
-import "./PupCreator.mobile.css";
+import "./creator/PupCreator.css";
+import "./creator/PupCreator.mobile.css";
 export async function creatorApi(body){
  const result=await client?.auth.getSession();const token=result?.data?.session?.access_token;
  if(!token)throw Error("SIGN_IN_REQUIRED");

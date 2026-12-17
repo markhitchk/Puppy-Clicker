@@ -4,20 +4,20 @@ import {readFileSync,statSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('creator mobile sticky mini-toolbar with undo/redo and quick tools',()=>{
- const jsx=read('src/PupCreator.jsx');
+ const jsx=read('src/creator/PupCreator.jsx');
  assert.match(jsx,/className="pc-mini-toolbar" role="toolbar" aria-label="Quick tools"/);
  assert.match(jsx,/pc-mini-toolbar[\s\S]{0,400}onClick=\{\(\)=>restore\(-1\)\}>Undo/);
  assert.match(jsx,/pc-mini-toolbar[\s\S]{0,600}onClick=\{\(\)=>restore\(1\)\}>Redo/);
  for(const tool of ['brush','eraser','fill','picker']) assert.match(jsx,new RegExp('\\["'+tool+'",'));
  assert.match(jsx,/aria-label="Paint color"/);
- const mobile=read('src/PupCreator.mobile.css');
+ const mobile=read('src/creator/PupCreator.mobile.css');
  assert.match(mobile,/@media\(max-width:620px\)\{\.pc-mini-toolbar\{display:flex;position:sticky;top:8px/);
  // Hidden on desktop so the three-column layout is unchanged.
- assert.match(read('src/PupCreator.css'),/\.pc-mini-toolbar\{display:none\}/);
+ assert.match(read('src/creator/PupCreator.css'),/\.pc-mini-toolbar\{display:none\}/);
 });
 
 test('creator template picker disambiguates generations and offers lazy thumbnails',()=>{
- const jsx=read('src/PupCreator.jsx');
+ const jsx=read('src/creator/PupCreator.jsx');
  assert.match(jsx,/<option key=\{p\.id\} value=\{p\.id\}>\{p\.name\} \(\{g\.toUpperCase\(\)\}\)<\/option>/);
  assert.match(jsx,/aria-expanded=\{showTemplates\}/);
  assert.match(jsx,/Browse template thumbnails/);
@@ -28,11 +28,11 @@ test('creator template picker disambiguates generations and offers lazy thumbnai
 });
 
 test('creator draft actions explain disabled state, delete is danger styled',()=>{
- const jsx=read('src/PupCreator.jsx');
+ const jsx=read('src/creator/PupCreator.jsx');
  assert.match(jsx,/<button disabled=\{!hasDraft\} title=\{hasDraft\?"Restore the draft saved on this device":"No saved draft on this device yet"\}/);
  assert.match(jsx,/<button className="pc-danger" disabled=\{!hasDraft\}/);
  assert.match(jsx,/id="pc-no-draft-hint">Restore and Delete are unavailable until you save a draft/);
- assert.match(read('src/PupCreator.css'),/button\.pc-danger\{border-color:#e05260/);
+ assert.match(read('src/creator/PupCreator.css'),/button\.pc-danger\{border-color:#e05260/);
  // Last-saved timestamp is recorded on save/autosave and shown next to Save draft.
  assert.match(jsx,/className="pc-last-saved" aria-live="polite">\{lastSavedLabel\}/);
  assert.match(jsx,/"Last saved "\+new Date\(lastSaved\)/);
@@ -40,7 +40,7 @@ test('creator draft actions explain disabled state, delete is danger styled',()=
 });
 
 test('creator review submission waits for name, artwork and description with a hint',()=>{
- const jsx=read('src/PupCreator.jsx');
+ const jsx=read('src/creator/PupCreator.jsx');
  assert.match(jsx,/Add a puppy name before reviewing your submission\./);
  assert.match(jsx,/Paint something on the canvas before reviewing your submission\./);
  assert.match(jsx,/Add a description before reviewing your submission\./);
@@ -51,7 +51,7 @@ test('creator review submission waits for name, artwork and description with a h
 });
 
 test('creator inputs have example placeholders and character counts',()=>{
- const jsx=read('src/PupCreator.jsx');
+ const jsx=read('src/creator/PupCreator.jsx');
  assert.match(jsx,/placeholder="e\.g\. Sprinkles the Brave"/);
  assert.match(jsx,/placeholder="e\.g\. A galaxy pup with star spots and a teal scarf\."/);
  assert.match(jsx,/\{name\.length\}\/80/);
@@ -62,7 +62,7 @@ test('creator inputs have example placeholders and character counts',()=>{
 });
 
 test('creator export formats are explained and Reference spacing is fixed',()=>{
- const jsx=read('src/PupCreator.jsx');
+ const jsx=read('src/creator/PupCreator.jsx');
  assert.match(jsx,/className="pc-export-note">Export PNG is a flat 256 × 256 image to share; Export \.pup is the editable project file/);
  assert.ok(jsx.indexOf('pc-export-note')<jsx.indexOf('>Export .pup<'));
  assert.match(jsx,/<span>Reference guide: \{guide\}%<\/span>/);

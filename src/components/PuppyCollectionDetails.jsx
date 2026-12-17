@@ -2,7 +2,7 @@ import React,{useEffect,useId,useRef,useState} from 'react';
 import PuppyArtwork from '../native/web/PuppyArtwork.jsx';
 import PuppyAssetViewer from '../native/web/PuppyAssetViewer.jsx';
 import {rarityLabels,unlockText,transferText} from '../lib/puppyRarity.js';
-import {creatorTemplateHref} from '../creatorTemplates.js';
+import {creatorTemplateHref} from '../creator/creatorTemplates.js';
 import {puppyDetailsHref} from '../lib/puppyLinks.js';
 import {collectionCapabilities} from '../lib/puppyCollectionModes.js';
 import {suggestPuppyName} from '../lib/nameSuggestions.js';

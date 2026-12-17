@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import sharp from 'sharp';
-import {creatorTemplates} from '../src/creatorTemplates.js';
+import {creatorTemplates} from '../src/creator/creatorTemplates.js';
 import {makeLegacyBackgroundTransparent} from './prepare-puppy-art.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 export const rosterSources={v1:'v1/v1_classic.png',v2:'v2/v2_honey.png'};

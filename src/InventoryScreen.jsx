@@ -6,7 +6,7 @@ import {LEGACY_V6_PUPPIES} from './native/src/engine/rosterV6.js';
 import {PUPPY_IMAGES} from './native/src/assets/puppies.js';
 import PuppyCollectionDetails from './components/PuppyCollectionDetails.jsx';
 import {useCreatorRoster} from "./hooks/useCreatorRoster.js";
-import {mergeCreatorRoster} from "./creatorRoster.js";
+import {mergeCreatorRoster} from "./creator/creatorRoster.js";
 import {usePuppyRarity} from './hooks/usePuppyRarity.js';
 import {rarityLabels,rarityOrder,unlockText,transferText} from './lib/puppyRarity.js';
 import {puppyDetailsHref,puppyAssetId} from './lib/puppyLinks.js';

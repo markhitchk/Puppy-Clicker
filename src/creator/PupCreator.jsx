@@ -1,9 +1,9 @@
 import React,{useEffect,useRef,useState} from "react";
 import "./PupCreator.css";
-import {CreatorSubmit} from "./CreatorSubmissions.jsx";
+import {CreatorSubmit} from "../CreatorSubmissions.jsx";
 import "./PupCreator.mobile.css";
 import {creatorTemplates,findCreatorTemplate} from "./creatorTemplates.js";
-import {portraitThumbnail} from "./native/web/portraitSources.js";
+import {portraitThumbnail} from "../native/web/portraitSources.js";
 import {TEMPLATES,TEMPLATE_VERSION,deriveTemplate,constrainPixels,floodRegion,validTemplateIdentity} from "./pupCreatorMask.js";
 
 const SIZE=256, LIMIT=12, MAX_LAYERS=8, DRAFT="pup-creator-draft-v2";

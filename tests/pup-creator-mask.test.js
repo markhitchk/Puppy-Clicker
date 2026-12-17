@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deriveTemplate, constrainPixels, floodRegion, validTemplateIdentity} from '../src/pupCreatorMask.js';
+import {deriveTemplate, constrainPixels, floodRegion, validTemplateIdentity} from '../src/creator/pupCreatorMask.js';
 
 const rgba=(w,h,fn)=>Uint8ClampedArray.from(Array.from({length:w*h},(_,i)=>fn(i%w,Math.floor(i/w))).flat());
 test('template keeps source alpha and leaves transparent margins outside outline',()=>{
