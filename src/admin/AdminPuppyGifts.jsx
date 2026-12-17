@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from "react";
-import {pupWebApi} from "./lib/pupWebApi.js";
+import {pupWebApi} from "../lib/pupWebApi.js";
 const rewardTypes=[["puppy","Puppy"],["treats","Treats"],["bones_v7","Bones"],["pup_coins_v7","Pup Coins"],["casino_chips_v7","Casino Chips"],...["common","uncommon","rare","epic","legendary"].map(r=>["upgrade_ticket_"+r,r[0].toUpperCase()+r.slice(1)+" Upgrade Ticket"])];
 const human=id=>(id||"").replace(/^v[0-9]_/, "").replaceAll("_"," ");
 const friendlyError=code=>({

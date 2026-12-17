@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {buildEnforcementEmail} from './lib/enforcementEmail.js';
+import {buildEnforcementEmail} from '../lib/enforcementEmail.js';
 
 export default function AdminEnforcementNotice({notice,onClose}){
  const [feedback,setFeedback]=useState('');

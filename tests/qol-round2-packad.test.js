@@ -68,5 +68,5 @@ test('pupdex compact filters, counts, no internal id in details',()=>{
  const details=read('src/components/PuppyCollectionDetails.jsx');
  assert.doesNotMatch(details,/meet-detail-asset-id/);
  assert.match(details,/View full artwork/);
- assert.match(read('src/CreatorSubmissions.jsx'),/>Sign in<\/a>/);
+ assert.match(read('src/admin/CreatorSubmissions.jsx'),/>Sign in<\/a>/);
 });

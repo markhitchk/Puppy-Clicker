@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState} from "react";
-import {useWebAccount} from "./native/web/AccountGate.jsx";
+import {useWebAccount} from "../native/web/AccountGate.jsx";
 export default function AdminPrivacy(){
  const {client}=useWebAccount();
  const [rows,setRows]=useState([]),[error,setError]=useState(""),[busy,setBusy]=useState(false),[reasons,setReasons]=useState({}),[states,setStates]=useState({});

@@ -10,7 +10,7 @@ on:
       - 'src/lib/chatMentions.js'
       - 'src/account/UserAvatar*'
       - 'src/CommunityChat*'
-      - 'src/AdminPortal*'
+      - 'src/admin/AdminPortal*'
       - 'tests/chatMentions*.test.js'
       - 'tests/chatMobileAdmin.test.js'
       - 'supabase/migrations/*mentions*'

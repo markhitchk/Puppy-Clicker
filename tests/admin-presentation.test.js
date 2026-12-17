@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const presentation=await import('../src/adminPresentation.js').catch(()=>({}));
+const presentation=await import('../src/admin/adminPresentation.js').catch(()=>({}));
 test('audit details use safe human-readable fields and names instead of raw JSON',()=>{
  assert.equal(typeof presentation.presentAuditEvent,'function');
  const result=presentation.presentAuditEvent({action_code:'WEB_BAN_CREATED',actorName:'HarleyTG',targetName:'Puppy',detail:{reason:'Repeated abuse',expiresAt:null,password:'must never appear',arbitrary:{token:'secret'}}});

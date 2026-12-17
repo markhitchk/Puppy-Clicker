@@ -1,4 +1,4 @@
-import {AUTH_ERRORS} from './native/web/auth-errors.js';
+import {AUTH_ERRORS} from '../native/web/auth-errors.js';
 export const formatTime=value=>{
  if(!value)return '—';
  const date=new Date(value);

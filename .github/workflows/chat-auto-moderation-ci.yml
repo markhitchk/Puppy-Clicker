@@ -7,7 +7,7 @@ on:
       - 'api/chat.js'
       - 'api/_lib/chatScreening.js'
       - 'src/CommunityChat.jsx'
-      - 'src/AdminChat.jsx'
+      - 'src/admin/AdminChat.jsx'
       - 'src/lib/communityI18n.js'
       - 'tests/chat*.test.js'
       - 'supabase/migrations/*chat*'

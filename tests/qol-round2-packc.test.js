@@ -45,7 +45,7 @@ test('creator review submission waits for name, artwork and description with a h
  assert.match(jsx,/Paint something on the canvas before reviewing your submission\./);
  assert.match(jsx,/Add a description before reviewing your submission\./);
  assert.match(jsx,/<CreatorSubmit pack=\{pack\} ready=\{ready\} canReview=\{!reviewHint\} reviewHint=\{reviewHint\}\/>/);
- const submit=read('src/CreatorSubmissions.jsx');
+ const submit=read('src/admin/CreatorSubmissions.jsx');
  assert.match(submit,/disabled=\{!ready\|\|busy\|\|!canReview\}/);
  assert.match(submit,/id="pc-review-hint">\{reviewHint\}/);
 });

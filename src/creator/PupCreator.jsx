@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from "react";
 import "./PupCreator.css";
-import {CreatorSubmit} from "../CreatorSubmissions.jsx";
+import {CreatorSubmit} from "../admin/CreatorSubmissions.jsx";
 import "./PupCreator.mobile.css";
 import {creatorTemplates,findCreatorTemplate} from "./creatorTemplates.js";
 import {portraitThumbnail} from "../native/web/portraitSources.js";

@@ -27,7 +27,7 @@ test('all website password flows share the same visibility widget',()=>{
 });
 
 test('remaining website text links use action-shaped anchors; footer only has logo modal controls',()=>{
- const paths=['src/CommunityChat.jsx','src/account/DiscordSignupForm.jsx','src/AdminPortal.jsx','src/AdminChat.jsx','src/PupEyePages.jsx','src/InventoryScreen.jsx','src/LegalReader.jsx','src/account/SiteAccountMenu.jsx','src/native/web/AccountGate.jsx'];
+ const paths=['src/CommunityChat.jsx','src/account/DiscordSignupForm.jsx','src/admin/AdminPortal.jsx','src/admin/AdminChat.jsx','src/PupEyePages.jsx','src/InventoryScreen.jsx','src/LegalReader.jsx','src/account/SiteAccountMenu.jsx','src/native/web/AccountGate.jsx'];
  for(const p of paths)assert.match(read(p),/pup-link-button/,p);
  const homepage=read('src/App.jsx');
  const footer=homepage.slice(homepage.indexOf('<footer className="site-footer"'),homepage.indexOf('</footer>',homepage.indexOf('<footer className="site-footer"')));
