@@ -1,5 +1,4 @@
-import React,{useEffect,useState} from "react";
-import NativeApp from "./game/App.jsx";
+import React,{Suspense,lazy,useEffect,useState} from "react";
 import Christmas2026,{WinterSnow} from "./pages/Christmas2026.jsx";
 import AdaptiveGraphics from "./components/AdaptiveGraphics.jsx";
 import BrowserSettings from "./pages/BrowserSettings.jsx";
@@ -8,28 +7,18 @@ import RecoveryPage from "./account/RecoveryPage.jsx";
 import MeetPuppies from "./pages/MeetPuppies.jsx";
 import RedeemPage from "./pages/RedeemPage.jsx";
 import RewardsPage from "./pages/RewardsPage.jsx";
-import PressKit from "./pages/PressKit.jsx";
-import PupCreator from "./creator/PupCreator.jsx";
-import CreatorSubmissions from "./admin/CreatorSubmissions.jsx";
 import WebLoading from "./components/WebLoading.jsx";
 import WebErrorPage from "./pages/WebErrorPage.jsx";
-import RarityAdmin from "./admin/RarityAdmin.jsx";
 import WebAccountGate from "./game/web/AccountGate.jsx";
 import {loadWebPreferences,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey,pointerSizeLimit,isAndroidPointerEnvironment,usesNativePointer,WEB_PREFERENCES_CHANGED} from "./game/web/preferences.js";
 import AndroidAppBanner from "./components/AndroidAppBanner.jsx";
 import AdViewer from "./ads/AdSlot.jsx";
 import {isPlayDemoRoute} from "./lib/playDemoRoute.js";
 import NetworkCheckReporter from "./components/NetworkCheckReporter.jsx";
-import AdminPortal from "./admin/AdminPortal.jsx";
 import {PupEyeOverview,PupEyeAccountStatus} from "./pages/PupEyePages.jsx";
-import AdminPrivacy from "./admin/AdminPrivacy.jsx";
 import WebPrivacy from "./components/WebPrivacy.jsx";
 import PrivacyCenter from "./privacy/PrivacyCenter.jsx";
-import LegalReader from "./pages/LegalReader.jsx";
 import PoliciesHub from "./pages/PoliciesHub.jsx";
-import Leaderboard from "./pages/Leaderboard.jsx";
-import CommunityChat from "./pages/CommunityChat.jsx";
-import AdminChat from "./admin/AdminChat.jsx";
 import {AccountInventoryPage} from "./pages/InventoryScreen.jsx";
 import Header from "./components/SiteHeader.jsx";
 import BrandFooter from "./components/SiteFooter.jsx";
@@ -45,6 +34,21 @@ import HelpPage from "./pages/HelpPage.jsx";
 import PatchNotesPage from "./pages/PatchNotesPage.jsx";
 import {routeAlias,rememberViewState,recallViewState} from "./qol/qol.js";
 import {installWebsiteSoundEffects} from "./game/web/soundEffects.js";
+
+// Route-level code splitting: admin, creator, chat, leaderboard, press,
+// legal and the game load only when visited.
+const NativeApp=lazy(()=>import("./game/App.jsx"));
+const PressKit=lazy(()=>import("./pages/PressKit.jsx"));
+const PupCreator=lazy(()=>import("./creator/PupCreator.jsx"));
+const CreatorSubmissions=lazy(()=>import("./admin/CreatorSubmissions.jsx"));
+const RarityAdmin=lazy(()=>import("./admin/RarityAdmin.jsx"));
+const AdminPortal=lazy(()=>import("./admin/AdminPortal.jsx"));
+const AdminPrivacy=lazy(()=>import("./admin/AdminPrivacy.jsx"));
+const LegalReader=lazy(()=>import("./pages/LegalReader.jsx"));
+const Leaderboard=lazy(()=>import("./pages/Leaderboard.jsx"));
+const CommunityChat=lazy(()=>import("./pages/CommunityChat.jsx"));
+const AdminChat=lazy(()=>import("./admin/AdminChat.jsx"));
+
 
 function AdminPage(){return <WebAccountGate><AdminPortal/></WebAccountGate>;}
 function DiscordCallbackPage(){
@@ -295,6 +299,7 @@ export default function App(){
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
   {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
+   <Suspense fallback={<WebLoading/>}>
    {({
     "home":()=><Home/>,
     "press":()=><div className="landing"><PressKit/></div>,
@@ -330,6 +335,7 @@ export default function App(){
     "callback":()=><DiscordCallbackPage/>,
     "error":()=><WebErrorPage code={errorRoute?Number(errorRoute[1]):404}/>,
    }[page]||(()=><NativeApp/>))()}
+   </Suspense>
   </main>
   {page!=="play"&&<BrandFooter/>}
   {!gameRoute&&<OfflineBanner/>}
