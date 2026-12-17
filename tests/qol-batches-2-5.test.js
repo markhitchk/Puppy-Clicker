@@ -14,7 +14,7 @@ test('global search finds pages, settings topics and puppies',()=>{
  assert.equal(searchEntries(pups,'frost')[0].href,'/pupdex?pup=v2_frost');
  const search=read('src/components/SiteSearch.jsx');
  assert.match(search,/ctrlKey\|\|event\.metaKey/);assert.match(search,/ArrowDown/);assert.match(search,/recentSearches/);
- const app=read('src/App.jsx');
+ const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  assert.match(app,/<SiteSearch\/>/);
  // Search lives in the Menu itself, not as a separate header button:
  // drawer tile + desktop More-list entry, one dialog, menu closes on open.
@@ -36,7 +36,7 @@ test('route aliases and smart 404 suggestions',()=>{
  assert.equal(routeAlias('/pupeye'),null);
  assert.ok(notFoundSuggestions('/rewardz').length>=1);
  assert.match(read('src/pages/WebErrorPage.jsx'),/notFoundSuggestions/);
- assert.match(read('src/App.jsx'),/skip-link/);assert.match(read('src/App.jsx'),/rememberViewState\(key/);
+ assert.match((read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),/skip-link/);assert.match((read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),/rememberViewState\(key/);
 });
 test('view state and favorites persist through shared helpers',()=>{
  const s=mem();rememberViewState('pupdex',{query:'frost',category:'v2'},s);
@@ -55,10 +55,10 @@ test('redeem cleanup, number formatting, performance offer',()=>{
  assert.equal(shouldOfferPerformanceMode({deviceMemory:8,hardwareConcurrency:8}),false);
 });
 test('help, PWA, metadata and discovery files',()=>{
- assert.match(read('src/App.jsx'),/path==="\/help"\?"help"/);
- assert.match(read('src/App.jsx'),/\["\/help","fa-circle-question","Help & Support",page==="help"\]/);
- assert.match(read('src/App.jsx'),/page==="help"\?<HelpPage\/>/);
- assert.match(read('src/App.jsx'),/page==="pupeye"\?<PupEyeOverview\/>/);
+ assert.match((read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),/\["\/help","help"\]/);
+ assert.match((read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),/\["\/help","fa-circle-question","Help & Support",page==="help"\]/);
+ assert.match((read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),/"help":\(\)=><HelpPage\/>/);
+ assert.match((read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),/"pupeye":\(\)=><PupEyeOverview\/>/);
  assert.match(read('src/pages/HelpPage.jsx'),/Parental Controls \(for parents\)/);
  assert.match(read('src/pages/HelpPage.jsx'),/Android App/);
  const manifest=JSON.parse(read('public/manifest.webmanifest'));

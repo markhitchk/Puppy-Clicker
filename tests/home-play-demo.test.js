@@ -47,14 +47,14 @@ test("homepage demo changes puppies, restores energy, and resets without an acco
 });
 
 test("the demo lives at /demo and is not embedded in the homepage",()=>{
- const app=read("src/App.jsx"),demo=read("src/pages/HomePlayDemo.jsx");
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx")),demo=read("src/pages/HomePlayDemo.jsx");
  const state=read("src/lib/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
  const home=app.slice(app.indexOf("function Home(){"),app.indexOf("const accountRole="));
- assert.match(app,/import HomePlayDemo from "\.\/pages\/HomePlayDemo\.jsx"/);
+ assert.match(app,/import HomePlayDemo from "\.\/HomePlayDemo\.jsx"/);
  assert.match(app,/function TryDemoLink\(\)/);
  assert.match(app,/access==="guest"\?<a className="cta cta-secondary" href="\/demo"/);
  assert.match(app,/function DemoPage\(\)/);
- assert.match(app,/page==="demo"\?<DemoPage\/>/);
+ assert.match(app,/"demo":\(\)=><DemoPage\/>/);
  assert.match(app,/window.location.replace\("\/play"\)/);
  assert.doesNotMatch(home,/<HomePlayDemo/);
  assert.match(demo,/data-testid="home-play-demo"/);
@@ -86,11 +86,11 @@ test("only /demo (or the older /play demo links) opens the public demo",()=>{
 });
 
 test("explicit demo route bypasses only its own frontend screen, never the live game gate",()=>{
- const app=read("src/App.jsx");
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
  const demo=read("src/pages/HomePlayDemo.jsx");
- assert.match(app,/demo\?"demo":path==="\/play"\?"play"/);
- assert.match(app,/page==="demo"\?<DemoPage\/>/);
- assert.match(app,/page==="error"\?<WebErrorPage[^\n]+:<NativeApp\/>/);
+ assert.match(app,/\["\/play","play"\]/);
+ assert.match(app,/"demo":\(\)=><DemoPage\/>/);
+ assert.match(app,/"error":\(\)=><WebErrorPage/);
  assert.match(app,/href="\/demo"/);
  assert.match(demo,/standalone=false/);
  assert.match(demo,/href="\/demo"/);

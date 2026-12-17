@@ -11,7 +11,7 @@ test("website sign-out buttons show the same confirmation dialog",()=>{
  assert.match(dialog,/onCancel=\{/);
  for(const path of [
   "src/account/SiteAccountMenu.jsx",
-  "src/App.jsx",
+  "src/account/AccountDashboard.jsx",
   "src/game/src/components/SettingsScreen.jsx",
   "src/account/PupAccountBanned.jsx"
  ]){

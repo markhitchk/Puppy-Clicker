@@ -5,12 +5,12 @@ import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("the public recovery page is routed and linked from sign-in and account",()=>{
- const app=read("src/App.jsx");
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
  const ui=read("src/account/RecoveryPage.jsx");
  const gate=read("src/game/web/AccountGate.jsx");
  const oauth=read("src/game/web/puppyOAuth.js");
- assert.match(app,/path==="\/recovery"\?"recovery"/);
- assert.match(app,/page==="recovery"\?<RecoveryPage\/>/);
+ assert.match(app,/\["\/recovery","recovery"\]/);
+ assert.match(app,/"recovery":\(\)=><RecoveryPage\/>/);
  assert.match(gate,/href=\{recovery\?"\/account":"\/recovery"\}/);
  assert.match(oauth,/previous==="\/account"\|\|previous==="\/recovery"/);
  assert.match(ui,/beginPuppyDiscord\(\)/);

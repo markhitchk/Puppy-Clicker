@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
-import {client} from "./supabase.js";
-import {normalizeCreatorRoster} from "./creatorRoster.js";
+import {client} from "../lib/supabase.js";
+import {normalizeCreatorRoster} from "../creator/creatorRoster.js";
 export function useCreatorRoster(){
  const [items,setItems]=useState([]);
  useEffect(()=>{

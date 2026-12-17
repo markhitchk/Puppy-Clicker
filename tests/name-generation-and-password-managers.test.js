@@ -44,7 +44,7 @@ test('password generation never silently falls back to Math.random',()=>{
 test('signup and sign-in expose password manager autocomplete and correct native form values',()=>{
  const register=readFileSync(new URL('../src/account/WebRegister.jsx',import.meta.url),'utf8');
  const login=readFileSync(new URL('../src/game/web/AccountGate.jsx',import.meta.url),'utf8');
- const profile=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+ const profile=(readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/components/SiteHeader.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/components/SiteFooter.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/pages/Home.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/pages/InfoPages.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/account/AccountDashboard.jsx',import.meta.url),'utf8'));
  assert.match(register,/name="new-password" autoComplete="new-password"/);
  assert.match(register,/name="confirm-password" autoComplete="new-password"/);
  assert.match(register,/new FormData\(event\.currentTarget\)/);

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 test('footer keeps three official logos as modal triggers and copyright',()=>{
- const home=read('src/App.jsx');
+ const home=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  const css=read('src/styles/shared/layout.css');
  for(const [asset,alt] of [
   ['harleys_studios.png',"Harley's Studios logo"],

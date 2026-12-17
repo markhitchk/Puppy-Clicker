@@ -22,7 +22,7 @@ test('rewards and redeem guest states explain and prioritize sign-in',()=>{
  assert.match(redeem,/Where Puppy Codes come from/);
 });
 test('home cards link and demo explains itself',()=>{
- const app=read('src/App.jsx'),demo=read('src/pages/HomePlayDemo.jsx');
+ const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),demo=read('src/pages/HomePlayDemo.jsx');
  assert.match(app,/<a className="feature-card" href="\/pupdex">/);
  assert.match(app,/Demo needs no account\. Play uses your Pup Account/);
  assert.match(demo,/more Treats/);
@@ -30,16 +30,16 @@ test('home cards link and demo explains itself',()=>{
  assert.match(app,/const showHeader=page!=="play"\|\|mobileShell/);
 });
 test('support is a hub and donate explains Ko-fi name',()=>{
- const app=read('src/App.jsx');
+ const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  assert.match(app,/Help &amp; Support topics/);
  assert.match(app,/HARLEY-THE-GAMER/);
  assert.match(app,/donate-frame-wrap/);
  assert.ok(app.indexOf('Checkout not loading below?')<app.indexOf('donate-frame"'));
 });
 test('policies hub is routed, in nav, metadata, sitemap and search',()=>{
- const app=read('src/App.jsx');
+ const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  assert.match(app,/\["\/policies","fa-file-contract"/);
- assert.match(app,/page==="policies"\?<PoliciesHub\/>/);
+ assert.match(app,/"policies":\(\)=><PoliciesHub\/>/);
  assert.match(read('src/lib/pageMetadata.js'),/"\/policies":\{title:"Policies \| Puppy Clicker"/);
  assert.match(read('middleware.js'),/"\/policies"/);
  assert.match(read('public/sitemap.xml'),/puppy-clicker\.vercel\.app\/policies/);

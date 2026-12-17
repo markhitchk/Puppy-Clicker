@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('account and homepage actions have named, independent flex/grid containers',()=>{
- const jsx=read('src/App.jsx');
+ const jsx=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  assert.match(jsx,/className="home-account-actions"/);
  assert.match(jsx,/className="home-account-recovery pup-link-button"/);
  assert.match(jsx,/className="account-management-actions"/);

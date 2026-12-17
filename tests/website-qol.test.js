@@ -30,7 +30,7 @@ test('winter theme is one global browser setting, not an event-panel toggle',()=
  const settings=read('src/pages/BrowserSettings.jsx');
  const christmas=read('src/pages/Christmas2026.jsx');
  const advent=read('src/game/web/WebAdventCalendar.jsx');
- const app=read('src/App.jsx');
+ const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  const preferences=read('src/game/web/preferences.js');
  assert.match(settings,/ariaLabel="Winter theme"/);
  assert.match(settings,/checked=\{prefs\.winterSnow\}/);
@@ -45,7 +45,7 @@ test('winter theme is one global browser setting, not an event-panel toggle',()=
 });
 
 test('footer maintains logo-only navigation with accessible brand dialogs',()=>{
- const home=read('src/App.jsx');
+ const home=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  const footer=home.slice(home.indexOf('<footer className="site-footer"'),home.indexOf('</footer>',home.indexOf('<footer className="site-footer"')));
  assert.match(footer,/site-footer-logo-link/);
  assert.equal((footer.match(/<button\b/g)||[]).length,2,'only brandmark and modal close controls');

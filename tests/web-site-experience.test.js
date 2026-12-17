@@ -28,12 +28,12 @@ test("public roster uses published roster metadata rather than hardcoded placeho
 });
 
 test("site routing exposes puppy roster and explicit 400 and 404 errors",()=>{
- const app=read("src/App.jsx");
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
  assert.match(app,/href="\/pupdex"/);
- assert.match(app,/page==="pupdex"\?/);
+ assert.match(app,/"pupdex":/);
  assert.match(app,/<MeetPuppies preview\/>/);
- assert.match(app,/page==="error"\?<WebErrorPage/);
- assert.ok(app.includes('path==="/"?"home"'));
+ assert.match(app,/"error":\(\)=><WebErrorPage/);
+ assert.ok(app.includes('["/","home"]'));
  assert.match(app,/errorRoute\?Number\(errorRoute\[1\]\):404/);
  const errors=read("src/pages/WebErrorPage.jsx");
  for(const code of [400,401,403,404,408,409,429,500,502,503,504])
@@ -56,7 +56,7 @@ test("sign-in and sign-up use standard browser password manager autofill semanti
 test("loading phases use one branded component without fake progress",()=>{
  const gate=read("src/game/web/AccountGate.jsx");
  const native=read("src/game/App.jsx");
- const page=read("src/App.jsx");
+ const page=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
  const loading=read("src/components/WebLoading.jsx");
  assert.match(gate,/<WebLoading[^>]*stage=\{hasPuppyDiscordCallback/);
  assert.match(native,/<WebLoading stage="progress"\/>/);
@@ -67,7 +67,7 @@ test("loading phases use one branded component without fake progress",()=>{
 });
 
 test("legacy register URL canonicalizes to /account and retains registration mode",()=>{
- const app=read("src/App.jsx"),gate=read("src/game/web/AccountGate.jsx");
+ const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx")),gate=read("src/game/web/AccountGate.jsx");
  assert.match(app,/replaceState\?\./);
  assert.match(app,/\/account\?mode=register/);
  assert.match(gate,/get\("mode"\)==="register"/);

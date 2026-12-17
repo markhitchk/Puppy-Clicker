@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Platform} from 'react-native';
-import {client} from './supabase.js';
+import {client} from '../lib/supabase.js';
 export function usePuppyRarity(){
  const [catalog,setCatalog]=useState({rows:[],loading:true,error:false});
  useEffect(()=>{

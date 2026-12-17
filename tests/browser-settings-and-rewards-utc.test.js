@@ -28,8 +28,8 @@ test('guest and signed-in browser preferences share safe local storage, not clou
  assert.equal(JSON.stringify(loadWebPreferences(fake)).includes('treats'),false);
 });
 test('guest browser settings route and shared navigation remain accessible without Pup Account',()=>{
- const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
- assert.match(app,/page==="browser-settings"\?<BrowserSettings\/>/);
+ const app=(readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/components/SiteHeader.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/components/SiteFooter.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/pages/Home.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/pages/InfoPages.jsx',import.meta.url),'utf8')+readFileSync(new URL('../src/account/AccountDashboard.jsx',import.meta.url),'utf8'));
+ assert.match(app,/"browser-settings":\(\)=><BrowserSettings\/>/);
  assert.match(app,/\["\/settings","fa-gear","Browser Settings"/);
  const guest=readFileSync(new URL('../src/pages/HomePlayDemo.jsx',import.meta.url),'utf8');
  assert.match(guest,/href="\/settings"/);

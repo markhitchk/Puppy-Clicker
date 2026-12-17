@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
-import {client} from './supabase.js';
-import {normalizeAnnouncement} from '../supabase/functions/_shared/announcement.js';
+import {client} from '../lib/supabase.js';
+import {normalizeAnnouncement} from '../../supabase/functions/_shared/announcement.js';
 export {normalizeAnnouncement};
 // Reusable in-game announcement set from the admin portal
 // (public.pup_announcement). Returns null when nothing is live.

@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {client} from "./supabase.js";
+import {client} from "../lib/supabase.js";
 
 // Only signed-out visitors may use the unsaved public demo. Supabase Auth is
 // shared with other projects: treat any authenticated session as signed-in and

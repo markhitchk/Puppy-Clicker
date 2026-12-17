@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
-import {client} from './supabase.js';
-import {normalizeEventSettings} from '../supabase/functions/_shared/event-settings.js';
+import {client} from '../lib/supabase.js';
+import {normalizeEventSettings} from '../../supabase/functions/_shared/event-settings.js';
 export default function useEventSettings(){
  const [settings,setSettings]=useState(null);
  useEffect(()=>{
