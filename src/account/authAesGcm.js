@@ -1,11 +1,11 @@
 // Pure-JS AES-256-GCM, written for the React Native auth-storage variant
-// (src/authStoragePlatform.native.js). Hermes has no WebCrypto
+// (src/account/authStoragePlatform.native.js). Hermes has no WebCrypto
 // `subtle.encrypt/decrypt` and expo-crypto only offers digests and random
 // bytes, so the AES-GCM the encrypted auth storage factory expects has to
 // come from somewhere: this module implements FIPS-197 AES-256 (encryption
 // direction only — GCM's CTR mode uses it for both directions) and
 // SP 800-38D GCM with 12-byte IVs and full 16-byte tags, which is exactly
-// the shape src/authStorage.js uses on the web (AES-GCM, random 12-byte
+// the shape src/account/authStorage.js uses on the web (AES-GCM, random 12-byte
 // IV, the storage key as additional data). It has no imports so the test
 // suite can cross-check it against Node's WebCrypto byte for byte
 // (tests/authStorage-native-crypto.test.js).

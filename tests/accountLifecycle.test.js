@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as lifecycle from "../src/accountLifecycle.js";
+import * as lifecycle from "../src/account/accountLifecycle.js";
 import { freshGame } from "../src/game.js";
 test("resume mutation applies only capped offline decay, not background foreground ticks", () => {
   const g = freshGame();

@@ -1,11 +1,11 @@
 import React,{useState} from "react";
 import {requestPuppyAuth,verifyPuppySession,puppyAuthMessage,puppyAuthHelp,
- clearPendingDiscordSignup} from "./native/web/puppyOAuth.js";
-import {getActivitySessionId} from "./lib/webActivity.js";
-import {client} from "./lib/supabase.js";
-import {suggestUsername} from "./lib/nameSuggestions.js";
+ clearPendingDiscordSignup} from "../native/web/puppyOAuth.js";
+import {getActivitySessionId} from "../lib/webActivity.js";
+import {client} from "../lib/supabase.js";
+import {suggestUsername} from "../lib/nameSuggestions.js";
 import JoinSourceFields from "./JoinSourceFields.jsx";
-import {readInviteCode} from "./lib/friendInvite.js";
+import {readInviteCode} from "../lib/friendInvite.js";
 
 const TERMS="/legal/terms";
 const PRIVACY="/legal/privacy";

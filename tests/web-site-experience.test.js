@@ -43,7 +43,7 @@ test("site routing exposes puppy roster and explicit 400 and 404 errors",()=>{
 
 test("sign-in and sign-up use standard browser password manager autofill semantics",()=>{
  const signIn=read("src/native/web/AccountGate.jsx");
- const register=read("src/WebRegister.jsx");
+ const register=read("src/account/WebRegister.jsx");
  assert.match(signIn,/autoComplete="on"/);
  assert.match(signIn,/name="username" autoComplete="username"/);
  assert.match(signIn,/name="password" autoComplete="current-password"/);

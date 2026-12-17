@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useState} from "react";
 import {useWebAccount} from "./native/web/AccountGate.jsx";
-import UserAvatar from "./UserAvatar.jsx";
+import UserAvatar from "./account/UserAvatar.jsx";
 import RarityAdmin from "./RarityAdmin.jsx";
 import AdminPuppyGifts from "./AdminPuppyGifts.jsx";
 import {banTargetFromLocation,banAccountUrl} from "./lib/banRoute.js";

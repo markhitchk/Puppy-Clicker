@@ -8,7 +8,7 @@ on:
       - 'api/_lib/privacy*.js'
       - 'src/privacy/**'
       - 'src/App.jsx'
-      - 'src/SiteAccountMenu.jsx'
+      - 'src/account/SiteAccountMenu.jsx'
       - 'src/AdminPrivacy.jsx'
       - 'src/AdminPortal.jsx'
       - 'src/components/WebPrivacy.jsx'

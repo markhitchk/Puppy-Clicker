@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from "react";
-import {normalizeAvatarUrl} from "./lib/avatarUrl.js";
+import {normalizeAvatarUrl} from "../lib/avatarUrl.js";
 export default function UserAvatar({src,name="",className=""}){
  const valid=normalizeAvatarUrl(src);
  const [failed,setFailed]=useState(false);

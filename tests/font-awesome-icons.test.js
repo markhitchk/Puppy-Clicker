@@ -28,7 +28,7 @@ function jsxFiles(dir){
 }
 
 test("password Show/Hide uses fas fa-eye / fa-eye-slash",()=>{
- const source=read("src/PasswordField.jsx");
+ const source=read("src/account/PasswordField.jsx");
  assert.match(source,/fa-eye-slash/);
  assert.match(source,/fa-eye"/);
  assert.doesNotMatch(source,/👁|🙈/);

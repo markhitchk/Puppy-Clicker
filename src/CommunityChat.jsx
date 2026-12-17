@@ -3,7 +3,7 @@ import WebAccountGate,{useWebAccount} from "./native/web/AccountGate.jsx";
 import {createChatClient} from "./lib/communityChatClient.js";
 import {useLanguage} from "./components/LanguagePicker.jsx";
 import {activeMentionQuery,splitChatText} from "./lib/chatMentions.js";
-import UserAvatar from "./UserAvatar.jsx";
+import UserAvatar from "./account/UserAvatar.jsx";
 function CommunityChatBody(){
  const {client}=useWebAccount(),request=useMemo(()=>createChatClient(client),[client]);
  const {t:tr}=useLanguage();

@@ -4,7 +4,7 @@ import {CookiePrivacySettings} from './privacy/CookieConsent.jsx';
 import {canPersistCustomization} from './privacy/cookiePreferences.js';
 import {client} from './lib/supabase.js';
 import {verifyPuppySession} from './native/web/puppyOAuth.js';
-import {PUP_ACCOUNT_CHANGED} from './SiteAccountMenu.jsx';
+import {PUP_ACCOUNT_CHANGED} from './account/SiteAccountMenu.jsx';
 import {ACCENT_PRESETS} from './native/src/engine/settings.js';
 import {
  WEB_PREFERENCES_CHANGED,WEB_PREFERENCE_DEFAULTS,pointerThemeFor,effectivePointerSize,pointerSizeLimit,systemLikePointerSize,usesNativePointer,

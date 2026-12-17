@@ -1,5 +1,5 @@
 import React from 'react';
-import SiteAccountMenu from '../../SiteAccountMenu.jsx';
+import SiteAccountMenu from '../../account/SiteAccountMenu.jsx';
 
 const NAV_GROUPS=[['Play',['play']],['Puppies',['roster']],['Shop',['shop']],['Rewards',['rewards']],['More',['care','gacha','casino','exchange']]];
 const FA_ICONS={play:'fa-paw',care:'fa-heart',roster:'fa-dog',shop:'fa-store',rewards:'fa-gift',gacha:'fa-gem',casino:'fa-dice',exchange:'fa-handshake'};

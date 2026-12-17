@@ -32,7 +32,7 @@ test("public registration enforces both legal consents and server owned save",()
    "newBetaKotlinSave","admin.auth.admin.createUser","deleteUser(created.user.id)"])
   assert.ok(signup.includes(check),check);
  assert.doesNotMatch(signup,/body\.(player_uuid|account_uuid|installation_uuid|save_data|revision)/);
- const form=read("src/WebRegister.jsx");
+ const form=read("src/account/WebRegister.jsx");
  assert.match(form,/autoComplete="new-password"/);
  assert.match(form,/Terms of Use/);
  assert.match(form,/Privacy Policy/);
@@ -66,13 +66,13 @@ test("web-only exception does not bypass existing Android ownership enforcement"
 });
 
 test("registration never places service secret in browser",()=>{
- const form=read("src/WebRegister.jsx");
+ const form=read("src/account/WebRegister.jsx");
  const oauth=read("src/native/web/puppyOAuth.js");
  assert.doesNotMatch(form+oauth,/SUPABASE_SERVICE_ROLE_KEY|service_role/);
 });
 
 test("web registration checks each Supabase password class and exposes rejection reason",()=>{
- const form=read("src/WebRegister.jsx");
+ const form=read("src/account/WebRegister.jsx");
  const oauth=read("src/native/web/puppyOAuth.js");
  const edge=read("supabase/functions/pup-web-auth/index.ts");
  for(const rule of ["Uppercase letter","Lowercase letter","Number","Special character","8–128 characters"])

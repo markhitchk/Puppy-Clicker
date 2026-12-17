@@ -71,7 +71,7 @@ test('pupeye FAQ expands/collapses and status/appeal routes are plain',()=>{
 });
 
 test('recovery triage, disambiguated emails and no provider jargon in player copy',()=>{
- const recovery=read('src/RecoveryPage.jsx');
+ const recovery=read('src/account/RecoveryPage.jsx');
  assert.doesNotMatch(recovery,/Supabase Auth/);
  assert.match(recovery,/What do you need\?/);
  for(const anchor of ['#recovery-email','#recovery-discord','#recovery-status'])

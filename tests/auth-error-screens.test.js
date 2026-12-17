@@ -27,7 +27,7 @@ test("a session ended by the one-session rule explains itself on the sign-in for
 });
 
 test("registration errors use the catalog and carry help + support ref",()=>{
- const register=read("src/WebRegister.jsx");
+ const register=read("src/account/WebRegister.jsx");
  for(const code of ["PUP_USERNAME_INVALID","PUP_PASSWORD_COMPLEXITY_REQUIRED",
   "PUP_CONTACT_EMAIL_INVALID","PUP_LEGAL_ACCEPTANCE_REQUIRED","PUP_SIGNUP_UNAVAILABLE"])
   assert.match(register,new RegExp(code));
@@ -40,7 +40,7 @@ test("registration errors use the catalog and carry help + support ref",()=>{
 });
 
 test("Discord registration errors use the catalog and carry help + support ref",()=>{
- const form=read("src/DiscordSignupForm.jsx");
+ const form=read("src/account/DiscordSignupForm.jsx");
  assert.match(form,/puppyAuthMessage\("PUP_USERNAME_INVALID"\)/);
  assert.match(form,/puppyAuthMessage\("PUP_LEGAL_ACCEPTANCE_REQUIRED"\)/);
  assert.match(form,/puppyAuthHelp\(messageCode\)/);

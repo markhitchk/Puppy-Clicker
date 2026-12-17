@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from "react";
-import {pupWebApi} from "./lib/pupWebApi.js";
+import {pupWebApi} from "../lib/pupWebApi.js";
 const human=id=>id?.replace(/^v[0-9]_/, "").replaceAll("_"," ")||"Puppy";
 const time=t=>t?new Date(t).toLocaleString():"—";
 

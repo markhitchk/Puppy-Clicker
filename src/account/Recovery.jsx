@@ -1,7 +1,7 @@
 import PasswordField from "./PasswordField.jsx";
-import "./styles/recovery.css";
+import "../styles/recovery.css";
 import React,{useState} from "react";
-import {useWebAccount} from "./native/web/AccountGate.jsx";
+import {useWebAccount} from "../native/web/AccountGate.jsx";
 
 export default function RecoveryPage(){
  const {client,pupAccount,signOut}=useWebAccount();

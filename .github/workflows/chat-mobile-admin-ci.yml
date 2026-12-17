@@ -8,7 +8,7 @@ on:
       - 'api/admin.js'
       - 'api/_lib/chatScreening.js'
       - 'src/lib/chatMentions.js'
-      - 'src/UserAvatar*'
+      - 'src/account/UserAvatar*'
       - 'src/CommunityChat*'
       - 'src/AdminPortal*'
       - 'tests/chatMentions*.test.js'

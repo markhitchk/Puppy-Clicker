@@ -42,7 +42,7 @@ test('password generation never silently falls back to Math.random',()=>{
  assert.throws(()=>suggestUsername('',{}),/SECURE_RANDOM_UNAVAILABLE/);
 });
 test('signup and sign-in expose password manager autocomplete and correct native form values',()=>{
- const register=readFileSync(new URL('../src/WebRegister.jsx',import.meta.url),'utf8');
+ const register=readFileSync(new URL('../src/account/WebRegister.jsx',import.meta.url),'utf8');
  const login=readFileSync(new URL('../src/native/web/AccountGate.jsx',import.meta.url),'utf8');
  const profile=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
  assert.match(register,/name="new-password" autoComplete="new-password"/);

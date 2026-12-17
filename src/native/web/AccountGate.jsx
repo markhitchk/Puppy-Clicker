@@ -1,11 +1,11 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from "react";
 import {View,Text,Pressable,Image} from "react-native";
 import WebLoading from "../../components/WebLoading.jsx";
-import PupAccountBanned from "../../PupAccountBanned.jsx";
-import PupAccountReview from "../../PupAccountReview.jsx";
+import PupAccountBanned from "../../account/PupAccountBanned.jsx";
+import PupAccountReview from "../../account/PupAccountReview.jsx";
 import {client} from "../../lib/supabase.js";
-import WebRegister from "../../WebRegister.jsx";
-import PasswordField from "../../PasswordField.jsx";
+import WebRegister from "../../account/WebRegister.jsx";
+import PasswordField from "../../account/PasswordField.jsx";
 import GameIcon from "../src/components/GameIcon.jsx";
 import {DISCORD_ICON_URL} from "../../lib/discordIcon.js";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,

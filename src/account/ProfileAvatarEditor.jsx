@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from "react";
-import {pupWebApi} from "./lib/pupWebApi.js";
-import {normalizeAvatarUrl} from "./lib/avatarUrl.js";
+import {pupWebApi} from "../lib/pupWebApi.js";
+import {normalizeAvatarUrl} from "../lib/avatarUrl.js";
 import {PUP_ACCOUNT_CHANGED,ProfileAvatar} from "./SiteAccountMenu.jsx";
 
 export default function ProfileAvatarEditor({account,onChanged}){
