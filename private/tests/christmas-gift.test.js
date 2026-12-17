@@ -72,7 +72,7 @@ test('event switch off refuses the choice without queueing a gift',async t=>{
 });
 
 test('migration enforces one choice, eligibility, and the Pacific window in Postgres',()=>{
- const sql=readFileSync('private/supabase/migrations/20261212233000_christmas_gift.sql','utf8');
+ const sql=readFileSync('supabase/migrations/20261212233000_christmas_gift.sql','utf8');
  assert.match(sql,/source in \('advent','referral','admin','player','redeem','christmas'\)/);
  assert.match(sql,/p_puppy not in \('v2_elf','v2_reindeer'\)/);
  assert.match(sql,/acct\.username='test'/);

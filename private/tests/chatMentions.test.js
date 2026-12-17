@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {extractChatMentions,activeMentionQuery,splitChatText} from "../src/lib/chatMentions.js";
-import {screenPupEyeChat} from "../../api/_lib/chatScreening.js";
+import {screenPupEyeChat} from "../api/_lib/chatScreening.js";
 test("mention suggestions only open for valid @username input",()=>{
  assert.equal(activeMentionQuery("Hi @dar"),"dar");
  assert.equal(activeMentionQuery("@max_puppy4"),"max_puppy4");

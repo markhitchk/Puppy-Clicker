@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {invitePreview,lookupInviteUsername} from "../src/lib/friendInvitePreview.js";
 import {applyPuppySharePreview} from "../src/lib/puppySharePreview.js";
-import middleware from "../../middleware.js";
-const html=readFileSync(new URL("../../index.html",import.meta.url),"utf8");
+import middleware from "../middleware.js";
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const search="?mode=register&invite=PUP-HARLEYTG-DEV";
 test("invite metadata is personalized only with validated username; normal account unchanged",()=>{
  const p=invitePreview(search,"HarleyTG");

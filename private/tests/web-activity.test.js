@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const activity=await import('../../api/_lib/webActivity.js').catch(()=>({}));
+const activity=await import('../api/_lib/webActivity.js').catch(()=>({}));
 const authAudit=await import('../supabase/functions/_shared/web-activity.ts').catch(()=>({}));
 const sessionId='3798f44c-1598-4ac1-aa48-1abc814cdef1';
 test('browser event ingestion rejects forged successful authentication events',()=>{
@@ -34,7 +34,7 @@ test('auth audit storage failures cannot change a successful authentication resp
  assert.deepEqual(await response.json(),{registered:true});
 });
 test('activity identity comes from a verified Pup link, never body claims or another app user',async()=>{
- const {activityIdentity}=await import('../../api/_lib/webActivity.js');
+ const {activityIdentity}=await import('../api/_lib/webActivity.js');
  const db={auth:{getUser:async()=>({data:{user:{id:'verified-auth-user',user_metadata:{account_uuid:'forged'}}}})},
   from(table){assert.equal(table,'pup_web_auth_links');return {select(){return this;},eq(column,value){assert.equal(column,'auth_user_id');assert.equal(value,'verified-auth-user');return this;},maybeSingle:async()=>({data:null,error:null})};}};
  const result=await activityIdentity({headers:{authorization:'Bearer verified-token'},body:{accountUuid:'forged'}},db);

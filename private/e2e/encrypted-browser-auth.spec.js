@@ -3,7 +3,7 @@ import {test,expect} from "@playwright/test";
 test("browser persists encrypted Supabase-style tokens across reloads without plaintext localStorage",async({page})=>{
  await page.goto("/");
  const first=await page.evaluate(async()=>{
-  const {createEncryptedAuthStorage,AUTH_STORAGE_PREFIX}=await import("/private/src/account/authStorage.js");
+  const {createEncryptedAuthStorage,AUTH_STORAGE_PREFIX}=await import("/src/account/authStorage.js");
   const vault=createEncryptedAuthStorage();
   const name="puppy-secure-test-auth-token";
   const secret='{"access_token":"VERY_PRIVATE_ACCESS","refresh_token":"VERY_PRIVATE_REFRESH"}';
@@ -18,7 +18,7 @@ test("browser persists encrypted Supabase-style tokens across reloads without pl
  expect(first.read).toBe(first.secret);
  await page.reload();
  const second=await page.evaluate(async()=>{
-  const {createEncryptedAuthStorage}=await import("/private/src/account/authStorage.js");
+  const {createEncryptedAuthStorage}=await import("/src/account/authStorage.js");
   const vault=createEncryptedAuthStorage();
   const text=await vault.getItem("puppy-secure-test-auth-token");
   await vault.removeItem("puppy-secure-test-auth-token");
@@ -34,7 +34,7 @@ test("browser upgrades plaintext auth storage to encrypted storage without losin
   const key="puppy-secure-test-legacy";
   const old='{"access_token":"OLD_SESSION","refresh_token":"OLD_REFRESH"}';
   localStorage.setItem(key,old);
-  const {createEncryptedAuthStorage,AUTH_STORAGE_PREFIX}=await import("/private/src/account/authStorage.js");
+  const {createEncryptedAuthStorage,AUTH_STORAGE_PREFIX}=await import("/src/account/authStorage.js");
   const vault=createEncryptedAuthStorage();
   const recovered=await vault.getItem(key);
   const stored=localStorage.getItem(key);

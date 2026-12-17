@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getClientIp, parseProxycheckV3, detectNetworkRisk} from "../../api/_lib/networkRisk.js";
+import {getClientIp, parseProxycheckV3, detectNetworkRisk} from "../api/_lib/networkRisk.js";
 
 test("IP is accepted only from trusted Vercel headers, not arbitrary browser input",()=>{
   const headers={"x-vercel-forwarded-for":"203.0.113.10","x-forwarded-for":"198.51.100.8"};

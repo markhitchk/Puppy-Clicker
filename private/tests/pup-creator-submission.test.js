@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {validateCreatorPackage} from "../../api/_lib/creatorPackage.js";
+import {validateCreatorPackage} from "../api/_lib/creatorPackage.js";
 const png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAAAA";
 const sample=()=>({format:"puppy-clicker.pup",version:2,generation:"v1",sourceTemplateId:"test_v1_crash_dummy",templateVersion:1,width:256,height:256,name:"Example",description:"Original art",layers:[{id:"one",name:"Paint",visible:true,opacity:1,artwork:png}],artwork:png});
 test("rejects invalid generation, template and duplicate layers",()=>{for(const patch of [{generation:"bad"},{sourceTemplateId:"v2"},{width:1},{layers:[sample().layers[0],sample().layers[0]]}])assert.throws(()=>validateCreatorPackage({...sample(),...patch}));});

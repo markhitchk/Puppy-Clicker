@@ -5,8 +5,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createServer} from 'vite';
 const server=await createServer({server:{middlewareMode:true,hmr:false},logLevel:'silent'});
 test.after(()=>server.close());
-const {default:Activity}=await server.ssrLoadModule('/private/src/admin/AdminActivity.jsx');
-const {default:Dialog}=await server.ssrLoadModule('/private/src/admin/AdminRestrictionDialog.jsx');
+const {default:Activity}=await server.ssrLoadModule('/src/admin/AdminActivity.jsx');
+const {default:Dialog}=await server.ssrLoadModule('/src/admin/AdminRestrictionDialog.jsx');
 test('activity display renders friendly accounts, devices, and error explanations without JSON',()=>{
  const html=renderToStaticMarkup(React.createElement(Activity,{filter:'all',onFilter(){},activity:{
   sessions:[{id:'s',account_uuid:'a',accountName:'Test Pup',user_agent:'Windows NT 10.0 Chrome/156.0',path:'/play',last_seen_at:new Date().toISOString()}],
