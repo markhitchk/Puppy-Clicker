@@ -14,7 +14,7 @@
 // (Replaces the old workflow of running scripts/sync-assets.mjs against a
 // separate Kotlin checkout; the logic mirrors that script, sourced from
 // this repo's own /assets folder.)
-import { readFile, writeFile, mkdir, cp, readdir, copyFile, stat } from "node:fs/promises";
+import { readFile, writeFile, mkdir, cp, readdir, copyFile, stat, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -42,10 +42,14 @@ for (const folder of ["v1", "v2", "test", "discord_rewards", "logos", "cursors",
   const from = path.join(srcAssets, folder);
   if (existsSync(from)) await cp(from, path.join(out, folder), { recursive: true, filter: keepCopiedFile });
 }
-for (const file of ["pup_coin.png", "redeem-codes.json"]) {
+for (const file of ["pup_coin.png"]) {
   const from = path.join(srcAssets, file);
   if (existsSync(from) && (await keepCopiedFile(from))) await cp(from, path.join(out, file));
 }
+// assets/redeem-codes.json is NOT public: it holds every code hash/reward.
+// Never copy it into public/assets (that served it at /assets/redeem-codes.json),
+// and drop any stale copy a previous build left there.
+await rm(path.join(out, "redeem-codes.json"), { force: true });
 
 // 2. Regenerate src/data/roster.js from the group manifests.
 // Girl versions are variants of an existing puppy, never roster entries of
@@ -109,7 +113,8 @@ await mkdir(path.join(root, "private/src/data"), { recursive: true });
 await writeFile(path.join(root, "private/src/data/roster.js"), rosterJs);
 
 // 3. Keep src/data/redeem-codes.json in step with assets/redeem-codes.json.
-const redeemSrc = path.join(out, "redeem-codes.json");
+//    Read straight from assets/ — the public copy no longer exists (see above).
+const redeemSrc = path.join(srcAssets, "redeem-codes.json");
 if (existsSync(redeemSrc)) await copyFile(redeemSrc, path.join(root, "private/src/data/redeem-codes.json"));
 
 // 4. Walk the synced public assets (sorted, so output is deterministic) and
