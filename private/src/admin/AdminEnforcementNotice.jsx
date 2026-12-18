@@ -1,9 +1,10 @@
 import React,{useState} from 'react';
 import {buildEnforcementEmail} from '../lib/enforcementEmail.js';
+import {buildAltReviewEmail} from '../lib/altReviewEmail.js';
 
 export default function AdminEnforcementNotice({notice,onClose}){
  const [feedback,setFeedback]=useState('');
- const email=buildEnforcementEmail(notice);
+ const email=notice.type==='alt-review'?buildAltReviewEmail(notice):buildEnforcementEmail(notice);
  const copy=async(kind,value)=>{
   try{
    if(kind==='formatted'){
@@ -19,8 +20,8 @@ export default function AdminEnforcementNotice({notice,onClose}){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  return <section className="pup-admin-panel" aria-label="Generated enforcement email">
-  <h2>Generated {notice.type} email</h2>
-  <p className="pup-admin-note">Prepared from the restriction record. Not sent automatically. Review the public reason and recipient before sending.</p>
+  <h2>Generated {notice.type==='alt-review'?'alt account review':notice.type} email</h2>
+  <p className="pup-admin-note">Prepared for manual sending. Not sent automatically. Review the recipient and wording before sending from harleytg.hq@gmail.com.</p>
   <p><strong>From:</strong> harleytg.hq@gmail.com<br/><strong>To:</strong> {notice.contactEmail||'No support email on file'}<br/><strong>Subject:</strong> {email.subject}</p>
   <div className="pup-admin-row-actions">
    <button type="button" onClick={()=>void copy('formatted')}>Copy formatted email</button>

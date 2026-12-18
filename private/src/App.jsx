@@ -93,7 +93,7 @@ const ROUTES=[
  [/^\/legal\/(privacy|terms)\/?$/,"legal"],
  [/^\/press(?:kit)?\/?$/,"press"],
  [/^\/(?:pupdex|puppies)\/?$/,"pupdex"],
- [p=>/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events))?\/?$/.test(p)||/^\/account\/bansys\/user=?\/?$/.test(p),"admin"],
+ [p=>/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events|alt-review))?\/?$/.test(p)||/^\/account\/bansys\/user=?\/?$/.test(p),"admin"],
  ["/account/inventory","account-inventory"],
  [p=>p==="/account"||p==="/register","account"],
  ["/support","support"],

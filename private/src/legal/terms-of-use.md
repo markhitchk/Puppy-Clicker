@@ -7,7 +7,7 @@
 Puppy Clicker is offered by Harley's Studios. These terms describe website and linked Pup Account use.
 
 ## 1. Accounts
-Players may sign in with Pup Account username/password or a connected Discord account. Keep credentials secure. A verified account may be shared across browser gameplay and the React Native Android app.
+Players may sign in with Pup Account username/password or a connected Discord account. Keep credentials secure. A verified account may be shared across browser gameplay and the React Native Android app. Each player may only have one Pup Account. Alt accounts — extra Pup Accounts owned by the same player — are not accepted and may be removed after review. Sharing a school or household network or device with other players is not by itself an alt-account violation; contact support if PupEye asks about linked accounts so separate players are not mistaken for alts.
 
 ## 2. Who can play
 Puppy Clicker is intended to be accessible to a broad audience. If you are below the age at which you can consent to online services where you live, a parent or guardian must agree to these terms for you and supervise your use. Where applicable law requires parental permission for a child's information or online services, that permission must be obtained and verified first. Community features require additional safeguards for younger users. Parents and guardians can use the Parental Controls in Puppy Clicker — including a PIN, Easy Mode, and locks for the casino and gacha — and can contact support about a child's account, data or safety.

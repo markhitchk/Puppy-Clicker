@@ -11,6 +11,7 @@ import {
 } from "./_lib/adminPolicy.js";
 import {dbClient as privacyDbClient,validateRequest as privacyValidateRequest,PupError as privacyPupError,fail as privacyFail} from './_lib/pupIdentity.js';
 import {normalizePrivacyRequest,publicRequestRows,privacyRequestsAllowed} from './_lib/privacyPolicy.js';
+import {altReviewAction} from "./_lib/altReviewAdmin.js";
 
 // ===== privacy (merged) =====
 // Account-scoped rights access remains possible even if gameplay is banned.
@@ -463,6 +464,10 @@ export async function action(db,actor,body) {
       .update({revoked_at:new Date().toISOString()}).eq("id",id).is("revoked_at",null));
     await audit(db,actor,null,"WEB_IP_UNBANNED",{ipAddress:row.ip_address});
     return {revoked:true};
+  }
+  if (typeof type==="string"&&type.startsWith("alt-review-")) {
+    const result=await altReviewAction(db,actor,body,audit);
+    if(result)return result;
   }
   throw new AdminError(400,"INVALID_ADMIN_ACTION");
 }

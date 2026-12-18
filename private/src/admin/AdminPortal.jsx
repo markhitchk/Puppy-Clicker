@@ -8,12 +8,13 @@ import AdminActivity from "./AdminActivity.jsx";
 import PupEyeBrand from "../components/PupEyeBrand.jsx";
 import AdminRestrictionDialog from "./AdminRestrictionDialog.jsx";
 import AdminEnforcementNotice from "./AdminEnforcementNotice.jsx";
+import AdminAltReview from "./AdminAltReview.jsx";
 import {noticeFromHistory} from "../lib/enforcementEmail.js";
 import {EVENT_SETTINGS} from "../../supabase/functions/_shared/event-settings.js";
 import {formatTime,describeDevice,presentAuditEvent} from "./adminPresentation.js";
 
 const initialSection=()=> {
- const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events)\/?$/);
+ const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review)\/?$/);
  return match?.[1] || "users";
 };
 const joinSourceNames={invite_link:"Invite link (automatic)",friend:"Friend or player",discord:"Discord",youtube:"YouTube",tiktok:"TikTok",
@@ -73,6 +74,8 @@ export default function AdminPortal(){
  const [events,setEvents] = useState([]);
  const [webPupEyeEvents,setWebPupEyeEvents] = useState([]);
  const [fairplayCases,setFairplayCases]=useState([]);
+ const [altReviewCases,setAltReviewCases]=useState([]);
+ const [altReviewScan,setAltReviewScan]=useState(null);
  const [strictPlayers,setStrictPlayers]=useState([]);
  const [caseReview,setCaseReview]=useState({});
  const [query,setQuery] = useState("");
@@ -135,14 +138,15 @@ export default function AdminPortal(){
  }
  const ipBanStatus=(row)=>row.revoked_at?"Revoked":(row.expires_at&&Date.parse(row.expires_at)<=Date.now()?"Expired":"Active");
  const refresh=useCallback(async(tab,silent=false)=>{
-  if(!['users','bans','audit','activity','pupeye-web','events'].includes(tab))return;
+  if(!['users','bans','audit','activity','pupeye-web','events','alt-review'].includes(tab))return;
   if(!silent){setTabLoading(true);setError("");}
   try {
-   const result=await request({action:tab==="events"?"event-settings":tab,filter:activityFilter});
+   const result=await request({action:tab==="events"?"event-settings":tab==="alt-review"?"alt-review-list":tab,filter:activityFilter});
    if(tab==="events"){setEventSettings(result.settings);try{const a=await request({action:"announcement"});setAnnouncement(a.announcement?{title:a.announcement.title||"",body:a.announcement.body||"",url:a.announcement.url||"",enabled:a.announcement.enabled===true,endsAt:a.announcement.ends_at?a.announcement.ends_at.slice(0,16):""}:null);}catch{}}
    if(tab==="users")setUsers(result.users||[]);
    if(tab==="bans"){setBans(result.bans||[]);const ipResult=await request({action:"ip-bans"});setIpBans(ipResult.ipBans||[]);}
    if(tab==="audit")setEvents(result.events||[]);
+   if(tab==="alt-review"){setAltReviewCases(result.altReviewCases||[]);setAltReviewScan(result.altReviewScan||null);}
    if(tab==="activity")setActivity(result);
    if(tab==="pupeye-web"){
     setWebPupEyeEvents(result.events||[]);
@@ -230,6 +234,19 @@ export default function AdminPortal(){
    setMessage("PupEye case reviewed. This did not create a global ban.");
    setCaseReview(old=>{const next={...old};delete next[item.id];return next;});
    await Promise.all([refresh("pupeye-web",true),refresh("audit",true)]);
+  }catch(e){setError(normalizeError(e.message));}
+  finally{setBusy(false);}
+ };
+ const altReviewRequest=async(body,success)=>{
+  if(busy)return;
+  setBusy(true);setError("");setMessage("");
+  try{
+   const result=await request(body);
+   if(result.altReviewCases)setAltReviewCases(result.altReviewCases);
+   if(result.altReviewScan)setAltReviewScan(result.altReviewScan);
+   if(result.notice)setEmailNotice(result.notice);
+   setMessage(success);
+   await refresh("audit",true);
   }catch(e){setError(normalizeError(e.message));}
   finally{setBusy(false);}
  };
@@ -325,7 +342,7 @@ export default function AdminPortal(){
    <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} onClick={()=>navigate("activity","errors")}/>
   </div>
   <nav className="pup-admin-tabs" aria-label="Administration sections">
-   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>]].map(([tab,label])=>
+   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>]].map(([tab,label])=>
     <button key={tab} type="button" className={section===tab?"is-selected":""}
      aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
    <a className="pup-admin-link pup-link-button" href="/account/admin/creator"><i className="fas fa-palette" aria-hidden="true"/> Creator review</a>
@@ -449,6 +466,14 @@ export default function AdminPortal(){
  {!webPupEyeEvents.length&&!tabLoading?<p className="pup-admin-empty">No PupEye Web security incidents recorded.</p>:null}
 </section>:null}
 
+  {section==="alt-review"?<AdminAltReview cases={altReviewCases} scan={altReviewScan} busy={busy}
+   onScan={()=>altReviewRequest({action:"alt-review-scan"},"Alt-review scan complete.")}
+   onApprove={item=>altReviewRequest({action:"alt-review-approve",caseId:item.id},
+    "Case approved. In-game notifications queued; email notice prepared, not sent.")}
+   onClose={(item,resolution,note)=>altReviewRequest(
+    {action:"alt-review-close",caseId:item.id,resolution,note},
+    resolution==="separate_users"?"Case closed as separate users and whitelisted.":
+    resolution==="alt_removed"?"Case closed as alt removed (record only).":"Case dismissed.")}/>:null}
   {section==="events"?<section className="pup-admin-panel" aria-label="Events and holiday settings"><h2>Events &amp; holidays</h2><p className="pup-admin-note">Global event settings apply to all website users. Disabling an event does not remove previously collected rewards or change the UTC event schedule. Changes reach open pages on their next refresh; the server checks new gift claims.</p>
     {eventSettings?EVENT_SETTINGS.map(event=><div key={event.id} className="pup-admin-section-heading" style={{padding:"12px 0",flexWrap:"wrap"}}>
      <div><strong>{event.name}</strong><p className="pup-admin-note">{event.description}</p>{event.id!=="all_events"&&!eventSettings.all_events&&<small>Paused by master switch</small>}</div>
