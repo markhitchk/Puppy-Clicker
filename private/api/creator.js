@@ -106,7 +106,7 @@ async function ownerOnly(db,actor){
  if(r.error||r.data?.canEdit!==true)throw new PupError(403,"OWNER_REQUIRED");
 }
 async function sanitized(p){
- try{const clean=validateCreatorPackage(p);const original=clean.templateVersion===4?await readFile(new URL("../public/assets/creator/roster_"+clean.sourceTemplateId+".png",import.meta.url)):clean.templateVersion===3?await readFile(new URL("../public/assets/creator/"+clean.generation+"_roster.png",import.meta.url)):await readFile(new URL("../public/assets/test/"+clean.generation+"_test_crash_dummy.png",import.meta.url));return await sanitizeCreatorPackage(clean,sharp,original);}
+ try{const clean=validateCreatorPackage(p);const original=clean.templateVersion===4?await readFile(new URL("../../public/assets/creator/roster_"+clean.sourceTemplateId+".png",import.meta.url)):clean.templateVersion===3?await readFile(new URL("../../public/assets/creator/"+clean.generation+"_roster.png",import.meta.url)):await readFile(new URL("../../public/assets/test/"+clean.generation+"_test_crash_dummy.png",import.meta.url));return await sanitizeCreatorPackage(clean,sharp,original);}
  catch{throw new PupError(400,"INVALID_CREATOR_PACKAGE");}
 }
 async function deliver(db,row,url){

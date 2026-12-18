@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizePrivacyRequest,publicRequestRows,privacyRequestsAllowed} from '../../api/_lib/privacyPolicy.js';
+import {normalizePrivacyRequest,publicRequestRows,privacyRequestsAllowed} from '../api/_lib/privacyPolicy.js';
 test('accepts only declared rights without caller-supplied account ownership',()=>{
  assert.deepEqual(normalizePrivacyRequest({type:'access',note:' hello '}),{type:'access',note:'hello'});
  assert.throws(()=>normalizePrivacyRequest({type:'erase',account_uuid:'other'}),/PRIVACY_INVALID_REQUEST/);

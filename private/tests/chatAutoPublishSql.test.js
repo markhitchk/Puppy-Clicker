@@ -11,7 +11,7 @@ test("database migration only publishes v2 unflagged text, legacy stays pending"
  assert.match(sql,/moderation_reason/);
 });
 test("API reads the persisted state before returning a publish receipt",()=>{
- const api=readFileSync(new URL("../../api/chat.js",import.meta.url),"utf8");
+ const api=readFileSync(new URL("../api/chat.js",import.meta.url),"utf8");
  assert.match(api,/select\("state"\)/);
  assert.match(api,/PUPPY_CHAT_AUTO_PUBLISH/);
  assert.match(api,/published\?"published":"pending"/);

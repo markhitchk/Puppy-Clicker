@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.vercel/
+.DS_Store
+mobile/android/
+mobile/ios/
+mobile/.expo/
+test-results/
+playwright-report/
+.superpowers/
+src/game/web/portraitManifest.json
+mobile/transparent-assets.js

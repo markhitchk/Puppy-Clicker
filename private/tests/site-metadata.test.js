@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 
-const html=readFileSync(new URL("../../index.html",import.meta.url),"utf8");
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const meta=(attribute,key)=>{
  const opening=html.match(new RegExp('<meta\\s+'+attribute+'="'+key+'"[^>]*>'));
  return opening?.[0]?.match(/content="([^"]*)"/)?.[1]??null;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {isStaff,canModifyRole,canSanction,validateBanInput,validateIp,safeSearch,classifyPlayerProfile,filterRegisteredAccountDirectory,AdminError}
- from "../../api/_lib/adminPolicy.js";
+ from "../api/_lib/adminPolicy.js";
 
 test("staff role is restricted to the database's exact ADMIN and DEVELOPER role identifiers",()=>{
  assert.equal(isStaff("DEVELOPER"),true);

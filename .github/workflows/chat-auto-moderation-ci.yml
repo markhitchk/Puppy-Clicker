@@ -27,6 +27,10 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+          cache-dependency-path: private/package-lock.json
       - run: npm ci --no-audit --no-fund
+        working-directory: private
       - run: npm test
+        working-directory: private
       - run: npm run build
+        working-directory: private

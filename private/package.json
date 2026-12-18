@@ -1,0 +1,37 @@
+{
+  "name": "puppy-clicker-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/gen-roster.mjs && node scripts/gen-pwa-icons.mjs && node scripts/sync-puppy-pointers.mjs && node scripts/prepare-puppy-art.mjs && node scripts/prepare-creator-art.mjs && node scripts/prepare-web-portraits.mjs && node scripts/build-share-previews.mjs && vite --host 0.0.0.0",
+    "postinstall": "node scripts/gen-roster.mjs && node scripts/prepare-puppy-art.mjs && node scripts/prepare-creator-art.mjs && node scripts/prepare-web-portraits.mjs && node scripts/build-share-previews.mjs",
+    "build": "node scripts/gen-roster.mjs && node scripts/gen-pwa-icons.mjs && node scripts/sync-puppy-pointers.mjs && node scripts/prepare-puppy-art.mjs && node scripts/prepare-creator-art.mjs && node scripts/prepare-web-portraits.mjs && node scripts/build-share-previews.mjs && vite build",
+    "preview": "vite preview",
+    "sync:mobile-engine": "node scripts/sync-mobile-engine.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.js && node tests/rarity-postgres.mjs && node tests/referral-postgres.mjs && node tests/pupeye-strict-postgres.mjs",
+    "test:e2e": "playwright test",
+    "android:export": "npm --prefix mobile run export:android",
+    "android": "npm --prefix mobile run android",
+    "test:e2e:safari": "playwright test --config=playwright.safari.config.js"
+  },
+  "dependencies": {
+    "@fortawesome/free-solid-svg-icons": "6.5.2",
+    "@supabase/supabase-js": "2.117.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native-web": "0.21.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@playwright/test": "1.62.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "6.1.2",
+    "sharp": "0.35.5",
+    "tailwindcss": "^4.3.3",
+    "vite": "8.3.4"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

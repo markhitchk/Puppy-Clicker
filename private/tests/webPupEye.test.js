@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkWebPupEye,assertIpNotBanned,WebPupEyeError} from '../../api/_lib/webPupEye.js';
+import {checkWebPupEye,assertIpNotBanned,WebPupEyeError} from '../api/_lib/webPupEye.js';
 import {readFileSync} from 'node:fs';
 
 const ACCOUNT='ce0824b0-e6e3-4d9e-8c6d-d1349b80a9c2';
@@ -49,8 +49,8 @@ test('IP-only check blocks banned address without consuming rate gate',async()=>
 });
 test('chat, creator identity and Trade Hub web sessions check the IP ban list',()=>{
  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
- assert.match(read('../api/chat.js'),/assertIpNotBanned\(db,req\.headers/);
- assert.match(read('../api/_lib/pupIdentity.js'),/assertIpNotBanned\(db,req\.headers/);
+ assert.match(read('api/chat.js'),/assertIpNotBanned\(db,req\.headers/);
+ assert.match(read('api/_lib/pupIdentity.js'),/assertIpNotBanned\(db,req\.headers/);
  const exchange=read('supabase/functions/pup-exchange/index.ts');
  const web=exchange.slice(exchange.indexOf('identityFromWebSession'));
  assert.match(web,/from\("pup_web_ip_bans"\)/);

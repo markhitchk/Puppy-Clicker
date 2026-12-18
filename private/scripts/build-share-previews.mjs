@@ -84,7 +84,7 @@ export async function buildSharePreviews(){
  return count;
 }
 
-if(process.argv[1]&&fileURLToPath(import.meta.url)===join(process.cwd(),"private/scripts/build-share-previews.mjs")){
+if(process.argv[1]&&fileURLToPath(import.meta.url)===join(process.cwd(),"scripts/build-share-previews.mjs")){
  const count=await buildSharePreviews();
  console.log("Generated "+count+" transparent Puppy Clicker logo + puppy PNG share cards.");
 }

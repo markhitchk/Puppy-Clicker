@@ -1,6 +1,6 @@
 import {createClient} from "@supabase/supabase-js";
 import {normalizedChatBody,screenPupEyeChat} from "./_lib/chatScreening.js";
-import {extractChatMentions} from "../private/src/lib/chatMentions.js";
+import {extractChatMentions} from "../src/lib/chatMentions.js";
 import {publicAvatarUrl} from "./_lib/publicAvatar.js";
 import {getClientIp} from "./_lib/networkRisk.js";
 import {isBrowserSessionId,safeWebsitePath} from "./_lib/webPresence.js";

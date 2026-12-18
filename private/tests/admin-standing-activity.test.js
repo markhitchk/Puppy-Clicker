@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as policy from '../../api/_lib/adminPolicy.js';
+import * as policy from '../api/_lib/adminPolicy.js';
 
 test('suspensions require a future expiry; timed/permanent bans remain supported',()=>{
  assert.equal(typeof policy.validateRestrictionInput,'function');
