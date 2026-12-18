@@ -2,15 +2,15 @@
 
 The browser app uses **React Native Web** and the existing Vite/Vercel setup with a responsive desktop layout. Its screens currently remain a distinct React Native port, rather than a direct browser export of Android's `Mobile/App.js`. The Android entry uses native PupEye and device-bound `NativeModules`; their authority cannot be replaced by a simulated web native module.
 
-The website now imports **actual mobile source files** for balanced XP and Kotlin V6 wallet formatting from [pup-clinker/Mobile](https://github.com/markhitchk/pup-clinker/tree/main/Mobile). Their copied source and upstream commit are recorded in `src/mobile/engine/SOURCE.json`.
+The website now imports **actual mobile source files** for balanced XP and Kotlin V6 wallet formatting from [pup-clinker/Mobile](https://github.com/markhitchk/pup-clinker/tree/main/Mobile). Their copied source and upstream commit are recorded in `private/src/mobile/engine/SOURCE.json`.
 
-**Cross-play:** The browser now reads verified Pup Account progress from the authoritative `pup_account_saves` table via the account-verified `pup-web-auth` Edge Function. Browser actions are server-calculated using the same Kotlin-compatible gameplay reducers as React Native beta, and use revision-checked compare-and-set writes. No browser sends balances, prizes, RNG, or raw save replacements. The previous `puppy_web_saves` data is retained as a legacy backup but is not imported or granted economic authority. If an Android cloud save is absent, web gameplay is disabled until the original app uploads its account save. Web gameplay requires an active PupEye owner installation, a verified account, and legal consent. Native-only features and remaining design parity still need validation. See [the coverage audit](docs/parity/2026-10-23-parity-audit.md).
+**Cross-play:** The browser now reads verified Pup Account progress from the authoritative `pup_account_saves` table via the account-verified `pup-web-auth` Edge Function. Browser actions are server-calculated using the same Kotlin-compatible gameplay reducers as React Native beta, and use revision-checked compare-and-set writes. No browser sends balances, prizes, RNG, or raw save replacements. The previous `puppy_web_saves` data is retained as a legacy backup but is not imported or granted economic authority. If an Android cloud save is absent, web gameplay is disabled until the original app uploads its account save. Web gameplay requires an active PupEye owner installation, a verified account, and legal consent. Native-only features and remaining design parity still need validation. See [the coverage audit](private/docs/parity/2026-10-23-parity-audit.md).
 
 ## Repository layout
 
-Three main folders at the repo root: `public/` (served as-is), `assets/` (source art), and `private/` (everything else: app `src`, `api` functions, `middleware.js`, `vercel.json`, `package.json`, Vite/Playwright config, HTML entries, `scripts`, `tests`, `e2e`, `supabase`, `mobile`, `docs`).
+Three main folders: `public/` (Vite public dir, served as-is), `assets/` (source art), and `private/` (everything else: `src`, `scripts`, `tests`, `e2e`, `supabase`, `mobile`, `docs`).
 
-The only other root entry is `.github/` — GitHub Actions only reads workflows from the repo root, so it cannot move. Vercel's project **Root Directory must be set to `private`** so it finds `private/vercel.json`, `private/api/`, and `private/middleware.js`; Vite's public dir points back at `../public`. Run npm commands from inside `private/`.
+Root exceptions, each required by its tool: `api/` (Vercel only auto-detects Serverless Functions in a root `api/` directory; `vercel.json` also keys `functions` by `api/creator.js`), `middleware.js` (Vercel Edge Middleware must sit at the project root), `.github/` (GitHub Actions), `index.html`/`creator.html`/`pupdex.html` (Vite root entries named in `vite.config.js` rollup inputs), and the root tool/config files `package.json`, `package-lock.json`, `vite.config.js`, `vercel.json`, `playwright.config.js`, `playwright.safari.config.js`, `.gitignore`, `.env.example`, `README.md`.
 
 ## What changed
 
@@ -23,7 +23,7 @@ The only other root entry is `.github/` — GitHub Actions only reads workflows 
 
 ## Browser developer tools compatibility
 
-**Permanent website policy:** Browser Developer Tools, the JavaScript Console, Network, Sources, Elements, F12 / Ctrl+Shift+I and right-click → Inspect must remain accessible in supported browsers on **every route**. The website must not disable DevTools or browser shortcuts, and PupEye security is enforced server-side rather than through inspection blockers. See [Browser Developer Tools compatibility](docs/browser-devtools-compatibility.md).
+**Permanent website policy:** Browser Developer Tools, the JavaScript Console, Network, Sources, Elements, F12 / Ctrl+Shift+I and right-click → Inspect must remain accessible in supported browsers on **every route**. The website must not disable DevTools or browser shortcuts, and PupEye security is enforced server-side rather than through inspection blockers. See [Browser Developer Tools compatibility](private/docs/browser-devtools-compatibility.md).
 
 ## Web
 

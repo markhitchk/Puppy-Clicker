@@ -15,7 +15,7 @@ test('/donate embeds the Ko-fi checkout in an iframe with a direct fallback',()=
  assert.ok(app.includes('Include my Pup Account info'));
  assert.ok(app.includes('"Pup Account: "+account.username'));
  assert.ok(app.includes('verifyPuppySession(client)'));
- assert.match(read('middleware.js'),/"\/donate"/);
+ assert.match(read('../middleware.js'),/"\/donate"/);
  assert.equal(pagePreviewFor('/donate').title,'Donate | Puppy Clicker');
  assert.equal(pagePreviewFor('/donate/').url,'https://puppy-clicker.vercel.app/donate');
 });

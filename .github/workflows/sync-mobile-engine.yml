@@ -17,18 +17,13 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: private/package-lock.json
       - run: npm ci
-        working-directory: private
       - name: Pull reviewed browser-safe game modules
         run: npm run sync:mobile-engine
-        working-directory: private
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm test
-        working-directory: private
       - run: npm run build
-        working-directory: private
       - name: Open source update pull request
         env:
           GH_TOKEN: ${{ github.token }}

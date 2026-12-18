@@ -22,8 +22,8 @@ test("unsafe, private or malformed avatar URLs cannot be stored",()=>{
 
 test("website avatar editor is URL-based and API persists the dedicated field",()=>{
  const editor=read("src/account/ProfileAvatarEditor.jsx");
- const api=read("api/gifts.js");
- const identity=read("api/_lib/pupIdentity.js");
+ const api=read("../api/gifts.js");
+ const identity=read("../api/_lib/pupIdentity.js");
  assert.match(editor,/type="url"/);
  assert.match(editor,/Save avatar URL/);
  assert.doesNotMatch(editor,/type="file"|storage\.from|\.upload\(/);

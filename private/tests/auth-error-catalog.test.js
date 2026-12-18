@@ -38,7 +38,7 @@ test('frontend and function catalogs are identical',()=>{
 
 test('every error code thrown by any Edge Function is in the catalog',()=>{
  const codes=new Set();
- for(const f of tsFiles('supabase/functions')){
+ for(const f of tsFiles('private/supabase/functions')){
   const src=readFileSync(f,'utf8');
   for(const m of src.matchAll(/(?:error|code):\s*"([A-Z][A-Z0-9_]{2,})"/g))codes.add(m[1]);
   for(const m of src.matchAll(/(?:Error|PublicError|CrossPlayError|HttpError)\(\s*(?:\d+\s*,\s*)?"([A-Z][A-Z0-9_]{2,})"/g))codes.add(m[1]);

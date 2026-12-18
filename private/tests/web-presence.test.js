@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {isBrowserSessionId,safeWebsitePath} from "../api/_lib/webPresence.js";
+import {isBrowserSessionId,safeWebsitePath} from "../../api/_lib/webPresence.js";
 
 test("only random v4 browser session UUIDs are accepted",()=>{
   assert.equal(isBrowserSessionId("b3fc07a2-2acc-4c84-99ad-f9f701e93e8b"),true);
@@ -19,8 +19,8 @@ test("audit path excludes query strings, fragments and unsafe paths",()=>{
 
 test("verified presence captures request-header User-Agent and server-derived IP",async()=>{
   const {readFileSync}=await import("node:fs");
-  const presence=readFileSync(new URL("../api/chat.js",import.meta.url),"utf8");
-  const admin=readFileSync(new URL("../api/admin.js",import.meta.url),"utf8");
+  const presence=readFileSync(new URL("../../api/chat.js",import.meta.url),"utf8");
+  const admin=readFileSync(new URL("../../api/admin.js",import.meta.url),"utf8");
   const ui=readFileSync(new URL("../src/admin/AdminPortal.jsx",import.meta.url),"utf8");
   assert.match(presence,/getClientIp\(req\.headers,process\.env\.VERCEL==="1"\)/);
   assert.match(presence,/req\.headers\["user-agent"\]/);

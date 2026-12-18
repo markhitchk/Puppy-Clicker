@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {isLeaderboardActionAllowed,leaderboardParticipation,isRankedAccountEligible} from "../api/_lib/leaderboardAccess.js";
+import {isLeaderboardActionAllowed,leaderboardParticipation,isRankedAccountEligible} from "../../api/_lib/leaderboardAccess.js";
 
 test("developer can explicitly opt into and out of public rankings",()=>{
  assert.equal(isLeaderboardActionAllowed({reason:"developer",method:"GET"}),true);

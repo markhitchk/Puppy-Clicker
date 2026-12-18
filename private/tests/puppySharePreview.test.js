@@ -7,9 +7,9 @@ import {shareCardPath,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "../src/lib/puppy
 import roster from "../src/data/roster.js";
 import {puppyAssetId} from "../src/lib/puppyLinks.js";
 import {applyPuppySharePreview,getPuppySharePreview} from "../src/lib/puppySharePreview.js";
-import middleware,{config} from "../middleware.js";
+import middleware,{config} from "../../middleware.js";
 
-const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const html=readFileSync(new URL("../../index.html",import.meta.url),"utf8");
 
 test("Aurora social link uses actual roster name, description and artwork",()=>{
  const puppy=getPuppySharePreview("?pup=v1_aurora");
@@ -96,7 +96,7 @@ test("static HTML gets Open Graph, Twitter, canonical and SEO metadata for a pup
  assert.match(result,/<meta name="twitter:card" content="summary_large_image"/);
  assert.match(result,/<meta name="twitter:image" content="https:\/\/puppy-clicker\.vercel\.app\/assets\/share\/v1_aurora-v4\.png"/);
  assert.match(result,/<link rel="canonical" href="https:\/\/puppy-clicker\.vercel\.app\/pupdex\?pup=v1_aurora"/);
- assert.match(result,/script type="module" src="\/src\/main\.jsx"/);
+ assert.match(result,/script type="module" src="\/private\/src\/main\.jsx"/);
  assert.equal((result.match(/<meta property="og:title"/g)||[]).length,1);
  assert.equal(applyPuppySharePreview(html,null),html);
 });

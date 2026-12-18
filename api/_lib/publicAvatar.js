@@ -1,4 +1,4 @@
-import {normalizeAvatarUrl} from "../../src/lib/avatarUrl.js";
+import {normalizeAvatarUrl} from "../../private/src/lib/avatarUrl.js";
 const BUCKET="pup-profile-avatars";
 const PATH=/^[0-9a-f-]{36}\/avatar\.(png|jpg|webp)$/i;
 /** Only intended public avatar media URLs are ever returned; never personal identifiers. */

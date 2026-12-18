@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {screenPupEyeChat,SCREENING_VERSION} from "../api/_lib/chatScreening.js";
+import {screenPupEyeChat,SCREENING_VERSION} from "../../api/_lib/chatScreening.js";
 test("PupEye v2 automatically permits ordinary unflagged English and Spanish chat",()=>{
  assert.equal(SCREENING_VERSION,2);
  for(const body of ["Hello everybody!","Hola, ¿cómo están?","Nice puppy 🐶"]){

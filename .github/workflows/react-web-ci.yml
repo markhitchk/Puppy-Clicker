@@ -19,25 +19,18 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: private/package-lock.json
       - run: npm ci --no-audit --no-fund
-        working-directory: private
       - run: npm test
-        working-directory: private
       - run: npm run build
-        working-directory: private
       - run: npx playwright install --with-deps chromium
-        working-directory: private
       - name: Verify website header on phone, tablet and desktop
-        run: npx playwright test e2e/responsive-site-navigation.spec.js --workers=2
-        working-directory: private
+        run: npx playwright test private/e2e/responsive-site-navigation.spec.js --workers=2
       - run: npm run test:e2e
-        working-directory: private
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: react-browser-results
-          path: private/test-results/
+          path: test-results/
   android:
     runs-on: ubuntu-latest
     defaults:

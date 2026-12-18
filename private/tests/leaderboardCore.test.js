@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {scoreFromVerifiedSave,publicLeaderboard,publicUnifiedLeaderboard} from "../api/_lib/leaderboardCore.js";
+import {scoreFromVerifiedSave,publicLeaderboard,publicUnifiedLeaderboard} from "../../api/_lib/leaderboardCore.js";
 const save=values=>({save_schema:3,revision:4,save_data:{stores:{puppy_clicker_save:{values}}}});
 test("leaderboard reads only validated cloud-save fields",()=>{
  assert.equal(scoreFromVerifiedSave(save({lifetime_treats:420,player_xp_v1:250000,unlocked_puppies:["v1_classic","v1_classic","v2_moon"]}),"treats"),420);
@@ -32,7 +32,7 @@ test("unified leaderboard keeps all three scores while changing rank order",()=>
 });
 
 test("easy-mode advantaged accounts are excluded from ranking",async ()=>{
- const {isLeaderboardExcludedByParental}=await import("../api/_lib/leaderboardCore.js");
+ const {isLeaderboardExcludedByParental}=await import("../../api/_lib/leaderboardCore.js");
  // The exclusion rule: easyMode OR multiplier > 1 OR discount > 0.
  assert.equal(isLeaderboardExcludedByParental({easyMode:true,earningsMultiplier:10,priceDiscountPercent:90}),true);
  assert.equal(isLeaderboardExcludedByParental({easyMode:false,earningsMultiplier:2,priceDiscountPercent:0}),true);
