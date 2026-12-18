@@ -36,7 +36,7 @@
 /* Give cookie choices the same geometry and spacing as the policy links. */
 .privacy-card .privacy-links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
 .privacy-card .privacy-links>:is(a.pup-link-button,button.privacy-cookie-action){
- display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;
  width:100%;min-width:0;min-height:44px;margin:0;padding:10px 12px;
  border:1px solid #3c7285;border-radius:12px;
  font-size:14px;font-weight:750;line-height:1.35;text-align:center;text-decoration:none;

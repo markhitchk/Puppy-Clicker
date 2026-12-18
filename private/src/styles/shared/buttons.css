@@ -6,12 +6,12 @@ html .cta-secondary,html .small-action{background:var(--bg-secondary);border-col
 .cyber-button.primary{background:linear-gradient(135deg,color-mix(in srgb,var(--accent-cyan) 80%,white),var(--accent-cyan));color:var(--on-accent)}
 .cyber-button.small{min-height:34px;padding:7px 14px;font-size:12px}
 .cyber-button:hover{box-shadow:var(--cyber-glow);background-color:var(--bg-elevated)}
-.cta{min-height:46px;padding:14px 22px;border-radius:14px;display:inline-flex;justify-content:center;align-items:center;text-align:center;font-size:14px;font-weight:900;cursor:pointer;border:1px solid transparent;transition:transform .15s,background .15s}
+.cta{min-height:46px;padding:14px 22px;border-radius:14px;display:inline-flex;justify-content:center;align-items:center;gap:8px;text-align:center;font-size:14px;font-weight:900;cursor:pointer;border:1px solid transparent;transition:transform .15s,background .15s}
 .cta:hover{transform:translateY(-2px)}
 .cta:disabled,.small-action:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .cta-primary{color:#042432;background:#70d9f5}
 .cta-secondary{border-color:#3a677b;background:#17303e;color:#e4f6ff}
-.small-action{background:#20475a;color:#c9f2ff;border:1px solid #43758c;border-radius:11px;padding:10px 15px;font-weight:800;cursor:pointer}
+.small-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#20475a;color:#c9f2ff;border:1px solid #43758c;border-radius:11px;padding:10px 15px;font-weight:800;cursor:pointer}
 @media(prefers-reduced-motion:reduce){
  .cta{transition:none}
  .cta:hover{transform:none}}
@@ -44,7 +44,7 @@ html .cta-secondary,html .small-action{background:var(--bg-secondary);border-col
  .cta,.cyber-button,.pup-link-button,.pupeye-button,.meet-detail-primary,.meet-detail-secondary,
  [role="tab"],[role="menuitem"],a:has(img),a:has(svg)
 )){
- display:inline-flex;align-items:center;justify-content:center;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
  min-height:40px;max-width:100%;min-width:0;
  padding:8px 13px;box-sizing:border-box;
  border:1px solid var(--site-border,#386278);

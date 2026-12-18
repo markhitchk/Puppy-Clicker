@@ -28,7 +28,7 @@
 .pup-admin-table code{display:block;max-width:280px;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d3e6f1}
 .pup-admin-table .pup-admin-network-value{min-width:100px;font-size:12px;color:#9deeff}
 .pup-admin-table .pup-admin-user-agent{min-width:230px;max-width:420px;line-height:1.6;color:#d1dde9;user-select:text}
-.pup-admin-table button,.pup-admin-modal button{padding:9px 13px;border-radius:11px;border:1px solid #42687c;background:#23475c;color:#f5fbff;cursor:pointer}
+.pup-admin-table button,.pup-admin-modal button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border-radius:11px;border:1px solid #42687c;background:#23475c;color:#f5fbff;cursor:pointer}
 .pup-admin-table button:disabled,.pup-admin-modal button:disabled{opacity:.45;cursor:not-allowed}
 .pup-admin-table .pup-admin-danger-button,.pup-admin-modal .pup-admin-danger-button{background:#713341;border-color:#a85562;color:#fff}
 .pup-admin-status{display:inline-block;border-radius:999px;padding:5px 10px;background:#1b4f47;color:#bbfce5;text-transform:capitalize;font-size:12px}
@@ -76,7 +76,7 @@
 .pup-admin-device small{color:#aac7d4}
 .pup-admin-container button:focus-visible,.pup-admin-container input:focus-visible,.pup-admin-container select:focus-visible,.pup-admin-modal :focus-visible{outline:2px solid #00e5ff;outline-offset:3px}
 .pup-admin-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.pup-admin-tabs button, .pup-admin-tabs a.pup-admin-link{display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #35596c;border-radius:16px;background:#152736;color:#e7f6ff;font:inherit;font-size:14px;font-weight:800;text-decoration:none;text-align:center;line-height:1.25;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.pup-admin-tabs button, .pup-admin-tabs a.pup-admin-link{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #35596c;border-radius:16px;background:#152736;color:#e7f6ff;font:inherit;font-size:14px;font-weight:800;text-decoration:none;text-align:center;line-height:1.25;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .pup-admin-tabs button.is-selected{background:#00d0ef;border-color:#00e5ff;color:#08202d}
 .pup-admin-tabs button:hover:not(:disabled),.pup-admin-tabs a.pup-admin-link:hover{border-color:#00bcd5;background:#1b4455;color:#fff}
 .pup-admin-tabs button:disabled{opacity:.55;cursor:not-allowed}

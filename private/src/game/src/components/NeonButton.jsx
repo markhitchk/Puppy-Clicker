@@ -20,7 +20,7 @@ export default function NeonButton({title,children,onPress,variant='primary',dis
  </Pressable>;
 }
 const s=themedStyles(()=>({
- base:{minHeight:48,borderRadius:16,borderWidth:1.5,paddingHorizontal:20,paddingVertical:12,alignItems:'center',justifyContent:'center'},
+ base:{minHeight:48,borderRadius:16,borderWidth:1.5,paddingHorizontal:20,paddingVertical:12,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},
  primary:{backgroundColor:C.accent,borderColor:C.accent,boxShadow:C.glow,...C.glowShadow},
  secondary:{backgroundColor:'transparent',borderColor:C.accent},
  ghost:{backgroundColor:'transparent',borderColor:'transparent'},
