@@ -1,54 +1,37 @@
 # Puppy Clicker Mouse Cursor Assets
 
-These cursor sources are designed to match Puppy Clicker's current UI accent and mascot styling.
+These are the Puppy Pointer cursors: SVG vector traces of the
+original PNG pointer pack (the PNGs were deleted 2026-12-17; the
+artwork lives on as these SVGs). The former `paw_*.svg` pack is
+retired — do not use it; the build keeps it out of `public/`.
+
+One set only: the old dark/light PNGs were visually near-identical,
+so there is no dark/light cursor theme.
 
 ## Files
 
-This folder is the source of truth for every Puppy Clicker cursor,
-and the website renders these original SVGs directly. The build
-copies them into `public/assets/cursors/` for serving and generates
-sized variants in `public/assets/cursors/sizes/` (24–96 px) for the
-pointer-size setting — edit cursors here, not there.
+This folder is the source of truth for every Puppy Clicker cursor.
+The build copies these SVGs into `public/assets/cursors/` for
+serving and generates sized variants in
+`public/assets/cursors/sizes/` (24–96 px) for the pointer-size
+setting — edit cursors here, not there.
 
-Site state mapping: default/secondary/working/hero → `paw_default`,
-hover/alternate → `paw_hover`, click → `paw_click`, text →
-`paw_text`, link → `paw_link`, grab/grabbing → `paw_drag`,
-disabled → `paw_disabled`, casino scratch/precision → `paw_casino`.
+- `puppy_pointer_{state}.svg` where state is one of: `default`,
+  `hover`, `click`, `text_select`, `link`, `grab`, `grabbing`,
+  `not_allowed`, `working`, `precision`, `alternate`, `secondary`
+- `paw_exact.svg` — exact paw
 
-- `paw_default.svg` — normal pointer
-- `paw_hover.svg` — hover / emphasized pointer
-- `paw_click.svg` — pressed click state
-- `paw_drag.svg` — drag / move state
-- `paw_text.svg` — text-entry pointer
-- `paw_casino.svg` — Pup Coin cursor for casino scratch interactions
-- `paw_link.svg` — clickable link state
-- `paw_disabled.svg` — unavailable / disabled state
+Site mapping is 1:1 by state name (`--puppy-text-select` →
+`text_select`, `--puppy-not-allowed` → `not_allowed`, the rest match).
 
 ## Rendering
 
-Source canvas: **64 × 64**
+Source canvas: **64 × 64** (viewBox 0 0 256 256, traced at 4×).
 
-Recommended Android pointer hotspot for paw cursors: **(16, 16)**.
-
-The casino coin can use a centered interaction hotspot when used specifically as a scratch tool.
-
-## Theme mapping
-
-Primary cyan: `#00B8F0`  
-Dark app background: `#0C0F12`  
-Dark app surface: `#151A1F`
-
-The cursor artwork is transparent and is intended to remain readable on both Puppy Clicker light and dark themes.
+Hotspot: **(16, 16)** at 64 px, same as the old PNG pack; sized
+variants scale it (size ÷ 4).
 
 ## Android
 
-Keep these SVG files as the source-of-truth artwork.
-
-The Android app now uses a native pointer bridge:
-
-- `App/app/src/main/res/drawable/puppy_pointer_paw.xml` is the packaged runtime derivative of `paw_default.svg`.
-- `PuppyPointer.kt` rasterizes that drawable to a 64 × 64 bitmap and creates `android.view.PointerIcon` with hotspot `(16, 16)`.
-- `PuppyClickerTheme` applies the custom pointer with Compose `Modifier.pointerHoverIcon`, so every activity using the shared theme receives the paw cursor automatically.
-- Touchscreen input remains unaffected; the custom cursor is only visible for mouse/trackpad hover input.
-
-Additional SVG states remain available for future per-control hover, click, drag, text, disabled, and casino cursor overrides.
+The Android app uses a native pointer bridge with its own packaged
+derivative; these SVGs are the website source of truth.

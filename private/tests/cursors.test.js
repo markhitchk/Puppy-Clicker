@@ -6,18 +6,21 @@ const sync=readFileSync(new URL('../scripts/sync-puppy-pointers.mjs',import.meta
 const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
 const prefs=readFileSync(new URL('../src/game/web/preferences.js',import.meta.url),'utf8');
 const pkg=JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8'));
-const art=['paw_default','paw_hover','paw_click','paw_text','paw_link','paw_drag','paw_disabled','paw_casino'];
+const states=['default','hover','click','text_select','link','grab','grabbing','not_allowed','working','precision','alternate','secondary'];
+const art=[...states.map(state=>`puppy_pointer_${state}`),'paw_exact'];
 
-test('site cursors are the original SVG paw pack from assets/cursors',()=>{
+test('site cursors are the puppy_pointer SVG pack from assets/cursors',()=>{
  for(const name of art){
   assert.ok(css.includes(`/assets/cursors/${name}.svg`),name);
   assert.ok(sync.includes(`'${name}'`),name);
  }
  assert.ok(sync.includes('../../assets/cursors/'));
- assert.ok(css.includes("--puppy-paw-exact: url('/assets/cursors/paw_default.svg')"));
- assert.ok(!css.includes('puppy_pointer_'));
- assert.ok(!app.includes('puppy_pointer_'));
- assert.ok(app.includes('/assets/cursors/sizes/${state}_${cursorSize}.svg'));
+ assert.ok(css.includes("--puppy-paw-exact: url('/assets/cursors/paw_exact.svg') 16 16"));
+ assert.ok(!css.includes('data-puppy-cursor-theme'));
+ assert.ok(!css.includes('paw_default'));
+ assert.ok(!app.includes('paw_default'));
+ assert.ok(app.includes('/assets/cursors/sizes/puppy_pointer_${state}_${cursorSize}.svg'));
+ assert.ok(!app.includes('puppy_pointer_${cursorTheme}'));
 });
 test('both Vite dev and build prepare the canonical cursor assets',()=>{
  assert.ok(pkg.scripts.dev.includes('node private/scripts/sync-puppy-pointers.mjs &&'));
@@ -28,7 +31,7 @@ test('website and game use preference theme, system theme, and mouse-only cursor
  assert.ok(css.includes("data-testid='puppy-scratch-coating'"));
  assert.ok(css.includes("var(--puppy-not-allowed)"));
  assert.ok(app.includes('dataset.puppyCursorTheme'));
- assert.ok(app.includes("systemTheme.addEventListener('change'"));
+ assert.ok(app.includes('listenMedia(systemTheme)'));
  assert.ok(prefs.includes('detail:{...cleaned}'));
  assert.ok(app.includes('dataset.puppyTheme'));
  assert.ok(app.includes('dataset.puppyCursorTheme'));
@@ -60,16 +63,15 @@ test('touch stops sticky mouse hover until an actual hardware pointer moves agai
 });
 
 
-test('Puppy cursor uses the original SVG artwork with custom size CSS variables',()=>{
+test('Puppy cursor uses the puppy_pointer SVG artwork with custom size CSS variables',()=>{
  const sized=readFileSync(new URL('../src/styles/shared/cursor-sizes.css',import.meta.url),'utf8');
  for(const [name,px] of [['compact',48],['default',64],['large',96]]){
-  for(const theme of ['dark','light']){
-   assert.ok(sized.includes(`data-puppy-cursor-theme='${theme}'][data-puppy-cursor-size='${name}'`));
-   for(const artName of art)
-    assert.ok(sized.includes(`/assets/cursors/sizes/${artName}_${px}.svg`),theme+' '+artName+' '+name);
-  }
+  assert.ok(sized.includes(`html[data-puppy-cursor-size='${name}']`));
+  for(const state of states)
+   assert.ok(sized.includes(`/assets/cursors/sizes/puppy_pointer_${state}_${px}.svg`),state+' '+name);
+  assert.ok(sized.includes(`/assets/cursors/sizes/paw_exact_${px}.svg`),'paw_exact '+name);
  }
- assert.ok(!sized.includes('puppy_pointer_'));
+ assert.ok(!sized.includes('paw_default'));
  assert.ok(sync.includes('const SIZES=[24,32,40,48,56,64,72,80,88,96]'));
  assert.ok(app.includes('root.dataset.puppyCursorSize=effectivePointerSizeKey(prefs)'));
  assert.ok(app.includes('const cursorSize=effectivePointerSize(prefs)'));
@@ -78,7 +80,7 @@ test('Puppy cursor uses the original SVG artwork with custom size CSS variables'
  assert.ok(app.includes('root.dataset.puppyPointerHalo=prefs.puppyPointerClickHighlight&&!prefs.reducedMotion'));
 });
 
-test("cursor hotspots match the original SVG pack and fallback preserves artwork",()=>{
+test("cursor hotspots match the old PNG pack and fallback preserves artwork",()=>{
  assert.ok(app.includes("const hotspot=Math.floor(cursorSize/4)"));
  assert.ok(!app.includes("state==='precision'?Math.floor(cursorSize/2)"));
  assert.ok(app.includes("const fallbackSize=isAndroidPointerEnvironment()?cursorSize:Math.min(32,pointerSizeLimit())"));

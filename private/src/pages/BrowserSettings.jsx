@@ -16,9 +16,8 @@ import {playWebSound} from '../game/web/soundEffects.js';
 
 const qualityOptions=[['automatic','Automatic'],['quality','Quality'],['battery_saver','Battery saver']];
 const themeOptions=[['system','Follow device'],['dark','Dark'],['light','Light']];
-const pointerPreviewArt={default:'paw_default',hover:'paw_hover',click:'paw_click'};
 function pointerPreviewSource(prefs,state){
- return `/assets/cursors/sizes/${pointerPreviewArt[state]}_${effectivePointerSize(prefs)}.svg`;
+ return `/assets/cursors/sizes/puppy_pointer_${state}_${effectivePointerSize(prefs)}.svg`;
 }
 function BrowserOption({label,ariaLabel,detail,checked,onChange,disabled=false}){
  return <label className="browser-settings-option">
@@ -314,7 +313,7 @@ export default function BrowserSettings(){
      {nativePointer?<div className="browser-pointer-preview" data-testid="android-native-pointer-preview" style={{cursor:'auto'}}>
       <strong>Android system pointer</strong><p>Move your connected mouse over this area to see your actual system pointer. Change its size or color in Android Settings.</p>
      </div>:<div className="browser-pointer-preview" aria-label="Puppy pointer preview">
-      <strong>Preview · Original SVG paw</strong>
+      <strong>Preview · Puppy pointer</strong>
       <div className="browser-pointer-preview-grid">
        {([['default','Normal'],['hover','Hover'],['click','Click']]).map(([state,title])=>
         <div className="browser-pointer-preview-tile" key={state}>
@@ -324,7 +323,7 @@ export default function BrowserSettings(){
          <span className="browser-pointer-preview-label">{title}</span>
         </div>)}
       </div>
-      <small>Preview and actual cursor use the same original SVG paw artwork from assets/cursors. If the browser cannot render the selected cursor, Android uses its native system pointer instead of a smaller Puppy image. Other platforms may use a smaller sized fallback.</small>
+      <small>Preview and actual cursor use the same puppy_pointer SVG artwork from assets/cursors. If the browser cannot render the selected cursor, Android uses its native system pointer instead of a smaller Puppy image. Other platforms may use a smaller sized fallback.</small>
      </div>}
      <button className="browser-settings-action secondary" type="button" onClick={()=>{
       const next={...prefs,puppyPointerTheme:WEB_PREFERENCE_DEFAULTS.puppyPointerTheme,puppyPointerClickHighlight:WEB_PREFERENCE_DEFAULTS.puppyPointerClickHighlight,puppyPointerSizeMode:WEB_PREFERENCE_DEFAULTS.puppyPointerSizeMode,puppyPointerCustomSize:WEB_PREFERENCE_DEFAULTS.puppyPointerCustomSize};

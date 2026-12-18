@@ -1,19 +1,22 @@
-/* Original SVG paw cursors from assets/cursors — one artwork set for
-   both site themes. Sized variants live in sizes/ (sync-puppy-pointers). */
+/* Puppy pointer cursors: SVG traces of the original PNG pointer pack
+   (assets/cursors/puppy_pointer_*.svg). One set — the old dark/light
+   PNGs were visually near-identical, so there is no cursor theme.
+   Sized variants live in sizes/ (sync-puppy-pointers). Hotspot 16 16
+   at 64px matches the old PNG pack. */
 html {
-  --puppy-default: url('/assets/cursors/paw_default.svg') 16 16, auto;
-  --puppy-hover: url('/assets/cursors/paw_hover.svg') 16 16, pointer;
-  --puppy-click: url('/assets/cursors/paw_click.svg') 16 16, pointer;
-  --puppy-text-select: url('/assets/cursors/paw_text.svg') 16 16, text;
-  --puppy-link: url('/assets/cursors/paw_link.svg') 16 16, pointer;
-  --puppy-grab: url('/assets/cursors/paw_drag.svg') 16 16, grab;
-  --puppy-grabbing: url('/assets/cursors/paw_drag.svg') 16 16, grabbing;
-  --puppy-not-allowed: url('/assets/cursors/paw_disabled.svg') 16 16, not-allowed;
-  --puppy-working: url('/assets/cursors/paw_default.svg') 16 16, progress;
-  --puppy-precision: url('/assets/cursors/paw_casino.svg') 16 16, crosshair;
-  --puppy-alternate: url('/assets/cursors/paw_hover.svg') 16 16, auto;
-  --puppy-secondary: url('/assets/cursors/paw_default.svg') 16 16, auto;
-  --puppy-paw-exact: url('/assets/cursors/paw_default.svg') 16 16, pointer;
+  --puppy-default: url('/assets/cursors/puppy_pointer_default.svg') 16 16, auto;
+  --puppy-hover: url('/assets/cursors/puppy_pointer_hover.svg') 16 16, pointer;
+  --puppy-click: url('/assets/cursors/puppy_pointer_click.svg') 16 16, pointer;
+  --puppy-text-select: url('/assets/cursors/puppy_pointer_text_select.svg') 16 16, text;
+  --puppy-link: url('/assets/cursors/puppy_pointer_link.svg') 16 16, pointer;
+  --puppy-grab: url('/assets/cursors/puppy_pointer_grab.svg') 16 16, grab;
+  --puppy-grabbing: url('/assets/cursors/puppy_pointer_grabbing.svg') 16 16, grabbing;
+  --puppy-not-allowed: url('/assets/cursors/puppy_pointer_not_allowed.svg') 16 16, not-allowed;
+  --puppy-working: url('/assets/cursors/puppy_pointer_working.svg') 16 16, progress;
+  --puppy-precision: url('/assets/cursors/puppy_pointer_precision.svg') 16 16, crosshair;
+  --puppy-alternate: url('/assets/cursors/puppy_pointer_alternate.svg') 16 16, auto;
+  --puppy-secondary: url('/assets/cursors/puppy_pointer_secondary.svg') 16 16, auto;
+  --puppy-paw-exact: url('/assets/cursors/paw_exact.svg') 16 16, pointer;
 }
 @media(any-hover: hover) and (any-pointer: fine), (pointer: coarse){
  html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body,

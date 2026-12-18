@@ -35,6 +35,9 @@ const keepCopiedFile = async (src) => {
   // assets/ and never reach public/assets. Manifests and monthly reward
   // JSON are copied on purpose — the game fetches those at runtime.
   if (/\.(md|txt|readme)$/i.test(path.basename(src))) return false;
+  // Retired paw_*.svg cursor pack: replaced by puppy_pointer_*.svg.
+  // Keep it out of public even while the sources await repo deletion.
+  if (/^paw_(default|hover|click|text|link|drag|disabled|casino)\.svg$/i.test(path.basename(src))) return false;
   try {
     const info = await stat(src);
     return !info.isFile() || info.size > 0;
@@ -60,6 +63,10 @@ for (const stale of [
   "v2/asset_ids.txt",
   "discord_rewards/asset_ids.txt",
   "cursors/README.md",
+  // Retired paw_*.svg cursor pack + its sized variants.
+  ...["paw_default","paw_hover","paw_click","paw_text","paw_link","paw_drag","paw_disabled","paw_casino"].flatMap(
+    (name) => [`cursors/${name}.svg`, ...[24,32,40,48,56,64,72,80,88,96].map((px) => `cursors/sizes/${name}_${px}.svg`)],
+  ),
   "rewards/README.md",
   "logos/logos.readme",
 ]) {

@@ -1,90 +1,45 @@
-html[data-puppy-cursor-theme='dark'][data-puppy-cursor-size='compact'] {
- --puppy-default: url('/assets/cursors/sizes/paw_default_48.svg') 12 12, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-hover: url('/assets/cursors/sizes/paw_hover_48.svg') 12 12, url('/assets/cursors/paw_hover.svg') 16 16, pointer;
- --puppy-click: url('/assets/cursors/sizes/paw_click_48.svg') 12 12, url('/assets/cursors/paw_click.svg') 16 16, pointer;
- --puppy-text-select: url('/assets/cursors/sizes/paw_text_48.svg') 12 12, url('/assets/cursors/paw_text.svg') 16 16, text;
- --puppy-link: url('/assets/cursors/sizes/paw_link_48.svg') 12 12, url('/assets/cursors/paw_link.svg') 16 16, pointer;
- --puppy-grab: url('/assets/cursors/sizes/paw_drag_48.svg') 12 12, url('/assets/cursors/paw_drag.svg') 16 16, grab;
- --puppy-grabbing: url('/assets/cursors/sizes/paw_drag_48.svg') 12 12, url('/assets/cursors/paw_drag.svg') 16 16, grabbing;
- --puppy-not-allowed: url('/assets/cursors/sizes/paw_disabled_48.svg') 12 12, url('/assets/cursors/paw_disabled.svg') 16 16, not-allowed;
- --puppy-working: url('/assets/cursors/sizes/paw_default_48.svg') 12 12, url('/assets/cursors/paw_default.svg') 16 16, progress;
- --puppy-precision: url('/assets/cursors/sizes/paw_casino_48.svg') 12 12, url('/assets/cursors/paw_casino.svg') 16 16, crosshair;
- --puppy-alternate: url('/assets/cursors/sizes/paw_hover_48.svg') 12 12, url('/assets/cursors/paw_hover.svg') 16 16, auto;
- --puppy-secondary: url('/assets/cursors/sizes/paw_default_48.svg') 12 12, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-paw-exact: url('/assets/cursors/sizes/paw_default_48.svg') 12 12, url('/assets/cursors/paw_default.svg') 16 16, pointer;
+html[data-puppy-cursor-size='compact'] {
+ --puppy-default: url('/assets/cursors/sizes/puppy_pointer_default_48.svg') 12 12, url('/assets/cursors/puppy_pointer_default.svg') 16 16, auto;
+ --puppy-hover: url('/assets/cursors/sizes/puppy_pointer_hover_48.svg') 12 12, url('/assets/cursors/puppy_pointer_hover.svg') 16 16, pointer;
+ --puppy-click: url('/assets/cursors/sizes/puppy_pointer_click_48.svg') 12 12, url('/assets/cursors/puppy_pointer_click.svg') 16 16, pointer;
+ --puppy-text-select: url('/assets/cursors/sizes/puppy_pointer_text_select_48.svg') 12 12, url('/assets/cursors/puppy_pointer_text_select.svg') 16 16, text;
+ --puppy-link: url('/assets/cursors/sizes/puppy_pointer_link_48.svg') 12 12, url('/assets/cursors/puppy_pointer_link.svg') 16 16, pointer;
+ --puppy-grab: url('/assets/cursors/sizes/puppy_pointer_grab_48.svg') 12 12, url('/assets/cursors/puppy_pointer_grab.svg') 16 16, grab;
+ --puppy-grabbing: url('/assets/cursors/sizes/puppy_pointer_grabbing_48.svg') 12 12, url('/assets/cursors/puppy_pointer_grabbing.svg') 16 16, grabbing;
+ --puppy-not-allowed: url('/assets/cursors/sizes/puppy_pointer_not_allowed_48.svg') 12 12, url('/assets/cursors/puppy_pointer_not_allowed.svg') 16 16, not-allowed;
+ --puppy-working: url('/assets/cursors/sizes/puppy_pointer_working_48.svg') 12 12, url('/assets/cursors/puppy_pointer_working.svg') 16 16, progress;
+ --puppy-precision: url('/assets/cursors/sizes/puppy_pointer_precision_48.svg') 12 12, url('/assets/cursors/puppy_pointer_precision.svg') 16 16, crosshair;
+ --puppy-alternate: url('/assets/cursors/sizes/puppy_pointer_alternate_48.svg') 12 12, url('/assets/cursors/puppy_pointer_alternate.svg') 16 16, auto;
+ --puppy-secondary: url('/assets/cursors/sizes/puppy_pointer_secondary_48.svg') 12 12, url('/assets/cursors/puppy_pointer_secondary.svg') 16 16, auto;
+ --puppy-paw-exact: url('/assets/cursors/sizes/paw_exact_48.svg') 12 12, url('/assets/cursors/paw_exact.svg') 16 16, pointer;
 }
-html[data-puppy-cursor-theme='dark'][data-puppy-cursor-size='default'] {
- --puppy-default: url('/assets/cursors/sizes/paw_default_64.svg') 16 16, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-hover: url('/assets/cursors/sizes/paw_hover_64.svg') 16 16, url('/assets/cursors/paw_hover.svg') 16 16, pointer;
- --puppy-click: url('/assets/cursors/sizes/paw_click_64.svg') 16 16, url('/assets/cursors/paw_click.svg') 16 16, pointer;
- --puppy-text-select: url('/assets/cursors/sizes/paw_text_64.svg') 16 16, url('/assets/cursors/paw_text.svg') 16 16, text;
- --puppy-link: url('/assets/cursors/sizes/paw_link_64.svg') 16 16, url('/assets/cursors/paw_link.svg') 16 16, pointer;
- --puppy-grab: url('/assets/cursors/sizes/paw_drag_64.svg') 16 16, url('/assets/cursors/paw_drag.svg') 16 16, grab;
- --puppy-grabbing: url('/assets/cursors/sizes/paw_drag_64.svg') 16 16, url('/assets/cursors/paw_drag.svg') 16 16, grabbing;
- --puppy-not-allowed: url('/assets/cursors/sizes/paw_disabled_64.svg') 16 16, url('/assets/cursors/paw_disabled.svg') 16 16, not-allowed;
- --puppy-working: url('/assets/cursors/sizes/paw_default_64.svg') 16 16, url('/assets/cursors/paw_default.svg') 16 16, progress;
- --puppy-precision: url('/assets/cursors/sizes/paw_casino_64.svg') 16 16, url('/assets/cursors/paw_casino.svg') 16 16, crosshair;
- --puppy-alternate: url('/assets/cursors/sizes/paw_hover_64.svg') 16 16, url('/assets/cursors/paw_hover.svg') 16 16, auto;
- --puppy-secondary: url('/assets/cursors/sizes/paw_default_64.svg') 16 16, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-paw-exact: url('/assets/cursors/sizes/paw_default_64.svg') 16 16, url('/assets/cursors/paw_default.svg') 16 16, pointer;
+html[data-puppy-cursor-size='default'] {
+ --puppy-default: url('/assets/cursors/sizes/puppy_pointer_default_64.svg') 16 16, url('/assets/cursors/puppy_pointer_default.svg') 16 16, auto;
+ --puppy-hover: url('/assets/cursors/sizes/puppy_pointer_hover_64.svg') 16 16, url('/assets/cursors/puppy_pointer_hover.svg') 16 16, pointer;
+ --puppy-click: url('/assets/cursors/sizes/puppy_pointer_click_64.svg') 16 16, url('/assets/cursors/puppy_pointer_click.svg') 16 16, pointer;
+ --puppy-text-select: url('/assets/cursors/sizes/puppy_pointer_text_select_64.svg') 16 16, url('/assets/cursors/puppy_pointer_text_select.svg') 16 16, text;
+ --puppy-link: url('/assets/cursors/sizes/puppy_pointer_link_64.svg') 16 16, url('/assets/cursors/puppy_pointer_link.svg') 16 16, pointer;
+ --puppy-grab: url('/assets/cursors/sizes/puppy_pointer_grab_64.svg') 16 16, url('/assets/cursors/puppy_pointer_grab.svg') 16 16, grab;
+ --puppy-grabbing: url('/assets/cursors/sizes/puppy_pointer_grabbing_64.svg') 16 16, url('/assets/cursors/puppy_pointer_grabbing.svg') 16 16, grabbing;
+ --puppy-not-allowed: url('/assets/cursors/sizes/puppy_pointer_not_allowed_64.svg') 16 16, url('/assets/cursors/puppy_pointer_not_allowed.svg') 16 16, not-allowed;
+ --puppy-working: url('/assets/cursors/sizes/puppy_pointer_working_64.svg') 16 16, url('/assets/cursors/puppy_pointer_working.svg') 16 16, progress;
+ --puppy-precision: url('/assets/cursors/sizes/puppy_pointer_precision_64.svg') 16 16, url('/assets/cursors/puppy_pointer_precision.svg') 16 16, crosshair;
+ --puppy-alternate: url('/assets/cursors/sizes/puppy_pointer_alternate_64.svg') 16 16, url('/assets/cursors/puppy_pointer_alternate.svg') 16 16, auto;
+ --puppy-secondary: url('/assets/cursors/sizes/puppy_pointer_secondary_64.svg') 16 16, url('/assets/cursors/puppy_pointer_secondary.svg') 16 16, auto;
+ --puppy-paw-exact: url('/assets/cursors/sizes/paw_exact_64.svg') 16 16, url('/assets/cursors/paw_exact.svg') 16 16, pointer;
 }
-html[data-puppy-cursor-theme='dark'][data-puppy-cursor-size='large'] {
- --puppy-default: url('/assets/cursors/sizes/paw_default_96.svg') 24 24, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-hover: url('/assets/cursors/sizes/paw_hover_96.svg') 24 24, url('/assets/cursors/paw_hover.svg') 16 16, pointer;
- --puppy-click: url('/assets/cursors/sizes/paw_click_96.svg') 24 24, url('/assets/cursors/paw_click.svg') 16 16, pointer;
- --puppy-text-select: url('/assets/cursors/sizes/paw_text_96.svg') 24 24, url('/assets/cursors/paw_text.svg') 16 16, text;
- --puppy-link: url('/assets/cursors/sizes/paw_link_96.svg') 24 24, url('/assets/cursors/paw_link.svg') 16 16, pointer;
- --puppy-grab: url('/assets/cursors/sizes/paw_drag_96.svg') 24 24, url('/assets/cursors/paw_drag.svg') 16 16, grab;
- --puppy-grabbing: url('/assets/cursors/sizes/paw_drag_96.svg') 24 24, url('/assets/cursors/paw_drag.svg') 16 16, grabbing;
- --puppy-not-allowed: url('/assets/cursors/sizes/paw_disabled_96.svg') 24 24, url('/assets/cursors/paw_disabled.svg') 16 16, not-allowed;
- --puppy-working: url('/assets/cursors/sizes/paw_default_96.svg') 24 24, url('/assets/cursors/paw_default.svg') 16 16, progress;
- --puppy-precision: url('/assets/cursors/sizes/paw_casino_96.svg') 24 24, url('/assets/cursors/paw_casino.svg') 16 16, crosshair;
- --puppy-alternate: url('/assets/cursors/sizes/paw_hover_96.svg') 24 24, url('/assets/cursors/paw_hover.svg') 16 16, auto;
- --puppy-secondary: url('/assets/cursors/sizes/paw_default_96.svg') 24 24, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-paw-exact: url('/assets/cursors/sizes/paw_default_96.svg') 24 24, url('/assets/cursors/paw_default.svg') 16 16, pointer;
-}
-html[data-puppy-cursor-theme='light'][data-puppy-cursor-size='compact'] {
- --puppy-default: url('/assets/cursors/sizes/paw_default_48.svg') 12 12, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-hover: url('/assets/cursors/sizes/paw_hover_48.svg') 12 12, url('/assets/cursors/paw_hover.svg') 16 16, pointer;
- --puppy-click: url('/assets/cursors/sizes/paw_click_48.svg') 12 12, url('/assets/cursors/paw_click.svg') 16 16, pointer;
- --puppy-text-select: url('/assets/cursors/sizes/paw_text_48.svg') 12 12, url('/assets/cursors/paw_text.svg') 16 16, text;
- --puppy-link: url('/assets/cursors/sizes/paw_link_48.svg') 12 12, url('/assets/cursors/paw_link.svg') 16 16, pointer;
- --puppy-grab: url('/assets/cursors/sizes/paw_drag_48.svg') 12 12, url('/assets/cursors/paw_drag.svg') 16 16, grab;
- --puppy-grabbing: url('/assets/cursors/sizes/paw_drag_48.svg') 12 12, url('/assets/cursors/paw_drag.svg') 16 16, grabbing;
- --puppy-not-allowed: url('/assets/cursors/sizes/paw_disabled_48.svg') 12 12, url('/assets/cursors/paw_disabled.svg') 16 16, not-allowed;
- --puppy-working: url('/assets/cursors/sizes/paw_default_48.svg') 12 12, url('/assets/cursors/paw_default.svg') 16 16, progress;
- --puppy-precision: url('/assets/cursors/sizes/paw_casino_48.svg') 12 12, url('/assets/cursors/paw_casino.svg') 16 16, crosshair;
- --puppy-alternate: url('/assets/cursors/sizes/paw_hover_48.svg') 12 12, url('/assets/cursors/paw_hover.svg') 16 16, auto;
- --puppy-secondary: url('/assets/cursors/sizes/paw_default_48.svg') 12 12, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-paw-exact: url('/assets/cursors/sizes/paw_default_48.svg') 12 12, url('/assets/cursors/paw_default.svg') 16 16, pointer;
-}
-html[data-puppy-cursor-theme='light'][data-puppy-cursor-size='default'] {
- --puppy-default: url('/assets/cursors/sizes/paw_default_64.svg') 16 16, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-hover: url('/assets/cursors/sizes/paw_hover_64.svg') 16 16, url('/assets/cursors/paw_hover.svg') 16 16, pointer;
- --puppy-click: url('/assets/cursors/sizes/paw_click_64.svg') 16 16, url('/assets/cursors/paw_click.svg') 16 16, pointer;
- --puppy-text-select: url('/assets/cursors/sizes/paw_text_64.svg') 16 16, url('/assets/cursors/paw_text.svg') 16 16, text;
- --puppy-link: url('/assets/cursors/sizes/paw_link_64.svg') 16 16, url('/assets/cursors/paw_link.svg') 16 16, pointer;
- --puppy-grab: url('/assets/cursors/sizes/paw_drag_64.svg') 16 16, url('/assets/cursors/paw_drag.svg') 16 16, grab;
- --puppy-grabbing: url('/assets/cursors/sizes/paw_drag_64.svg') 16 16, url('/assets/cursors/paw_drag.svg') 16 16, grabbing;
- --puppy-not-allowed: url('/assets/cursors/sizes/paw_disabled_64.svg') 16 16, url('/assets/cursors/paw_disabled.svg') 16 16, not-allowed;
- --puppy-working: url('/assets/cursors/sizes/paw_default_64.svg') 16 16, url('/assets/cursors/paw_default.svg') 16 16, progress;
- --puppy-precision: url('/assets/cursors/sizes/paw_casino_64.svg') 16 16, url('/assets/cursors/paw_casino.svg') 16 16, crosshair;
- --puppy-alternate: url('/assets/cursors/sizes/paw_hover_64.svg') 16 16, url('/assets/cursors/paw_hover.svg') 16 16, auto;
- --puppy-secondary: url('/assets/cursors/sizes/paw_default_64.svg') 16 16, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-paw-exact: url('/assets/cursors/sizes/paw_default_64.svg') 16 16, url('/assets/cursors/paw_default.svg') 16 16, pointer;
-}
-html[data-puppy-cursor-theme='light'][data-puppy-cursor-size='large'] {
- --puppy-default: url('/assets/cursors/sizes/paw_default_96.svg') 24 24, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-hover: url('/assets/cursors/sizes/paw_hover_96.svg') 24 24, url('/assets/cursors/paw_hover.svg') 16 16, pointer;
- --puppy-click: url('/assets/cursors/sizes/paw_click_96.svg') 24 24, url('/assets/cursors/paw_click.svg') 16 16, pointer;
- --puppy-text-select: url('/assets/cursors/sizes/paw_text_96.svg') 24 24, url('/assets/cursors/paw_text.svg') 16 16, text;
- --puppy-link: url('/assets/cursors/sizes/paw_link_96.svg') 24 24, url('/assets/cursors/paw_link.svg') 16 16, pointer;
- --puppy-grab: url('/assets/cursors/sizes/paw_drag_96.svg') 24 24, url('/assets/cursors/paw_drag.svg') 16 16, grab;
- --puppy-grabbing: url('/assets/cursors/sizes/paw_drag_96.svg') 24 24, url('/assets/cursors/paw_drag.svg') 16 16, grabbing;
- --puppy-not-allowed: url('/assets/cursors/sizes/paw_disabled_96.svg') 24 24, url('/assets/cursors/paw_disabled.svg') 16 16, not-allowed;
- --puppy-working: url('/assets/cursors/sizes/paw_default_96.svg') 24 24, url('/assets/cursors/paw_default.svg') 16 16, progress;
- --puppy-precision: url('/assets/cursors/sizes/paw_casino_96.svg') 24 24, url('/assets/cursors/paw_casino.svg') 16 16, crosshair;
- --puppy-alternate: url('/assets/cursors/sizes/paw_hover_96.svg') 24 24, url('/assets/cursors/paw_hover.svg') 16 16, auto;
- --puppy-secondary: url('/assets/cursors/sizes/paw_default_96.svg') 24 24, url('/assets/cursors/paw_default.svg') 16 16, auto;
- --puppy-paw-exact: url('/assets/cursors/sizes/paw_default_96.svg') 24 24, url('/assets/cursors/paw_default.svg') 16 16, pointer;
+html[data-puppy-cursor-size='large'] {
+ --puppy-default: url('/assets/cursors/sizes/puppy_pointer_default_96.svg') 24 24, url('/assets/cursors/puppy_pointer_default.svg') 16 16, auto;
+ --puppy-hover: url('/assets/cursors/sizes/puppy_pointer_hover_96.svg') 24 24, url('/assets/cursors/puppy_pointer_hover.svg') 16 16, pointer;
+ --puppy-click: url('/assets/cursors/sizes/puppy_pointer_click_96.svg') 24 24, url('/assets/cursors/puppy_pointer_click.svg') 16 16, pointer;
+ --puppy-text-select: url('/assets/cursors/sizes/puppy_pointer_text_select_96.svg') 24 24, url('/assets/cursors/puppy_pointer_text_select.svg') 16 16, text;
+ --puppy-link: url('/assets/cursors/sizes/puppy_pointer_link_96.svg') 24 24, url('/assets/cursors/puppy_pointer_link.svg') 16 16, pointer;
+ --puppy-grab: url('/assets/cursors/sizes/puppy_pointer_grab_96.svg') 24 24, url('/assets/cursors/puppy_pointer_grab.svg') 16 16, grab;
+ --puppy-grabbing: url('/assets/cursors/sizes/puppy_pointer_grabbing_96.svg') 24 24, url('/assets/cursors/puppy_pointer_grabbing.svg') 16 16, grabbing;
+ --puppy-not-allowed: url('/assets/cursors/sizes/puppy_pointer_not_allowed_96.svg') 24 24, url('/assets/cursors/puppy_pointer_not_allowed.svg') 16 16, not-allowed;
+ --puppy-working: url('/assets/cursors/sizes/puppy_pointer_working_96.svg') 24 24, url('/assets/cursors/puppy_pointer_working.svg') 16 16, progress;
+ --puppy-precision: url('/assets/cursors/sizes/puppy_pointer_precision_96.svg') 24 24, url('/assets/cursors/puppy_pointer_precision.svg') 16 16, crosshair;
+ --puppy-alternate: url('/assets/cursors/sizes/puppy_pointer_alternate_96.svg') 24 24, url('/assets/cursors/puppy_pointer_alternate.svg') 16 16, auto;
+ --puppy-secondary: url('/assets/cursors/sizes/puppy_pointer_secondary_96.svg') 24 24, url('/assets/cursors/puppy_pointer_secondary.svg') 16 16, auto;
+ --puppy-paw-exact: url('/assets/cursors/sizes/paw_exact_96.svg') 24 24, url('/assets/cursors/paw_exact.svg') 16 16, pointer;
 }
