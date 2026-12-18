@@ -86,10 +86,14 @@ test("restricted response is a real 403 error page", async () => {
 
 test("middleware wires the gate and gen-roster keeps catalogs private", () => {
   const middleware = readFileSync(new URL("../../middleware.js", import.meta.url), "utf8");
-  assert.match(middleware, /RESTRICTED_MATCHER/);
   assert.match(middleware, /isRestrictedPath\(url\.pathname\)/);
-  assert.ok(RESTRICTED_MATCHER.includes("/private/:path*"));
-  assert.ok(RESTRICTED_MATCHER.includes("/assets/redeem-codes.json"));
+  // Vercel statically parses config.matcher and rejects spread elements
+  // ([BUILD_FAILED] Unhandled type: "SpreadElement"), so every restricted
+  // entry must be inlined as a literal in middleware.js.
+  assert.doesNotMatch(middleware, /matcher:\[\.\.\./);
+  for (const entry of RESTRICTED_MATCHER) {
+    assert.ok(middleware.includes(JSON.stringify(entry)), entry);
+  }
 
   const genRoster = readFileSync(
     new URL("../scripts/gen-roster.mjs", import.meta.url),
