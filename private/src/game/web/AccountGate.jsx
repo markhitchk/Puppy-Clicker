@@ -277,7 +277,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  </div>;
  const expirySoon=sessionExpiresAt>0&&sessionExpiresAt-nowTick<10*60*1000&&sessionExpiresAt>nowTick&&expiryDismissed!==sessionExpiresAt;
  return <C.Provider value={{user,client,pupAccount,signOut:()=>client.auth.signOut()}}>{children}
-  {expirySoon?<div role="alert" style={{position:"fixed",left:12,right:12,bottom:12,zIndex:99998,maxWidth:520,margin:"0 auto",background:"#111827",border:"1px solid #245568",borderRadius:16,padding:"12px 14px",display:"flex",gap:10,alignItems:"center",color:"#f5fcff",boxShadow:"0 18px 50px rgba(0,0,0,.5)"}}>
+  {expirySoon?<div role="alert" style={{position:"fixed",left:12,right:12,bottom:(globalThis.location?.pathname==='/play'||globalThis.location?.pathname==='/demo')?'calc(84px + env(safe-area-inset-bottom, 0px))':12,zIndex:99998,maxWidth:520,margin:"0 auto",background:"#111827",border:"1px solid #245568",borderRadius:16,padding:"12px 14px",display:"flex",gap:10,alignItems:"center",color:"#f5fcff",boxShadow:"0 18px 50px rgba(0,0,0,.5)"}}>
    <span style={{flex:1,fontSize:14}}><i className="fas fa-clock" aria-hidden="true"/> Your session ends in about {Math.max(1,Math.round((sessionExpiresAt-nowTick)/60000))} min. Stay signed in?</span>
    <button type="button" style={{padding:"10px 14px",border:0,borderRadius:10,background:"#00b8f0",color:"#001622",fontWeight:900,cursor:"pointer"}}
     onClick={async()=>{try{const {data}=await client.auth.refreshSession();if(data?.session?.expires_at)setSessionExpiresAt(data.session.expires_at*1000);}catch{}}}>Stay signed in</button>

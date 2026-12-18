@@ -256,16 +256,16 @@ function ChristmasEventBanner({banner,compact=false}){
  return <Pressable accessibilityRole="button"
   accessibilityLabel={gift?'Choose your Christmas puppy, Elf or Reindeer':'Open the Santa Paws Advent Calendar, '+banner.count+' gifts waiting'}
   onPress={()=>window.location.assign('/26xmas')}
-  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:compact?8:10,borderWidth:1,borderColor:'rgba(255,209,102,0.55)',backgroundColor:'rgba(120,20,40,0.35)',borderRadius:16,paddingHorizontal:compact?10:12,paddingVertical:compact?6:9,opacity:pressed?0.85:1})}>
+  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:compact?8:10,borderWidth:1,borderColor:'rgba(255,209,102,0.55)',backgroundColor:'rgba(74,14,32,0.94)',borderRadius:16,paddingHorizontal:compact?10:12,paddingVertical:compact?6:9,minHeight:48,boxShadow:'0 12px 32px rgba(0,0,0,0.45)',opacity:pressed?0.85:1})}>
   <GameIcon name="fa-gift" size={compact?18:22} color="#FFE3A5"/>
   <View style={{flex:1,minWidth:0}}>
-   <Txt numberOfLines={1} style={{fontSize:compact?13:14,fontWeight:'900',color:'#FFE3A5'}}>{gift?'Choose your Christmas puppy — Elf or Reindeer!':banner.count+' Christmas gift'+(banner.count===1?'':'s')+' waiting'}</Txt>
+   <Txt numberOfLines={2} style={{fontSize:compact?13:14,fontWeight:'900',color:'#FFE3A5'}}>{gift?'Choose your Christmas puppy — Elf or Reindeer!':banner.count+' Christmas gift'+(banner.count===1?'':'s')+' waiting'}</Txt>
    {!compact?<Txt numberOfLines={1} style={{fontSize:11,fontWeight:'700',color:'#F3D9C8'}}>{gift?'Free gift from HarleyTG · pick by December 31':'Santa Paws Advent Calendar · tap to open your gifts'}</Txt>:null}
   </View>
   <GameIcon name="fa-chevron-right" size={15} color="#FFE3A5"/>
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Christmas banner"
    onPress={dismiss}
-   style={{paddingHorizontal:6,paddingVertical:4}}>
+   style={{width:44,height:44,marginRight:-8,alignItems:'center',justifyContent:'center'}}>
    <GameIcon name="fa-xmark" size={14} color="#F3D9C8"/>
   </Pressable>
  </Pressable>;
@@ -279,15 +279,15 @@ function AnnouncementBanner({announcement,compact=false}){
  const dismiss=e=>{e?.stopPropagation?.();setDismissed(announcement.updatedAt);try{localStorage.setItem('pup-announcement-dismissed',announcement.updatedAt);}catch{}};
  return <Pressable accessibilityRole="button" accessibilityLabel={announcement.title}
   onPress={()=>{if(announcement.url)window.location.assign(announcement.url);}}
-  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:compact?8:10,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,borderRadius:16,paddingHorizontal:compact?10:12,paddingVertical:compact?6:9,opacity:pressed?0.85:1})}>
+  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:compact?8:10,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.card,borderRadius:16,paddingHorizontal:compact?10:12,paddingVertical:compact?6:9,minHeight:48,boxShadow:'0 12px 32px rgba(0,0,0,0.45)',opacity:pressed?0.85:1})}>
   <GameIcon name="fa-bullhorn" size={compact?18:22}/>
   <View style={{flex:1,minWidth:0}}>
-   <Txt numberOfLines={1} style={{fontSize:compact?13:14,fontWeight:'900',color:C.text}}>{announcement.title}</Txt>
+   <Txt numberOfLines={2} style={{fontSize:compact?13:14,fontWeight:'900',color:C.text}}>{announcement.title}</Txt>
    {!compact&&announcement.body?<Txt numberOfLines={2} style={{fontSize:11,fontWeight:'700',color:C.muted}}>{announcement.body}</Txt>:null}
   </View>
   {announcement.url?<GameIcon name="fa-chevron-right" size={15} color={C.muted}/>:null}
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss announcement" onPress={dismiss}
-   style={{paddingHorizontal:6,paddingVertical:4}}>
+   style={{width:44,height:44,marginRight:-8,alignItems:'center',justifyContent:'center'}}>
    <GameIcon name="fa-xmark" size={14} color={C.muted}/>
   </Pressable>
  </Pressable>;
@@ -303,7 +303,6 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  const eventSettings=useEventSettings();
  const announcement=useAnnouncement();
  const christmasBanner=Platform.OS==='web'?christmasBannerState({now:clock+(Number.isFinite(g.adventClockOffset)?g.adventClockOffset:0),adventClaims:g.adventClaims,christmasGiftChoice:g.christmasGiftChoice,unlockedPuppies:g.unlockedPuppies,enabled:christmasEnabled(eventSettings)}):null;
- if(christmasBanner||(Platform.OS==='web'&&announcement))layout.portrait=Math.max(170,layout.portrait-42);
  const next=nextPlayReward(g,schedule,clock,{serverDay:Platform.OS==='web'}),cooldown=v6CooldownSeconds(g,clock),bonus=careTapBonus(g);
  const animate=g.animatedUi!==false&&g.tapAnimationsEnabled!==false;
  const tapScale=useRef(new Animated.Value(1)).current;
@@ -351,8 +350,10 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     </View>
    </View>
   </View>}
-  <ChristmasEventBanner banner={christmasBanner} compact/>
-  {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement} compact/>:null}
+  <View pointerEvents="box-none" style={[styles.playBannerOverlay,desktop&&styles.playBannerOverlayDesktop]}>
+   <ChristmasEventBanner banner={christmasBanner} compact/>
+   {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement} compact/>:null}
+  </View>
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
    {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
@@ -1783,7 +1784,7 @@ export function PuppyApp({betaMode=false}){
   <StatusBar barStyle={C.dark?'light-content':'dark-content'} backgroundColor={C.bg}/>
   <View style={{flex:1,flexDirection:desktop?'row':'column',minWidth:0,minHeight:0}}>
    {desktop?<DesktopNavigation tabs={TABS} route={secondary||tab} onOpen={openScreen}/>:null}
-    <View style={{flex:1,minWidth:0,minHeight:0}}>
+    <View style={{flex:1,minWidth:0,minHeight:0,position:'relative'}}>
   {state.ready&&saved.onboardingComplete?<View testID="game-top-bar" style={[styles.topBar,!desktop&&{height:50,minHeight:50,maxHeight:50,paddingHorizontal:12,paddingVertical:3}]}>
    {desktop?<><View style={{flex:1,minWidth:0,alignSelf:'stretch'}}><GameProgressHeader game={g}/></View>{headerActions}</>:<><View accessibilityRole="header" style={{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',minWidth:0,gap:10}}><Image source={{uri:'/assets/logos/puppy_clicker.png'}} resizeMode="contain" accessibilityLabel="Puppy Clicker logo" style={{width:38,height:38}}/><View style={{flex:1,justifyContent:'center',minWidth:0,gap:2}}><View style={{flexDirection:'row',alignItems:'baseline',gap:8,minWidth:0}}><Txt numberOfLines={1} style={{fontSize:10,fontWeight:'800',letterSpacing:0.7,color:C.muted}}>PUPPY CLICKER</Txt><Txt numberOfLines={1} style={{fontSize:17,fontWeight:'900',color:C.text}}>{headerTitle}</Txt></View></View></View>{headerActions}</>}
   </View>:null}
@@ -1792,16 +1793,6 @@ export function PuppyApp({betaMode=false}){
    {activeGroup.tabs.filter(id=>!(casinoLocked&&id==='casino')&&!(gachaLocked&&id==='gacha')).map(id=>{const item=TABS.find(x=>x[0]===id);if(!item)return null;const selected=tab===id;return <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>{setTab(id);setSecondary(null);}} style={[styles.groupSwitchChip,selected&&styles.groupSwitchChipSelected]}><GameIcon name={SCREEN_FA_ICONS[id]||'fa-paw'} size={13} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.groupSwitchLabel,{flexShrink:1},selected&&{color:C.accentInk}]}>{item[2]}</Txt></Pressable>;})}
   </View>:null}
 
-{Platform.OS==='web'?(()=>{const save=saveStatusPresentation(syncStatus,{pendingActions,queuedTaps});return save.showBanner?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>{save.label}{save.detail?' ('+save.detail+')':''}</Txt>{save.canRetry?<Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button>:null}</View>:null;})():gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.notice}><Txt style={styles.small}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
-{state.notice?<Pressable accessibilityRole="alert" onPress={()=>act({type:'dismiss'})} style={styles.notice}><Txt style={styles.small}>{state.notice}  <GameIcon name="fa-xmark" size={12}/></Txt></Pressable>:null}
-  {!betaMode&&['warning','restricted'].includes(fairplay?.status)?<View accessibilityLiveRegion="polite" style={[styles.fairplayBanner,fairplay.status==='restricted'&&styles.fairplayBannerRestricted]}>
-   <Txt style={{fontSize:20}}><GameIcon name="fa-dog" size={19}/> <GameIcon name="fa-eye" size={19}/></Txt>
-   <View style={{flex:1,minWidth:0}}>
-    <Txt style={styles.fairplayTitle}>{fairplay.status==='restricted'?'PupEye: temporary tap hold':'PupEye fair-play notice'}</Txt>
-    <Txt style={styles.fairplayMessage}>{fairplay.message||'Your tapping activity is being reviewed.'}{fairplay.status==='restricted'&&fairplay.restrictedUntil?' Until '+new Date(fairplay.restrictedUntil).toLocaleTimeString()+'.':''}</Txt>
-   </View>
-   <Pressable accessibilityRole="button" accessibilityLabel="Refresh status" onPress={()=>void refreshFairplay()} style={styles.fairplayRefresh}><Txt style={styles.fairplayRefreshText}>Refresh status</Txt></Pressable>
-  </View>:null}
   {state.ready&&g.onboardingComplete&&!secondary&&tab==='play'?<View testID="play-viewport" onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={{flex:1,minHeight:0,minWidth:0,padding:8}}>{main()}</View>:<>
   <ScrollView key={secondary||tab} onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={styles.scroll} contentContainerStyle={[styles.content,(secondary==='settings'||['play','care','roster'].includes(tab)&&!secondary)&&{paddingTop:2,paddingBottom:0,paddingHorizontal:secondary==='settings'?16:tab==='roster'?12:14,gap:0},{maxWidth:desktop?1680:width>650?700:undefined,paddingHorizontal:desktop?24:14,paddingVertical:desktop?18:12}]} keyboardShouldPersistTaps="handled">
    {secondary&&secondary!=='exchange'&&secondary!=='account-details'?<View style={styles.back}>{secondary==='settings'?<Button compact secondary onPress={settingsBack.onPress}>{settingsBack.label}</Button>:<Button compact secondary onPress={()=>setSecondary(null)}><GameIcon name="fa-arrow-left" size={12}/> Back to {TABS.find(x=>x[0]===tab)?.[2]}</Button>}</View>:null}
@@ -1811,6 +1802,18 @@ export function PuppyApp({betaMode=false}){
   {!desktop&&state.ready&&g.onboardingComplete&&(!secondary||(Platform.OS==='web'&&inSettings))?<View testID="game-bottom-bar" style={styles.bottomBar}>
    {TAB_GROUPS.map(group=>{const selected=Platform.OS==='web'&&inSettings?group.id==='more':!secondary&&activeGroup?.id===group.id;return <Pressable key={group.id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>openGroup(group)} style={[styles.tab,{minWidth:0,paddingHorizontal:0},selected&&styles.tabSelected]}><GameIcon name={group.icon} size={19} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.tabLabel,width<420&&{fontSize:9},selected&&{color:C.accentInk}]}>{group.label}</Txt></Pressable>;})}
   </View>:null}
+  <View pointerEvents="box-none" style={[styles.playAlertStack,desktop&&styles.playAlertStackDesktop]}>
+{Platform.OS==='web'?(()=>{const save=saveStatusPresentation(syncStatus,{pendingActions,queuedTaps});return save.showBanner?<View accessibilityRole="alert" style={styles.noticeToast}><Txt style={[styles.small,styles.noticeToastText]}>{save.label}{save.detail?' ('+save.detail+')':''}</Txt>{save.canRetry?<Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button>:null}</View>:null;})():gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.noticeToast}><Txt style={[styles.small,styles.noticeToastText]}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
+{state.notice?<Pressable accessibilityRole="alert" accessibilityLabel={state.notice+' Dismiss'} onPress={()=>act({type:'dismiss'})} style={styles.noticeToast}><Txt style={[styles.small,styles.noticeToastText]}>{state.notice}</Txt><View style={styles.noticeDismiss}><GameIcon name="fa-xmark" size={14}/></View></Pressable>:null}
+  {!betaMode&&['warning','restricted'].includes(fairplay?.status)?<View accessibilityLiveRegion="polite" style={[styles.noticeToast,styles.fairplayBanner,fairplay.status==='restricted'&&styles.fairplayBannerRestricted]}>
+   <Txt style={{fontSize:20}}><GameIcon name="fa-dog" size={19}/> <GameIcon name="fa-eye" size={19}/></Txt>
+   <View style={{flex:1,minWidth:0}}>
+    <Txt style={styles.fairplayTitle}>{fairplay.status==='restricted'?'PupEye: temporary tap hold':'PupEye fair-play notice'}</Txt>
+    <Txt style={styles.fairplayMessage}>{fairplay.message||'Your tapping activity is being reviewed.'}{fairplay.status==='restricted'&&fairplay.restrictedUntil?' Until '+new Date(fairplay.restrictedUntil).toLocaleTimeString()+'.':''}</Txt>
+   </View>
+   <Pressable accessibilityRole="button" accessibilityLabel="Refresh status" onPress={()=>void refreshFairplay()} style={styles.fairplayRefresh}><Txt style={styles.fairplayRefreshText}>Refresh status</Txt></Pressable>
+  </View>:null}
+  </View>
     </View>
    </View>
   <Modal visible={profileMenuOpen} transparent animationType="fade" onRequestClose={()=>setProfileMenuOpen(false)}><Pressable style={{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'flex-start',alignItems:'flex-end',padding:12,paddingTop:insets.top+52}} onPress={()=>setProfileMenuOpen(false)}><Pressable onPress={()=>{}} style={{width:260,maxWidth:'100%',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:14,padding:14,gap:12,boxShadow:C.glow}}><Txt style={{fontWeight:'800'}}>{account?.status==='VERIFIED'?(account?.email||account?.handle||'Pup Account'):'Not signed in'}</Txt>{account?.status!=='VERIFIED'?<Txt style={{color:C.warning||C.text,fontSize:12}}>No active save. Sign in with the Pup Account linked to your Android save to enable web gameplay.</Txt>:null}<Pressable accessibilityRole="button" accessibilityLabel={account?.status==='VERIFIED'?'Sign out':'Sign in'} onPress={()=>{setProfileMenuOpen(false);if(account?.status==='VERIFIED'){void webClient.auth.signOut().then(()=>refreshAccount());}else{openAccount('signin');}}}><Txt>{account?.status==='VERIFIED'?'Sign out':'Sign in'}</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>{setProfileMenuOpen(false);setSettingsOrigin('profile');setSecondary('settings');}}><Txt>Settings</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Backpack" onPress={()=>{setProfileMenuOpen(false);setSecondary('inventory');}}><Txt>Backpack</Txt></Pressable></Pressable></Pressable></Modal>
@@ -2118,7 +2121,14 @@ const styles=themedStyles(()=>({
  rosterPup:{width:'31%',alignItems:'center',gap:4,backgroundColor:C.card,padding:7,borderRadius:13,borderWidth:1,borderColor:C.glassLine},
  rosterSelected:{borderColor:C.accent},wager:{backgroundColor:C.card,padding:10,borderRadius:10,borderWidth:1,borderColor:C.glassLine},wagerSelected:{borderColor:C.accent,backgroundColor:C.accentSoft},
  notice:{padding:10,paddingHorizontal:16,backgroundColor:C.accentSoft},
- fairplayBanner:{flexDirection:'row',alignItems:'center',gap:10,paddingVertical:9,paddingHorizontal:16,backgroundColor:'rgba(39,52,73,0.97)',borderBottomWidth:1,borderBottomColor:'#7358b8'},
+ playBannerOverlay:{position:'absolute',top:96,left:0,right:0,zIndex:40},
+ playBannerOverlayDesktop:{top:132,left:18,right:18},
+ playAlertStack:{position:'absolute',left:8,right:8,bottom:76,zIndex:60,gap:8},
+ playAlertStackDesktop:{left:'auto',right:16,bottom:16,width:420,maxWidth:'90%'},
+ noticeToast:{flexDirection:'row',alignItems:'center',gap:10,minHeight:48,paddingVertical:8,paddingHorizontal:14,backgroundColor:C.card,borderWidth:1,borderColor:C.glassLine,borderRadius:16,boxShadow:'0 12px 32px rgba(0,0,0,0.45)'},
+ noticeToastText:{flex:1,minWidth:0},
+ noticeDismiss:{width:44,height:44,marginRight:-10,alignItems:'center',justifyContent:'center'},
+ fairplayBanner:{backgroundColor:'rgba(39,52,73,0.97)',borderColor:'#7358b8'},
  fairplayBannerRestricted:{backgroundColor:'#433040',borderBottomColor:'#d79a5d'},
  fairplayTitle:{fontSize:12,fontWeight:'800',color:'#eaf8ff'},
  fairplayMessage:{fontSize:11,color:'#d3d9e8',marginTop:2},

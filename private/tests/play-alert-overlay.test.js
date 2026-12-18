@@ -1,0 +1,38 @@
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+
+const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
+const gate=readFileSync(new URL('../src/game/web/AccountGate.jsx',import.meta.url),'utf8');
+
+// Mark 2026-12-17: no alert may sit in-flow on Play squeezing the game
+// or blocking buttons. Banners/toasts overlay; layout never shrinks.
+test('Play banners overlay instead of squeezing the stage',()=>{
+ assert.match(app,/playBannerOverlay:\{position:'absolute',top:96/);
+ assert.match(app,/pointerEvents="box-none" style=\{\[styles\.playBannerOverlay/);
+ assert.doesNotMatch(app,/layout\.portrait=Math\.max\(170,layout\.portrait-42\)/);
+ // One banner at a time: announcement only when Christmas is not up.
+ assert.match(app,/\{!christmasBanner&&Platform\.OS==='web'\?<AnnouncementBanner announcement=\{announcement\} compact\/>:null\}/);
+ // Dismiss targets are 44px and titles wrap instead of truncating.
+ assert.equal((app.match(/width:44,height:44,marginRight:-8/g)||[]).length,2);
+ assert.match(app,/numberOfLines=\{2\}[^>]*>\{announcement\.title\}/);
+});
+
+test('save, state and PupEye alerts are bottom overlay toasts above the tabs',()=>{
+ assert.match(app,/playAlertStack:\{position:'absolute',left:8,right:8,bottom:76,zIndex:60/);
+ assert.match(app,/pointerEvents="box-none" style=\{\[styles\.playAlertStack/);
+ const stack=app.slice(app.indexOf('styles.playAlertStack'));
+ assert.match(stack,/saveStatusPresentation\(syncStatus/);
+ assert.match(stack,/Retry sync/);
+ assert.match(stack,/act\(\{type:'dismiss'\}\)/);
+ assert.match(stack,/fairplayBanner/);
+ // The old in-flow notice bars above the Play viewport are gone.
+ assert.doesNotMatch(app,/showBanner\?<View accessibilityRole="alert" style=\{styles\.notice\}/);
+ assert.doesNotMatch(app,/state\.notice\?<Pressable accessibilityRole="alert" onPress=\{\(\)=>act\(\{type:'dismiss'\}\)\} style=\{styles\.notice\}/);
+});
+
+test('session-expiry toast clears the Play bottom tab bar',()=>{
+ assert.match(gate,/pathname==='\/play'/);
+ assert.match(gate,/calc\(84px \+ env\(safe-area-inset-bottom/);
+ assert.match(gate,/Stay signed in/);
+});
