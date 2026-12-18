@@ -25,6 +25,15 @@ const allowed=new Set([
  "blackjackStart","blackjackHit","blackjackStand","blackjackDouble","blackjackSplit"
 ]);
 const reject=(status:number,code:string):never=>{throw new CrossPlayError(status,code);};
+// Claim All RPCs raise '<X>_CLAIM_ALL_FAILED <status>' for a real,
+// player-actionable failure. Surface that status as 409 instead of
+// masking it as a retryable 503, which made the client outbox retry
+// a permanently-failing operation forever and block sync.
+const claimAllReject=(error:any):never=>{
+ const m=/(?:ADVENT|REWARD)_CLAIM_ALL_FAILED ([A-Z_]+)/.exec(String(error?.message||""));
+ if(m)reject(409,m[1]);
+ reject(503,"PUP_REWARD_UNAVAILABLE");
+};
 const canonicalJson=(v:any):string=>v===null||v===undefined?"null":
  Array.isArray(v)?"["+v.map(canonicalJson).join(",")+"]":
  typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonicalJson(v[k])).join(",")+"}":JSON.stringify(v);
@@ -229,7 +238,8 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
  }
  if(intent.type==="claimAllInboxRewards"){
   const {data:claimed,error:qe}=await admin.rpc("pup_reward_claim_all",{p_account:account.id,p_revision:body.expectedRevision});
-  if(qe||!claimed)reject(503,"PUP_REWARD_UNAVAILABLE");
+  if(qe)claimAllReject(qe);
+  if(!claimed)reject(503,"PUP_REWARD_UNAVAILABLE");
   if(!["saved","empty"].includes(claimed.status))reject(409,claimed.status);
   if(claimed.status==="saved")await strictScan(admin,account,"reward");
   return {saved:true,duplicate:claimed.status==="empty",operationId,
@@ -243,10 +253,12 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
   if(error||!settings)reject(503,"EVENT_SETTINGS_UNAVAILABLE");
   if(!christmasEnabled(settings))reject(409,"ADVENT_DISABLED");
   const {data:claimed,error:qe}=await admin.rpc("pup_advent_claim_all",{p_account:account.id,p_revision:body.expectedRevision});
-  if(qe||!claimed)reject(503,"PUP_REWARD_UNAVAILABLE");
+  if(qe)claimAllReject(qe);
+  if(!claimed)reject(503,"PUP_REWARD_UNAVAILABLE");
   if(!["saved","empty"].includes(claimed.status))reject(409,claimed.status);
   return {saved:true,duplicate:claimed.status==="empty",operationId,
    adventLabels:Array.isArray(claimed.labels)?claimed.labels.filter((l:any)=>typeof l==="string"):[],
+   rewardSkipped:Number.isSafeInteger(claimed.skipped)?claimed.skipped:0,
    cloud:publicCloudSnapshot(await authoritativeSave(admin,account))};
  }
  if(intent.type==="claimChristmasGift"){
