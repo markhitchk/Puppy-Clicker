@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {screenPupEyeChat} from "../api/_lib/chatScreening.js";
+import {screenPupEyeChat} from "../../api/_lib/chatScreening.js";
 test("safe chat publishes without waiting for staff",()=>{
  const r=screenPupEyeChat("Hello, I like puppies!");
  assert.equal(r.state,"published");assert.equal(r.automaticPublication,true);

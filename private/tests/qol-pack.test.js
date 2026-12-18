@@ -65,8 +65,8 @@ test('migration + wiring contract',()=>{
  assert.match(migration,/grant execute on function public\.pup_announcement_public\(\) to anon,authenticated,service_role/);
  assert.match(read('supabase/functions/pup-web-auth/crossPlay.ts'),/claimAllInboxRewards/);
  assert.match(read('src/game/src/components/NotificationInbox.jsx'),/Claim All/);
- assert.match(read('api/chat.js'),/listBlocks/);
- assert.match(read('api/admin.js'),/announcement-update/);
+ assert.match(read('../api/chat.js'),/listBlocks/);
+ assert.match(read('../api/admin.js'),/announcement-update/);
  const manifest=JSON.parse(read('../public/manifest.webmanifest'));
  assert.ok(manifest.icons.some(icon=>icon.purpose==='maskable'&&icon.sizes==='512x512'));
 });

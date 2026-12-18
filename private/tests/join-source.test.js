@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {resolveRegistrationMethod} from "../api/_lib/registrationMethod.js";
+import {resolveRegistrationMethod} from "../../api/_lib/registrationMethod.js";
 import {readFileSync} from "node:fs";
 import {parseJoinSource,recordJoinSource} from "../supabase/functions/pup-web-auth/joinSource.ts";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
@@ -29,7 +29,7 @@ test("server derives account from verified user; never accepts a player ID",asyn
  assert.deepEqual(inserted,{account_uuid:"uuid-1",source:"discord",details:"Indie Game Hub"});
 });
 test("staff directory and service-only referral endpoint read attribution",()=>{
- assert.ok(read("api/admin.js").includes('db.from("pup_registration_sources")'));
+ assert.ok(read("../api/admin.js").includes('db.from("pup_registration_sources")'));
  assert.ok(read("src/admin/AdminPortal.jsx").includes("Joined via"));
  const sql=read("supabase/migrations/20261104162300_web_registration_sources.sql");
  assert.ok(sql.includes("enable row level security"));
@@ -88,7 +88,7 @@ test("unverified or self invites retain the optional manual answer",async()=>{
  }
 });
 test("staff discovery takes precedence for existing verified invitation records",()=>{
- assert.ok(read("api/admin.js").includes('inviter_account_uuid?"invite_link"'));
+ assert.ok(read("../api/admin.js").includes('inviter_account_uuid?"invite_link"'));
  assert.ok(read("src/admin/AdminPortal.jsx").includes('invite_link:"Invite link (automatic)"'));
  for(const path of ["src/account/WebRegister.jsx","src/account/DiscordSignupForm.jsx"])assert.ok(read(path).includes("inviteCode={inviteCode}"));
 });
@@ -115,7 +115,7 @@ test("legacy accounts detect linked authentication without inventing original si
  assert.deepEqual(resolveRegistrationMethod({auditMethod:"discord",hasPassword:true}),{registrationMethod:"discord",detectedAuthMethods:["password"]});
  assert.deepEqual(resolveRegistrationMethod({storedMethod:"tiktok",discordUserId:"invalid"}),{registrationMethod:null,detectedAuthMethods:[]});
  assert.deepEqual(resolveRegistrationMethod(),{registrationMethod:null,detectedAuthMethods:[]});
- const api=read("api/admin.js"),ui=read("src/admin/AdminPortal.jsx");
+ const api=read("../api/admin.js"),ui=read("src/admin/AdminPortal.jsx");
  assert.ok(api.includes('db.from("pup_credential_links").select("account_uuid")'));
  assert.ok(ui.includes("Detected from account"));
  assert.ok(ui.includes("Method not recorded"));

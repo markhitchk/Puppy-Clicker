@@ -65,9 +65,9 @@ test('help, PWA, metadata and discovery files',()=>{
  assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/play');
  const sw=read('../public/sw.js');
  assert.match(sw,/startsWith\("\/api\/"\)/);assert.match(sw,/mode==="navigate"/);
- assert.match(read('index.html'),/manifest\.webmanifest/);
+ assert.match(read('../index.html'),/manifest\.webmanifest/);
  assert.match(read('src/main.jsx'),/serviceWorker\.register/);
- assert.match(read('middleware.js'),/"\/redeem","\/rewards","\/demo","\/help"/);
+ assert.match(read('../middleware.js'),/"\/redeem","\/rewards","\/demo","\/help"/);
  assert.match(read('../public/robots.txt'),/Sitemap:/);
  assert.match(read('../public/sitemap.xml'),/\/help/);
 });

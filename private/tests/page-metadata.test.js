@@ -53,5 +53,5 @@ test('patch notes page is routed, in nav, search, sitemap and middleware',async(
  assert.doesNotMatch(app,/updates/);
  assert.match(read('src/qol/qol.js'),/'Patch Notes & Updates','\/patch-notes'/);
  assert.match(read('../public/sitemap.xml'),/puppy-clicker\.vercel\.app\/patch-notes/);
- assert.match(read('middleware.js'),/"\/patch-notes"/);
+ assert.match(read('../middleware.js'),/"\/patch-notes"/);
 });

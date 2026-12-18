@@ -201,7 +201,8 @@
   ],
   "functions": {
     "api/creator.js": {
-      "includeFiles": "../public/assets/{test/*_test_crash_dummy.png,creator/*.png}"
+      "includeFiles": "public/assets/{test/*_test_crash_dummy.png,creator/*.png}"
     }
   }
 }
+

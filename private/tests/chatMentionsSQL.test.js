@@ -13,7 +13,7 @@ test("SQL accepts only verified same-server member mentions in clean v2 messages
  assert.match(sql,/revoke execute.*anon,authenticated/);
 });
 test("API scopes mentions to a joined server and retains no public member identifiers",()=>{
- const chat=readFileSync(new URL("../api/chat.js",import.meta.url),"utf8");
+ const chat=readFileSync(new URL("../../api/chat.js",import.meta.url),"utf8");
  assert.match(chat,/async function mentionSuggestions/);
  assert.match(chat,/await requireMember\(db,account,channel\.server_id\)/);
  assert.match(chat,/case "mentions"/);

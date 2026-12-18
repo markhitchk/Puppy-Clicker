@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validatePrivacyReview} from '../api/_lib/privacyReview.js';
+import {validatePrivacyReview} from '../../api/_lib/privacyReview.js';
 test('erasure cannot be marked completed through staff triage',()=>{
  assert.throws(()=>validatePrivacyReview('erase','received','completed','Manual review'),/PRIVACY_ERASURE_VERIFICATION_REQUIRED/);
 });

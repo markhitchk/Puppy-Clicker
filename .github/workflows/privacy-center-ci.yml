@@ -29,14 +29,8 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: private/package-lock.json
       - run: npm ci --no-audit --no-fund
-        working-directory: private
       - run: npm test
-        working-directory: private
       - run: npm run build
-        working-directory: private
       - run: npx playwright install --with-deps chromium
-        working-directory: private
-      - run: npx playwright test e2e/privacy-center.spec.js --workers=1
-        working-directory: private
+      - run: npx playwright test private/e2e/privacy-center.spec.js --workers=1

@@ -29,7 +29,7 @@ test("legal policies are bundled into styled website pages, not fetched as Markd
   assert.equal(existsSync(new URL("../../public/assets/legal/"+document,import.meta.url)),false);
   assert.ok(read("src/legal/"+document).length>100);
  }
- const config=JSON.parse(read("vercel.json"));
+ const config=JSON.parse(read("../vercel.json"));
  for(const [source,destination] of [
   ["/assets/legal/privacy-policy.md","/legal/privacy"],
   ["/assets/legal/terms-of-use.md","/legal/terms"]

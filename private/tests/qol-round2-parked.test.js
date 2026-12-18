@@ -57,14 +57,14 @@ test('legal pages show a reading-progress indicator',()=>{
 });
 
 test('leaderboard guest board serves only the opt-in public projection',()=>{
- const api=read('api/gifts.js');
+ const api=read('../api/gifts.js');
  // Guest GET path exists; POST still requires an account.
  assert.match(api,/const account=req\.method==="GET"&&!hasAuth\?null:await current\(db,req\)/);
  assert.match(api,/guest:true/);
  assert.match(api,/account\?\.id\?\?null/);
  // Shared caching only for the identical public guest response.
  assert.match(api,/if\(!account\)res\.setHeader\("Cache-Control","public, max-age=60, s-maxage=300/);
- const core=read('api/_lib/leaderboardCore.js');
+ const core=read('../api/_lib/leaderboardCore.js');
  assert.match(core,/const publicRow=\(\{rank,username,displayName,score\}\)=>\(\{rank,username,displayName,score\}\)/);
  const page=read('src/pages/Leaderboard.jsx');
  assert.match(page,/guestFallback=\{<LeaderboardBody guest\/>\}/);
