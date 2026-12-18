@@ -41,7 +41,7 @@ const GUEST_PAGES={
  "/account":{label:"PUP ACCOUNT",title:"Pup Account",why:"One Pup Account for your puppies, rewards and linked progress across the website and Android.",links:[["/recovery","Forgot your login?"]]},
  "/register":{label:"PUP ACCOUNT",title:"Create your Pup Account",why:"One Pup Account for your puppies, rewards and linked progress across the website and Android.",links:[["/demo","Try the demo first"]]},
 };
-export default function WebAccountGate({children,guestFallback=null,compact=false,guestTitle=null,guestWhy=null,guestLinks=null}){
+export default function WebAccountGate({children,guestFallback=null,compact=false,guestTitle=null,guestWhy=null,guestLinks=null,loadingStage=null}){
  const recovery=globalThis.location?.pathname==="/recovery";
  const guestBase=GUEST_PAGES[globalThis.location?.pathname]||{label:"PUP ACCOUNT",title:"Pup Account",why:"This page belongs to your Pup Account, so sign in to continue.",links:[["/help","Help & Support"]]};
  const guestPage={...guestBase,title:guestTitle||guestBase.title,why:guestWhy||guestBase.why,links:guestLinks||guestBase.links};
@@ -227,7 +227,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    <a className="pup-link-button" href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
   </section>
  </div>;
- if(loading)return <WebLoading compact={compact} stage={hasPuppyDiscordCallback()?"callback":"account"}/>;
+ if(loading)return <WebLoading compact={compact} stage={hasPuppyDiscordCallback()?"callback":loadingStage||"account"}/>;
  // Banned and under-review users may inspect their own standing at
  // /pupeye/status. Other protected routes and all gameplay mutations
  // remain server-denied.

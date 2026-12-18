@@ -6,6 +6,7 @@ import AdminPuppyGifts from "./AdminPuppyGifts.jsx";
 import {banTargetFromLocation,banAccountUrl} from "../lib/banRoute.js";
 import AdminActivity from "./AdminActivity.jsx";
 import PupEyeBrand from "../components/PupEyeBrand.jsx";
+import WebLoading from "../components/WebLoading.jsx";
 import AdminRestrictionDialog from "./AdminRestrictionDialog.jsx";
 import AdminEnforcementNotice from "./AdminEnforcementNotice.jsx";
 import AdminAltReview from "./AdminAltReview.jsx";
@@ -48,7 +49,7 @@ const normalizeError=(code)=>{
  };
  return errors[code] || (code?"Request failed: "+code:"The administration service is temporarily unavailable.");
 };
-function Stat({label,value,onClick}) {const content=<><span>{label}</span><strong>{value}</strong></>;return onClick?<button type="button" className="pup-admin-stat pup-admin-stat-action" onClick={onClick} aria-label={`${label}: ${value}. View error records`}>{content}<small>View errors <i className="fas fa-arrow-right" aria-hidden="true"/></small></button>:<div className="pup-admin-stat">{content}</div>;}
+function Stat({label,value,onClick,loading=false}) {const shown=loading?"…":value;const content=<><span>{label}</span><strong aria-hidden={loading||undefined}>{shown}</strong>{loading?<span className="pup-admin-sr-only">Loading</span>:null}</>;const cls="pup-admin-stat"+(loading?" pup-admin-stat-loading":"");return onClick?<button type="button" className={cls+" pup-admin-stat-action"} onClick={onClick} aria-busy={loading||undefined} aria-label={loading?`${label}: loading`:`${label}: ${value}. View error records`}>{content}<small>View errors <i className="fas fa-arrow-right" aria-hidden="true"/></small></button>:<div className={cls} aria-busy={loading||undefined}>{content}</div>;}
 function Connection({user}){
  const connection=user.connection,network=user.network;
  if(!connection&&!network)return <small>No website connection recorded yet</small>;
@@ -91,6 +92,7 @@ export default function AdminPortal(){
  const [activityFilter,setActivityFilter] = useState(()=>new URLSearchParams(globalThis.location?.search||'').get('filter')==='errors'?'errors':'all');
  const [selectedRole,setSelectedRole] = useState({});
  const [tabLoading,setTabLoading] = useState(false);
+ const [statsLoaded,setStatsLoaded] = useState({});
 
  const request=useCallback(async(body)=>{
   const {data,error:sessionError} = await client.auth.getSession();
@@ -154,7 +156,7 @@ export default function AdminPortal(){
     setFairplayCases(cases.cases||[]);setStrictPlayers(cases.players||[]);
    }
   }catch(e){setError(normalizeError(e.message));}
-  finally{if(!silent)setTabLoading(false);}
+  finally{if(!silent)setTabLoading(false);setStatsLoaded(old=>old[tab]?old:{...old,[tab]:true});}
  },[request,activityFilter]);
 
  useEffect(()=>{
@@ -277,7 +279,7 @@ export default function AdminPortal(){
   if(!window.confirm("Lift restriction "+(ban.public_ban_id||ban.id)+"?"))return;
   void run({action:"unban-account",banId:ban.id},"Restriction lifted.");
  };
- if(!ready)return <section className="pup-admin-container"><h1><i className="fas fa-paw" aria-hidden="true"/> Puppy Clicker Admin</h1><p>Verifying staff permissions…</p></section>;
+ if(!ready)return <WebLoading stage="admin"/>;
  if(!staff)return <section className="pup-admin-container pup-admin-locked">
   <h1><i className="fas fa-lock" aria-hidden="true"/> Administration restricted</h1>
   <p role="alert">{error}</p>
@@ -335,11 +337,11 @@ export default function AdminPortal(){
    </div>
   </header>
   <div className="pup-admin-stats">
-   <Stat label="Registered Pup Accounts" value={users.length}/>
-   <Stat label="Active restrictions" value={activeBans}/>
-   <Stat label="Accounts online" value={activity.summary?.onlineAccounts??'—'}/>
-   <Stat label="Browser sessions online" value={activity.summary?.onlineSessions??'—'}/>
-   <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} onClick={()=>navigate("activity","errors")}/>
+   <Stat label="Registered Pup Accounts" value={users.length} loading={!statsLoaded.users}/>
+   <Stat label="Active restrictions" value={activeBans} loading={!statsLoaded.bans}/>
+   <Stat label="Accounts online" value={activity.summary?.onlineAccounts??'—'} loading={!statsLoaded.activity}/>
+   <Stat label="Browser sessions online" value={activity.summary?.onlineSessions??'—'} loading={!statsLoaded.activity}/>
+   <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} loading={!statsLoaded.activity} onClick={()=>navigate("activity","errors")}/>
   </div>
   <nav className="pup-admin-tabs" aria-label="Administration sections">
    {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>]].map(([tab,label])=>

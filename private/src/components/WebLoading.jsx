@@ -4,10 +4,12 @@ const STAGES={
  account:{eyebrow:"PUP ACCOUNT",title:"Verifying your Pup Account",detail:"Checking your secure sign-in and account status."},
  callback:{eyebrow:"SECURE SIGN-IN",title:"Completing sign-in",detail:"Confirming your identity with Puppy Clicker."},
  progress:{eyebrow:"CLOUD PROGRESS",title:"Loading your saved puppies",detail:"Verifying protected progress before gameplay begins."},
- startup:{eyebrow:"PUPPY CLICKER",title:"Getting your puppy world ready",detail:"Preparing your puppies, rewards and game settings."}
+ startup:{eyebrow:"PUPPY CLICKER",title:"Getting your puppy world ready",detail:"Preparing your puppies, rewards and game settings."},
+ admin:{eyebrow:"PUPPY CLICKER · STAFF CONSOLE",title:"Loading Administration",detail:"Verifying staff permissions and loading the staff console."}
 };
 
-// One public loading treatment across account, OAuth, cloud progress and game startup.
+// One public loading treatment across account, OAuth, cloud progress, game startup and admin.
+// Admin routes pass stage="admin" through every layer so staff see one screen, not a flash chain.
 // Intentionally does not invent a progress percentage or expose backend identifiers.
 export default function WebLoading({stage="startup",detail,compact=false}){
  const content=STAGES[stage]||STAGES.startup;

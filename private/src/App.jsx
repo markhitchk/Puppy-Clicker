@@ -50,7 +50,7 @@ const CommunityChat=lazy(()=>import("./pages/CommunityChat.jsx"));
 const AdminChat=lazy(()=>import("./admin/AdminChat.jsx"));
 
 
-function AdminPage(){return <WebAccountGate><AdminPortal/></WebAccountGate>;}
+function AdminPage(){return <WebAccountGate loadingStage="admin"><AdminPortal/></WebAccountGate>;}
 function DiscordCallbackPage(){
  // Process the browser PKCE callback using the verified website account gate.
  return <WebAccountGate><WebLoading stage="callback"/></WebAccountGate>;
@@ -302,7 +302,7 @@ export default function App(){
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
   {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
-   <Suspense fallback={<WebLoading/>}>
+   <Suspense fallback={<WebLoading stage={page.startsWith("admin")?"admin":undefined}/>}>
    {({
     "home":()=><Home/>,
     "press":()=><div className="landing"><PressKit/></div>,
@@ -315,7 +315,7 @@ export default function App(){
     "demo":()=><DemoPage/>,
     "pupdex":()=><div className="landing"><MeetPuppies/></div>,
     "creator-submissions":()=><CreatorSubmissions/>,
-    "admin-creator":()=><WebAccountGate><CreatorSubmissions admin/></WebAccountGate>,
+    "admin-creator":()=><WebAccountGate loadingStage="admin"><CreatorSubmissions admin/></WebAccountGate>,
     "creator":()=><PupCreator initialGeneration={/^\/creator\/v2\/?$/.test(path)?"v2":"v1"}/>,
     "account":()=><AccountPortal/>,
     "account-inventory":()=><WebAccountGate><AccountInventoryPage/></WebAccountGate>,
@@ -330,9 +330,9 @@ export default function App(){
     "rewards":()=><RewardsPage/>,
     "leaderboard":()=><Leaderboard/>,
     "chat":()=><CommunityChat/>,
-    "admin-rarity":()=><WebAccountGate><RarityAdmin/></WebAccountGate>,
+    "admin-rarity":()=><WebAccountGate loadingStage="admin"><RarityAdmin/></WebAccountGate>,
     "admin-chat":()=><AdminChat/>,
-    "admin-privacy":()=><WebAccountGate><AdminPrivacy/></WebAccountGate>,
+    "admin-privacy":()=><WebAccountGate loadingStage="admin"><AdminPrivacy/></WebAccountGate>,
     "admin":()=><AdminPage/>,
     "recovery":()=><RecoveryPage/>,
     "callback":()=><DiscordCallbackPage/>,

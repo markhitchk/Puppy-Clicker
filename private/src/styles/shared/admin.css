@@ -10,6 +10,10 @@
 .pup-admin-stat{background:#15212e;border:1px solid #2c5364;border-radius:18px;padding:18px}
 .pup-admin-stat span{display:block;font-size:12px;color:#a0c2d2}
 .pup-admin-stat strong{display:block;font-size:28px;margin-top:8px}
+.pup-admin-stat-loading strong{color:#79dcef;opacity:.65}
+@media(prefers-reduced-motion:no-preference){.pup-admin-stat-loading strong{animation:pup-admin-stat-pulse 1.2s ease-in-out infinite}}
+@keyframes pup-admin-stat-pulse{50%{opacity:.25}}
+.pup-admin-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pup-admin-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #315365;margin:12px 0 20px;padding:0 0 12px}
 .pup-admin-tabs button{border:1px solid #35596c;background:#152736;color:#e7f6ff;border-radius:99px;padding:11px 18px;cursor:pointer;font-weight:800}
 .pup-admin-tabs button.is-selected{background:#00d0ef;border-color:#00e5ff;color:#08202d;box-shadow:0 0 18px #00e5ff3d}
