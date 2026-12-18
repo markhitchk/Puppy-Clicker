@@ -18,6 +18,20 @@ html {
   --puppy-secondary: url('/assets/cursors/puppy_pointer_secondary.svg') 16 16, auto;
   --puppy-paw-exact: url('/assets/cursors/paw_exact.svg') 16 16, pointer;
 }
+/* Settings preview tiles: hovering a tile applies that exact cursor. */
+.browser-pointer-preview-tile[data-cursor-state='default']{--puppy-current-cursor:var(--puppy-default)}
+.browser-pointer-preview-tile[data-cursor-state='hover']{--puppy-current-cursor:var(--puppy-hover)}
+.browser-pointer-preview-tile[data-cursor-state='click']{--puppy-current-cursor:var(--puppy-click)}
+.browser-pointer-preview-tile[data-cursor-state='link']{--puppy-current-cursor:var(--puppy-link)}
+.browser-pointer-preview-tile[data-cursor-state='text_select']{--puppy-current-cursor:var(--puppy-text-select)}
+.browser-pointer-preview-tile[data-cursor-state='grab']{--puppy-current-cursor:var(--puppy-grab)}
+.browser-pointer-preview-tile[data-cursor-state='grabbing']{--puppy-current-cursor:var(--puppy-grabbing)}
+.browser-pointer-preview-tile[data-cursor-state='not_allowed']{--puppy-current-cursor:var(--puppy-not-allowed)}
+.browser-pointer-preview-tile[data-cursor-state='working']{--puppy-current-cursor:var(--puppy-working)}
+.browser-pointer-preview-tile[data-cursor-state='precision']{--puppy-current-cursor:var(--puppy-precision)}
+.browser-pointer-preview-tile[data-cursor-state='alternate']{--puppy-current-cursor:var(--puppy-alternate)}
+.browser-pointer-preview-tile[data-cursor-state='secondary']{--puppy-current-cursor:var(--puppy-secondary)}
+.browser-pointer-preview-tile[data-cursor-state='paw_exact']{--puppy-current-cursor:var(--puppy-paw-exact)}
 @media(any-hover: hover) and (any-pointer: fine), (pointer: coarse){
  html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body,
   html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body * {
@@ -26,13 +40,22 @@ html {
  html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(a[href], button, summary, select, label, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [role='checkbox'], [role='switch'], [role='radio'], [role='option'], input[type='button'], input[type='submit'], input[type='reset'], input[type='checkbox'], input[type='radio'], [tabindex='0'][data-testid]) {
     --puppy-current-cursor: var(--puppy-link);
   }
+ html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where([aria-haspopup], [data-puppy-pointer-state='alternate']) {
+    --puppy-current-cursor: var(--puppy-alternate);
+  }
+ html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(button.secondary, a.secondary, [data-puppy-pointer-state='secondary']) {
+    --puppy-current-cursor: var(--puppy-secondary);
+  }
  html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(a[href], button, summary, select, label, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [role='checkbox'], [role='switch'], [role='radio'], [role='option'], input[type='button'], input[type='submit'], input[type='reset'], input[type='checkbox'], input[type='radio'], [tabindex='0'][data-testid]):where(:hover) {
     --puppy-current-cursor: var(--puppy-hover);
+  }
+ html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where([data-testid='puppy-tap-target'], [data-puppy-pointer-state='paw-exact']) {
+    --puppy-current-cursor: var(--puppy-paw-exact);
   }
  html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(a[href], button, summary, select, label, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [role='checkbox'], [role='switch'], [role='radio'], [role='option'], input[type='button'], input[type='submit'], input[type='reset'], input[type='checkbox'], input[type='radio'], [tabindex='0'][data-testid]):where(:active) {
     --puppy-current-cursor: var(--puppy-click);
   }
- html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='button']):not([type='submit']):not([type='reset']), textarea, [contenteditable='true'], [role='textbox']) {
+ html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='button']):not([type='submit']):not([type='reset']), textarea, [contenteditable], [role='textbox'], [role='searchbox']) {
     --puppy-current-cursor: var(--puppy-text-select);
   }
  html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where([draggable='true'], [aria-grabbed='false'], [role='slider'], input[type='range']) {
@@ -41,17 +64,11 @@ html {
  html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where([draggable='true']:active, [aria-grabbed='true'], [role='slider']:active, input[type='range']:active) {
     --puppy-current-cursor: var(--puppy-grabbing);
   }
- html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where([data-testid='puppy-scratch-coating'], [data-puppy-pointer-state='precision']) {
+ html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(canvas, input[type='color'], [data-testid='puppy-scratch-coating'], [data-puppy-pointer-state='precision']) {
     --puppy-current-cursor: var(--puppy-precision);
   }
- html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where([aria-busy='true'], [data-puppy-pointer-state='working']) {
+ html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(progress, [aria-busy='true'], [data-loading='true'], [data-puppy-pointer-state='working']) {
     --puppy-current-cursor: var(--puppy-working);
-  }
- html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where([data-puppy-pointer-state='alternate']) {
-    --puppy-current-cursor: var(--puppy-alternate);
-  }
- html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where([data-puppy-pointer-state='secondary']) {
-    --puppy-current-cursor: var(--puppy-secondary);
   }
  html[data-puppy-cursor='enabled']:not([data-puppy-cursor-input='touch']) body :where(:disabled, [disabled], [aria-disabled='true']) {
     --puppy-current-cursor: var(--puppy-not-allowed);

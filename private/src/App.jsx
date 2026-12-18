@@ -69,6 +69,7 @@ const puppyCursorVariants=[
  ['--puppy-precision','precision','crosshair'],
  ['--puppy-alternate','alternate','auto'],
  ['--puppy-secondary','secondary','auto'],
+ ['--puppy-paw-exact','paw_exact','pointer'],
 ]
 
 // Route table: first match wins, in the same order the old ternary
@@ -176,8 +177,9 @@ export default function App(){
     for(const [property,state,fallback] of puppyCursorVariants){
      const hotspot=Math.floor(cursorSize/4); // puppy_pointer 16/64 hotspot, same as old PNG pack
      const fallbackHotspot=Math.floor(fallbackSize/4);
-     const source=`/assets/cursors/sizes/puppy_pointer_${state}_${cursorSize}.svg`;
-     const fallbackSource=`/assets/cursors/sizes/puppy_pointer_${state}_${fallbackSize}.svg`;
+     const file=state==='paw_exact'?'paw_exact':`puppy_pointer_${state}`;
+     const source=`/assets/cursors/sizes/${file}_${cursorSize}.svg`;
+     const fallbackSource=`/assets/cursors/sizes/${file}_${fallbackSize}.svg`;
      // Warm every state once per size/theme change, not on each mouse movement.
      if(pointerSizeLimit()<96){const img=new Image();img.src=source;}
      const fallbackImage=cursorSize===fallbackSize?'':`url('${fallbackSource}') ${fallbackHotspot} ${fallbackHotspot}, `;

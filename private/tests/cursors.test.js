@@ -19,7 +19,8 @@ test('site cursors are the puppy_pointer SVG pack from assets/cursors',()=>{
  assert.ok(!css.includes('data-puppy-cursor-theme'));
  assert.ok(!css.includes('paw_default'));
  assert.ok(!app.includes('paw_default'));
- assert.ok(app.includes('/assets/cursors/sizes/puppy_pointer_${state}_${cursorSize}.svg'));
+ assert.ok(app.includes("/assets/cursors/sizes/${file}_${cursorSize}.svg"));
+ assert.ok(app.includes("['--puppy-paw-exact','paw_exact','pointer']"));
  assert.ok(!app.includes('puppy_pointer_${cursorTheme}'));
 });
 test('both Vite dev and build prepare the canonical cursor assets',()=>{
@@ -94,4 +95,23 @@ test("cursor hotspots match the old PNG pack and fallback preserves artwork",()=
   assert.equal(Number(match[2]),Number(match[1])/4);
   assert.equal(Number(match[3]),Number(match[1])/4);
  }
+});
+
+test('all 13 cursors are wired to real states and shown in Settings preview',()=>{
+ const settings=readFileSync(new URL('../src/pages/BrowserSettings.jsx',import.meta.url),'utf8');
+ const game=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
+ for(const state of [...states,'paw_exact']){
+  assert.ok(settings.includes(`['${state}',`),state+' in preview');
+  assert.ok(css.includes(`[data-cursor-state='${state}']`),state+' preview tile cursor');
+ }
+ // Real element wiring, not just data-attribute hooks.
+ for(const needle of ["[aria-haspopup]","[data-testid='puppy-tap-target']",'button.secondary','canvas',"[aria-busy='true']",'progress',"[contenteditable]","[draggable='true']",":where(:disabled"])
+  assert.ok(css.includes(needle),needle);
+ assert.ok(game.includes('testID="puppy-tap-target"'));
+ // Paw exact resting/hover on the tap target, click artwork while pressed,
+ // disabled (cooldown) still wins last.
+ const paw=css.indexOf("--puppy-current-cursor: var(--puppy-paw-exact);");
+ const click=css.indexOf("--puppy-current-cursor: var(--puppy-click);");
+ const disabled=css.indexOf("--puppy-current-cursor: var(--puppy-not-allowed);");
+ assert.ok(paw>=0 && click>paw && disabled>click);
 });

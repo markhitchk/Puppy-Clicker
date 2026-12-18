@@ -360,7 +360,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     <Txt style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent}}>CURRENT PUPPY</Txt>
    </View>:null}
    <PuppyPlatform name={g.puppyName} desktop={desktop} portraitSize={layout.portrait} reducedMotion={!g.idleAnimationsEnabled}>
-    <Pressable accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
+    <Pressable testID="puppy-tap-target" accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
      <Animated.View style={{transform:[{scale:tapScale},{rotate:rotation.interpolate({inputRange:[-4,4],outputRange:['-4deg','4deg']})},{translateY:lift}]}}>
       <GirlPortrait puppy={pup} size={layout.portrait} accessory={g.accessory}/>
      </Animated.View>

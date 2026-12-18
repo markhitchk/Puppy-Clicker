@@ -16,8 +16,10 @@ import {playWebSound} from '../game/web/soundEffects.js';
 
 const qualityOptions=[['automatic','Automatic'],['quality','Quality'],['battery_saver','Battery saver']];
 const themeOptions=[['system','Follow device'],['dark','Dark'],['light','Light']];
+const POINTER_PREVIEW_STATES=[['default','Normal'],['hover','Hover'],['click','Click'],['link','Link'],['text_select','Text select'],['grab','Grab'],['grabbing','Grabbing'],['not_allowed','Not allowed'],['working','Working'],['precision','Precision'],['alternate','Alternate'],['secondary','Secondary'],['paw_exact','Paw exact']];
 function pointerPreviewSource(prefs,state){
- return `/assets/cursors/sizes/puppy_pointer_${state}_${effectivePointerSize(prefs)}.svg`;
+ const file=state==='paw_exact'?'paw_exact':`puppy_pointer_${state}`;
+ return `/assets/cursors/sizes/${file}_${effectivePointerSize(prefs)}.svg`;
 }
 function BrowserOption({label,ariaLabel,detail,checked,onChange,disabled=false}){
  return <label className="browser-settings-option">
@@ -315,15 +317,15 @@ export default function BrowserSettings(){
      </div>:<div className="browser-pointer-preview" aria-label="Puppy pointer preview">
       <strong>Preview · Puppy pointer</strong>
       <div className="browser-pointer-preview-grid">
-       {([['default','Normal'],['hover','Hover'],['click','Click']]).map(([state,title])=>
-        <div className="browser-pointer-preview-tile" key={state}>
+       {POINTER_PREVIEW_STATES.map(([state,title])=>
+        <div className="browser-pointer-preview-tile" key={state} data-cursor-state={state} title={title+' cursor — hover to try it'}>
          <div className="browser-pointer-preview-art" aria-hidden="true">
           <img src={pointerPreviewSource(prefs,state)} alt="" width={effectivePointerSize(prefs)} height={effectivePointerSize(prefs)}/>
          </div>
          <span className="browser-pointer-preview-label">{title}</span>
         </div>)}
       </div>
-      <small>Preview and actual cursor use the same puppy_pointer SVG artwork from assets/cursors. If the browser cannot render the selected cursor, Android uses its native system pointer instead of a smaller Puppy image. Other platforms may use a smaller sized fallback.</small>
+      <small>All 13 cursors from assets/cursors are used across the site — hover a tile to try that cursor. Preview and actual cursor use the same puppy_pointer SVG artwork. If the browser cannot render the selected cursor, Android uses its native system pointer instead of a smaller Puppy image. Other platforms may use a smaller sized fallback.</small>
      </div>}
      <button className="browser-settings-action secondary" type="button" onClick={()=>{
       const next={...prefs,puppyPointerTheme:WEB_PREFERENCE_DEFAULTS.puppyPointerTheme,puppyPointerClickHighlight:WEB_PREFERENCE_DEFAULTS.puppyPointerClickHighlight,puppyPointerSizeMode:WEB_PREFERENCE_DEFAULTS.puppyPointerSizeMode,puppyPointerCustomSize:WEB_PREFERENCE_DEFAULTS.puppyPointerCustomSize};
