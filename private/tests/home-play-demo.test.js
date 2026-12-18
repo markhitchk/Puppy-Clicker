@@ -49,7 +49,7 @@ test("homepage demo changes puppies, restores energy, and resets without an acco
 test("the demo lives at /demo and is not embedded in the homepage",()=>{
  const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx")),demo=read("src/pages/HomePlayDemo.jsx");
  const state=read("src/lib/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
- const home=app.slice(app.indexOf("function Home(){"),app.indexOf("const accountRole="));
+ const home=read("src/pages/Home.jsx").slice(read("src/pages/Home.jsx").indexOf("export default function Home(){"));
  assert.match(app,/import HomePlayDemo from "\.\/HomePlayDemo\.jsx"/);
  assert.match(app,/function TryDemoLink\(\)/);
  assert.match(app,/access==="guest"\?<a className="cta cta-secondary" href="\/demo"/);

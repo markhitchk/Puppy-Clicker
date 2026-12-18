@@ -14,3 +14,11 @@ test('account and homepage actions have named, independent flex/grid containers'
  assert.match(css,/\.account-management-actions\s*\{/);
  assert.doesNotMatch(css,/\.account-content \.portal-card \.small-action\s*\{/);
 });
+
+test('account dashboard imports the shared accountRole helper it renders',()=>{
+ const dashboard=read('src/account/AccountDashboard.jsx');
+ assert.match(dashboard,/import \{accountRole\} from "\.\.\/lib\/accountRole\.js";/);
+ assert.match(dashboard,/accountRole\(profile\.guildRole\)/);
+ assert.match(read('src/lib/accountRole.js'),/export const accountRole=/);
+ assert.doesNotMatch(read('src/pages/Home.jsx'),/const accountRole=/);
+});

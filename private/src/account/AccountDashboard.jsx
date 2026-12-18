@@ -14,6 +14,7 @@ import {client} from "../lib/supabase.js";
 import PasswordField from "./PasswordField.jsx";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {friendInviteUrl} from "../lib/friendInvite.js";
+import {accountRole} from "../lib/accountRole.js";
 
 function AccountSessions({client,onSignOut}){
  const [sessions,setSessions]=useState(null);
