@@ -9,8 +9,9 @@ import PasswordField from "../../account/PasswordField.jsx";
 import GameIcon from "../src/components/GameIcon.jsx";
 import {DISCORD_ICON_URL} from "../../lib/discordIcon.js";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
- clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp} from "./puppyOAuth.js";
+ clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp,requestPuppyAuth} from "./puppyOAuth.js";
 import {getActivitySessionId} from "../../lib/webActivity.js";
+import {SESSION_CHOICES,normalizeSessionChoice,rememberedSessionChoice,isPublicSessionMode,setPublicSessionMode} from "../../lib/sessionDuration.js";
 import {GUEST_SAVE_KEY,parseGuestSave} from "../src/state/guestSave.js";
 // Demo/guest progress preview for the sign-in page: shows what is saved
 // on this device so creating an account never feels like losing it.
@@ -49,8 +50,11 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[errorCode,setErrorCode]=useState("");
  const [sessionEnded,setSessionEnded]=useState(false);
+ const [sessionChoice,setSessionChoice]=useState(()=>rememberedSessionChoice());
  const [sessionExpiresAt,setSessionExpiresAt]=useState(0);
  const [expiryDismissed,setExpiryDismissed]=useState(0);
+ const [expiryRefreshFailed,setExpiryRefreshFailed]=useState(0);
+ const expiryRefreshRef=useRef({expiry:0,tries:0,nextAt:0,busy:false});
  const [nowTick,setNowTick]=useState(Date.now());
  useEffect(()=>{const timer=setInterval(()=>setNowTick(Date.now()),30000);return ()=>clearInterval(timer);},[]);
  const [mode,setMode]=useState(()=>(
@@ -109,8 +113,11 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      else setError(puppyAuthMessage(e));}
    }
   };
-  const {data}=client?.auth.onAuthStateChange((event)=>{
+  const {data}=client?.auth.onAuthStateChange((event,session)=>{
    if(event==="SIGNED_OUT")clearPuppySessionVerification();
+   // TOKEN_REFRESHED (and sign-in) carries the new token expiry; keep the
+   // countdown in step so a refreshed session never warns on the old one.
+   if(session?.expires_at)setSessionExpiresAt(session.expires_at*1000);
    setTimeout(()=>{if(alive&&!starting)void verify();},0);
   })||{};
   const start=async()=>{
@@ -129,6 +136,55 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   return()=>{alive=false;data?.subscription?.unsubscribe();};
  },[standingRefresh]);
 
+ // Access tokens live ~1h and auto-refresh silently; the session itself
+ // does not time-box. So at the 10-minute mark refresh silently instead
+ // of nagging hourly — the Stay Signed In warning only appears if that
+ // silent refresh actually fails. One attempt per token expiry, then
+ // backed-off retries (60s, 120s, 240s) while the warning is up.
+ const refreshSessionNow=async()=>{
+  const guard=expiryRefreshRef.current;
+  if(!client||guard.busy)return false;
+  guard.busy=true;
+  try{
+   const {data,error}=await client.auth.refreshSession();
+   if(error||!data?.session?.expires_at)throw error||new Error("refresh failed");
+   setSessionExpiresAt(data.session.expires_at*1000);
+   setExpiryRefreshFailed(0);
+   return true;
+  }catch{
+   setExpiryRefreshFailed(sessionExpiresAt);
+   return false;
+  }finally{guard.busy=false;}
+ };
+ useEffect(()=>{
+  if(!user||!client||!sessionExpiresAt)return;
+  const remaining=sessionExpiresAt-nowTick;
+  if(remaining>=10*60*1000||remaining<-5*60*1000)return;
+  const guard=expiryRefreshRef.current;
+  if(guard.expiry!==sessionExpiresAt)expiryRefreshRef.current={expiry:sessionExpiresAt,tries:0,nextAt:0,busy:false};
+  const attempt=expiryRefreshRef.current;
+  if(attempt.busy||attempt.tries>=4||nowTick<attempt.nextAt)return;
+  attempt.tries+=1;
+  attempt.nextAt=nowTick+Math.min(240000,60000*2**(attempt.tries-1));
+  void refreshSessionNow();
+ },[user,sessionExpiresAt,nowTick]);
+
+ // Public-computer mode: when the tab closes, beacon the server to
+ // revoke this session (60s reload grace server-side). The token itself
+ // is only in sessionStorage, so closing the tab removes it instantly.
+ useEffect(()=>{
+  if(!user||!isPublicSessionMode())return;
+  const onPageHide=()=>{
+   try{
+    void client.auth.getSession().then(({data})=>{
+     const token=data?.session?.access_token;
+     if(token)void requestPuppyAuth("session-close-beacon",{},token).catch(()=>{});
+    });
+   }catch{}
+  };
+  globalThis.addEventListener?.("pagehide",onPageHide);
+  return()=>globalThis.removeEventListener?.("pagehide",onPageHide);
+ },[user]);
  const loginDiscord=async()=>{
   if(!client||busy)return;
   setBusy(true);setError("");setErrorCode("");setSessionEnded(false);
@@ -137,7 +193,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     recovery?"/recovery":/^\/pupeye\/status\/?$/.test(globalThis.location?.pathname||"")?"/pupeye/status":globalThis.location?.pathname?.startsWith("/account/admin")?"/account/admin":
     /^\/26xmas\/?$/.test(globalThis.location?.pathname||"")?"/26xmas":
     ["/account","/register"].includes(globalThis.location?.pathname)?"/account":"/play");}catch{}
-   const url=await beginPuppyDiscord();
+   const url=await beginPuppyDiscord({sessionChoice});
    // Discord returns to /auth/discord/callback in this same browser on
    // Android, iOS, and desktop, never to the Android app's custom URI.
    window.location.assign(url);
@@ -154,7 +210,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   setBusy(true);setError("");setErrorCode("");setSessionEnded(false);
   try{
    clearPendingDiscord();
-   const account=await signInPupUsername(client,enteredLogin,enteredPassword);
+   const account=await signInPupUsername(client,enteredLogin,enteredPassword,sessionChoice);
    const {data}=await client.auth.getUser();
    if(data?.user){setUser(data.user);setPupAccount(account);}
   }catch(e){setError(puppyAuthMessage(e));setErrorCode(typeof e?.message==="string"?e.message:"");}
@@ -218,6 +274,18 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      ?"Use the Discord account already linked to your Pup Account. Ownership is verified before recovery."
      :"Sign in with your existing Pup Account. Discord returns to this website after authorization."}</Text>
     <section className="android-auth-provider">
+     <div className="android-auth-provider-heading"><i className="fas fa-clock" aria-hidden="true" style={{fontSize:22,color:"#00e5ff"}}/><div><strong>Stay signed in for</strong><small>How long this browser session lasts</small></div></div>
+     <label htmlFor="pup-session-choice">Session length</label>
+     <select id="pup-session-choice" value={sessionChoice} disabled={busy}
+      onChange={event=>setSessionChoice(normalizeSessionChoice(event.target.value))}
+      style={{width:"100%",padding:"13px 12px",borderRadius:12,border:"1px solid #426173",background:"#0d1e29",color:"#f5fcff",fontSize:15}}>
+      {SESSION_CHOICES.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}
+     </select>
+     {sessionChoice==="public"
+      ?<p><i className="fas fa-shield-halved" aria-hidden="true"/> Public mode: your token is kept only for this browser tab and removed instantly when you close it or sign out. The server also ends this session within about a minute of the tab closing, and after 4 hours at most.</p>
+      :<p><i className="fas fa-triangle-exclamation" aria-hidden="true"/> On a library or shared computer, choose the public option instead — do not use 30 days or 1 year there.</p>}
+    </section>
+    <section className="android-auth-provider">
      <div className="android-auth-provider-heading"><img src="/assets/logos/puppy_clicker.png" alt="" /><div><strong>Pup Account</strong><small>Username and password sign-in</small></div></div>
      <p>Sign in using the same Pup Account you use on Android. Your linked progress is preserved.</p>
     <form className="pup-signin-form" autoComplete="on" onSubmit={event=>{event.preventDefault();void loginPup(new FormData(event.currentTarget));}}>
@@ -275,12 +343,21 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </section>
    </div>:null}
  </div>;
- const expirySoon=sessionExpiresAt>0&&sessionExpiresAt-nowTick<10*60*1000&&sessionExpiresAt>nowTick&&expiryDismissed!==sessionExpiresAt;
- return <C.Provider value={{user,client,pupAccount,signOut:()=>client.auth.signOut()}}>{children}
+ // Warning only after a silent refresh failed for this exact token.
+ const expirySoon=sessionExpiresAt>0&&expiryRefreshFailed===sessionExpiresAt&&sessionExpiresAt-nowTick<10*60*1000&&sessionExpiresAt-nowTick>-5*60*1000&&expiryDismissed!==sessionExpiresAt;
+ // Warn near the real user-chosen expiry (not the hourly token refresh).
+ const chosenExpiryAt=pupAccount?.session?.expiresAt?Date.parse(pupAccount.session.expiresAt):0;
+ const chosenExpirySoon=chosenExpiryAt>0&&chosenExpiryAt-nowTick<60*60*1000&&chosenExpiryAt-nowTick>0&&expiryDismissed!==chosenExpiryAt;
+ return <C.Provider value={{user,client,pupAccount,signOut:()=>{setPublicSessionMode(false);return client.auth.signOut();}}}>{children}
+  {chosenExpirySoon&&!expirySoon?<div role="alert" style={{position:"fixed",left:12,right:12,bottom:(globalThis.location?.pathname==='/play'||globalThis.location?.pathname==='/demo')?'calc(84px + env(safe-area-inset-bottom, 0px))':12,zIndex:99998,maxWidth:520,margin:"0 auto",background:"#111827",border:"1px solid #245568",borderRadius:16,padding:"12px 14px",display:"flex",gap:10,alignItems:"center",color:"#f5fcff",boxShadow:"0 18px 50px rgba(0,0,0,.5)"}}>
+   <span style={{flex:1,fontSize:14}}><i className="fas fa-clock" aria-hidden="true"/> {pupAccount.session.public?"Public session":"Your session"} ends {new Date(chosenExpiryAt).toLocaleString()}. Sign in again or change it in Account, Sessions.</span>
+   <button type="button" aria-label="Dismiss session expiry warning" style={{padding:"10px 12px",border:"1px solid #426173",borderRadius:10,background:"transparent",color:"#eaf7ff",cursor:"pointer"}}
+    onClick={()=>setExpiryDismissed(chosenExpiryAt)}><i className="fas fa-xmark" aria-hidden="true"/></button>
+  </div>:null}
   {expirySoon?<div role="alert" style={{position:"fixed",left:12,right:12,bottom:(globalThis.location?.pathname==='/play'||globalThis.location?.pathname==='/demo')?'calc(84px + env(safe-area-inset-bottom, 0px))':12,zIndex:99998,maxWidth:520,margin:"0 auto",background:"#111827",border:"1px solid #245568",borderRadius:16,padding:"12px 14px",display:"flex",gap:10,alignItems:"center",color:"#f5fcff",boxShadow:"0 18px 50px rgba(0,0,0,.5)"}}>
-   <span style={{flex:1,fontSize:14}}><i className="fas fa-clock" aria-hidden="true"/> Your session ends in about {Math.max(1,Math.round((sessionExpiresAt-nowTick)/60000))} min. Stay signed in?</span>
+   <span style={{flex:1,fontSize:14}}><i className="fas fa-clock" aria-hidden="true"/> Couldn't refresh your session automatically. It ends in about {Math.max(1,Math.round((sessionExpiresAt-nowTick)/60000))} min — stay signed in?</span>
    <button type="button" style={{padding:"10px 14px",border:0,borderRadius:10,background:"#00b8f0",color:"#001622",fontWeight:900,cursor:"pointer"}}
-    onClick={async()=>{try{const {data}=await client.auth.refreshSession();if(data?.session?.expires_at)setSessionExpiresAt(data.session.expires_at*1000);}catch{}}}>Stay signed in</button>
+    onClick={()=>{expiryRefreshRef.current.nextAt=0;void refreshSessionNow();}}>Stay signed in</button>
    <button type="button" aria-label="Dismiss session warning" style={{padding:"10px 12px",border:"1px solid #426173",borderRadius:10,background:"transparent",color:"#eaf7ff",cursor:"pointer"}}
     onClick={()=>setExpiryDismissed(sessionExpiresAt)}><i className="fas fa-xmark" aria-hidden="true"/></button>
   </div>:null}
