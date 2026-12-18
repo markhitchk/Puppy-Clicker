@@ -11,6 +11,7 @@ import PasswordField from "./PasswordField.jsx";
 import {readInviteCode} from "../lib/friendInvite.js";
 import {lookupInviteUsername} from "../lib/friendInvitePreview.js";
 import {puppyService} from "../lib/supabaseConfig.js";
+import {SESSION_CHOICES,normalizeSessionChoice,rememberedSessionChoice,setPublicSessionMode,rememberSessionChoice} from "../lib/sessionDuration.js";
 
 // Mirror the Supabase Auth password policy before submitting a new account.
 const PASSWORD_SYMBOLS=new Set(["!","@","#","$","%","^","&","*","(",")","_","+","-","=","[","]","{","}",";","'","\\",":","\"","|","<",">","?",",",".","/","`","~"]);
@@ -33,6 +34,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
  const [joinSource,setJoinSource]=useState("");
  const [joinDetails,setJoinDetails]=useState("");
  const [terms,setTerms]=useState(false);
+ const [sessionChoice,setSessionChoice]=useState(()=>rememberedSessionChoice());
  const [privacy,setPrivacy]=useState(false);
  const [busy,setBusy]=useState(false);
  const [registered,setRegistered]=useState(false);
@@ -97,8 +99,11 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
   if(!terms||!privacy){failWith("PUP_LEGAL_ACCEPTANCE_REQUIRED");return;}
   setBusy(true);
   try{
+   setPublicSessionMode(sessionChoice==="public");
+   rememberSessionChoice(sessionChoice);
    const result=await requestPuppyAuth("register",{
     username:name,password:enteredPassword,contactEmail:contactEmail.trim()||null,
+    sessionChoice,
     termsAccepted:terms,privacyAccepted:privacy,
     joinSource:joinSource||null,joinDetails:joinSource?joinDetails.trim()||null:null,inviteCode
    });
@@ -168,6 +173,14 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    {inviteCode&&<p className="account-security-note" role={inviteCheck==="invalid"?"alert":undefined}>{inviteCheck==="valid"?<><i className="fas fa-champagne-glasses" aria-hidden="true"/> You were invited by <strong>@{inviterName}</strong>. They can see your public username, signup date and referral reward status and may earn a gift when you qualify.</>:inviteCheck==="invalid"?<><i className="fas fa-triangle-exclamation" aria-hidden="true"/> This invite link does not match an active Puppy Clicker player, so no invite reward can be linked to it. You can still create your account.</>:"Invite link detected — checking it now…"}</p>}
     <JoinSourceFields idPrefix="pup-register" inviteCode={inviteCode} source={joinSource} onSourceChange={setJoinSource}
     details={joinDetails} onDetailsChange={setJoinDetails} disabled={busy||registered}/>
+   <label htmlFor="reg-session-choice"><i className="fas fa-clock" aria-hidden="true"/> Stay signed in for</label>
+   <select id="reg-session-choice" value={sessionChoice} disabled={busy||registered}
+    onChange={e=>setSessionChoice(normalizeSessionChoice(e.target.value))}>
+    {SESSION_CHOICES.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}
+   </select>
+   <p className="account-security-note">{sessionChoice==="public"
+    ?"Public mode: your token is kept only for this browser tab and removed instantly when you close it or sign out (4 hours at most)."
+    :"On a library or shared computer, choose the public option instead — do not use 30 days or 1 year there."}</p>
    <label className="account-auth-consent">
     <input type="checkbox" required checked={terms} onChange={e=>setTerms(e.target.checked)} disabled={busy||registered}/>
     <span>I agree to the <a className="pup-link-button" href="/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Use</a>.</span>

@@ -67,10 +67,19 @@ async function presenceHandler(req,res){
     const ip=getClientIp(req.headers,process.env.VERCEL==="1");
     const seen=new Date().toISOString();
     const match=db.from("pup_web_sessions")
-      .select("id,path").eq("browser_session_id",browserSessionId)
+      .select("id,path,session_expires_at,session_close_pending_at").eq("browser_session_id",browserSessionId)
       .eq("identity_key",identityKey).maybeSingle();
     const {data:existing,error:readError}=await match;
     if(readError)throw readError;
+    // User-chosen session duration: the heartbeat must never resurrect a
+    // session past its chosen expiry (or a public session whose tab
+    // closed past the reload grace). pup-web-auth enforces the same rule
+    // on signed-in actions and revokes the Auth session there.
+    if(existing?.session_expires_at&&Date.parse(existing.session_expires_at)<=Date.now())
+      return respond(res,401,{ok:false,error:"SIGN_IN_REQUIRED"});
+    if(existing?.session_close_pending_at
+      &&Date.now()-Date.parse(existing.session_close_pending_at)>60000)
+      return respond(res,401,{ok:false,error:"SIGN_IN_REQUIRED"});
     // A later request without an IP or User-Agent must not erase previously
     // observed connection details for the same verified web session.
     const update={path,last_seen_at:seen,ended_at:null};

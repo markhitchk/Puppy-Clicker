@@ -2,6 +2,7 @@
 import {puppyService} from '../../lib/supabaseConfig.js';
 import {getActivitySessionId,reportWebActivity} from '../../lib/webActivity.js';
 import {readInviteCode} from '../../lib/friendInvite.js';
+import {normalizeSessionChoice,setPublicSessionMode,rememberSessionChoice} from '../../lib/sessionDuration.js';
 import {AUTH_ERRORS,authErrorHelp} from './auth-errors.js';
 // Android retains its own app-only redirect; never use it for browser login.
 export const PUPPY_DISCORD_CLIENT_ID="1547982688898777118";
@@ -63,7 +64,7 @@ export function getPendingDiscord(){
 }
 export function clearPendingDiscord(){globalThis.localStorage?.removeItem(PENDING_KEY);}
 
-export async function beginPuppyDiscord({mode="login",authUserId=null}={}){
+export async function beginPuppyDiscord({mode="login",authUserId=null,sessionChoice=null}={}){
  if(!["login","link"].includes(mode))throw new Error("DISCORD_LOGIN_MODE_INVALID");
  if(mode==="link"&&(!authUserId||typeof authUserId!=="string"))
   throw new Error("PUP_ACCOUNT_SESSION_REQUIRED");
@@ -76,7 +77,10 @@ export async function beginPuppyDiscord({mode="login",authUserId=null}={}){
  const verifier=base64url(crypto.getRandomValues(new Uint8Array(48)));
  const challenge=base64url(await digest(verifier));
  // Store verifier only in the original browser and never send it to Discord.
- localStorage.setItem(PENDING_KEY,JSON.stringify({state,verifier,at:Date.now(),mode,authUserId,inviteCode:readInviteCode()}));
+ const choice=normalizeSessionChoice(sessionChoice);
+ setPublicSessionMode(choice==="public");
+ rememberSessionChoice(choice);
+ localStorage.setItem(PENDING_KEY,JSON.stringify({state,verifier,at:Date.now(),mode,authUserId,inviteCode:readInviteCode(),sessionChoice:choice}));
  const url=new URL("https://discord.com/oauth2/authorize");
  for(const [key,value] of Object.entries({
   client_id:PUPPY_DISCORD_CLIENT_ID,response_type:"code",
@@ -140,7 +144,8 @@ async function finishPuppyDiscordCallback(client){
   return {status:"linked"};
  }
  const data=await requestPuppyAuth("discord-exchange",{
-  code,verifier:pending.verifier,redirectUri:callbackUri()
+  code,verifier:pending.verifier,redirectUri:callbackUri(),
+  sessionChoice:normalizeSessionChoice(pending.sessionChoice)
  });
  if(data.registration_required===true&&data.ticket&&data.profile?.id){
   try{
@@ -179,9 +184,9 @@ export async function verifyPuppySession(client,{force=false}={}){
  if(!force&&token&&sessionVerification&&sessionVerification.token===token
   &&sessionVerification.expiresAt>Date.now())return sessionVerification.promise;
  const promise=(async()=>{
-  const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"status"}});
-  if(error||!data?.verified||!data?.account?.id)
-   throw new Error(data?.error||await puppyFunctionError(error,"PUP_ACCOUNT_SESSION_REQUIRED"));
+  const data=await requestPuppyAuth("status",{},token);
+  if(!data?.verified||!data?.account?.id)
+   throw new Error(data?.error||"PUP_ACCOUNT_SESSION_REQUIRED");
   return data.account;
  })();
  if(token){
@@ -236,8 +241,11 @@ export function puppyAuthMessage(error){
   PUP_WEB_SESSION_INVALID:"The sign-in session could not be saved. Allow website storage and start sign-in again in the same browser."
  })[code]||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support.";
 }
-export async function signInPupUsername(client,login,password){
- const data=await requestPuppyAuth("password-login",{login,password});
+export async function signInPupUsername(client,login,password,sessionChoice=null){
+ const choice=normalizeSessionChoice(sessionChoice);
+ setPublicSessionMode(choice==="public");
+ rememberSessionChoice(choice);
+ const data=await requestPuppyAuth("password-login",{login,password,sessionChoice:choice});
  if(!data.access_token||!data.refresh_token)throw new Error("PUP_WEB_SESSION_INVALID");
  const {error}=await client.auth.setSession({
   access_token:data.access_token,refresh_token:data.refresh_token

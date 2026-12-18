@@ -66,16 +66,17 @@ test("HTTPS callback exchanges Discord code, clears it from URL, and signs into 
   const calls=[];
   globalThis.fetch=async (_url,options)=>{
    const body=JSON.parse(options.body);calls.push(body);
+   if(body.action==="status")return {ok:true,json:async()=>({verified:true,account:{id:'pup'}})};
    return {ok:true,json:async()=>({token_hash:"test-hash",otp_type:"magiclink"})};
   };
-  const client={auth:{verifyOtp:async token=>{
+  const client={auth:{getSession:async()=>({data:{session:{access_token:"test-token"}}}),verifyOtp:async token=>{
    assert.deepEqual(token,{token_hash:"test-hash",type:"magiclink"});
    return {error:null};
   }},functions:{invoke:async()=>({data:{verified:true,account:{id:'pup'}}})}};
   assert.equal(hasPuppyDiscordCallback(),true);
   assert.deepEqual(await completePuppyDiscordCallback(client),{status:"complete"});
-  assert.equal(calls.length,1);
   assert.equal(calls[0].action,"discord-exchange");
+  assert.equal(calls[0].sessionChoice,"30");
   assert.equal(calls[0].redirectUri,PUPPY_DISCORD_REDIRECT_URI);
   assert.equal(calls[0].code,"discord-code-123456789");
   assert.equal(getPendingDiscord(),null);
@@ -100,9 +101,11 @@ test('Strict Mode callback re-entry shares one exchange and verifies account bef
   location.search='?code=discord-code-123456789&state='+url.searchParams.get('state');
   let calls=0,otps=0,checks=0;const destinations=[];
   location.replace=path=>{assert.equal(checks,1);destinations.push(path)};
-  globalThis.fetch=async()=>{calls++;await new Promise(resolve=>setTimeout(resolve,5));return {ok:true,json:async()=>({token_hash:'hash',otp_type:'magiclink'})}};
-  const client={auth:{verifyOtp:async()=>{otps++;return {error:null}}},
-   functions:{invoke:async()=>{checks++;return {data:{verified:true,account:{id:'pup'}}}}}};
+  globalThis.fetch=async(_url,options)=>{const body=JSON.parse(options.body);
+   if(body.action==='status'){checks++;return {ok:true,json:async()=>({verified:true,account:{id:'pup'}})}};
+   calls++;await new Promise(resolve=>setTimeout(resolve,5));return {ok:true,json:async()=>({token_hash:'hash',otp_type:'magiclink'})}};
+  const client={auth:{getSession:async()=>({data:{session:{access_token:'test-token'}}}),
+   verifyOtp:async()=>{otps++;return {error:null}}}};
   const results=await Promise.allSettled([completePuppyDiscordCallback(client),completePuppyDiscordCallback(client)]);
   assert.deepEqual(results.map(x=>x.status),['fulfilled','fulfilled']);
   assert.equal(calls,1);assert.equal(otps,1);assert.equal(checks,1);
@@ -127,7 +130,7 @@ test('expired callbacks never exchange codes',async()=>{
  const b=browser('/auth/discord/callback');
  try{
   const url=new URL(await beginPuppyDiscord());
-  const key=[...b.items.keys()][0];const pending=JSON.parse(b.items.get(key));
+  const key=[...b.items.keys()].find(k=>k.includes('pkce-pending'));const pending=JSON.parse(b.items.get(key));
   pending.at=Date.now()-300001;b.items.set(key,JSON.stringify(pending));
   location.search='?code=discord-code-123456&state='+url.searchParams.get('state');
   globalThis.fetch=()=>{throw Error('must not exchange')};

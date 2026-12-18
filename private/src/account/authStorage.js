@@ -13,6 +13,17 @@ const encoder=new TextEncoder();
 function localStorageOrNull(){
  try{return globalThis.localStorage||null;}catch{return null;}
 }
+function sessionStorageOrNull(){
+ try{return globalThis.sessionStorage||null;}catch{return null;}
+}
+// Public-computer mode (library/shared PC): flag in sessionStorage, set
+// before sign-in. While it is on, auth tokens go to sessionStorage only
+// — cleared instantly when the tab/browser closes — and any persistent
+// copy is removed. See src/lib/sessionDuration.js.
+export function isPublicAuthMode(){
+ try{return globalThis.sessionStorage?.getItem("pup-session-mode-v1")==="public";}
+ catch{return false;}
+}
 function toBase64(bytes){
  let binary="";
  for(let index=0;index<bytes.length;index+=8192){
@@ -61,9 +72,12 @@ export async function getBrowserVaultKey(cryptoApi=globalThis.crypto,idb=globalT
 
 export function createEncryptedAuthStorage({
  storage=localStorageOrNull(),
+ ephemeralStorage=sessionStorageOrNull(),
+ publicMode=isPublicAuthMode,
  cryptoApi=globalThis.crypto,
  keyProvider=()=>getBrowserVaultKey(cryptoApi)
 }={}){
+ const activeStorage=()=>publicMode()?ephemeralStorage:storage;
  let cachedKey=null;
  const memoryOnly=new Map();
  const getKey=()=>{
@@ -93,11 +107,13 @@ export function createEncryptedAuthStorage({
   const text=String(value);
   try{
    const ciphertext=await encrypt(key,text);
-   if(!storage)throw Error("PERSISTENCE_UNAVAILABLE");
+   const target=activeStorage();
+   if(!target)throw Error("PERSISTENCE_UNAVAILABLE");
    // Awaited so the injected storage may be synchronous (browser
    // localStorage) or asynchronous (React Native AsyncStorage); the web
    // path stores the identical bytes under the identical keys either way.
-   await storage.setItem(key,ciphertext);
+   await target.setItem(key,ciphertext);
+   if(publicMode()){try{await storage?.removeItem(key);}catch{}}
    memoryOnly.delete(key);
   }catch{
    // Fail closed: retain sessions in memory, never write plaintext tokens.
@@ -105,15 +121,15 @@ export function createEncryptedAuthStorage({
    // Remove *legacy plaintext*. An existing encrypted session is kept in case
    // IndexedDB or Web Crypto was temporarily unavailable.
    try{
-    const previous=await storage?.getItem(key);
-    if(previous!==null&&previous!==undefined&&!previous.startsWith(PREFIX))await storage?.removeItem(key);
+    const previous=await activeStorage()?.getItem(key);
+    if(previous!==null&&previous!==undefined&&!previous.startsWith(PREFIX))await activeStorage()?.removeItem(key);
    }catch{}
   }
  }
  return {
   async getItem(key){
    let stored=null;
-   try{stored=(await storage?.getItem(key))??null;}catch{}
+   try{stored=(await activeStorage()?.getItem(key))??null;}catch{}
    if(stored===null)return memoryOnly.get(key)??null;
    if(stored.startsWith(PREFIX)){
     try{return await decrypt(key,stored);}catch{
@@ -130,6 +146,7 @@ export function createEncryptedAuthStorage({
   async removeItem(key){
    memoryOnly.delete(key);
    try{await storage?.removeItem(key);}catch{}
+   try{await ephemeralStorage?.removeItem(key);}catch{}
   }
  };
 }

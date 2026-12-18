@@ -15,6 +15,7 @@ import PasswordField from "./PasswordField.jsx";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {friendInviteUrl} from "../lib/friendInvite.js";
 import {accountRole} from "../lib/accountRole.js";
+import {SESSION_CHOICES,normalizeSessionChoice,setPublicSessionMode,rememberSessionChoice} from "../lib/sessionDuration.js";
 
 function AccountSessions({client,onSignOut}){
  const [sessions,setSessions]=useState(null);
@@ -45,6 +46,42 @@ function AccountSessions({client,onSignOut}){
   finally{setBusy("");}
  };
  const others=(sessions||[]).filter(s=>!s.current&&!s.endedAt);
+ const current=(sessions||[]).find(s=>s.current&&!s.endedAt)||null;
+ const currentChoice=current?.sessionPublic?"public":current?.sessionDays?String(current.sessionDays):"30";
+ const [choice,setChoice]=useState(null);
+ const selectedChoice=choice??currentChoice;
+ const changeDuration=async()=>{
+  if(busy)return;
+  setBusy("duration");setMessage("");
+  try{
+   const {data,error}=await client.auth.getSession();
+   const token=data?.session?.access_token;
+   if(error||!token)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
+   const result=await requestPuppyAuth("sessions-duration",{sessionChoice:selectedChoice},token);
+   // Move the stored token to match: public = sessionStorage only,
+   // otherwise persistent storage. Refresh rewrites it via auth storage.
+   setPublicSessionMode(selectedChoice==="public");
+   rememberSessionChoice(selectedChoice);
+   try{await client.auth.refreshSession();}catch{}
+   setChoice(null);
+   setMessage(selectedChoice==="public"
+    ?"Public mode on: your token now lives only in this tab and is removed instantly on close or sign-out (4 hours at most)."
+    :"Session length updated. This session now ends "+new Date(result.session.expiresAt).toLocaleString()+".");
+   await load();
+  }catch{setMessage("Could not update your session length. Please refresh and try again.");}
+  finally{setBusy("");}
+ };
+ const signOutRemoveToken=async()=>{
+  if(busy)return;
+  setBusy("remove-token");
+  try{
+   const {data}=await client.auth.getSession();
+   const token=data?.session?.access_token;
+   if(token)await requestPuppyAuth("sessions-revoke",{scope:"all"},token).catch(()=>{});
+  }catch{}
+  setPublicSessionMode(false);
+  await onSignOut();
+ };
  return <section className="portal-card" aria-labelledby="account-sessions-heading">
   <h3 id="account-sessions-heading"><i className="fas fa-mobile-screen-button" aria-hidden="true"/> Sessions</h3>
   <p className="account-security-note"><strong>One session per account.</strong> Signing in on another device or browser ends your other sessions. If you change your display name, username or password, or link Discord, your other sessions are cleared too and those devices must sign in again. You can remove a session here at any time.</p>
@@ -56,6 +93,22 @@ function AccountSessions({client,onSignOut}){
     {s.current?<span className="verified">Current</span>:s.endedAt?<span>Ended</span>:
      <button className="small-action" type="button" disabled={!!busy} onClick={()=>void revoke(s)}>{busy===s.id?"Removing…":"Remove"}</button>}
    </div>;})}</div>}
+  <div className="profile-row"><span>
+   <small><i className="fas fa-clock" aria-hidden="true"/> Stay signed in for</small>
+   <strong>{current?.sessionPublic?"Public computer / library":current?.sessionDays?current.sessionDays===365?"1 year":current.sessionDays+" day"+(current.sessionDays===1?"":"s"):"No expiry set (older session)"}</strong>
+   <small>{current?.sessionExpiresAt?"Ends "+formatTime(current.sessionExpiresAt):"Pick a length to set an expiry for this session."}</small></span></div>
+  <label htmlFor="account-session-choice">Session length</label>
+  <select id="account-session-choice" value={selectedChoice} disabled={!!busy}
+   onChange={e=>setChoice(normalizeSessionChoice(e.target.value))}>
+   {SESSION_CHOICES.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}
+  </select>
+  <p className="account-security-note">{selectedChoice==="public"
+   ?"Public mode keeps your token only in this browser tab, removed instantly on close or sign-out, with a 4-hour server cap."
+   :"On a library or shared computer, choose the public option instead — do not use 30 days or 1 year there."}</p>
+  <button type="button" className="cta cta-secondary stretch" disabled={!!busy||selectedChoice===currentChoice}
+   onClick={()=>void changeDuration()}>{busy==="duration"?"Updating…":"Update session length"}</button>
+  {current?.sessionPublic?<button type="button" className="cta stretch" disabled={!!busy}
+   onClick={()=>void signOutRemoveToken()}><i className="fas fa-right-from-bracket" aria-hidden="true"/> {busy==="remove-token"?"Removing token…":"Sign out & remove token now"}</button>:null}
   {others.length>0?<button type="button" className="cta cta-secondary stretch" disabled={!!busy} onClick={()=>void revoke(null)}>{busy==="others"?"Removing…":"Remove all other sessions"}</button>:null}
   {message?<p className="portal-message" role="status">{message}</p>:null}
  </section>;

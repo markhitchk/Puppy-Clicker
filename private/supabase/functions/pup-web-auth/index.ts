@@ -192,7 +192,35 @@ async function currentSession(req,allowSanctioned=false){
  // still see their standing notice; every other signed-in action is
  // blocked from an IP-banned address.
  if(!allowSanctioned)await assertIpAllowed(req);
- return {account,user:data.user,sanction,token};
+ // User-chosen session duration: an expired chosen window (or a public
+ // session whose tab closed past the reload grace) ends the sign-in,
+ // even though the underlying Auth refresh token would still work.
+ const policy=await currentSessionPolicy(account.id);
+ if(policy){
+  const sid=browserSessionId(req);
+  const now=Date.now();
+  const closePending=policy.session_close_pending_at
+   ?Date.parse(policy.session_close_pending_at):0;
+  if(closePending&&sid&&sid===policy.browser_session_id){
+   // Same tab came back (reload): cancel the pending public close.
+   await admin.from("pup_web_sessions")
+    .update({session_close_pending_at:null}).eq("id",policy.id);
+   policy.session_close_pending_at=null;
+  }
+  const expired=Date.parse(policy.session_expires_at)<=now
+   ||(closePending&&now-closePending>PUBLIC_CLOSE_GRACE_MS);
+  if(expired){
+   await admin.from("pup_web_sessions")
+    .update({ended_at:new Date().toISOString()}).eq("id",policy.id);
+   await revokeAuthSessions(token,"global");
+   throw new PublicError(401,"PUP_AUTH_REQUIRED");
+  }
+ }
+ return {account,user:data.user,sanction,token,sessionPolicy:policy?{
+  public:policy.session_public===true,
+  days:policy.session_duration_days,
+  expiresAt:policy.session_expires_at
+ }:null};
 }
 
 // --- One session per account ---------------------------------------------
@@ -205,6 +233,72 @@ async function currentSession(req,allowSanctioned=false){
 function browserSessionId(req){
  const sid=req.headers.get("x-pup-session-id")||"";
  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sid)?sid:null;
+}
+// --- User-chosen session duration ---------------------------------------
+// At sign-in the player picks how long this web session may last:
+// "public" (library/shared computer: token only in sessionStorage on the
+// client, 4-hour server cap, revoked shortly after the tab closes),
+// 1, 7, 30 or 365 days. The choice + absolute expiry live on the
+// pup_web_sessions presence row and are enforced in currentSession() on
+// every signed-in action. Rows without an expiry (sessions from before
+// this shipped) keep the old behavior until the next sign-in or until
+// the player changes the setting in Account > Sessions.
+const SESSION_DAY_CHOICES=new Set([1,7,30,365]);
+const PUBLIC_SESSION_MS=4*60*60*1000;
+// After a public tab closes, the close beacon marks the row; a reload in
+// the same tab clears the mark via the status call. 60s grace covers
+// reloads while still revoking a truly closed public session fast.
+const PUBLIC_CLOSE_GRACE_MS=60*1000;
+function parseSessionChoice(value){
+ if(value==="public")return {public:true,days:null};
+ const days=Number(value);
+ if(SESSION_DAY_CHOICES.has(days))return {public:false,days};
+ return null;
+}
+function sessionPolicyFields(choice,now=Date.now()){
+ return {
+  session_public:choice.public,
+  session_duration_days:choice.days,
+  session_expires_at:new Date(now+(choice.public?PUBLIC_SESSION_MS:choice.days*86400000)).toISOString(),
+  session_close_pending_at:null
+ };
+}
+// Record the chosen policy on this browser's presence row, creating the
+// row if the heartbeat has not yet. Best-effort like other session
+// bookkeeping: a failure must never fail the sign-in itself, but the
+// expiry is then simply not enforced for this session.
+async function applySessionPolicy(req,accountId,authUserId,choice){
+ const sid=browserSessionId(req);
+ if(!sid||!choice)return null;
+ const fields=sessionPolicyFields(choice);
+ try{
+  const {data:existing}=await admin.from("pup_web_sessions")
+   .select("id").eq("browser_session_id",sid)
+   .eq("identity_key","pup_account:"+accountId).maybeSingle();
+  if(existing){
+   await admin.from("pup_web_sessions")
+    .update({...fields,ended_at:null,last_seen_at:new Date().toISOString()})
+    .eq("id",existing.id);
+  }else{
+   await admin.from("pup_web_sessions").insert({
+    browser_session_id:sid,identity_key:"pup_account:"+accountId,
+    account_uuid:accountId,auth_user_id:authUserId||null,
+    path:req.headers.get("x-pup-path")||"/account",
+    started_at:new Date().toISOString(),last_seen_at:new Date().toISOString(),
+    ...fields
+   });
+  }
+ }catch{console.error("Pup session policy unavailable");}
+ return {public:choice.public,days:choice.days,expiresAt:fields.session_expires_at};
+}
+async function currentSessionPolicy(accountId){
+ const {data,error}=await admin.from("pup_web_sessions")
+  .select("id,browser_session_id,session_public,session_duration_days,session_expires_at,session_close_pending_at")
+  .eq("account_uuid",accountId).is("ended_at",null)
+  .not("session_expires_at","is",null)
+  .order("last_seen_at",{ascending:false}).limit(1).maybeSingle();
+ if(error)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
+ return data||null;
 }
 async function endOtherWebSessions(accountId,keepSid){
  try{
@@ -285,9 +379,13 @@ async function registerWebAccount(req,body,origin){
  });
  if(signError||!signed?.session)
   return json(201,{registered:true,signInRequired:true},origin);
+ const {data:regAccount}=await admin.from("pup_accounts").select("id")
+  .ilike("username",username).maybeSingle();
+ const session=regAccount?await applySessionPolicy(req,regAccount.id,created.user.id,
+  parseSessionChoice(body.sessionChoice)||{public:false,days:30}):null;
  return json(201,{registered:true,
   access_token:signed.session.access_token,
-  refresh_token:signed.session.refresh_token},origin);
+  refresh_token:signed.session.refresh_token,session},origin);
 }
 
 async function handleAuthRequest(req,auditContext){
@@ -362,7 +460,7 @@ async function handleAuthRequest(req,auditContext){
     return json(200,{updated:true},origin);
    }
    if(body.action==="status"){
-    const {account,user,sanction}=await currentSession(req,true);
+    const {account,user,sanction,sessionPolicy}=await currentSession(req,true);
     if(sanction&&sanction.review)return json(200,{verified:true,account:{
       id:account.id,username:account.username,displayName:account.display_name||account.username,
       status:"REVIEW",review:sanction,gameplayWritable:false
@@ -424,6 +522,7 @@ async function handleAuthRequest(req,auditContext){
     contactEmail:account.contact_email||null,
     // Parental Settings are account state; only the sanitized settings and
     // a boolean PIN flag are exposed — the PIN hash never leaves the server.
+    session:sessionPolicy,
     parentalSettings:normalizeParentalSettings(account.parental_settings),
     parentalPinSet:typeof account.parental_pin==="string"&&!!account.parental_pin,
     discordProfile:account.discord_user_id?{
@@ -438,6 +537,27 @@ async function handleAuthRequest(req,auditContext){
    }},origin);
   }
 
+  if(body.action==="sessions-duration"||body.action==="session-close-beacon"){
+   const {account}=await currentSession(req);
+   if(body.action==="session-close-beacon"){
+    // Public-computer tab closing: mark the row; currentSession revokes
+    // after the reload grace unless the same tab returns first.
+    const sid=browserSessionId(req);
+    if(sid)await admin.from("pup_web_sessions")
+     .update({session_close_pending_at:new Date().toISOString()})
+     .eq("account_uuid",account.id).eq("browser_session_id",sid)
+     .eq("session_public",true).is("ended_at",null);
+    return json(200,{closing:true},origin);
+   }
+   await enforceWebPupEye(account,'profile');
+   const choice=parseSessionChoice(body.sessionChoice);
+   if(!choice)throw new PublicError(400,"PUP_REQUEST_INVALID");
+   const {data:link}=await admin.from("pup_web_auth_links")
+    .select("auth_user_id").eq("account_uuid",account.id).maybeSingle();
+   const session=await applySessionPolicy(req,account.id,link?.auth_user_id||null,choice);
+   if(!session)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
+   return json(200,{updated:true,session},origin);
+  }
   if(body.action==="sessions-list"||body.action==="sessions-revoke"){
    // Own account only: the account is resolved from the verified session,
    // never from an ID sent by the browser, so a player can only ever see or
@@ -447,7 +567,7 @@ async function handleAuthRequest(req,auditContext){
    const keepSid=browserSessionId(req);
    if(body.action==="sessions-list"){
     const {data,error}=await admin.from("pup_web_sessions")
-     .select("id,browser_session_id,ip_address,user_agent,path,started_at,last_seen_at,ended_at")
+     .select("id,browser_session_id,ip_address,user_agent,path,started_at,last_seen_at,ended_at,session_public,session_duration_days,session_expires_at")
      .eq("account_uuid",account.id)
      .order("last_seen_at",{ascending:false}).limit(20);
     if(error)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
@@ -455,6 +575,8 @@ async function handleAuthRequest(req,auditContext){
      id:s.id,ref:String(s.browser_session_id).slice(0,8),
      ip:s.ip_address||null,userAgent:s.user_agent||"",path:s.path,
      startedAt:s.started_at,lastSeenAt:s.last_seen_at,endedAt:s.ended_at,
+     sessionPublic:s.session_public===true,sessionDays:s.session_duration_days,
+     sessionExpiresAt:s.session_expires_at,
      current:keepSid!==null&&keepSid===s.browser_session_id
     }))},origin);
    }
@@ -589,9 +711,11 @@ async function handleAuthRequest(req,auditContext){
    // sessions (the Auth trigger already removed the older Auth sessions
    // when this session was created).
    await endOtherWebSessions(account.id,browserSessionId(req));
+   const session=await applySessionPolicy(req,account.id,signed.user.id,
+    parseSessionChoice(body.sessionChoice)||{public:false,days:30});
    auditContext.accountUuid=account.id;auditContext.authUserId=signed.user.id;
    return json(200,{access_token:signed.session.access_token,
-    refresh_token:signed.session.refresh_token},origin);
+    refresh_token:signed.session.refresh_token,session},origin);
   }
   // Discord linking requires an existing, verified Pup Account bearer session.
   // Linking never creates a new Pup Account or switches Supabase Auth users.
@@ -680,8 +804,10 @@ async function handleAuthRequest(req,auditContext){
   // sessions; the Auth session created when the browser verifies the link
   // removes the older Auth sessions via the database trigger.
   await endOtherWebSessions(account.id,browserSessionId(req));
+  const session=await applySessionPolicy(req,account.id,authId,
+   parseSessionChoice(body.sessionChoice)||{public:false,days:30});
   auditContext.accountUuid=account.id;auditContext.authUserId=authId;
-  return json(200,{token_hash:hashed,otp_type:"magiclink"},origin);
+  return json(200,{token_hash:hashed,otp_type:"magiclink",session},origin);
  }catch(e){
   if(!(e instanceof PublicError)){
    console.error("Pup web auth request failed (details withheld from client)");
