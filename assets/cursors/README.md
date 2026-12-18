@@ -4,6 +4,17 @@ These cursor sources are designed to match Puppy Clicker's current UI accent and
 
 ## Files
 
+This folder is the source of truth for every Puppy Clicker cursor,
+and the website renders these original SVGs directly. The build
+copies them into `public/assets/cursors/` for serving and generates
+sized variants in `public/assets/cursors/sizes/` (24–96 px) for the
+pointer-size setting — edit cursors here, not there.
+
+Site state mapping: default/secondary/working/hero → `paw_default`,
+hover/alternate → `paw_hover`, click → `paw_click`, text →
+`paw_text`, link → `paw_link`, grab/grabbing → `paw_drag`,
+disabled → `paw_disabled`, casino scratch/precision → `paw_casino`.
+
 - `paw_default.svg` — normal pointer
 - `paw_hover.svg` — hover / emphasized pointer
 - `paw_click.svg` — pressed click state

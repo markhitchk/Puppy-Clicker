@@ -15,15 +15,15 @@ test('paw cursor assets are available and used site-wide with a mouse',async({pa
  await page.setViewportSize({width:1280,height:800});
  await page.goto('/');
  await expect(page.locator('html')).toHaveAttribute('data-puppy-cursor','enabled');
- for(const name of ['puppy_pointer_dark_default','puppy_pointer_dark_hover','puppy_pointer_dark_click','puppy_pointer_dark_grab','puppy_pointer_dark_text_select','puppy_pointer_dark_precision','puppy_pointer_dark_link','puppy_pointer_dark_not_allowed']){
-  const response=await page.request.get('/assets/pointers/'+name+'.png');
+ for(const name of ['paw_default','paw_hover','paw_click','paw_drag','paw_text','paw_casino','paw_link','paw_disabled']){
+  const response=await page.request.get('/assets/cursors/'+name+'.svg');
   expect(response.ok(),name+' missing').toBe(true);
  }
  const pointer=page.locator('.site-nav a[href="/play"]');
- expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).toContain('puppy_pointer_dark_default_32.png');
- expect(await pointer.evaluate(node=>getComputedStyle(node).cursor)).toContain('puppy_pointer_dark_link_32.png');
+ expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).toContain('paw_default_32.svg');
+ expect(await pointer.evaluate(node=>getComputedStyle(node).cursor)).toContain('paw_link_32.svg');
  await pointer.hover();
- expect(await pointer.evaluate(node=>getComputedStyle(node).cursor)).toContain('puppy_pointer_dark_hover_32.png');
+ expect(await pointer.evaluate(node=>getComputedStyle(node).cursor)).toContain('paw_hover_32.svg');
 });
 
 test('Puppy mouse pointer toggle applies instantly to the entire site and persists',async({page})=>{
@@ -38,7 +38,7 @@ test('Puppy mouse pointer toggle applies instantly to the entire site and persis
  await expect(page.locator('html')).toHaveAttribute('data-puppy-cursor','disabled');
  await page.goto('/');
  await expect(page.locator('html')).toHaveAttribute('data-puppy-cursor','disabled');
- expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).not.toContain('puppy_pointer_dark_default_32.png');
+ expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).not.toContain('paw_default_32.svg');
 
  await page.goto('/play');
  await page.getByTestId('desktop-navigation').getByRole('button',{name:'Settings',exact:true}).click();

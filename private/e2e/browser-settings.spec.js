@@ -107,8 +107,8 @@ test('system-like Puppy size and enabled mouse click highlight are defaults',asy
  await expect(page.getByRole('switch',{name:'Highlight mouse clicks'})).toBeChecked();
  await expect(root).toHaveAttribute('data-puppy-cursor-size','system');
  await expect(root).toHaveAttribute('data-puppy-pointer-halo','enabled');
- await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_dark_default_32.png');
- expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).toContain('puppy_pointer_dark_default_32.png');
+ await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/cursors/sizes/paw_default_32.svg');
+ expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).toContain('paw_default_32.svg');
  await expect(page.locator('#puppy-pointer-size')).toHaveCount(0);
  await expect(page.getByRole('radio',{name:'Classic paw'})).toHaveCount(0);
 
@@ -117,7 +117,7 @@ test('system-like Puppy size and enabled mouse click highlight are defaults',asy
  await expect(root).toHaveAttribute('data-puppy-cursor','disabled');
  await expect(root).toHaveAttribute('data-puppy-pointer-halo','enabled');
  await expect(page.locator('#puppy-pointer-size')).toHaveCount(0);
- expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).not.toContain('puppy_pointer_');
+ expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).not.toContain('paw_default_');
  await page.getByRole('radio',{name:'Original Puppy pointer'}).check();
 
  await page.getByRole('radio',{name:'Custom size'}).check();
@@ -130,19 +130,19 @@ test('system-like Puppy size and enabled mouse click highlight are defaults',asy
  await slider.press('End');
  await expect(slider).toHaveValue('96');
  await expect(root).toHaveAttribute('data-puppy-cursor-size','custom-96');
- await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_dark_default_96.png');
- const large=await page.request.get('/assets/pointers/themes/puppy_pointer_dark_default_96.png');
+ await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/cursors/sizes/paw_default_96.svg');
+ const large=await page.request.get('/assets/cursors/sizes/paw_default_96.svg');
  expect(large.ok()).toBe(true);
- expect((await large.body()).readUInt32BE(16)).toBe(96);
+ expect(await large.text()).toContain('width="96"');
 
  await slider.press('Home');
  await expect(slider).toHaveValue('24');
  await expect(root).toHaveAttribute('data-puppy-cursor-size','custom-24');
- const small=await page.request.get('/assets/pointers/themes/puppy_pointer_dark_default_24.png');
+ const small=await page.request.get('/assets/cursors/sizes/paw_default_24.svg');
  expect(small.ok()).toBe(true);
- expect((await small.body()).readUInt32BE(16)).toBe(24);
- await page.getByRole('radio',{name:'Light cursor'}).check();
- await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_light_default_24.png');
+ expect(await small.text()).toContain('width="24"');
+ // One original SVG artwork set — there is no dark/light cursor theme.
+ await expect(page.getByRole('radio',{name:'Light cursor'})).toHaveCount(0);
 
  // Interface size no longer silently resizes the mouse pointer.
  await page.getByRole('radio',{name:'Large',exact:true}).check();
@@ -192,16 +192,15 @@ test('pointer artwork previews use a compact three-tile asset gallery on desktop
  }
 });
 
-test('matching website pointer theme reacts to device changes when site follows system',async({page})=>{
+test('original SVG pointer artwork is the same in light and dark site themes',async({page})=>{
  await page.emulateMedia({colorScheme:'light'});
  await page.goto('/settings#puppy-pointer-settings');
  await page.getByRole('radio',{name:'Follow device'}).check();
- await page.getByRole('radio',{name:'Match website'}).check();
  await expect(page.locator('html')).toHaveAttribute('data-puppy-cursor-theme','light');
- await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_light_default_32.png');
+ await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/cursors/sizes/paw_default_32.svg');
  await page.emulateMedia({colorScheme:'dark'});
  await expect(page.locator('html')).toHaveAttribute('data-puppy-cursor-theme','dark');
- await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_dark_default_32.png');
+ await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/cursors/sizes/paw_default_32.svg');
 });
 
 test('desktop settings collapse to readable single-column layout on tablet-sized widths',async({page})=>{
@@ -230,7 +229,7 @@ test('Android Compact interface keeps the system-size Puppy cursor enabled',asyn
   await expect(page.getByRole('radio',{name:'Compact',exact:true})).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-puppy-cursor-size','system');
   await expect(page.locator('#puppy-pointer-settings')).toContainText('Current pointer: 64 px Puppy pointer');
-  await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_dark_default_64.png');
+  await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/cursors/sizes/paw_default_64.svg');
   await expect(page.locator('html')).toHaveAttribute('data-puppy-cursor','enabled');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-puppy-cursor-size','system');
@@ -316,25 +315,25 @@ test('Android high-density cursor slider, gallery and rendered cursor agree',asy
   await expect(slider).toHaveAttribute('max','64');
   await expect(slider).toHaveValue('64');
   await expect(root).toHaveAttribute('data-puppy-cursor-size','custom-64');
-  await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_dark_default_64.png');
+  await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/cursors/sizes/paw_default_64.svg');
   await page.evaluate(()=>document.body.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',bubbles:true})));
   await expect(root).toHaveAttribute('data-puppy-cursor-input','mouse');
-  expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).toContain('puppy_pointer_dark_default_64.png');
+  expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).toContain('paw_default_64.svg');
   await page.evaluate(()=>document.body.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true})));
   await expect(root).toHaveAttribute('data-puppy-cursor-input','touch');
-  expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).not.toContain('puppy_pointer_dark_default_64.png');
+  expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).not.toContain('paw_default_64.svg');
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('puppy-clicker:web-preferences:v1')).puppyPointerCustomSize)).toBe(96);
   await page.getByRole('radio',{name:'Match system size'}).check();
   await expect(root).toHaveAttribute('data-puppy-cursor-size','system');
   await expect(root).toHaveAttribute('data-puppy-cursor','enabled');
-  await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_dark_default_64.png');
+  await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/cursors/sizes/paw_default_64.svg');
   await page.evaluate(()=>document.body.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',bubbles:true})));
-  expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).toContain('puppy_pointer_dark_default_64.png');
+  expect(await page.locator('body').evaluate(node=>getComputedStyle(node).cursor)).toContain('paw_default_64.svg');
   await page.getByRole('radio',{name:'Custom size'}).check();
   await slider.focus();await page.keyboard.press('Home');
   await expect(slider).toHaveValue('24');
   await expect(root).toHaveAttribute('data-puppy-cursor-size','custom-24');
-  await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/pointers/themes/puppy_pointer_dark_default_24.png');
+  await expect(page.locator('.browser-pointer-preview img').first()).toHaveAttribute('src','/assets/cursors/sizes/paw_default_24.svg');
  }finally{await context.close();}
 });
 

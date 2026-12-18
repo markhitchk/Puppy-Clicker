@@ -57,19 +57,19 @@ function DiscordCallbackPage(){
 }
 // Shared cursor fallback states for normal/hover/click/text/grab across all routes.
 const puppyCursorVariants=[
- ['--puppy-default','default','auto'],
- ['--puppy-hover','hover','pointer'],
- ['--puppy-click','click','pointer'],
- ['--puppy-text-select','text_select','text'],
- ['--puppy-link','link','pointer'],
- ['--puppy-grab','grab','grab'],
- ['--puppy-grabbing','grabbing','grabbing'],
- ['--puppy-not-allowed','not_allowed','not-allowed'],
- ['--puppy-working','working','progress'],
- ['--puppy-precision','precision','crosshair'],
- ['--puppy-alternate','alternate','auto'],
- ['--puppy-secondary','secondary','auto']
-];
+ ['--puppy-default','paw_default','auto'],
+ ['--puppy-hover','paw_hover','pointer'],
+ ['--puppy-click','paw_click','pointer'],
+ ['--puppy-text-select','paw_text','text'],
+ ['--puppy-link','paw_link','pointer'],
+ ['--puppy-grab','paw_drag','grab'],
+ ['--puppy-grabbing','paw_drag','grabbing'],
+ ['--puppy-not-allowed','paw_disabled','not-allowed'],
+ ['--puppy-working','paw_default','progress'],
+ ['--puppy-precision','paw_casino','crosshair'],
+ ['--puppy-alternate','paw_hover','auto'],
+ ['--puppy-secondary','paw_default','auto'],
+]
 
 // Route table: first match wins, in the same order the old ternary
 // chain checked them. A test is an exact path string, a RegExp, or a
@@ -167,16 +167,17 @@ export default function App(){
    root.dataset.puppyCursorTheme=cursorTheme;
    root.dataset.puppyCursorSize=effectivePointerSizeKey(prefs);
    // Cursor URL dimensions cannot be changed with CSS width/height.
-   // Each slider step has a real PNG generated from the original Puppy pack.
+   // Each slider step has a sized SVG generated from the original
+   // paw artwork in assets/cursors.
    const fallbackSize=isAndroidPointerEnvironment()?cursorSize:Math.min(32,pointerSizeLimit());
-   const signature=cursorTheme+':'+cursorSize+':'+fallbackSize;
+   const signature=cursorSize+':'+fallbackSize;
    if(signature!==cursorSignature){
     cursorSignature=signature;
     for(const [property,state,fallback] of puppyCursorVariants){
-     const hotspot=Math.floor(cursorSize/4); // canonical Android 16/64 hotspot
+     const hotspot=Math.floor(cursorSize/4); // original SVG 16/64 hotspot
      const fallbackHotspot=Math.floor(fallbackSize/4);
-     const source=`/assets/cursors/themes/puppy_pointer_${cursorTheme}_${state}_${cursorSize}.png`;
-     const fallbackSource=`/assets/cursors/themes/puppy_pointer_${cursorTheme}_${state}_${fallbackSize}.png`;
+     const source=`/assets/cursors/sizes/${state}_${cursorSize}.svg`;
+     const fallbackSource=`/assets/cursors/sizes/${state}_${fallbackSize}.svg`;
      // Warm every state once per size/theme change, not on each mouse movement.
      if(pointerSizeLimit()<96){const img=new Image();img.src=source;}
      const fallbackImage=cursorSize===fallbackSize?'':`url('${fallbackSource}') ${fallbackHotspot} ${fallbackHotspot}, `;
