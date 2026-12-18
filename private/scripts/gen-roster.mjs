@@ -31,6 +31,10 @@ await mkdir(out, { recursive: true });
 // truncated asset in /assets (e.g. logos/PupEye.png) must not break the
 // deployed site on every build.
 const keepCopiedFile = async (src) => {
+  // Build side-files are not public: readmes and asset id lists stay in
+  // assets/ and never reach public/assets. Manifests and monthly reward
+  // JSON are copied on purpose — the game fetches those at runtime.
+  if (/\.(md|txt|readme)$/i.test(path.basename(src))) return false;
   try {
     const info = await stat(src);
     return !info.isFile() || info.size > 0;
@@ -50,6 +54,17 @@ for (const file of ["pup_coin.png"]) {
 // Never copy it into public/assets (that served it at /assets/redeem-codes.json),
 // and drop any stale copy a previous build left there.
 await rm(path.join(out, "redeem-codes.json"), { force: true });
+// Same for stale side-file copies from before the filter above existed.
+for (const stale of [
+  "v1/asset_ids.txt",
+  "v2/asset_ids.txt",
+  "discord_rewards/asset_ids.txt",
+  "cursors/README.md",
+  "rewards/README.md",
+  "logos/logos.readme",
+]) {
+  await rm(path.join(out, stale), { force: true });
+}
 
 // 2. Regenerate src/data/roster.js from the group manifests.
 // Girl versions are variants of an existing puppy, never roster entries of

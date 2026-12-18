@@ -6,11 +6,15 @@ import {applyPuppySharePreview,getPuppySharePreview} from "./private/src/lib/pup
 import {invitePreview,lookupInviteUsername} from "./private/src/lib/friendInvitePreview.js";
 import {pagePreviewFor} from "./private/src/lib/pageMetadata.js";
 import {puppyService} from "./private/src/lib/supabaseConfig.js";
+import {isRestrictedPath,restrictedResponse,RESTRICTED_MATCHER} from "./private/src/lib/restrictedArea.js";
 
-export const config={matcher:["/pupdex","/puppies","/account","/register","/play","/26xmas","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/bansys/user"]};
+export const config={matcher:[...RESTRICTED_MATCHER,"/pupdex","/puppies","/account","/register","/play","/26xmas","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/bansys/user"]};
 
 export default async function middleware(request){
  const url=new URL(request.url);
+ // Restricted trees/files (private/, config, env, code catalogs, ...) get a
+ // real 403 error page, never the SPA shell or the file itself.
+ if(isRestrictedPath(url.pathname))return restrictedResponse(request.method);
  if(url.pathname==="/puppies"||url.pathname==="/puppies/"){
   url.pathname="/pupdex";
   return Response.redirect(url,308);
