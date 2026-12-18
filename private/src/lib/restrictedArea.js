@@ -111,6 +111,10 @@ export const RESTRICTED_MATCHER = [
   "/assets/logos/logos.readme",
 ];
 
+// Mirrors WebErrorPage (private/src/pages/WebErrorPage.jsx) + .web-error-*
+// in private/src/styles/shared/layout.css so the restricted page matches the
+// 404 and other error pages: same panel, eyebrow, giant gradient code,
+// buttons and footnote. The puppy gets a lock/ban badge instead of the map.
 const RESTRICTED_HTML = `<!doctype html>
 <html lang="en">
 <head>
@@ -121,49 +125,89 @@ const RESTRICTED_HTML = `<!doctype html>
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100svh; display: grid; place-items: center;
-    padding: 24px; color: #eafcff; text-align: center;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(120% 120% at 50% 0%, #123a5c 0%, #07182b 55%, #030b16 100%);
+    margin: 0; color: #effbff;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  .card {
-    max-width: 440px; width: 100%; padding: 36px 28px 30px;
-    background: rgba(10, 32, 54, 0.55); border: 1px solid rgba(0, 255, 255, 0.35);
-    border-radius: 24px; box-shadow: 0 0 42px rgba(0, 255, 255, 0.14), inset 0 1px 0 rgba(255,255,255,0.12);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  .web-error-page {
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100dvh; padding: 48px 20px;
+    background: radial-gradient(ellipse at 50% 45%, #163c4c, #0b1a24 70%);
   }
-  img { width: 132px; height: auto; margin: 0 auto 8px; display: block; }
-  .code {
-    display: inline-block; padding: 4px 14px; border-radius: 999px;
-    border: 1px solid rgba(0, 255, 255, 0.5); color: #00ffff;
-    font-size: 13px; font-weight: 700; letter-spacing: 0.14em;
+  .web-error-panel {
+    max-width: 610px; width: 100%; padding: 45px 36px;
+    border: 1px solid #3a667a; border-radius: 30px;
+    background: #122d3ced; text-align: center; box-shadow: 0 25px 65px #0004;
   }
-  h1 { margin: 16px 0 10px; font-size: 30px; line-height: 1.15; }
-  p { margin: 0 0 26px; color: #b9d9ea; line-height: 1.55; font-size: 16px; }
-  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  a.btn {
-    padding: 12px 22px; border-radius: 14px; font-weight: 700; font-size: 16px;
-    text-decoration: none; color: #03222e;
-    background: linear-gradient(180deg, #5ff7ff, #00cfe8);
-    box-shadow: 0 6px 22px rgba(0, 207, 232, 0.35);
+  .web-error-panel > img { max-width: 100%; object-fit: contain; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .13em; font-weight: 900;
+    color: #73d9f9; margin: 16px 0;
   }
-  a.btn.secondary {
-    color: #aef6ff; background: rgba(6, 26, 44, 0.7);
-    border: 1px solid rgba(0, 255, 255, 0.45); box-shadow: none;
+  .eyebrow svg { width: 13px; height: 13px; vertical-align: -1px; fill: currentColor; }
+  .web-error-code {
+    font-size: clamp(78px, 16vw, 142px); line-height: 1; font-weight: 1000;
+    letter-spacing: -.09em; margin: 3px 0 13px;
+    background: linear-gradient(125deg, #7bdffc, #b9f1ff);
+    background-clip: text; -webkit-background-clip: text; color: transparent;
   }
+  .guard-puppy { position: relative; width: min(192px, 100%); margin: 0 auto 16px; }
+  .guard-puppy img { display: block; width: 100%; height: auto; }
+  .lock-badge {
+    position: absolute; right: -14px; bottom: -6px; width: 76px; height: 76px;
+    transform: rotate(-8deg); filter: drop-shadow(0 8px 18px rgba(255, 45, 85, .45));
+  }
+  .web-error-panel h1 { font-size: clamp(26px, 4vw, 40px); margin: 0 0 14px; }
+  .web-error-subtitle { color: #d2edf7; font-size: 17px; font-weight: 700; line-height: 1.5; margin: 0 0 11px; }
+  .web-error-help { font-size: 14px; line-height: 1.65; color: #9fbeca; margin: 0; }
+  .web-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin: 25px 0; }
+  .cta {
+    min-height: 46px; min-width: 145px; padding: 14px 22px; border-radius: 999px;
+    display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+    text-align: center; font-size: 14px; font-weight: 900; text-decoration: none;
+    border: 1px solid transparent; transition: transform .15s, background .15s;
+  }
+  .cta:hover { transform: translateY(-2px); }
+  .cta svg { width: 14px; height: 14px; fill: currentColor; }
+  .cta-primary { color: #07141b; background: linear-gradient(135deg, #51efff, #00c4e0); box-shadow: 0 4px 24px #00e5ff25; }
+  .cta-secondary { border-color: #3a677b; background: #17303e; color: #e4f6ff; }
+  .web-error-footnote { color: #86aebe; font-size: 11px; margin: 0; }
+  @media (max-width: 560px) {
+    .web-error-panel { padding: 25px 17px; }
+    .web-error-actions .cta { width: 100%; }
+    .lock-badge { right: -4px; width: 64px; height: 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cta { transition: none; } .cta:hover { transform: none; } }
 </style>
 </head>
 <body>
-  <main class="card">
-    <img src="/assets/errors/lost-puppy.webp" alt="">
-    <span class="code">403 · RESTRICTED</span>
-    <h1>This area is restricted</h1>
-    <p>That part of Puppy Clicker isn&rsquo;t public, so there&rsquo;s nothing to see here. The puppies, on the other hand, are very public.</p>
-    <div class="actions">
-      <a class="btn" href="/play">Play Puppy Clicker</a>
-      <a class="btn secondary" href="/">Home</a>
-    </div>
-  </main>
+  <div class="web-error-page">
+    <section class="web-error-panel" role="alert">
+      <img src="/assets/logos/puppy_clicker.png" alt="" width="84" height="84">
+      <p class="eyebrow"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 224c-72 0-144 72-144 144 0 48 32 80 80 80 24 0 40-8 64-8s40 8 64 8c48 0 80-32 80-80 0-72-72-144-144-144zM96 112C61 112 32 145 32 192c0 47 29 80 64 80s64-33 64-80-29-80-64-80zm320 0c-35 0-64 33-64 80s29 80 64 80 64-33 64-80-29-80-64-80zM184 48c-35 0-56 37-56 80s21 80 56 80 56-37 56-80-21-80-56-80zm144 0c-35 0-56 37-56 80s21 80 56 80 56-37 56-80-21-80-56-80z"/></svg> PUPPY CLICKER · ERROR</p>
+      <p class="web-error-code" aria-label="Error 403">403</p>
+      <div class="guard-puppy">
+        <img src="/assets/errors/lost-puppy.webp?v=2" alt="A puppy guarding a restricted area" width="192" height="192">
+        <svg class="lock-badge" viewBox="0 0 100 100" role="img" aria-label="Locked — no entry">
+          <circle cx="50" cy="50" r="44" fill="#122d3c" stroke="#ff2d55" stroke-width="9"/>
+          <g fill="none" stroke="#b9f1ff" stroke-width="7" stroke-linecap="round">
+            <path d="M36 46v-8a14 14 0 0 1 28 0v8"/>
+          </g>
+          <rect x="30" y="44" width="40" height="32" rx="7" fill="#51efff"/>
+          <circle cx="50" cy="57" r="5.5" fill="#07141b"/>
+          <rect x="47.4" y="57" width="5.2" height="10" rx="2.6" fill="#07141b"/>
+          <line x1="20" y1="80" x2="80" y2="20" stroke="#ff2d55" stroke-width="10" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Access unavailable</h1>
+      <p class="web-error-subtitle">This puppy is guarding a restricted area.</p>
+      <p class="web-error-help">That part of Puppy Clicker isn&rsquo;t public. Head back home, or sign in to continue with your saved puppies.</p>
+      <div class="web-error-actions">
+        <a href="/" class="cta cta-primary"><svg viewBox="0 0 576 512" aria-hidden="true"><path d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 218.7c0 2.7-.2 5.4-.5 8.1V512H384V320c0-17.7-14.3-32-32-32H224c-17.7 0-32 14.3-32 32v192H64v-85.3c-.4-2.6-.5-5.5-.5-8.1L64.2 288H32c-18 0-32-14-32-32.1 0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21.9 8L565.7 231.5c7 7 10 15 10 24z"/></svg> Back to Home</a>
+        <a href="/account" class="cta cta-secondary">Pup Account</a>
+      </div>
+      <p class="web-error-footnote">Error 403 · No private account data is displayed</p>
+    </section>
+  </div>
 </body>
 </html>
 `;

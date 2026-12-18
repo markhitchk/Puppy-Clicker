@@ -80,7 +80,14 @@ test("restricted response is a real 403 error page", async () => {
   const body = await response.text();
   assert.match(body, /403/);
   assert.match(body, /restricted/i);
-  assert.match(body, /href="\/play"/);
+  // Matches WebErrorPage: same panel/eyebrow/code/buttons/footnote, with a
+  // lock/ban badge on the puppy instead of the 404 map.
+  assert.match(body, /web-error-panel/);
+  assert.match(body, /PUPPY CLICKER · ERROR/);
+  assert.match(body, /Access unavailable/);
+  assert.match(body, /lock-badge/);
+  assert.match(body, /Back to Home/);
+  assert.match(body, /No private account data is displayed/);
   assert.equal(await restrictedResponse("HEAD").text(), "");
 });
 
