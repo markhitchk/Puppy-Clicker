@@ -103,9 +103,12 @@ function capitalize(value:string):string{
  return value.charAt(0).toUpperCase()+value.slice(1);
 }
 // Approximate IP location, same coarse fields/format as Admin
-// (api/_lib/networkRisk.js -> ProxyCheck v3): city/region/country only,
-// never lat/long/postal/ISP. Provider strings are sanitized here so a
-// hostile or malformed label cannot break Discord markdown or spoilers.
+// (api/_lib/networkRisk.js): city/region/country only, never
+// lat/long/postal/ISP. ipwho.is is primary (materially more accurate
+// city for residential ISP IPs; ProxyCheck often returns the ISP hub
+// city), ProxyCheck v3 is the fallback. Provider strings are sanitized
+// here so a hostile or malformed label cannot break Discord markdown
+// or spoilers.
 function cleanLocationPart(value:unknown):string|null{
  if(typeof value!=='string')return null;
  const v=value.replace(/[\r\n\t]+/g,' ').replace(/[\\`*_~|<>]/g,'')
@@ -155,31 +158,46 @@ export function parseProxycheckLocation(response:any,ip:string):IpLocation|null{
   country:safeLabel(geo.country_name)};
  return Object.values(location).some(Boolean)?location:null;
 }
+export function parseIpwhoLocation(response:any):IpLocation|null{
+ if(!response||response.success!==true)return null;
+ const safeLabel=(value:unknown)=>typeof value==='string'&&value.trim()?value.trim().slice(0,100):null;
+ const location={city:safeLabel(response.city),region:safeLabel(response.region),
+  country:safeLabel(response.country)};
+ return Object.values(location).some(Boolean)?location:null;
+}
 const locationCache=new Map<string,{value:IpLocation|null,expiresAt:number}>();
 const MAX_LOCATION_CACHE_ENTRIES=500;
 export function clearIpLocationCache(){locationCache.clear();}
-// Keyless ProxyCheck v3, same as networkRisk supports without a key
-// (free quota is per egress IP). No API key exists in Vault and none is
-// copied from Vercel or moved into Edge env. Best-effort only: any
-// failure/timeout returns null and the embed shows Location: Unavailable.
+async function fetchLocationJson(url:string,fetchImpl:typeof fetch,timeoutMs:number){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),timeoutMs);
+ try{
+  const response=await fetchImpl(url,{method:'GET',signal:controller.signal,
+   headers:{Accept:'application/json'}});
+  return response.ok?await response.json():null;
+ }catch{return null;}
+ finally{clearTimeout(timeout);}
+}
+// ipwho.is primary, keyless ProxyCheck v3 fallback (free quota is per
+// egress IP). No API key exists in Vault and none is copied from Vercel
+// or moved into Edge env. Best-effort only: any failure/timeout returns
+// null and the embed shows Location: Unavailable. IP location is
+// approximate by nature even from the better provider.
 export async function lookupIpLocation(ip:string|null,
  {fetchImpl=fetch,timeoutMs=2200,now=Date.now()}:
  {fetchImpl?:typeof fetch,timeoutMs?:number,now?:number}={}):Promise<IpLocation|null>{
  if(!ip||!isPublicIp(ip))return null;
  const cached=locationCache.get(ip);
  if(cached&&cached.expiresAt>now)return cached.value;
- const url=new URL('https://proxycheck.io/v3/'+encodeURIComponent(ip));
- url.searchParams.set('asn','1');
- url.searchParams.set('tag','0'); // Do not store extra provider-side query history.
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),timeoutMs);
- let value:IpLocation|null=null;
- try{
-  const response=await fetchImpl(url.toString(),{method:'GET',signal:controller.signal,
-   headers:{Accept:'application/json'}});
-  if(response.ok)value=parseProxycheckLocation(await response.json(),ip);
- }catch{/* Location is optional; never fail or delay auth. */}
- finally{clearTimeout(timeout);}
+ let value=parseIpwhoLocation(await fetchLocationJson(
+  'https://ipwho.is/'+encodeURIComponent(ip),fetchImpl,timeoutMs));
+ if(!value){
+  const url=new URL('https://proxycheck.io/v3/'+encodeURIComponent(ip));
+  url.searchParams.set('asn','1');
+  url.searchParams.set('tag','0'); // Do not store extra provider-side query history.
+  value=parseProxycheckLocation(
+   await fetchLocationJson(url.toString(),fetchImpl,timeoutMs),ip);
+ }
  if(locationCache.size>=MAX_LOCATION_CACHE_ENTRIES){
   const oldest=locationCache.keys().next().value;
   if(oldest!==undefined)locationCache.delete(oldest);
@@ -230,31 +248,36 @@ export function discordPayload(n:AuthNotification){
   :server?'\u26A0\uFE0F Server error':'\u274C Failed login attempt';
  const spoiler=(v:string)=>'[||'+v+'||]';
  const display=cleanDisplay(n.displayName);
- const description=display&&display!==n.username
+ const identity=display&&display!==n.username
   ?'**'+display+'**'+(n.username?' (@'+n.username+')':'')
   :n.username?'**@'+n.username+'**':'Unknown user';
  const method=n.provider==='password'?'Password'
   :n.provider==='discord_oauth'?'Discord':'Registration';
  const status=server?'Server error':n.status==='success'?'Success':'Failed';
- const fields:{name:string,value:string,inline?:boolean}[]=[];
- const field=(name:string,value:string|null|undefined,inline=false)=>{
-  if(value)fields.push({name,value:value.slice(0,1024),inline});
+ // Compact grouped description lines, not embed fields: Discord mobile
+ // stacks fields full-width (especially beside a thumbnail), which made
+ // every post huge. Lines stay short and organized on phone and desktop.
+ const lines:string[]=[identity];
+ const join=(parts:(string|null)[])=>{
+  const kept=parts.filter(Boolean);
+  if(kept.length)lines.push(kept.join(' \u00B7 '));
  };
- field('Method',method,true);
- field('Status',status,true);
  const platform=cleanDisplay(n.platform,30);
- field('Platform',platform?capitalize(platform):null,true);
- field('Device',cleanDisplay(n.device,40),true);
+ join(['**Method:** '+method,'**Status:** '+status,
+  platform?'**Platform:** '+capitalize(platform):null]);
+ const device=cleanDisplay(n.device,40);
+ const session=cleanDisplay(n.sessionId,16);
+ join([device?'**Device:** '+device:null,
+  session?'**Session:** '+session:null]);
  const locationText=formatIpLocation(n.location);
- field('Location',locationText?locationText+' (approx.)':'Unavailable');
- field('IP',n.ip?spoiler(n.ip):'Unknown',true);
- field('Session',cleanDisplay(n.sessionId,16),true);
+ lines.push('**Location:** '+(locationText?locationText+' (approx.)':'Unavailable'));
+ lines.push('**IP:** '+(n.ip?spoiler(n.ip):'Unknown'));
  const accountStatus=cleanDisplay(n.accountStatus,30);
- field('Account status',accountStatus?capitalize(accountStatus):null,true);
- field('Created',cleanDisplay(n.accountCreatedAt,10),true);
- if(n.status==='failure'&&n.httpStatus)field('HTTP',String(n.httpStatus),true);
- field('Discord',n.discordUserId?spoiler(n.discordUserId):null,true);
- field('Account ID',n.accountId?spoiler(n.accountId):null);
+ const created=cleanDisplay(n.accountCreatedAt,10);
+ join([accountStatus?'**Account:** '+capitalize(accountStatus):null,
+  created?'**Created:** '+created:null]);
+ if(n.discordUserId)lines.push('**Discord:** '+spoiler(n.discordUserId));
+ if(n.accountId)lines.push('**Account ID:** '+spoiler(n.accountId));
  if(n.status==='failure'){
   const code=n.reason||'UNKNOWN';
   const meaning=errorMeaning(n.reason||null,server);
@@ -262,18 +285,21 @@ export function discordPayload(n:AuthNotification){
   let guidance=meaning||'';
   if(plain&&guidance.toLowerCase().startsWith(plain.toLowerCase()))
    guidance=guidance.slice(plain.length).replace(/^\.?\s*/,'');
-  field('Error',(plain?plain+' ('+code+')':code)+(guidance?' \u2014 '+guidance:''));
-  field('Detail',cleanDisplay(n.supportDetail,512));
+  const errorLine='**Error:** '+(plain?plain+' ('+code+')':code)+
+   (guidance?' \u2014 '+guidance:'');
+  join([errorLine.slice(0,1024),
+   n.httpStatus?'**HTTP:** '+n.httpStatus:null]);
+  const detail=cleanDisplay(n.supportDetail,512);
+  if(detail)lines.push('**Detail:** '+detail);
   if(n.repeatFailures&&n.repeatFailures>=3)
-   field('Repeat failures','\u26A0\uFE0F '+n.repeatFailures+
-    ' failures in 15 min for this user/IP');
+   lines.push('**Repeat failures:** \u26A0\uFE0F '+n.repeatFailures+
+    ' in 15 min for this user/IP');
  }
  return {allowed_mentions:{parse:[]},embeds:[{title,
   color:n.status==='success'?0x22C55E:server?0xF97316:0xEF4444,
-  description,fields,timestamp:n.timestamp,
+  description:lines.join('\n').slice(0,4096),timestamp:n.timestamp,
   thumbnail:{url:normalizeAvatarUrl(n.avatarUrl)||SITE_LOGO},
-  author:{name:'Puppy Clicker Auth',url:SITE_URL,icon_url:SITE_LOGO},
-  footer:{text:'Puppy Clicker \u2022 Auth log',icon_url:SITE_LOGO}}]};
+  author:{name:'Puppy Clicker Auth',url:SITE_URL,icon_url:SITE_LOGO}}]};
 }
 function readWebhookSecret(){
  try{return Deno.env.get('AUTH_WEBHOOK')?.trim()||'';}catch{return '';}
@@ -319,17 +345,17 @@ export async function notifyAuthEvent(n:AuthNotification,opts:{fetchImpl?:typeof
 export function discordOutagePayload(code:string,count:number){
  const info=AUTH_ERRORS[code];
  const guidance=info?info.support:'Server-side failure.';
+ const description=[
+  'Repeated server errors are being grouped into this summary.',
+  ('**Error:** Server error ('+code+') \u2014 '+guidance).slice(0,1024),
+  '**Failures:** '+count+' in the last 10 minutes \u00B7 '+
+   '**Individual posts:** Paused while this continues'
+ ].join('\n');
  return {allowed_mentions:{parse:[]},embeds:[{
   title:'\u26A0\uFE0F Possible outage',color:0xDC2626,
-  description:'Repeated server errors are being grouped into this summary.',
-  fields:[
-   {name:'Error',value:('Server error ('+code+') \u2014 '+guidance).slice(0,1024)},
-   {name:'Failures',value:count+' in the last 10 minutes',inline:true},
-   {name:'Individual posts',value:'Paused while this continues',inline:true}],
-  timestamp:new Date().toISOString(),
+  description,timestamp:new Date().toISOString(),
   thumbnail:{url:SITE_LOGO},
-  author:{name:'Puppy Clicker Auth',icon_url:SITE_LOGO,url:SITE_URL},
-  footer:{text:'Puppy Clicker \u2022 Auth log',icon_url:SITE_LOGO}}]};
+  author:{name:'Puppy Clicker Auth',icon_url:SITE_LOGO,url:SITE_URL}}]};
 }
 function runInBackground(task:Promise<unknown>){
  try{

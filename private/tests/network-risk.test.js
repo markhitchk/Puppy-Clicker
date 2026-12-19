@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getClientIp, parseProxycheckV3, detectNetworkRisk} from "../../api/_lib/networkRisk.js";
+import {getClientIp, parseProxycheckV3, detectNetworkRisk, parseIpwhoLocation, lookupIpLocation} from "../../api/_lib/networkRisk.js";
 
 test("IP is accepted only from trusted Vercel headers, not arbitrary browser input",()=>{
   const headers={"x-vercel-forwarded-for":"203.0.113.10","x-forwarded-for":"198.51.100.8"};
@@ -74,4 +74,40 @@ test("only coarse location is exposed from proxycheck geography",()=>{
  const result=parseProxycheckV3({status:"ok",[ip]:{location:{city_name:"Example City",region_name:"Example Region",country_name:"Example Country",latitude:1,longitude:2,postal_code:"12345"},detections:{vpn:false}}},ip);
  assert.deepEqual(result.location,{city:"Example City",region:"Example Region",country:"Example Country"});
  assert.equal(parseProxycheckV3({status:"denied"},ip).location,null);
+});
+
+test("Admin location: ipwho.is primary, coarse shape only",async()=>{
+ const ip="45.33.32.200";
+ const urls=[];
+ const location=await lookupIpLocation(ip,{fetcher:async(url)=>{
+  urls.push(String(url));
+  return {ok:true,json:async()=>({success:true,city:"Perris Valley",region:"California",
+   country:"United States",latitude:33.7,longitude:-117.2,postal:"92570",
+   connection:{isp:"Example ISP"}})};
+ }});
+ assert.deepEqual(location,{city:"Perris Valley",region:"California",country:"United States"});
+ assert.deepEqual(urls,["https://ipwho.is/"+ip]);
+ assert.equal(parseIpwhoLocation({success:false,city:"X"}),null);
+ assert.equal(parseIpwhoLocation({city:"X"}),null);
+ assert.equal(parseIpwhoLocation({success:true,city:42}),null);
+});
+
+test("Admin location: ipwho failure falls back to ProxyCheck, both down is null",async()=>{
+ const ip="45.33.32.201";
+ const urls=[];
+ const location=await lookupIpLocation(ip,{key:"test-key",fetcher:async(url)=>{
+  urls.push(String(url));
+  if(String(url).startsWith("https://ipwho.is/"))
+   return {ok:true,json:async()=>({success:false,message:"reserved"})};
+  return {ok:true,json:async()=>({status:"ok",[ip]:{location:{
+   city_name:"Menifee",region_name:"California",country_name:"United States"},
+   detections:{vpn:false}}})};
+ }});
+ assert.deepEqual(location,{city:"Menifee",region:"California",country:"United States"});
+ assert.equal(urls.length,2);
+ assert.match(urls[1],/^https:\/\/proxycheck\.io\/v3\/45\.33\.32\.201\?/);
+ assert.equal(await lookupIpLocation("45.33.32.202",
+  {fetcher:async()=>{throw Error("provider down")}}),null);
+ assert.equal(await lookupIpLocation("192.168.1.5",
+  {fetcher:async()=>{throw Error("must not be called")}}),null);
 });

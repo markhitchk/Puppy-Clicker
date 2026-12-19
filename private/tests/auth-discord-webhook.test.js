@@ -8,7 +8,7 @@ const secrets=/never-log|access-secret|refresh-secret|token_hash|hashed-secret/;
 const publicIp='45.33.32.156';
 const stubLocation=async()=>({city:'Menifee',region:'California',country:'United States'});
 const locationValue='Menifee, California, United States (approx.)';
-const fieldValue=(embed,name)=>embed.fields?.find(f=>f.name===name)?.value;
+const desc=embed=>embed.description;
 const LOGO='https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png';
 test('successful registration, login and failed login send clean Discord embeds',async()=>{
  const cases=[
@@ -25,20 +25,19 @@ test('successful registration, login and failed login send clean Discord embeds'
   const sent=calls[0].body;
   assert.deepEqual(sent.allowed_mentions,{parse:[]});
   const embed=sent.embeds[0];
-  assert.ok(Array.isArray(embed.fields)&&embed.fields.length>=4);
+  assert.equal(embed.fields,undefined,'compact layout must not use embed fields');
+  assert.equal(embed.footer,undefined,'compact layout drops the footer');
   assert.equal(embed.thumbnail.url,LOGO);
-  assert.equal(embed.footer.text,'Puppy Clicker \u2022 Auth log');
-  assert.equal(embed.footer.icon_url,LOGO);
-  assert.equal(embed.description,'**@NewPup**');
-  assert.equal(fieldValue(embed,'Status'),outcome==='success'?'Success':'Failed');
-  assert.equal(fieldValue(embed,'Method'),event==='registration'?'Registration':'Password');
-  assert.equal(fieldValue(embed,'IP'),'[||'+publicIp+'||]');
-  assert.equal(fieldValue(embed,'Location'),locationValue);
+  assert.ok(desc(embed).startsWith('**@NewPup**\n'));
+  assert.ok(desc(embed).includes('**Status:** '+(outcome==='success'?'Success':'Failed')));
+  assert.ok(desc(embed).includes('**Method:** '+(event==='registration'?'Registration':'Password')));
+  assert.ok(desc(embed).includes('**IP:** [||'+publicIp+'||]'));
+  assert.ok(desc(embed).includes('**Location:** '+locationValue));
   assert.equal(embed.author.name,'Puppy Clicker Auth');
   assert.equal(embed.author.icon_url,LOGO);
   assert.equal(embed.author.url,'https://puppy-clicker.vercel.app');
   assert.match(embed.timestamp,/^\d{4}-\d\d-\d\dT/);
-  if(outcome==='failure')assert.match(fieldValue(embed,'Error'),/^Wrong username or password \(PUP_SIGNIN_INVALID\) — Ask them to check caps/);
+  if(outcome==='failure')assert.match(desc(embed),/\*\*Error:\*\* Wrong username or password \(PUP_SIGNIN_INVALID\) — Ask them to check caps/);
   assert.doesNotMatch(JSON.stringify(sent),secrets);
  }
 });
@@ -54,8 +53,8 @@ test('Discord OAuth login uses the verified account username and skips pending r
  assert.equal(rpcCalls.length,1);
  assert.equal(rpcCalls[0].fn,'pup_web_notify_auth_discord');
  const embed=rpcCalls[0].args.p_payload.embeds[0];
- assert.equal(embed.description,'**@DiscordPup**');
- assert.equal(fieldValue(embed,'Method'),'Discord');
+ assert.ok(desc(embed).startsWith('**@DiscordPup**\n'));
+ assert.ok(desc(embed).includes('**Method:** Discord'));
  assert.equal(embed.thumbnail.url,LOGO);
  assert.doesNotMatch(JSON.stringify(rpcCalls[0].args.p_payload),secrets);
  const pending=await hook.notifyAuthResponse(authReq({action:'discord-exchange'}),
@@ -78,13 +77,13 @@ test('password login embeds carry support fields from the account row',async()=>
  await result.task;
  assert.equal(calls.length,1);
  const embed=calls[0].body.embeds[0];
- assert.equal(embed.description,'**Max Puppy** (@max_puppy4)');
- assert.equal(fieldValue(embed,'Account ID'),'[||player-uuid-1||]');
- assert.equal(fieldValue(embed,'Discord'),'[||123456789012345678||]');
- assert.equal(fieldValue(embed,'Account status'),'Active');
- assert.equal(fieldValue(embed,'Platform'),'Web');
- assert.equal(fieldValue(embed,'Device'),'Chrome on Android');
- assert.equal(fieldValue(embed,'Created'),'2026-10-02');
+ assert.ok(desc(embed).startsWith('**Max Puppy** (@max_puppy4)\n'));
+ assert.ok(desc(embed).includes('**Account ID:** [||player-uuid-1||]'));
+ assert.ok(desc(embed).includes('**Discord:** [||123456789012345678||]'));
+ assert.ok(desc(embed).includes('**Account:** Active'));
+ assert.ok(desc(embed).includes('**Platform:** Web'));
+ assert.ok(desc(embed).includes('**Device:** Chrome on Android'));
+ assert.ok(desc(embed).includes('**Created:** 2026-10-02'));
  assert.equal(embed.thumbnail.url,'https://cdn.example.com/avatar.png');
  assert.doesNotMatch(JSON.stringify(calls[0].body),secrets);
 });
@@ -108,8 +107,8 @@ test('non-auth actions are not sent or consumed; failed registrations post with 
  await failed.task;
  assert.equal(calls.length,1);
  assert.equal(calls[0].body.embeds[0].title,'\u274C Failed registration');
- assert.match(fieldValue(calls[0].body.embeds[0],'Error'),/^That username is already registered \(PUP_USERNAME_TAKEN\) — If it is theirs/);
- assert.equal(fieldValue(calls[0].body.embeds[0],'Location'),locationValue);
+ assert.match(desc(calls[0].body.embeds[0]),/\*\*Error:\*\* That username is already registered \(PUP_USERNAME_TAKEN\) — If it is theirs/);
+ assert.ok(desc(calls[0].body.embeds[0]).includes('**Location:** '+locationValue));
 });
 test('server errors are flagged orange with a server meaning and session id',async()=>{
  const {calls,fetchImpl}=capture();
@@ -120,11 +119,11 @@ test('server errors are flagged orange with a server meaning and session id',asy
  const embed=calls[0].body.embeds[0];
  assert.equal(embed.title,'\u26A0\uFE0F Server error');
  assert.equal(embed.color,0xF97316);
- assert.equal(fieldValue(embed,'Status'),'Server error');
- assert.equal(fieldValue(embed,'HTTP'),'503');
- assert.match(fieldValue(embed,'Error'),/^Server error \(PUP_WEB_AUTH_UNAVAILABLE\) — The auth function itself failed/);
- assert.equal(fieldValue(embed,'Session'),'12345678');
- assert.equal(fieldValue(embed,'Location'),locationValue);
+ assert.ok(desc(embed).includes('**Status:** Server error'));
+ assert.ok(desc(embed).includes('**HTTP:** 503'));
+ assert.match(desc(embed),/\*\*Error:\*\* Server error \(PUP_WEB_AUTH_UNAVAILABLE\) — The auth function itself failed/);
+ assert.ok(desc(embed).includes('**Session:** 12345678'));
+ assert.ok(desc(embed).includes('**Location:** '+locationValue));
 });
 test('repeat failures are flagged from the audit log count',async()=>{
  const {calls,fetchImpl}=capture();
@@ -136,8 +135,8 @@ test('repeat failures are flagged from the audit log count',async()=>{
  const result=await hook.notifyAuthResponse(authReq({action:'password-login',login:'NewPup'}),
   new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
  await result.task;
- assert.match(fieldValue(calls[0].body.embeds[0],'Repeat failures'),/4 failures in 15 min/);
- assert.match(fieldValue(calls[0].body.embeds[0],'Error'),/^Wrong username or password \(PUP_SIGNIN_INVALID\)/);
+ assert.match(desc(calls[0].body.embeds[0]),/\*\*Repeat failures:\*\* ⚠️ 4 in 15 min/);
+ assert.match(desc(calls[0].body.embeds[0]),/\*\*Error:\*\* Wrong username or password \(PUP_SIGNIN_INVALID\)/);
 });
 test('failed logins carry the support-only detail line',async()=>{
  const {calls,fetchImpl}=capture();
@@ -147,13 +146,13 @@ test('failed logins carry the support-only detail line',async()=>{
   new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,
   {signinDetail:'wrong_password'},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
  assert.equal(calls.length,1);
- assert.equal(fieldValue(calls[0].body.embeds[0],'Detail'),
-  'Account exists; the password did not match.');
+ assert.ok(desc(calls[0].body.embeds[0]).includes(
+  '**Detail:** Account exists; the password did not match.'));
  await hook.notifyAuthResponse(authReq({action:'password-login',login:'Ghost',password:'never-log'}),
   new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,
   {signinDetail:'no_such_account'},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
- assert.match(fieldValue(calls[1].body.embeds[0],'Detail'),
-  /^No account with that username exists/);
+ assert.match(desc(calls[1].body.embeds[0]),
+  /\*\*Detail:\*\* No account with that username exists/);
 });
 
 function outageDb(count){
@@ -176,11 +175,12 @@ test('repeated server errors are grouped instead of posted one by one',async()=>
  assert.equal(calls.length,1);
  assert.equal(calls[0].embeds[0].title,'\u26A0\uFE0F Possible outage');
  assert.deepEqual(calls[0].allowed_mentions,{parse:[]});
- assert.equal(fieldValue(calls[0].embeds[0],'Failures'),'10 in the last 10 minutes');
- assert.match(fieldValue(calls[0].embeds[0],'Error'),/PUP_WEB_AUTH_UNAVAILABLE/);
+ assert.equal(calls[0].embeds[0].fields,undefined);
+ assert.equal(calls[0].embeds[0].footer,undefined);
+ assert.ok(desc(calls[0].embeds[0]).includes('**Failures:** 10 in the last 10 minutes'));
+ assert.match(desc(calls[0].embeds[0]),/PUP_WEB_AUTH_UNAVAILABLE/);
  assert.equal(calls[0].embeds[0].thumbnail.url,LOGO);
  assert.equal(calls[0].embeds[0].author.name,'Puppy Clicker Auth');
- assert.equal(calls[0].embeds[0].footer.text,'Puppy Clicker \u2022 Auth log');
  assert.match(calls[0].embeds[0].timestamp,/^\d{4}-\d\d-\d\dT/);
 });
 
@@ -219,14 +219,14 @@ test('location falls back to Unavailable and private IPs skip the lookup',async(
   {fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:counting});
  await unavailable.task;
  assert.equal(lookups,1);
- assert.equal(fieldValue(calls[0].body.embeds[0],'Location'),'Unavailable');
+ assert.ok(desc(calls[0].body.embeds[0]).includes('**Location:** Unavailable'));
  const priv=await hook.notifyAuthResponse(
   authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':'192.168.1.5'}),
   new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),{},{},
   {fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:counting});
  await priv.task;
  assert.equal(lookups,1,'private IP must not be looked up');
- assert.equal(fieldValue(calls[1].body.embeds[0],'Location'),'Unavailable');
+ assert.ok(desc(calls[1].body.embeds[0]).includes('**Location:** Unavailable'));
  assert.equal(hook.isPublicIp('10.0.0.1'),false);
  assert.equal(hook.isPublicIp('203.0.113.7'),false);
  assert.equal(hook.isPublicIp('::1'),false);
@@ -241,7 +241,7 @@ test('provider failure and timeout still post with Location: Unavailable',async(
    locationFetchImpl:async()=>{throw new Error('provider down');}});
  await failing.task;
  assert.equal(calls.length,1);
- assert.equal(fieldValue(calls[0].body.embeds[0],'Location'),'Unavailable');
+ assert.ok(desc(calls[0].body.embeds[0]).includes('**Location:** Unavailable'));
  const start=Date.now();
  const timedOut=await hook.notifyAuthResponse(
   authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':'45.33.32.157'}),
@@ -252,27 +252,54 @@ test('provider failure and timeout still post with Location: Unavailable',async(
  await timedOut.task;
  assert.ok(Date.now()-start<1000,'location timeout must stay bounded');
  assert.equal(calls.length,2);
- assert.equal(fieldValue(calls[1].body.embeds[0],'Location'),'Unavailable');
+ assert.ok(desc(calls[1].body.embeds[0]).includes('**Location:** Unavailable'));
 });
-test('ProxyCheck v3 parse is coarse, keyless, and cached per IP',async()=>{
+test('ipwho.is is primary, ProxyCheck fallback, coarse and cached per IP',async()=>{
  hook.clearIpLocationCache();
  const urls=[];
- const locationFetchImpl=async(url)=>{
+ const ipwhoFetch=async(url)=>{
   urls.push(String(url));
+  return new Response(JSON.stringify({success:true,city:'Perris Valley',
+   region:'California',country:'United States',latitude:33.7,longitude:-117.2,
+   postal:'92570',connection:{isp:'Example ISP'}}),
+   {status:200,headers:{'content-type':'application/json'}});
+ };
+ const first=await hook.lookupIpLocation(publicIp,{fetchImpl:ipwhoFetch});
+ const second=await hook.lookupIpLocation(publicIp,{fetchImpl:ipwhoFetch});
+ assert.deepEqual(first,{city:'Perris Valley',region:'California',country:'United States'});
+ assert.deepEqual(second,first);
+ assert.equal(urls.length,1,'second lookup must come from cache');
+ assert.equal(urls[0],'https://ipwho.is/'+publicIp);
+ // Invalid ipwho payloads are rejected, never trusted.
+ assert.equal(hook.parseIpwhoLocation({success:false,city:'X'}),null);
+ assert.equal(hook.parseIpwhoLocation({city:'X',region:'Y',country:'Z'}),null);
+ assert.equal(hook.parseIpwhoLocation({success:true,city:42,region:null,country:''}),null);
+ assert.equal(hook.parseIpwhoLocation(null),null);
+ assert.equal(hook.parseProxycheckLocation({status:'denied'},publicIp),null);
+ assert.equal(hook.parseProxycheckLocation({status:'ok'},publicIp),null);
+ hook.clearIpLocationCache();
+});
+test('ipwho failure falls back to keyless ProxyCheck; both failing is Unavailable',async()=>{
+ hook.clearIpLocationCache();
+ const urls=[];
+ const fallbackFetch=async(url)=>{
+  urls.push(String(url));
+  if(String(url).startsWith('https://ipwho.is/'))
+   return new Response(JSON.stringify({success:false,message:'reserved'}),
+    {status:200,headers:{'content-type':'application/json'}});
   return new Response(JSON.stringify({status:'ok',
    [publicIp]:{location:{city_name:'Menifee',region_name:'California',
     country_name:'United States',latitude:33.6,longitude:-117.1,postal_code:'92584'},
     detections:{vpn:false}}}),{status:200,headers:{'content-type':'application/json'}});
  };
- const first=await hook.lookupIpLocation(publicIp,{fetchImpl:locationFetchImpl});
- const second=await hook.lookupIpLocation(publicIp,{fetchImpl:locationFetchImpl});
- assert.deepEqual(first,{city:'Menifee',region:'California',country:'United States'});
- assert.deepEqual(second,first);
- assert.equal(urls.length,1,'second lookup must come from cache');
- assert.match(urls[0],/^https:\/\/proxycheck\.io\/v3\/45\.33\.32\.156\?/);
- assert.doesNotMatch(urls[0],/[?&]key=/);
- assert.equal(hook.parseProxycheckLocation({status:'denied'},publicIp),null);
- assert.equal(hook.parseProxycheckLocation({status:'ok'},publicIp),null);
+ assert.deepEqual(await hook.lookupIpLocation(publicIp,{fetchImpl:fallbackFetch}),
+  {city:'Menifee',region:'California',country:'United States'});
+ assert.equal(urls.length,2);
+ assert.match(urls[1],/^https:\/\/proxycheck\.io\/v3\/45\.33\.32\.156\?/);
+ assert.doesNotMatch(urls[1],/[?&]key=/);
+ hook.clearIpLocationCache();
+ const down=async()=>{throw new Error('provider down');};
+ assert.equal(await hook.lookupIpLocation(publicIp,{fetchImpl:down}),null);
  hook.clearIpLocationCache();
 });
 test('provider location strings cannot break Discord markdown or spoilers',async()=>{
@@ -283,10 +310,11 @@ test('provider location strings cannot break Discord markdown or spoilers',async
   {fetchImpl,webhookUrl:'https://example.invalid/hook',
    locationLookup:async()=>({city:'Evil**\n||@everyone||',region:'Cal`ifornia',country:'United_States'})});
  await result.task;
- const line=fieldValue(calls[0].body.embeds[0],'Location');
+ const line=desc(calls[0].body.embeds[0]).split('\n')
+  .find(l=>l.startsWith('**Location:**'));
  assert.ok(line);
- assert.doesNotMatch(line,/\|\||`|\*\*/);
- assert.equal(line,'Evil @everyone, California, UnitedStates (approx.)');
+ assert.doesNotMatch(line,/\|\||`/);
+ assert.equal(line,'**Location:** Evil @everyone, California, UnitedStates (approx.)');
  assert.deepEqual(calls[0].body.allowed_mentions,{parse:[]});
 });
 test('a stalled location lookup never delays the auth response',async()=>{
@@ -304,7 +332,7 @@ test('a stalled location lookup never delays the auth response',async()=>{
  release({city:'Menifee',region:'California',country:'United States'});
  await result.task;
  assert.equal(calls.length,1);
- assert.equal(fieldValue(calls[0].body.embeds[0],'Location'),locationValue);
+ assert.ok(desc(calls[0].body.embeds[0]).includes('**Location:** '+locationValue));
 });
 
 test('profile pic priority: direct URL, storage path, Discord, then logo',async()=>{
@@ -367,7 +395,7 @@ test('profile pic priority: direct URL, storage path, Discord, then logo',async(
   }});
  assert.equal(embed.thumbnail.url,'https://cdn.example.com/direct.png');
 });
-test('clean feed layout: titles, identity line, and field limits',()=>{
+test('compact organized layout: grouped lines, no fields or footer',()=>{
  const base={event:'login',status:'success',provider:'password',ip:publicIp,
   timestamp:new Date().toISOString(),username:'harleytg',displayName:'HarleyTG',
   platform:'android',device:'Chrome on Android',sessionId:'3ff874c2',
@@ -377,17 +405,23 @@ test('clean feed layout: titles, identity line, and field limits',()=>{
   location:{city:'Menifee',region:'California',country:'United States'}};
  const embed=hook.discordPayload(base).embeds[0];
  assert.equal(embed.title,'\u2705 Successful login');
- assert.equal(embed.description,'**HarleyTG** (@harleytg)');
- assert.equal(fieldValue(embed,'Platform'),'Android');
- assert.equal(fieldValue(embed,'Account status'),'Active');
- assert.ok(embed.fields.every(f=>f.name.length<=256&&f.value.length<=1024));
- assert.ok(embed.fields.length<=25);
+ assert.equal(embed.fields,undefined);
+ assert.equal(embed.footer,undefined);
+ assert.deepEqual(desc(embed).split('\n'),[
+  '**HarleyTG** (@harleytg)',
+  '**Method:** Password · **Status:** Success · **Platform:** Android',
+  '**Device:** Chrome on Android · **Session:** 3ff874c2',
+  '**Location:** Menifee, California, United States (approx.)',
+  '**IP:** [||'+publicIp+'||]',
+  '**Account:** Active · **Created:** 2026-09-30',
+  '**Discord:** [||1459731143472713922||]',
+  '**Account ID:** [||b5c30c98-9130-4e18-b4db-ec65127044af||]']);
  const reg=hook.discordPayload({...base,event:'registration',
   provider:'registration'}).embeds[0];
  assert.equal(reg.title,'\u{1F195} New registration');
- assert.equal(fieldValue(reg,'Method'),'Registration');
+ assert.ok(desc(reg).includes('**Method:** Registration'));
  const unknown=hook.discordPayload({...base,username:null,displayName:null,
   avatarUrl:'https://evil.internal/x.png'}).embeds[0];
- assert.equal(unknown.description,'Unknown user');
+ assert.ok(desc(unknown).startsWith('Unknown user\n'));
  assert.equal(unknown.thumbnail.url,LOGO);
 });

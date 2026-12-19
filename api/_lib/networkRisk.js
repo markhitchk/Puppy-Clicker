@@ -93,3 +93,41 @@ export async function detectNetworkRisk(ip, {key, fetcher = fetch, now = Date.no
   cache.set(ip, {value, expiresAt: now + lifetime});
   return value;
 }
+
+// IP location for Admin display: ipwho.is primary (materially more
+// accurate city for residential ISP IPs; ProxyCheck often returns the
+// ISP hub city), ProxyCheck v3 fallback. Same coarse shape either way:
+// {city, region, country} or null. Never lat/long/postal/ISP.
+export function parseIpwhoLocation(response) {
+  if (!response || response.success !== true) return null;
+  const safeLabel=value=>typeof value==="string"&&value.trim()?value.trim().slice(0,100):null;
+  const location={city:safeLabel(response.city),region:safeLabel(response.region),
+    country:safeLabel(response.country)};
+  return Object.values(location).some(Boolean)?location:null;
+}
+
+const locationCache = new Map();
+export async function lookupIpLocation(ip, {key, fetcher = fetch, now = Date.now()} = {}) {
+  if (!ip || !isIP(ip) || !isPublicIp(ip)) return null;
+  const cached = locationCache.get(ip);
+  if (cached && cached.expiresAt > now) return cached.value;
+  let value = null;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2200);
+  try {
+    const response = await fetcher("https://ipwho.is/" + encodeURIComponent(ip), {
+      method: "GET", signal: controller.signal,
+      headers: {Accept: "application/json"},
+    });
+    if (response.ok) value = parseIpwhoLocation(await response.json());
+  } catch {
+    // Fall through to ProxyCheck; location is best-effort only.
+  } finally { clearTimeout(timeout); }
+  if (!value) {
+    const result = await detectNetworkRisk(ip, {key, fetcher, now});
+    value = result.location || null;
+  }
+  if (locationCache.size >= MAX_CACHE_ENTRIES) locationCache.clear();
+  locationCache.set(ip, {value, expiresAt: now + (value ? 600000 : 30000)});
+  return value;
+}

@@ -1,6 +1,6 @@
 import {resolveRegistrationMethod} from "./_lib/registrationMethod.js";
 import {publicAvatarUrl} from "./_lib/publicAvatar.js";
-import {detectNetworkRisk} from "./_lib/networkRisk.js";
+import {lookupIpLocation} from "./_lib/networkRisk.js";
 import {isEventSetting,normalizeEventSettings} from "../private/supabase/functions/_shared/event-settings.js";
 import {validatePrivacyReview} from "./_lib/privacyReview.js";
 import {checkWebPupEye,WebPupEyeError} from './_lib/webPupEye.js';
@@ -282,8 +282,8 @@ export async function action(db,actor,body) {
     const active=await db.from("pup_web_sessions").select("ip_address").eq("account_uuid",account.id).order("last_seen_at",{ascending:false}).limit(1).maybeSingle();
     const network=active.data?.ip_address?null:await db.from("pup_web_network_checks").select("ip_address").eq("account_uuid",account.id).order("checked_at",{ascending:false}).limit(1).maybeSingle();
     const ip=active.data?.ip_address||network?.data?.ip_address||null;
-    const result=await detectNetworkRisk(ip,{key:process.env.PROXYCHECK_API_KEY});
-    return {ip,location:result.location||null};
+    const location=await lookupIpLocation(ip,{key:process.env.PROXYCHECK_API_KEY});
+    return {ip,location:location||null};
   }
   if (type==="audit") {
     const rows=ensure(await db.from("pup_admin_actions")
