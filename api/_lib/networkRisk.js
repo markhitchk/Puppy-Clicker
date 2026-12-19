@@ -47,7 +47,7 @@ export function parseProxycheckV3(response, ip) {
   const d = entry.detections||{};
   const safeLabel=value=>typeof value==="string"&&value.trim()?value.trim().slice(0,100):null;
   const geo=entry.location||{};
-  const location={city:safeLabel(geo.city_name),region:safeLabel(geo.region_name),country:safeLabel(geo.country_name)};
+  const location={region:safeLabel(geo.region_name),country:safeLabel(geo.country_name)};
   const vpn = tri(d.vpn);
   const proxy = tri(d.proxy);
   const tor = tri(d.tor);
@@ -94,14 +94,14 @@ export async function detectNetworkRisk(ip, {key, fetcher = fetch, now = Date.no
   return value;
 }
 
-// IP location for Admin display: ipwho.is primary (materially more
-// accurate city for residential ISP IPs; ProxyCheck often returns the
-// ISP hub city), ProxyCheck v3 fallback. Same coarse shape either way:
-// {city, region, country} or null. Never lat/long/postal/ISP.
+// IP location for Admin display: ipwho.is primary, ProxyCheck v3
+// fallback. Region/country only: the provider city is a guess for
+// residential ISP IPs and is deliberately never surfaced. Same coarse
+// shape either way: {region, country} or null. Never lat/long/postal/ISP.
 export function parseIpwhoLocation(response) {
   if (!response || response.success !== true) return null;
   const safeLabel=value=>typeof value==="string"&&value.trim()?value.trim().slice(0,100):null;
-  const location={city:safeLabel(response.city),region:safeLabel(response.region),
+  const location={region:safeLabel(response.region),
     country:safeLabel(response.country)};
   return Object.values(location).some(Boolean)?location:null;
 }

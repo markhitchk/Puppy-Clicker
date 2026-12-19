@@ -69,14 +69,14 @@ test("keyless VPN check works on free anonymous proxycheck.io tier", async () =>
   assert.equal(result.provider, "proxycheck-v3");
 });
 
-test("only coarse location is exposed from proxycheck geography",()=>{
+test("only region/country location is exposed from proxycheck geography",()=>{
  const ip="203.0.113.40";
  const result=parseProxycheckV3({status:"ok",[ip]:{location:{city_name:"Example City",region_name:"Example Region",country_name:"Example Country",latitude:1,longitude:2,postal_code:"12345"},detections:{vpn:false}}},ip);
- assert.deepEqual(result.location,{city:"Example City",region:"Example Region",country:"Example Country"});
+ assert.deepEqual(result.location,{region:"Example Region",country:"Example Country"});
  assert.equal(parseProxycheckV3({status:"denied"},ip).location,null);
 });
 
-test("Admin location: ipwho.is primary, coarse shape only",async()=>{
+test("Admin location: ipwho.is primary, region/country only",async()=>{
  const ip="45.33.32.200";
  const urls=[];
  const location=await lookupIpLocation(ip,{fetcher:async(url)=>{
@@ -85,11 +85,13 @@ test("Admin location: ipwho.is primary, coarse shape only",async()=>{
    country:"United States",latitude:33.7,longitude:-117.2,postal:"92570",
    connection:{isp:"Example ISP"}})};
  }});
- assert.deepEqual(location,{city:"Perris Valley",region:"California",country:"United States"});
+ assert.deepEqual(location,{region:"California",country:"United States"});
  assert.deepEqual(urls,["https://ipwho.is/"+ip]);
  assert.equal(parseIpwhoLocation({success:false,city:"X"}),null);
  assert.equal(parseIpwhoLocation({city:"X"}),null);
  assert.equal(parseIpwhoLocation({success:true,city:42}),null);
+ assert.equal(parseIpwhoLocation({success:true,city:"Perris Valley"}),null,
+  "city alone must never surface");
 });
 
 test("Admin location: ipwho failure falls back to ProxyCheck, both down is null",async()=>{
@@ -103,11 +105,19 @@ test("Admin location: ipwho failure falls back to ProxyCheck, both down is null"
    city_name:"Menifee",region_name:"California",country_name:"United States"},
    detections:{vpn:false}}})};
  }});
- assert.deepEqual(location,{city:"Menifee",region:"California",country:"United States"});
+ assert.deepEqual(location,{region:"California",country:"United States"});
  assert.equal(urls.length,2);
  assert.match(urls[1],/^https:\/\/proxycheck\.io\/v3\/45\.33\.32\.201\?/);
  assert.equal(await lookupIpLocation("45.33.32.202",
   {fetcher:async()=>{throw Error("provider down")}}),null);
  assert.equal(await lookupIpLocation("192.168.1.5",
   {fetcher:async()=>{throw Error("must not be called")}}),null);
+});
+
+test("Admin UI shows region/country only, no city, no approx wording",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const ui=readFileSync(new URL("../src/admin/AdminPortal.jsx",import.meta.url),"utf8");
+ assert.ok(ui.includes("[location.region,location.country]"));
+ assert.ok(!ui.includes("location.city"),"Admin UI must not display provider city");
+ assert.doesNotMatch(ui,/approx/i,"Admin UI must not use approx wording for location");
 });

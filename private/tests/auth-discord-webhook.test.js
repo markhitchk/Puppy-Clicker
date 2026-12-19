@@ -6,8 +6,8 @@ const authReq=(body,headers={})=>new Request('https://example.com/auth',{method:
 const capture=()=>{const calls=[];return {calls,fetchImpl:async(url,init)=>{calls.push({url,body:JSON.parse(init.body)});return new Response(null,{status:204});}};};
 const secrets=/never-log|access-secret|refresh-secret|token_hash|hashed-secret/;
 const publicIp='45.33.32.156';
-const stubLocation=async()=>({city:'Menifee',region:'California',country:'United States'});
-const locationValue='Menifee, California, United States (approx.)';
+const stubLocation=async()=>({region:'California',country:'United States'});
+const locationValue='California, United States';
 const desc=embed=>embed.description;
 const LOGO='https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png';
 test('successful registration, login and failed login send clean Discord embeds',async()=>{
@@ -266,7 +266,7 @@ test('ipwho.is is primary, ProxyCheck fallback, coarse and cached per IP',async(
  };
  const first=await hook.lookupIpLocation(publicIp,{fetchImpl:ipwhoFetch});
  const second=await hook.lookupIpLocation(publicIp,{fetchImpl:ipwhoFetch});
- assert.deepEqual(first,{city:'Perris Valley',region:'California',country:'United States'});
+ assert.deepEqual(first,{region:'California',country:'United States'});
  assert.deepEqual(second,first);
  assert.equal(urls.length,1,'second lookup must come from cache');
  assert.equal(urls[0],'https://ipwho.is/'+publicIp);
@@ -274,6 +274,8 @@ test('ipwho.is is primary, ProxyCheck fallback, coarse and cached per IP',async(
  assert.equal(hook.parseIpwhoLocation({success:false,city:'X'}),null);
  assert.equal(hook.parseIpwhoLocation({city:'X',region:'Y',country:'Z'}),null);
  assert.equal(hook.parseIpwhoLocation({success:true,city:42,region:null,country:''}),null);
+ assert.equal(hook.parseIpwhoLocation({success:true,city:'Perris Valley'}),null,
+  'city alone must never surface');
  assert.equal(hook.parseIpwhoLocation(null),null);
  assert.equal(hook.parseProxycheckLocation({status:'denied'},publicIp),null);
  assert.equal(hook.parseProxycheckLocation({status:'ok'},publicIp),null);
@@ -293,7 +295,7 @@ test('ipwho failure falls back to keyless ProxyCheck; both failing is Unavailabl
     detections:{vpn:false}}}),{status:200,headers:{'content-type':'application/json'}});
  };
  assert.deepEqual(await hook.lookupIpLocation(publicIp,{fetchImpl:fallbackFetch}),
-  {city:'Menifee',region:'California',country:'United States'});
+  {region:'California',country:'United States'});
  assert.equal(urls.length,2);
  assert.match(urls[1],/^https:\/\/proxycheck\.io\/v3\/45\.33\.32\.156\?/);
  assert.doesNotMatch(urls[1],/[?&]key=/);
@@ -314,7 +316,8 @@ test('provider location strings cannot break Discord markdown or spoilers',async
   .find(l=>l.startsWith('**Location:**'));
  assert.ok(line);
  assert.doesNotMatch(line,/\|\||`/);
- assert.equal(line,'**Location:** Evil @everyone, California, UnitedStates (approx.)');
+ assert.equal(line,'**Location:** California, UnitedStates');
+ assert.doesNotMatch(line,/Evil|@everyone|approx/,'provider city must be dropped');
  assert.deepEqual(calls[0].body.allowed_mentions,{parse:[]});
 });
 test('a stalled location lookup never delays the auth response',async()=>{
@@ -329,7 +332,7 @@ test('a stalled location lookup never delays the auth response',async()=>{
  assert.ok(Date.now()-start<40,'auth path must not wait for location');
  assert.deepEqual(await response.json(),{access_token:'access-secret'});
  assert.equal(calls.length,0);
- release({city:'Menifee',region:'California',country:'United States'});
+ release({region:'California',country:'United States'});
  await result.task;
  assert.equal(calls.length,1);
  assert.ok(desc(calls[0].body.embeds[0]).includes('**Location:** '+locationValue));
@@ -411,11 +414,13 @@ test('compact organized layout: grouped lines, no fields or footer',()=>{
   '**HarleyTG** (@harleytg)',
   '**Method:** Password · **Status:** Success · **Platform:** Android',
   '**Device:** Chrome on Android · **Session:** 3ff874c2',
-  '**Location:** Menifee, California, United States (approx.)',
+  '**Location:** California, United States',
   '**IP:** [||'+publicIp+'||]',
   '**Account:** Active · **Created:** 2026-09-30',
   '**Discord:** [||1459731143472713922||]',
   '**Account ID:** [||b5c30c98-9130-4e18-b4db-ec65127044af||]']);
+ assert.doesNotMatch(desc(embed),/Menifee|approx/,
+  'no guessed city, no approx label');
  const reg=hook.discordPayload({...base,event:'registration',
   provider:'registration'}).embeds[0];
  assert.equal(reg.title,'\u{1F195} New registration');

@@ -361,7 +361,7 @@ export default function AdminPortal(){
     <input aria-label="Search users" placeholder="Search username, player ID or friend code…"
       value={query} onChange={e=>setQuery(e.target.value)} type="search" />
    </div>
-   <p className="pup-admin-note">Registered Pup Accounts only. Manage access and review the latest website connection. IP locations are approximate network estimates, not GPS or residential addresses. Saved progress and Android installation records are preserved.</p>
+   <p className="pup-admin-note">Registered Pup Accounts only. Manage access and review the latest website connection. IP location shows region and country only, not GPS or residential addresses. Saved progress and Android installation records are preserved.</p>
    <div className="pup-admin-table-wrap"><table className="pup-admin-table">
     <thead><tr><th>Player</th><th>Joined via</th><th>Standing</th><th>Role</th><th>Latest connection</th><th>IP address / location</th><th>User-Agent</th><th>Actions</th></tr></thead>
     <tbody>{visibleUsers.map(user=>
@@ -387,7 +387,7 @@ export default function AdminPortal(){
       <td><code className="pup-admin-network-value" data-testid="user-ip">{lastIp(user)||'Not recorded'}</code>{lastIp(user)&&(()=>{
         const lookup=ipLocations[user.id+"|"+lastIp(user)];
         const location=lookup?.location;
-        return <div><small>{location?[location.city,location.region,location.country].filter(Boolean).join(", ")+" (approx.)":lookup?.error?"Location unavailable":lookup?.loading?"Looking up…":lookup?"Location unavailable":"Approximate IP location"}</small>
+        return <div><small>{location?[location.region,location.country].filter(Boolean).join(", "):lookup?.error?"Location unavailable":lookup?.loading?"Looking up…":lookup?"Location unavailable":"IP location"}</small>
          <button type="button" disabled={lookup?.loading} onClick={()=>void lookupLocation(user)}>{lookup&&!lookup.error?"Refresh location":"Look up location"}</button></div>;
        })()}</td>
       <td><details className="pup-admin-agent-details"><summary aria-label={"Show user agent for "+user.username}>Browser details</summary><code className="pup-admin-user-agent" data-testid="user-agent">{lastUserAgent(user)||'Not recorded'}</code></details></td>

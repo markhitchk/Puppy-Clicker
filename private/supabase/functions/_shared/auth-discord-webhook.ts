@@ -1,7 +1,7 @@
 import {isIP} from 'node:net';
 import {AUTH_ERRORS} from './auth-errors.ts';
 
-export type IpLocation={city:string|null,region:string|null,country:string|null};
+export type IpLocation={region:string|null,country:string|null};
 export type AuthNotification={
  event:'registration'|'login';
  status:'success'|'failure';
@@ -102,13 +102,13 @@ function capitalize(value:string):string{
  if(value.toLowerCase()==='ios')return 'iOS';
  return value.charAt(0).toUpperCase()+value.slice(1);
 }
-// Approximate IP location, same coarse fields/format as Admin
-// (api/_lib/networkRisk.js): city/region/country only, never
-// lat/long/postal/ISP. ipwho.is is primary (materially more accurate
-// city for residential ISP IPs; ProxyCheck often returns the ISP hub
-// city), ProxyCheck v3 is the fallback. Provider strings are sanitized
-// here so a hostile or malformed label cannot break Discord markdown
-// or spoilers.
+// IP location, same coarse fields/format as Admin
+// (api/_lib/networkRisk.js): region/country only. The provider city is
+// deliberately never surfaced: for residential ISP IPs it is a guess
+// (ISP hub or wrong town) and Mark does not want it or an approx label.
+// Never lat/long/postal/ISP either. ipwho.is is primary, ProxyCheck v3
+// is the fallback. Provider strings are sanitized here so a hostile or
+// malformed label cannot break Discord markdown or spoilers.
 function cleanLocationPart(value:unknown):string|null{
  if(typeof value!=='string')return null;
  const v=value.replace(/[\r\n\t]+/g,' ').replace(/[\\`*_~|<>]/g,'')
@@ -117,7 +117,7 @@ function cleanLocationPart(value:unknown):string|null{
 }
 export function formatIpLocation(location:IpLocation|null|undefined):string|null{
  if(!location)return null;
- const parts=[location.city,location.region,location.country]
+ const parts=[location.region,location.country]
   .map(cleanLocationPart).filter(Boolean);
  return parts.length?parts.join(', '):null;
 }
@@ -154,14 +154,14 @@ export function parseProxycheckLocation(response:any,ip:string):IpLocation|null{
  if(!entry||typeof entry!=='object')return null;
  const geo=entry.location||{};
  const safeLabel=(value:unknown)=>typeof value==='string'&&value.trim()?value.trim().slice(0,100):null;
- const location={city:safeLabel(geo.city_name),region:safeLabel(geo.region_name),
+ const location={region:safeLabel(geo.region_name),
   country:safeLabel(geo.country_name)};
  return Object.values(location).some(Boolean)?location:null;
 }
 export function parseIpwhoLocation(response:any):IpLocation|null{
  if(!response||response.success!==true)return null;
  const safeLabel=(value:unknown)=>typeof value==='string'&&value.trim()?value.trim().slice(0,100):null;
- const location={city:safeLabel(response.city),region:safeLabel(response.region),
+ const location={region:safeLabel(response.region),
   country:safeLabel(response.country)};
  return Object.values(location).some(Boolean)?location:null;
 }
@@ -181,8 +181,7 @@ async function fetchLocationJson(url:string,fetchImpl:typeof fetch,timeoutMs:num
 // ipwho.is primary, keyless ProxyCheck v3 fallback (free quota is per
 // egress IP). No API key exists in Vault and none is copied from Vercel
 // or moved into Edge env. Best-effort only: any failure/timeout returns
-// null and the embed shows Location: Unavailable. IP location is
-// approximate by nature even from the better provider.
+// null and the embed shows Location: Unavailable.
 export async function lookupIpLocation(ip:string|null,
  {fetchImpl=fetch,timeoutMs=2200,now=Date.now()}:
  {fetchImpl?:typeof fetch,timeoutMs?:number,now?:number}={}):Promise<IpLocation|null>{
@@ -270,7 +269,7 @@ export function discordPayload(n:AuthNotification){
  join([device?'**Device:** '+device:null,
   session?'**Session:** '+session:null]);
  const locationText=formatIpLocation(n.location);
- lines.push('**Location:** '+(locationText?locationText+' (approx.)':'Unavailable'));
+ lines.push('**Location:** '+(locationText||'Unavailable'));
  lines.push('**IP:** '+(n.ip?spoiler(n.ip):'Unknown'));
  const accountStatus=cleanDisplay(n.accountStatus,30);
  const created=cleanDisplay(n.accountCreatedAt,10);
@@ -444,7 +443,7 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
       {...options,db:effDb});
     return;
    }
-   // Approximate location runs only in this background task, after outage
+   // IP location lookup runs only in this background task, after outage
    // suppression (summaries carry no per-user location), and can never
    // delay, block, or fail the auth response.
    try{
