@@ -121,11 +121,15 @@ export default function WebLoading({
     detail: detail || content.detail,
   };
   const kind = variant || (compact ? "compact" : "full");
-  const [prefVerbose, setPrefVerbose] = useState(
-    () => Boolean(loadWebPreferences().verboseLoading)
-  );
+  // Storage can throw in restricted browsers; the loader must never be
+  // the thing that crashes the screen it is loading.
+  const readVerbose = () => {
+    try { return Boolean(loadWebPreferences().verboseLoading); }
+    catch { return false; }
+  };
+  const [prefVerbose, setPrefVerbose] = useState(readVerbose);
   useEffect(() => {
-    const sync = () => setPrefVerbose(Boolean(loadWebPreferences().verboseLoading));
+    const sync = () => setPrefVerbose(readVerbose());
     window.addEventListener(WEB_PREFERENCES_CHANGED, sync);
     window.addEventListener("storage", sync);
     return () => {

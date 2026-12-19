@@ -713,6 +713,11 @@ function PrestigeScreen({g,act,activeCasinoRound=false}){
  </View>;
 }
 function RosterScreen({g,act,registry,onUse}){
+ // Older/partial saves may lack these arrays; default them so the roster
+ // renders instead of tripping the startup error boundary.
+ g={...g,unlockedPuppies:Array.isArray(g.unlockedPuppies)?g.unlockedPuppies:[],
+  favoritePuppies:Array.isArray(g.favoritePuppies)?g.favoritePuppies:[],
+  ownedAccessories:Array.isArray(g.ownedAccessories)?g.ownedAccessories:[]};
  const {width:rosterViewport}=useWindowDimensions();
  const [search,setSearch]=useState('');
  const [status,setStatus]=useState('all');
@@ -735,7 +740,7 @@ function RosterScreen({g,act,registry,onUse}){
  const [editing,setEditing]=useState(g.puppyName);
  const [accessoriesOpen,setAccessoriesOpen]=useState(false),[sortOpen,setSortOpen]=useState(false),[tierOpen,setTierOpen]=useState(false),[retries,setRetries]=useState({});
  const nativeId=p=>p.assetId||(p.groupId==='v1'?'v1_'+p.id:p.id);
- const puppyName=p=>LEGACY_V6_PUPPIES.find(legacy=>legacy.id===p.id)?.name||p.name;
+ const puppyName=p=>String(LEGACY_V6_PUPPIES.find(legacy=>legacy.id===p.id)?.name||p.name||p.id);
  const displayName=p=>p.id===g.puppyStyle?g.puppyName:puppyName(p);
  const retry=id=>setRetries(current=>({...current,[id]:(current[id]||0)+1}));
  const sorts=[['rarity','Rarity'],['unlocked','Unlocked First'],['name','Name A–Z'],['name-desc','Name Z–A'],['newest','Newest Added'],['number','Oldest Added'],['category','Category']];

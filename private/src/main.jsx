@@ -15,6 +15,20 @@ createRoot(document.getElementById("root")).render(
   </React.StrictMode>,
 );
 
+// A deploy replaces hashed chunks; a tab holding the previous index can
+// fail to lazy-load the game (PUPPY-CRASH-902). Reload once to pick up the
+// fresh index instead of leaving the player on a crash screen.
+if(typeof window!=="undefined"){
+ window.addEventListener("vite:preloadError",event=>{
+  try{
+   if(sessionStorage.getItem("puppy-chunk-reload"))return;
+   sessionStorage.setItem("puppy-chunk-reload","1");
+  }catch{}
+  event.preventDefault();
+  window.location.reload();
+ });
+}
+
 if(import.meta.env.PROD&&"serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register("/sw.js").catch(()=>{});
