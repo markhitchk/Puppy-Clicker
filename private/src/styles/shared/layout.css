@@ -124,11 +124,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #40cc
 .web-loading-log-error{color:#ffb4c0!important;font-weight:700}
 .web-loading-copy{appearance:none;margin-top:11px;border:1px solid #39647a;border-radius:11px;padding:8px 13px;background:transparent;color:#88e7ff;font-size:12px;font-weight:800;cursor:pointer}
 /* Failed: red pulse, card fast (0.9s), page edge slower (1.5s, offset) */
+/* Error pulse is viewport-fixed (not clipped by the content column,
+   header or footer) and exempt from the global reduced-motion
+   animation kill-switches — Mark explicitly wants it pulsing. */
 .web-loading-error{position:relative}
-.web-loading-error::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 2px rgb(255 70 90 / .9),inset 0 0 70px rgb(255 40 70 / .55);animation:web-loading-page-flash 1.5s ease-in-out .45s infinite}
-@keyframes web-loading-page-flash{0%,100%{opacity:.25}50%{opacity:1}}
-.web-loading-error .web-loading-panel{border-color:rgb(255 92 122 / .85);animation:web-loading-in .45s ease both,web-loading-card-flash .9s ease-in-out infinite}
-@keyframes web-loading-card-flash{0%,100%{box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 24px 70px #0009,0 0 18px rgb(255 60 90 / .25)}50%{box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 24px 70px #0009,0 0 46px rgb(255 40 70 / .75),0 0 0 2px rgb(255 70 90 / .8)}}
+.web-loading-error::before{content:"";position:fixed;inset:0;z-index:99998;pointer-events:none;box-shadow:inset 0 0 0 3px rgb(255 70 90 / .95),inset 0 0 80px rgb(255 40 70 / .6);animation:web-loading-page-flash 1.5s ease-in-out .45s infinite!important}
+@keyframes web-loading-page-flash{0%,100%{opacity:.3}50%{opacity:1}}
+.web-loading-error .web-loading-panel{border-color:rgb(255 92 122 / .85);animation:web-loading-in .45s ease both,web-loading-card-flash .9s ease-in-out infinite!important}
+@keyframes web-loading-card-flash{0%,100%{border-color:rgb(255 92 122 / .55);box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 24px 70px #0009,0 0 18px rgb(255 60 90 / .3),0 0 0 1px rgb(255 70 90 / .35)}50%{border-color:rgb(255 92 122 / 1);box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 24px 70px #0009,0 0 52px rgb(255 40 70 / .85),0 0 0 3px rgb(255 70 90 / .9)}}
 .web-loading-error .web-loading-eyebrow{color:#ffb4c0}
 .web-loading-error .web-loading-spark{color:#ff8fa3}
 .web-loading-error .web-loading-mascot{border-color:rgb(255 92 122 / .55);animation:none}
@@ -165,12 +168,14 @@ html[data-puppy-performance="battery_saver"] .web-loading-particles{display:none
  .web-loading-log li,.web-loading-ready .web-loading-mascot img{animation:none}
  .web-loading-particles{display:none}
  .web-loading-panel::after{opacity:.25;transform:none}
- .web-loading-error::before,.web-loading-ready::before{animation:none;opacity:.7}
- .web-loading-error .web-loading-panel,.web-loading-ready .web-loading-panel{animation:none}
+ .web-loading-ready::before{animation:none;opacity:.7}
+ .web-loading-ready .web-loading-panel{animation:none}
 }
 /* Unified error screens: WebError reuses .web-loading glass/pulse classes;
    every variant gets the same full red offset pulse (card .9s, page 1.5s/.45s). */
-.web-error-page{min-height:calc(100dvh - 76px)}
+.web-error-page{min-height:calc(100dvh - 76px);overflow:visible}
+/* Error screens never show the site footer (route, modal, banned). */
+body:has(.web-error-page,.web-error-modal,.pup-banned-wrap) .site-footer{display:none!important}
 .web-error-panel{max-width:610px;padding:37px 36px 30px}
 .web-error-panel>img{max-width:100%;object-fit:contain}
 .web-error-eyebrow{margin:25px 0 12px}

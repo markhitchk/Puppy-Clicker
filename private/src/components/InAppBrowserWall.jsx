@@ -8,7 +8,7 @@ import React,{useRef,useState} from 'react';
 // else on the site can.
 const styles={
  page:{position:'relative',minHeight:'100dvh',display:'grid',placeItems:'center',background:'radial-gradient(640px 420px at 50% -8%,rgba(0,229,255,.18),transparent 62%),radial-gradient(720px 480px at 50% 112%,rgba(124,108,255,.14),transparent 64%),linear-gradient(170deg,#0b1226,#070b1d 58%,#0a0d24)',color:'#eaf6fb',fontFamily:'system-ui,-apple-system,"Segoe UI",sans-serif',padding:'24px 16px',boxSizing:'border-box'},
- card:{position:'relative',width:'100%',maxWidth:430,background:'linear-gradient(160deg,rgba(0,229,255,.16),rgba(25,28,43,.42) 44%,rgba(16,19,31,.48))',border:'1px solid rgba(255,92,122,.85)',borderRadius:24,padding:'26px 22px',display:'grid',gap:14,justifyItems:'center',textAlign:'center',backdropFilter:'blur(22px) saturate(1.55)',WebkitBackdropFilter:'blur(22px) saturate(1.55)',animation:'pup-error-card-flash .9s ease-in-out infinite'},
+ card:{position:'relative',width:'100%',maxWidth:430,background:'linear-gradient(160deg,rgba(0,229,255,.16),rgba(25,28,43,.42) 44%,rgba(16,19,31,.48))',border:'1px solid rgba(255,92,122,.85)',borderRadius:24,padding:'26px 22px',display:'grid',gap:14,justifyItems:'center',textAlign:'center',backdropFilter:'blur(22px) saturate(1.55)',WebkitBackdropFilter:'blur(22px) saturate(1.55)'},
  logo:{width:84,height:84,objectFit:'contain',filter:'grayscale(.35) drop-shadow(0 10px 16px rgba(0,0,0,.45))'},
  title:{fontSize:22,lineHeight:1.25,margin:0},
  body:{fontSize:14.5,lineHeight:1.55,color:'#c4dcea',margin:0},
@@ -30,11 +30,11 @@ export default function InAppBrowserWall({app}){
   <style>{`
    @keyframes pup-error-card-flash{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 70px rgba(0,0,0,.55),0 0 18px rgba(255,60,90,.25)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 24px 70px rgba(0,0,0,.55),0 0 46px rgba(255,40,70,.75),0 0 0 2px rgba(255,70,90,.8)}}
    @keyframes pup-error-page-flash{0%,100%{opacity:.25}50%{opacity:1}}
-   .pup-inapp-page-flash{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(255,70,90,.9),inset 0 0 70px rgba(255,40,70,.55);animation:pup-error-page-flash 1.5s ease-in-out .45s infinite}
-   @media (prefers-reduced-motion:reduce){.pup-inapp-page-flash{animation:none;opacity:.7}}
+   .pup-inapp-page-flash{position:fixed;inset:0;z-index:99998;pointer-events:none;box-shadow:inset 0 0 0 3px rgba(255,70,90,.95),inset 0 0 80px rgba(255,40,70,.6);animation:pup-error-page-flash 1.5s ease-in-out .45s infinite!important}
+   .pup-inapp-card{animation:pup-error-card-flash .9s ease-in-out infinite!important}
   `}</style>
   <div className="pup-inapp-page-flash" aria-hidden="true"/>
-  <div style={styles.card} role="alertdialog" aria-labelledby="inapp-wall-title" aria-describedby="inapp-wall-body">
+  <div className="pup-inapp-card" style={styles.card} role="alertdialog" aria-labelledby="inapp-wall-title" aria-describedby="inapp-wall-body">
    <img style={styles.logo} src="/assets/logos/puppy_clicker.png" alt="" width="84" height="84"/>
    <h1 id="inapp-wall-title" style={styles.title}>Puppy Clicker needs a real browser</h1>
    <p id="inapp-wall-body" style={styles.body}>

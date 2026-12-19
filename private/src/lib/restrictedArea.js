@@ -139,9 +139,9 @@ const RESTRICTED_HTML = `<!doctype html>
       linear-gradient(170deg, #0b1226, #070b1d 58%, #0a0d24);
   }
   .web-error-page::before {
-    content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
-    box-shadow: inset 0 0 0 2px rgba(255,70,90,.9), inset 0 0 70px rgba(255,40,70,.55);
-    animation: web-loading-page-flash 1.5s ease-in-out .45s infinite;
+    content: ""; position: fixed; inset: 0; z-index: 99998; pointer-events: none;
+    box-shadow: inset 0 0 0 3px rgba(255,70,90,.95), inset 0 0 80px rgba(255,40,70,.6);
+    animation: web-loading-page-flash 1.5s ease-in-out .45s infinite !important;
   }
   @keyframes web-loading-page-flash { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
   .web-error-panel {
@@ -150,11 +150,11 @@ const RESTRICTED_HTML = `<!doctype html>
     background: linear-gradient(160deg, rgba(0,229,255,.16), rgba(25,28,43,.42) 44%, rgba(16,19,31,.48));
     -webkit-backdrop-filter: blur(22px) saturate(1.55); backdrop-filter: blur(22px) saturate(1.55);
     text-align: center; text-shadow: 0 1px 12px rgba(0,0,0,.45);
-    animation: web-loading-card-flash .9s ease-in-out infinite;
+    animation: web-loading-card-flash .9s ease-in-out infinite !important;
   }
   @keyframes web-loading-card-flash {
-    0%,100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 24px 70px rgba(0,0,0,.55), 0 0 18px rgba(255,60,90,.25); }
-    50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 24px 70px rgba(0,0,0,.55), 0 0 46px rgba(255,40,70,.75), 0 0 0 2px rgba(255,70,90,.8); }
+    0%,100% { border-color: rgba(255,92,122,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 24px 70px rgba(0,0,0,.55), 0 0 18px rgba(255,60,90,.3), 0 0 0 1px rgba(255,70,90,.35); }
+    50% { border-color: rgba(255,92,122,1); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 24px 70px rgba(0,0,0,.55), 0 0 52px rgba(255,40,70,.85), 0 0 0 3px rgba(255,70,90,.9); }
   }
   .web-error-panel > img { filter: grayscale(.35) drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -200,8 +200,6 @@ const RESTRICTED_HTML = `<!doctype html>
   }
   @media (prefers-reduced-motion: reduce) {
     .cta { transition: none; } .cta:hover { transform: none; }
-    .web-error-page::before { animation: none; opacity: .7; }
-    .web-error-panel { animation: none; }
   }
 </style>
 </head>

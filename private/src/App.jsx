@@ -342,7 +342,7 @@ export default function App(){
    }[page]||(()=><NativeApp/>))()}
    </Suspense>
   </main>
-  {page!=="play"&&<BrandFooter/>}
+  {page!=="play"&&page!=="error"&&<BrandFooter/>}
   {!gameRoute&&<OfflineBanner/>}
   {!gameRoute&&<QolNotices/>}
   {page==="play"?<AdaptiveGraphics/>:null}
