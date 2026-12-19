@@ -73,3 +73,12 @@ test("GameIcon renders the FA font glyph on native and the same <i> as before on
  assert.match(entry,/@fortawesome\/fontawesome-free\/webfonts\/fa-solid-900\.ttf/);
  assert.match(entry,/<NativeApp \/>/);
 });
+
+test("GameEmojiIcon imports faIconForEmoji (Shop/Rewards PUPPY-CRASH-902 regression)",()=>{
+ // GameEmojiIcon called faIconForEmoji without importing it, so every
+ // signed-in screen rendering catalog emoji icons (Shop, Rewards)
+ // threw ReferenceError into the 902 boundary. The name must be
+ // imported, not merely mentioned in a comment.
+ assert.match(gameIcon,/import \{faIconForEmoji\} from "\.\.\/\.\.\/\.\.\/components\/emojiFaIcons\.js";/);
+ assert.match(gameIcon,/faIconForEmoji\(emoji,fallback\)/);
+});

@@ -1,5 +1,6 @@
 import React from "react";
 import {Platform,Text} from "react-native";
+import {faIconForEmoji} from "../../../components/emojiFaIcons.js";
 import {faArrowLeft} from "@fortawesome/free-solid-svg-icons/faArrowLeft";
 import {faArrowRight} from "@fortawesome/free-solid-svg-icons/faArrowRight";
 import {faArrowRightArrowLeft} from "@fortawesome/free-solid-svg-icons/faArrowRightArrowLeft";
