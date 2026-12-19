@@ -220,3 +220,30 @@ test("Account Sessions switch persistent -> public also converts",async()=>{
   assert.equal(h.tab.getItem(h.KEY),null);
  });
 });
+
+test("vault write failure fails loudly instead of Done-then-signed-out",async()=>{
+ await withConversionEnv(async()=>{
+  const h=conversionHarness();
+  globalThis.sessionStorage=h.tab;globalThis.localStorage=h.local;
+  h.seedProvisional();
+  // Refresh "succeeds" in memory but nothing lands in localStorage
+  // (encrypted-vault memoryOnly fallback shape).
+  const client={auth:{
+   // Memory-fallback shape: getSession still returns a session even
+   // though the persistent write never landed.
+   async getSession(){return {data:{session:{access_token:"access-9",
+    refresh_token:"refresh-9",user:{id:"u1"}}},error:null};},
+   async refreshSession(){
+    return {data:{user:{id:"u1"},session:{access_token:"access-9",
+     refresh_token:"refresh-9",user:{id:"u1"}}},error:null};
+   }
+  }};
+  // getSession after flip reads empty localStorage in this harness;
+  // also cover memory-fallback by seeding check via tab copy staying.
+  await assert.rejects(applySessionChoice(client,"365"),
+   /PUP_WEB_SESSION_UNAVAILABLE/);
+  assert.ok(h.tab.getItem(h.KEY),"tab-only copy kept for retry");
+  assert.equal(isPublicSessionMode(),true,"mode restored to provisional");
+  assert.ok(pendingSessionChoice(),"choice screen stays armed");
+ });
+});

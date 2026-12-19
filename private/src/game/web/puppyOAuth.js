@@ -291,6 +291,20 @@ export async function applySessionChoice(client,sessionChoice){
  let refreshToken=sessionData?.session?.refresh_token;
  if(!token||!refreshToken)throw new Error("PUP_ACCOUNT_SESSION_REQUIRED");
  const result=await requestPuppyAuth("sessions-duration",{sessionChoice:choice},token);
+ // On a mode change, drop any stale session in the TARGET storage
+ // first: gotrue loads storage before using the explicit token, and a
+ // stale/expired copy there could trigger a doomed refresh/revocation
+ // side-effect or be mistaken for the converted session. The live
+ // session copy stays untouched in the source storage until verified.
+ if(wasPublic!==(choice==="public")){
+  try{
+   const target=choice==="public"?globalThis.sessionStorage:globalThis.localStorage;
+   if(target)for(let i=target.length-1;i>=0;i--){
+    const key=target.key(i);
+    if(key&&key.includes("auth-token"))target.removeItem(key);
+   }
+  }catch{}
+ }
  setPublicSessionMode(choice==="public");
  rememberSessionChoice(choice);
  let saved=false;
@@ -300,10 +314,20 @@ export async function applySessionChoice(client,sessionChoice){
   // Rotation: a retry must use the newest refresh token, never replay
   // the one just consumed.
   refreshToken=data.session.refresh_token||refreshToken;
-  // Write-then-verify: getSession reads the now-active target storage,
-  // so a session here proves the token landed where the choice says.
+  // Write-then-verify against the RAW target storage, not just
+  // getSession(): the encrypted vault falls back to an in-memory copy
+  // when a write fails, which would fake success here and then sign
+  // the player out on reload after the old copy is cleaned up.
   const {data:check}=await client.auth.getSession();
-  saved=Boolean(check?.session?.access_token);
+  let rawSaved=false;
+  try{
+   const target=choice==="public"?globalThis.sessionStorage:globalThis.localStorage;
+   if(target)for(let i=0;i<target.length;i++){
+    const key=target.key(i);
+    if(key&&key.includes("auth-token")&&target.getItem(key)){rawSaved=true;break;}
+   }
+  }catch{}
+  saved=Boolean(check?.session?.access_token)&&rawSaved;
  }
  if(!saved){
   // Restore the previous mode so the still-valid copy in the old
