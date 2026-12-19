@@ -25,7 +25,9 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.equal(embed.footer,undefined);
   assert.match(embed.description,/\*\*User:\*\* NewPup/);
   assert.match(embed.description,new RegExp('\\*\\*Status:\\*\\* '+outcome));
-  assert.match(embed.description,/\*\*IP:\*\* \[\|\|203\.0\.113\.7\|\|\]/);
+  assert.doesNotMatch(embed.description,/\*\*IP:\*\*/);
+  assert.doesNotMatch(JSON.stringify(sent),/203\.0\.113\.7/);
+  assert.doesNotMatch(embed.description,/\*\*Location:\*\*/i);
   assert.equal(embed.author.name,'Puppy Clicker');
   assert.equal(embed.author.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
   assert.match(embed.timestamp,/^\d{4}-\d\d-\d\dT/);
@@ -122,7 +124,8 @@ test('repeat failures are flagged from the audit log count',async()=>{
  const result=await hook.notifyAuthResponse(authReq({action:'password-login',login:'NewPup'}),
   new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
  await result.task;
- assert.match(calls[0].body.embeds[0].description,/⚠️ \*\*Repeat failures:\*\* 4 failures in 15 min/);
+ assert.match(calls[0].body.embeds[0].description,/⚠️ \*\*Repeat failures:\*\* 4 failures in 15 min for this user/);
+ assert.doesNotMatch(calls[0].body.embeds[0].description,/\bIP\b/);
  assert.match(calls[0].body.embeds[0].description,/\*\*Error:\*\* Wrong username or password \(PUP_SIGNIN_INVALID\)/);
 });
 test('failed logins carry the support-only detail line',async()=>{

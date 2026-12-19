@@ -95,10 +95,14 @@ export function discordPayload(n:AuthNotification){
  const main='**Method:** '+n.provider+' • **Status:** '+n.status+
   (server?' • ⚠️ Server error':'')+
   (n.status==='failure'&&n.httpStatus?' • **HTTP:** '+n.httpStatus:'');
- const client='**IP:** '+(n.ip?spoiler(n.ip):'Unknown')+
-  (n.device?' • **Device:** '+n.device:'')+(n.platform?' • **Platform:** '+n.platform:'')+
-  (n.sessionId?' • **Session:** '+n.sessionId:'');
- const lines=[user,main,client];
+ // No IP or IP-derived location in the embed (Mark, 2026-12-19). n.ip is
+ // still collected for audit/ban/repeat-failure logic; it is never posted.
+ const client:string[]=[];
+ if(n.device)client.push('**Device:** '+n.device);
+ if(n.platform)client.push('**Platform:** '+n.platform);
+ if(n.sessionId)client.push('**Session:** '+n.sessionId);
+ const lines=[user,main];
+ if(client.length)lines.push(client.join(' • '));
  const acct:string[]=[];
  if(n.accountId)acct.push('**Account:** '+spoiler(n.accountId));
  if(n.discordUserId)acct.push('**Discord:** '+spoiler(n.discordUserId));
@@ -115,7 +119,7 @@ export function discordPayload(n:AuthNotification){
   lines.push('**Error:** '+(plain?plain+' ('+code+')':code)+(guidance?' — '+guidance:''));
   if(n.supportDetail)lines.push('**Detail:** '+n.supportDetail);
   if(n.repeatFailures&&n.repeatFailures>=3)
-   lines.push('⚠️ **Repeat failures:** '+n.repeatFailures+' failures in 15 min for this user/IP');
+   lines.push('⚠️ **Repeat failures:** '+n.repeatFailures+' failures in 15 min for this user');
  }
  return {allowed_mentions:{parse:[]},embeds:[{title,color:n.status==='success'?0x22C55E:server?0xF97316:0xEF4444,
   timestamp:n.timestamp,description:lines.join('\n'),
