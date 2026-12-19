@@ -2,7 +2,8 @@
 import {puppyService} from '../../lib/supabaseConfig.js';
 import {getActivitySessionId,reportWebActivity} from '../../lib/webActivity.js';
 import {readInviteCode} from '../../lib/friendInvite.js';
-import {normalizeSessionChoice,setPublicSessionMode,rememberSessionChoice} from '../../lib/sessionDuration.js';
+import {normalizeSessionChoice,setPublicSessionMode,rememberSessionChoice,isPublicSessionMode,
+ markPendingSessionChoice,clearPendingSessionChoice} from '../../lib/sessionDuration.js';
 import {AUTH_ERRORS,authErrorHelp} from './auth-errors.js';
 // Android retains its own app-only redirect; never use it for browser login.
 export const PUPPY_DISCORD_CLIENT_ID="1547982688898777118";
@@ -77,10 +78,17 @@ export async function beginPuppyDiscord({mode="login",authUserId=null,sessionCho
  const verifier=base64url(crypto.getRandomValues(new Uint8Array(48)));
  const challenge=base64url(await digest(verifier));
  // Store verifier only in the original browser and never send it to Discord.
- const choice=normalizeSessionChoice(sessionChoice);
- setPublicSessionMode(choice==="public");
- rememberSessionChoice(choice);
- localStorage.setItem(PENDING_KEY,JSON.stringify({state,verifier,at:Date.now(),mode,authUserId,inviteCode:readInviteCode(),sessionChoice:choice}));
+ // Fresh sign-ins start provisional-public: the token lands tab-only and
+ // the dedicated "Stay signed in for" screen after auth applies the real
+ // choice, so a public-computer token never touches localStorage. No
+ // sessionChoice is sent; the server policy defaults until confirm.
+ // Linking Discord must not touch the current session's storage mode or
+ // remembered choice, and never runs the choice screen.
+ if(mode!=="link"){
+  setPublicSessionMode(true);
+  markPendingSessionChoice("discord");
+ }
+ localStorage.setItem(PENDING_KEY,JSON.stringify({state,verifier,at:Date.now(),mode,authUserId,inviteCode:readInviteCode(),sessionChoice:null}));
  const url=new URL("https://discord.com/oauth2/authorize");
  for(const [key,value] of Object.entries({
   client_id:PUPPY_DISCORD_CLIENT_ID,response_type:"code",
@@ -144,8 +152,7 @@ async function finishPuppyDiscordCallback(client){
   return {status:"linked"};
  }
  const data=await requestPuppyAuth("discord-exchange",{
-  code,verifier:pending.verifier,redirectUri:callbackUri(),
-  sessionChoice:normalizeSessionChoice(pending.sessionChoice)
+  code,verifier:pending.verifier,redirectUri:callbackUri()
  });
  if(data.registration_required===true&&data.ticket&&data.profile?.id){
   try{
@@ -241,15 +248,58 @@ export function puppyAuthMessage(error){
   PUP_WEB_SESSION_INVALID:"The sign-in session could not be saved. Allow website storage and start sign-in again in the same browser."
  })[code]||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support.";
 }
-export async function signInPupUsername(client,login,password,sessionChoice=null){
+export async function signInPupUsername(client,login,password){
+ // Provisional-public until the dedicated "Stay signed in for" screen
+ // confirms a choice: token tab-only, server policy defaults for now.
+ const wasPublic=isPublicSessionMode();
+ setPublicSessionMode(true);
+ markPendingSessionChoice("signin");
+ try{
+  const data=await requestPuppyAuth("password-login",{login,password});
+  if(!data.access_token||!data.refresh_token)throw new Error("PUP_WEB_SESSION_INVALID");
+  const {error}=await client.auth.setSession({
+   access_token:data.access_token,refresh_token:data.refresh_token
+  });
+  if(error)throw new Error("PUP_WEB_SESSION_INVALID");
+  return await verifyPuppySession(client,{force:true});
+ }catch(e){
+  // A failed attempt must not flip an existing session's storage mode
+  // or leave the choice screen armed for a later restored session.
+  clearPendingSessionChoice();
+  setPublicSessionMode(wasPublic);
+  throw e;
+ }
+}
+
+// Apply the choice from the dedicated post-auth screen (or Account ->
+// Sessions): convert the server policy, flip storage mode, remember the
+// choice, then refresh so the token is rewritten into the now-active
+// storage — localStorage only from this moment for non-public choices.
+export async function applySessionChoice(client,sessionChoice){
  const choice=normalizeSessionChoice(sessionChoice);
+ const {data:sessionData}=await client.auth.getSession();
+ const token=sessionData?.session?.access_token;
+ if(!token)throw new Error("PUP_ACCOUNT_SESSION_REQUIRED");
+ const result=await requestPuppyAuth("sessions-duration",{sessionChoice:choice},token);
  setPublicSessionMode(choice==="public");
  rememberSessionChoice(choice);
- const data=await requestPuppyAuth("password-login",{login,password,sessionChoice:choice});
- if(!data.access_token||!data.refresh_token)throw new Error("PUP_WEB_SESSION_INVALID");
- const {error}=await client.auth.setSession({
-  access_token:data.access_token,refresh_token:data.refresh_token
- });
- if(error)throw new Error("PUP_WEB_SESSION_INVALID");
- return verifyPuppySession(client,{force:true});
+ const {error}=await client.auth.refreshSession();
+ if(error){
+  // Token is still readable tab-only; keep it that way and let the
+  // player retry confirm instead of appearing signed out.
+  setPublicSessionMode(true);
+  throw new Error("PUP_WEB_SESSION_INVALID");
+ }
+ if(choice!=="public"){
+  // Drop the stale tab-only copy now the persistent copy exists.
+  try{
+   const store=globalThis.sessionStorage;
+   if(store)for(let i=store.length-1;i>=0;i--){
+    const key=store.key(i);
+    if(key&&key.includes("auth-token"))store.removeItem(key);
+   }
+  }catch{}
+ }
+ clearPendingSessionChoice();
+ return result.session||{public:choice==="public",days:choice==="public"?null:Number(choice),expiresAt:null};
 }

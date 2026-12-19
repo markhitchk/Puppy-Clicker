@@ -76,7 +76,7 @@ test("HTTPS callback exchanges Discord code, clears it from URL, and signs into 
   assert.equal(hasPuppyDiscordCallback(),true);
   assert.deepEqual(await completePuppyDiscordCallback(client),{status:"complete"});
   assert.equal(calls[0].action,"discord-exchange");
-  assert.equal(calls[0].sessionChoice,"30");
+  assert.equal(calls[0].sessionChoice,undefined,"no choice sent: provisional-public until the post-auth Stay signed in screen");
   assert.equal(calls[0].redirectUri,PUPPY_DISCORD_REDIRECT_URI);
   assert.equal(calls[0].code,"discord-code-123456789");
   assert.equal(getPendingDiscord(),null);

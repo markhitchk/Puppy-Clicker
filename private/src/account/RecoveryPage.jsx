@@ -1,7 +1,9 @@
 import PasswordField from "./PasswordField.jsx";
 import React,{useEffect,useState} from "react";
 import {client} from "../lib/supabase.js";
-import {beginPuppyDiscord,verifyPuppySession} from "../game/web/puppyOAuth.js";
+import {beginPuppyDiscord,verifyPuppySession,applySessionChoice,puppyAuthMessage} from "../game/web/puppyOAuth.js";
+import {AuthStepBar,StaySignedInScreen,SignedInDone,DiscordButton} from "./AuthFlow.jsx";
+import {pendingSessionChoice,clearPendingSessionChoice,rememberedSessionChoice,setPublicSessionMode} from "../lib/sessionDuration.js";
 
 import {completeRecoveryCallback} from "../game/web/recoveryCallback.js";
 
@@ -45,6 +47,21 @@ export default function RecoveryPage(){
  const [emailEnrollBusy,setEmailEnrollBusy]=useState(false);
  const [emailMessage,setEmailMessage]=useState("");
  const [emailResetMessage,setEmailResetMessage]=useState("");
+ const [pendingChoice,setPendingChoice]=useState(()=>pendingSessionChoice());
+ const [sessionChoice,setSessionChoice]=useState(()=>rememberedSessionChoice());
+ const [doneInfo,setDoneInfo]=useState(null);
+ const [stayBusy,setStayBusy]=useState(false),[stayError,setStayError]=useState("");
+ const confirmSessionChoice=async()=>{
+  if(stayBusy)return;
+  setStayBusy(true);setStayError("");
+  try{
+   const session=await applySessionChoice(client,sessionChoice);
+   setPendingChoice(null);
+   setDoneInfo({choice:sessionChoice,expiresAt:session?.expiresAt||null});
+  }catch(e){
+   setStayError(puppyAuthMessage(e)+" Your session is still signed in on this tab only — try again, or continue for now.");
+  }finally{setStayBusy(false);}
+ };
  useEffect(()=>{
   let active=true,starting=true;
   const readSession=async()=>{
@@ -199,7 +216,20 @@ export default function RecoveryPage(){
    <p className="eyebrow"><i className="fas fa-lock" aria-hidden="true"/> PUP ACCOUNT · SECURE RECOVERY</p>
    <h1>Recover your Pup Account</h1>
    <p>Restore account access without creating a new player or losing your linked Android game progress.</p>
+   <AuthStepBar step={account&&(pendingChoice||doneInfo)?3:1} labels={["1 · Find account","2 · Verify","3 · Session"]}/>
+   <p className="recovery-footnote">Verification codes are coming soon and are skipped for now — recovery uses your linked Discord, a verified email link, or manual staff review. After recovering you'll choose how long to stay signed in.</p>
   </div>
+  {account&&(pendingChoice||doneInfo)?<section className="portal-card" aria-label="Stay signed in" style={{marginBottom:20}}>
+   {doneInfo
+    ?<SignedInDone username={account.username} choice={doneInfo.choice} expiresAt={doneInfo.expiresAt}
+      startLabel="Continue recovery" onStart={()=>setDoneInfo(null)}/>
+    :<>
+     <StaySignedInScreen choice={sessionChoice} onChoice={setSessionChoice}
+      onContinue={()=>void confirmSessionChoice()} busy={stayBusy} error={stayError}/>
+     {stayError?<p><button type="button" className="pup-link-button" disabled={stayBusy}
+      onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setStayError("");}}>Continue for now</button></p>:null}
+    </>}
+  </section>:null}
   <section className="portal-card" aria-label="What do you need?" style={{marginBottom:20}}>
    <h2>What do you need?</h2>
    <div className="account-actions">
@@ -254,10 +284,9 @@ export default function RecoveryPage(){
      </div>:
      <>
       <p>If your Discord is still linked, sign in securely and we'll show your Pup username and let you reset your password.</p>
-      <button className="cta cta-primary stretch" type="button" disabled={discordBusy}
-       onClick={()=>void discordRecovery()}>
-       {discordBusy?"Opening Discord…":"Continue with Puppy Clicker Discord"}
-      </button>
+      <DiscordButton disabled={discordBusy} onClick={()=>void discordRecovery()}>
+       {discordBusy?"Opening Discord…":"Recover with Discord"}
+      </DiscordButton>
       <p className="recovery-footnote">You must authorize the same Discord identity already linked to your Pup Account. Discord is never automatically linked to an unrelated account.</p>
      </>}
     {authMessage?<p className="portal-message" role="alert">{authMessage}</p>:null}

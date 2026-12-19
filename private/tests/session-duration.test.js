@@ -60,14 +60,18 @@ test("server enforces chosen expiry and public close grace",()=>{
  assert.match(edge,/parseSessionChoice\(body\.sessionChoice\)\|\|\{public:false,days:30\}/);
 });
 
-test("sign-in, register and sessions settings expose the choice",()=>{
+test("dedicated post-auth screen and sessions settings expose the choice",()=>{
  const gate=read("../src/game/web/AccountGate.jsx");
- assert.match(gate,/Stay signed in for/);
- assert.match(gate,/SESSION_CHOICES\.map/);
- assert.match(gate,/do not use 30 days or 1 year there/);
+ const flow=read("../src/account/AuthFlow.jsx");
+ assert.match(flow,/Stay signed in for/);
+ assert.match(flow,/SESSION_CHOICES\.map/);
+ assert.match(flow,/do not use 30 days or 1 year there/);
  assert.match(gate,/session-close-beacon/);
+ assert.match(gate,/StaySignedInScreen/);
+ // No session-length dropdown/card on the sign-in or register screens.
+ assert.doesNotMatch(gate,/pup-session-choice/);
  const register=read("../src/account/WebRegister.jsx");
- assert.match(register,/reg-session-choice/);
+ assert.doesNotMatch(register,/reg-session-choice/);
  const dashboard=read("../src/account/AccountDashboard.jsx");
  assert.match(dashboard,/account-session-choice/);
  assert.match(dashboard,/Sign out & remove token now/);

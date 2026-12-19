@@ -6,6 +6,8 @@ import {client} from "../lib/supabase.js";
 import {suggestUsername} from "../lib/nameSuggestions.js";
 import JoinSourceFields from "./JoinSourceFields.jsx";
 import {readInviteCode} from "../lib/friendInvite.js";
+import {setPublicSessionMode,isPublicSessionMode,markPendingSessionChoice,clearPendingSessionChoice} from "../lib/sessionDuration.js";
+import {AuthErrorPopup} from "./AuthFlow.jsx";
 
 const TERMS="/legal/terms";
 const PRIVACY="/legal/privacy";
@@ -23,6 +25,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
  const [busy,setBusy]=useState(false),[registered,setRegistered]=useState(false);
  const [message,setMessage]=useState("");
  const [messageCode,setMessageCode]=useState("");
+ const [errorPopup,setErrorPopup]=useState(null);
  const register=async event=>{
   event.preventDefault();
   if(busy||registered)return;
@@ -32,6 +35,10 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
   }
   if(!terms||!privacy){setMessage(puppyAuthMessage("PUP_LEGAL_ACCEPTANCE_REQUIRED"));setMessageCode("PUP_LEGAL_ACCEPTANCE_REQUIRED");return;}
   setBusy(true);setMessage("");setMessageCode("");
+  // Provisional-public until the dedicated "Stay signed in for" screen.
+  const wasPublic=isPublicSessionMode();
+  setPublicSessionMode(true);
+  markPendingSessionChoice("register-discord");
   try{
    const result=await requestPuppyAuth("discord-register",{
     ticket,username:enteredName,termsAccepted:terms,privacyAccepted:privacy,
@@ -50,14 +57,20 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     onAuthenticated?.(data.user,account);
     return;
    }
+   clearPendingSessionChoice();setPublicSessionMode(wasPublic);
    setMessage("Pup Account created. Select Sign in with Discord to finish connecting. Pup Accounts have one session at a time — signing in on another device or browser ends the session here.");
   }catch(e){
+   clearPendingSessionChoice();setPublicSessionMode(wasPublic);
+   const code=typeof e?.message==="string"?e.message:"";
    setMessage(puppyAuthMessage(e));
-   setMessageCode(typeof e?.message==="string"?e.message:"");
+   setMessageCode(code);
+   setErrorPopup({title:/_UNAVAILABLE$|_FAILED$/.test(code)?"Server error — please try again shortly":"Create account could not complete",
+    message:puppyAuthMessage(e),code});
   }finally{setBusy(false);}
  };
  const cancel=()=>{
   clearPendingDiscordSignup();
+  clearPendingSessionChoice();
   onSignIn?.();
  };
  return <div className="discord-signup">
@@ -106,12 +119,19 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
      onChange={e=>setPrivacy(e.target.checked)}/>
     <span>I acknowledge the <a className="pup-link-button" href={PRIVACY} target="_blank" rel="noopener noreferrer">Privacy Policy</a>, including processing my Discord account information.</span>
    </label>
-   <button className="cta cta-primary stretch" type="submit"
-    disabled={busy||registered||!client}>{busy?"Creating Pup Account…":registered?"Account created":"Create Pup Account with Discord"}</button>
+   <button className="pup-signin-submit" type="submit"
+    disabled={busy||registered||!client}>{busy?"Creating Pup Account…":registered?"Account created":"Continue"}</button>
+   <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — verification is coming soon and is skipped for now. Registering with Discord also turns on Discord DM verification codes when verification arrives.</p>
   </form>
   {message?<p role={messageCode?"alert":"status"} className="portal-message">{message}</p>:null}
   {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a></p>:null}
   {message&&messageCode?<p className="account-security-note">Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</p>:null}
   <button type="button" className="account-auth-text-button" disabled={busy} onClick={cancel}>Back to sign in</button>
+  {errorPopup?<AuthErrorPopup title={errorPopup.title} message={errorPopup.message}
+   help={errorPopup.code?puppyAuthHelp(errorPopup.code):null}
+   supportRef={errorPopup.code?(getActivitySessionId()||"").slice(0,8):""}
+   primaryLabel={errorPopup.code==="PUP_USERNAME_TAKEN"?"Try a different username":"Try again"}
+   secondaryLabel="Sign in instead" onSecondary={()=>{setErrorPopup(null);onSignIn?.();}}
+   onClose={()=>setErrorPopup(null)}/>:null}
  </div>;
 }

@@ -395,6 +395,28 @@ function AccountDashboard(){
      {credentialMessage?<p className="portal-message" role="status">{credentialMessage}</p>:null}
      <p className="account-security-note">Use a unique password. Sign-in details are sent to Supabase Auth over HTTPS and are not stored in the website's source code or local preferences.</p>
     </section>
+    <section className="portal-card" aria-labelledby="account-verification-heading">
+     <h3 id="account-verification-heading"><i className="fas fa-shield-halved" aria-hidden="true"/> Security — verification codes <span className="pup-session-tag warn">Coming soon</span></h3>
+     <p>Set up how Puppy Clicker can verify it's you at sign-in. Methods you have here will show on the Verify step when it turns on — for now that step is skipped.</p>
+     <div className="pup-security-methods">
+      <div className="pup-security-method"><div><strong>Discord DM</strong>
+       <p>{profile.discordUserId
+        ?"Discord is linked to your Pup Account — DM codes will be on automatically."
+        :"Link Discord above to turn Discord DM codes on. Creating an account with Discord does this too."}</p></div>
+       <span className={"pup-session-tag"+(profile.discordUserId?"":" warn")}>{profile.discordUserId?"Ready":"Not linked"}</span></div>
+      <div className="pup-security-method"><div><strong>Email</strong>
+       <p>{profile.contactEmail||profile.recoveryEmail
+        ?"An email is on your account — email codes will use it when verification arrives."
+        :"No contact email yet. Add one during registration or ask support to update it."}</p></div>
+       <span className={"pup-session-tag"+(profile.contactEmail||profile.recoveryEmail?"":" warn")}>{profile.contactEmail||profile.recoveryEmail?"Ready":"Not set up"}</span></div>
+      <div className="pup-security-method"><div><strong>Authenticator app</strong>
+       <p>Google Authenticator, Authy or similar. One-time setup arrives with verification codes.</p></div>
+       <span className="pup-session-tag warn">Coming soon</span></div>
+      <div className="pup-security-method"><div><strong>Text message (SMS)</strong>
+       <p>No phone number on this account.</p></div>
+       <span className="pup-session-tag warn">Not set up</span></div>
+     </div>
+    </section>
     <AccountSessions client={client} onSignOut={async()=>{try{await signOut();}catch{} window.location.assign("/");}}/>
     <PupGiftRequests/>
     <section className="portal-card account-management-card" aria-labelledby="account-management">

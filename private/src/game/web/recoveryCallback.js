@@ -1,3 +1,4 @@
+import {setPublicSessionMode,markPendingSessionChoice,clearPendingSessionChoice} from '../../lib/sessionDuration.js';
 const attempts=new WeakMap();
 export function completeRecoveryCallback(client){
  if(attempts.has(client))return attempts.get(client);
@@ -11,8 +12,12 @@ export function completeRecoveryCallback(client){
  const attempt=(async()=>{
   if(params.has('error')||fragment.has('error')||!client||
      !/^[A-Za-z0-9._~-]{8,1024}$/.test(code||''))throw Error('EMAIL_LINK_INVALID');
+  // Provisional-public: token tab-only until the dedicated
+  // "Stay signed in for" screen confirms a choice.
+  setPublicSessionMode(true);
+  markPendingSessionChoice('recovery');
   const {error}=await client.auth.exchangeCodeForSession(code);
-  if(error)throw Error('EMAIL_LINK_INVALID');
+  if(error){clearPendingSessionChoice();throw Error('EMAIL_LINK_INVALID');}
   return {status:'complete'};
  })();
  attempts.set(client,attempt);

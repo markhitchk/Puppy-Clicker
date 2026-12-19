@@ -49,3 +49,25 @@ export function rememberSessionChoice(value){
  }catch{}
  return choice;
 }
+
+// Dedicated post-auth "Stay signed in for" screen: fresh sign-ins start
+// provisional-public (token tab-only, never in localStorage) and this
+// marker records that the choice screen still has to run. It lives in
+// sessionStorage with the token: a reload mid-choice re-shows the
+// screen, closing the tab removes both, and returning signed-in users
+// (no marker) never see it.
+const PENDING_KEY="pup-pending-session-choice-v1";
+export function markPendingSessionChoice(context="signin"){
+ try{globalThis.sessionStorage?.setItem(PENDING_KEY,JSON.stringify({context,at:Date.now()}));}catch{}
+}
+export function pendingSessionChoice(){
+ try{
+  const raw=globalThis.sessionStorage?.getItem(PENDING_KEY);
+  if(!raw)return null;
+  const obj=JSON.parse(raw);
+  return obj&&typeof obj.context==="string"?obj:{context:"signin"};
+ }catch{return null;}
+}
+export function clearPendingSessionChoice(){
+ try{globalThis.sessionStorage?.removeItem(PENDING_KEY);}catch{}
+}

@@ -409,3 +409,57 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .donate-prefill-field button{padding:11px 14px;border:1px solid var(--cyber-border,#315466);border-radius:11px;background:#12151f;color:#8ce9ff;font:inherit;font-weight:800;cursor:pointer}
 .donate-prefill a{color:#8ce9ff;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:650px){.donate-prefill-field{grid-template-columns:1fr auto}.donate-prefill-field span{grid-column:1/-1}}
+
+/* Stepped sign-in flow: Sign in -> Verify (disabled) -> Session. */
+.pup-auth-steps{display:flex;gap:8px;margin:2px 0}
+.pup-auth-step{flex:1;display:grid;gap:6px;color:#7285ab;font-size:10.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.pup-auth-step i{display:block;height:4px;border-radius:99px;background:#22394a}
+.pup-auth-step.done{color:#9beeff}.pup-auth-step.done i{background:#00b8f0}
+.pup-auth-step.now{color:#fff}.pup-auth-step.now i{background:#00e5ff;box-shadow:0 0 10px rgba(0,229,255,.55)}
+.pup-auth-step.soon i{background:repeating-linear-gradient(90deg,#3a4d63 0 6px,transparent 6px 11px)}
+.pup-auth-intro-text{color:#bcd1df;font-size:14px;line-height:1.55;text-align:center;margin:0}
+.pup-auth-small{color:#8fa3b0;font-size:12.5px;line-height:1.55;text-align:center;margin:0}
+.pup-auth-or{display:flex;align-items:center;gap:12px;color:#7285ab;font-size:11px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.pup-auth-or::before,.pup-auth-or::after{content:"";flex:1;height:1px;background:#22394a}
+.pup-discord-blurple{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:13px 16px;border:0;border-radius:13px;background:#5865f2;color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.pup-discord-blurple:hover:not(:disabled){background:#4752c4}
+.pup-discord-blurple:disabled{opacity:.65;cursor:wait}
+.pup-discord-blurple .pup-discord-login-icon{width:26px;height:26px;color:#fff;flex:none}
+.pup-auth-stay,.pup-auth-done,.pup-auth-verify-disabled{display:flex;flex-direction:column;gap:13px;min-width:0}
+.pup-auth-stay h3,.pup-auth-done h3,.pup-auth-verify-disabled h3{font-size:25px;font-weight:900;color:#fff;text-align:center;margin:0}
+.pup-auth-stay [role="radiogroup"]{display:flex;flex-direction:column;gap:10px}
+.pup-session-row{display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;padding:14px;border-radius:15px;border:1px solid #2c4252;background:#0d1e29;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pup-session-row.on{border-color:#00e5ff;background:rgba(0,229,255,.07);box-shadow:0 0 0 1px rgba(0,229,255,.35)}
+.pup-session-row.unavailable{opacity:.55}
+.pup-session-row>div{flex:1;min-width:0}
+.pup-session-row strong{color:#fff;font-size:15px;display:block}
+.pup-session-row p{margin:3px 0 0;color:#93a9ba;font-size:12.5px;line-height:1.45}
+.pup-session-radio{flex:none;width:19px;height:19px;border-radius:50%;border:2px solid #426173;box-sizing:border-box}
+.pup-session-row.on .pup-session-radio{border-color:#00e5ff;background:radial-gradient(circle,#00e5ff 0 5px,transparent 6px)}
+.pup-session-tag{flex:none;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9;background:rgba(0,229,255,.12);border-radius:99px;padding:4px 9px}
+.pup-session-tag.warn{color:#f5c542;background:rgba(245,197,66,.13)}
+.pup-auth-warning{color:#ffd9a8;font-size:13px;line-height:1.55;margin:0}
+.pup-auth-warnbox{border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.09);border-radius:14px;padding:13px 15px;color:#ffe9b0;font-size:13px;line-height:1.55;margin:0}
+.pup-auth-inline-error{color:#ffb4ad;font-size:13.5px;line-height:1.55;margin:0;text-align:center}
+.pup-auth-soon-badge{align-self:center;margin:0;padding:5px 12px;border:1px dashed #426173;border-radius:99px;color:#9beeff;font-size:11px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+.pup-auth-verify-disabled{opacity:.55;filter:saturate(.45)}
+.pup-auth-check{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(0,229,255,.5);background:rgba(0,229,255,.08);color:#67e8f9;font-size:28px}
+.pup-auth-summary{border:1px solid #2c4252;border-radius:15px;overflow:hidden}
+.pup-auth-summary>div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;background:#0d1e29;color:#93a9ba;font-size:13px}
+.pup-auth-summary>div+div{border-top:1px solid #22394a}
+.pup-auth-summary strong{color:#fff;overflow-wrap:anywhere;text-align:right}
+.pup-auth-popup-scrim{position:fixed;inset:0;z-index:99999;background:rgba(3,8,18,.72);display:grid;place-items:center;padding:18px;box-sizing:border-box}
+.pup-auth-popup{position:relative;width:100%;max-width:380px;box-sizing:border-box;background:linear-gradient(180deg,#171b2a,#12151f);border:1px solid rgba(255,120,110,.55);border-radius:20px;padding:24px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 4px rgba(255,80,70,.08);text-align:center;display:grid;gap:10px;color:#c7d6e2}
+.pup-auth-popup h3{margin:0;color:#fff;font-size:20px;line-height:1.25}
+.pup-auth-popup p{margin:0;font-size:13.5px;line-height:1.55}
+.pup-auth-popup-close{position:absolute;top:8px;right:10px;width:36px;height:36px;border:0;background:transparent;color:#8fa3b0;font-size:17px;cursor:pointer}
+.pup-auth-popup-icon{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(255,90,80,.12);border:1px solid rgba(255,120,110,.5);color:#ff9d94;font-size:24px}
+.pup-auth-popup-ref{color:#7d93a5;font-size:11.5px}
+.pup-auth-popup-actions{display:grid;gap:8px;margin-top:4px}
+.pup-auth-popup-secondary{display:block;padding:12px;border-radius:13px;border:1px solid #426173;color:#bcd1df;font-weight:800;font-size:13.5px;background:transparent;text-decoration:none;cursor:pointer;font:inherit}
+.pup-security-methods{display:grid;gap:10px;margin-top:12px}
+.pup-security-method{display:flex;gap:12px;align-items:center;padding:14px;border-radius:15px;border:1px solid #2c4252;background:#0d1e29}
+.pup-security-method>div{flex:1;min-width:0}
+.pup-security-method strong{color:#fff;font-size:14.5px;display:block}
+.pup-security-method p{margin:2px 0 0;color:#93a9ba;font-size:12px;line-height:1.45}
+.pup-security-method .pup-session-tag{margin-left:auto}

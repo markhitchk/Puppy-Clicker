@@ -11,9 +11,17 @@ test("sign-in error dialog shows the real error, not a generic replacement",()=>
  assert.doesNotMatch(gate,/error==="Pup Account verification could not complete/);
  assert.match(gate,/Sign-in could not complete/);
  assert.match(gate,/Server error — please try again shortly/);
- // Help link and support ref appear in the dialog as well as inline.
- assert.ok((gate.match(/Support ref:/g)||[]).length>=3);
- assert.ok((gate.match(/puppyAuthHelp\(errorCode\)/g)||[]).length>=3);
+ // Help link and support ref appear in the shared pop-up as well as inline.
+ const flow=read("src/account/AuthFlow.jsx");
+ assert.match(flow,/AuthErrorPopup/);
+ assert.match(flow,/Support ref:/);
+ assert.ok((gate.match(/Support ref:/g)||[]).length>=1);
+ assert.ok((gate.match(/puppyAuthHelp\(errorCode\)/g)||[]).length>=1);
+ assert.match(gate,/AuthErrorPopup/);
+ // Create account uses the same pop-up component.
+ const register=read("src/account/WebRegister.jsx");
+ assert.match(register,/AuthErrorPopup/);
+ assert.match(register,/Create account could not complete/);
 });
 
 test("a session ended by the one-session rule explains itself on the sign-in form",()=>{
