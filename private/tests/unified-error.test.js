@@ -24,7 +24,7 @@ test("every error variant shares the loader glass + full red offset pulse",()=>{
  // kill-switches cannot silently stop them (Mark: "isnt pulsing red").
  assert.match(layout,/\.web-loading-error::before\{[^}]*position:fixed;inset:0;z-index:99998;[^}]*animation:web-loading-page-flash 1\.5s ease-in-out \.45s infinite!important/);
  assert.match(layout,/\.web-loading-error \.web-loading-panel\{[^}]*web-loading-card-flash \.9s ease-in-out infinite!important/);
- assert.match(layout,/\.web-error-page\{position:fixed;inset:0;[^}]*height:100dvh;[^}]*overflow:hidden\}/);
+ assert.match(layout,/\.web-error-page\{position:relative;z-index:1;height:calc\(100vh - var\(--site-header-height,68px\)\);height:calc\(100dvh - var\(--site-header-height,68px\)\);[^}]*overflow:hidden\}/);
  assert.match(layout,/@keyframes web-loading-card-flash\{0%,100%\{border-color:/);
  assert.match(layout,/backdrop-filter:blur\(22px\) saturate\(1\.55\)/);
  // Static/inline mirrors carry the identical timings.
@@ -61,10 +61,20 @@ test("exactly one button on every error screen: site Home (Mark)",()=>{
  assert.match(wall,/href="\/" style=\{styles\.button\}/);
 });
 
-test("error screens fit the viewport: no page scroll",()=>{
- assert.match(layout,/\.web-error-page\{position:fixed;inset:0;z-index:99990;height:100vh;height:100dvh;min-height:0;padding:12px;box-sizing:border-box;overflow:hidden\}/);
+test("error screens fit below the header: no page scroll, header visible",()=>{
+ // Header bar stays (Mark: "U removed site header bar"): App renders it on
+ // error routes and the error layer sits below it, never covering it.
+ assert.match(app,/const showHeader=page!=="play"\|\|mobileShell;/);
+ assert.match(app,/\{showHeader&&<Header /);
+ assert.doesNotMatch(layout,/\.web-error-page\{position:fixed/);
+ assert.match(layout,/\.site-frame\{--site-header-height:68px\}/);
+ assert.match(layout,/@media\(max-width:1279px\)\{\.site-frame\{--site-header-height:66px\}\}/);
+ assert.match(layout,/@media\(max-width:760px\)\{\.site-frame\{--site-header-height:62px\}\}/);
+ assert.match(layout,/\.web-error-page\{position:relative;z-index:1;height:calc\(100vh - var\(--site-header-height,68px\)\);height:calc\(100dvh - var\(--site-header-height,68px\)\);min-height:0;padding:12px;box-sizing:border-box;overflow:hidden\}/);
+ // Auth modal also starts below the header.
+ assert.match(layout,/\.web-error-modal\{position:fixed;top:var\(--site-header-height,68px\);right:0;bottom:0;left:0;/);
  assert.match(layout,/body:has\(\.web-error-page,\.web-error-modal,\.pup-banned-wrap\)\{overflow:hidden\}/);
- assert.match(layout,/\.web-error-panel\{[^}]*max-height:calc\(100dvh - 24px\);overflow-y:auto/);
+ assert.match(layout,/\.web-error-panel\{[^}]*max-height:calc\(100dvh - var\(--site-header-height,68px\) - 24px\);overflow-y:auto/);
  assert.match(layout,/\.web-error-modal\{[^}]*overflow:hidden\}/);
  assert.match(webError,/document\.documentElement/);
  assert.match(webError,/html\.style\.overflow="hidden";body\.style\.overflow="hidden"/);
