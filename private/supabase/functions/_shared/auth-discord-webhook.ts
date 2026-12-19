@@ -1,6 +1,7 @@
 import {isIP} from 'node:net';
 import {AUTH_ERRORS} from './auth-errors.ts';
 
+export type IpLocation={city:string|null,region:string|null,country:string|null};
 export type AuthNotification={
  event:'registration'|'login';
  status:'success'|'failure';
@@ -21,6 +22,7 @@ export type AuthNotification={
  repeatFailures?:number|null;
  httpStatus?:number;
  supportDetail?:string|null;
+ location?:IpLocation|null;
 };
 const SIGNIN_DETAIL_TEXT:Record<string,string>={
  no_such_account:'No account with that username exists. (Support only: the player still just sees Wrong username or password.)',
@@ -49,6 +51,91 @@ function cleanText(value:unknown,max=40):string|null{
  if(typeof value!=='string')return null;
  const v=value.replace(/[\r\n]+/g,' ').trim().slice(0,max);
  return v&&SHORT_TEXT.test(v)?v:null;
+}
+// Approximate IP location, same coarse fields/format as Admin
+// (api/_lib/networkRisk.js -> ProxyCheck v3): city/region/country only,
+// never lat/long/postal/ISP. Provider strings are sanitized here so a
+// hostile or malformed label cannot break Discord markdown or spoilers.
+function cleanLocationPart(value:unknown):string|null{
+ if(typeof value!=='string')return null;
+ const v=value.replace(/[\r\n\t]+/g,' ').replace(/[\\`*_~|<>]/g,'')
+  .replace(/\s+/g,' ').trim().slice(0,60).trim();
+ return v||null;
+}
+export function formatIpLocation(location:IpLocation|null|undefined):string|null{
+ if(!location)return null;
+ const parts=[location.city,location.region,location.country]
+  .map(cleanLocationPart).filter(Boolean);
+ return parts.length?parts.join(', '):null;
+}
+export function isPublicIp(ip:string|null|undefined):boolean{
+ if(!ip)return false;
+ const version=isIP(ip);
+ if(version===4){
+  const [a,b,c]=ip.split('.').map(Number);
+  if(a===0||a===10||a===127||a>=224)return false;
+  if(a===169&&b===254)return false;
+  if(a===172&&b>=16&&b<=31)return false;
+  if(a===192&&b===168)return false;
+  if(a===100&&b>=64&&b<=127)return false;
+  if(a===198&&(b===18||b===19))return false;
+  if(a===192&&b===0&&(c===0||c===2))return false;
+  if(a===198&&b===51&&c===100)return false;
+  if(a===203&&b===0&&c===113)return false;
+  return true;
+ }
+ if(version===6){
+  const lower=ip.toLowerCase();
+  if(lower.startsWith('::ffff:'))return isPublicIp(lower.slice(7));
+  if(lower==='::'||lower==='::1')return false;
+  if(lower.startsWith('fe8')||lower.startsWith('fe9')||lower.startsWith('fea')||
+     lower.startsWith('feb')||lower.startsWith('fc')||lower.startsWith('fd')||
+     lower.startsWith('ff')||lower.startsWith('2001:db8:')||lower==='2001:db8::')return false;
+  return true;
+ }
+ return false;
+}
+export function parseProxycheckLocation(response:any,ip:string):IpLocation|null{
+ if(!response||!['ok','warning'].includes(response.status))return null;
+ const entry=response[ip];
+ if(!entry||typeof entry!=='object')return null;
+ const geo=entry.location||{};
+ const safeLabel=(value:unknown)=>typeof value==='string'&&value.trim()?value.trim().slice(0,100):null;
+ const location={city:safeLabel(geo.city_name),region:safeLabel(geo.region_name),
+  country:safeLabel(geo.country_name)};
+ return Object.values(location).some(Boolean)?location:null;
+}
+const locationCache=new Map<string,{value:IpLocation|null,expiresAt:number}>();
+const MAX_LOCATION_CACHE_ENTRIES=500;
+export function clearIpLocationCache(){locationCache.clear();}
+// Keyless ProxyCheck v3, same as networkRisk supports without a key
+// (free quota is per egress IP). No API key exists in Vault and none is
+// copied from Vercel or moved into Edge env. Best-effort only: any
+// failure/timeout returns null and the embed shows Location: Unavailable.
+export async function lookupIpLocation(ip:string|null,
+ {fetchImpl=fetch,timeoutMs=2200,now=Date.now()}:
+ {fetchImpl?:typeof fetch,timeoutMs?:number,now?:number}={}):Promise<IpLocation|null>{
+ if(!ip||!isPublicIp(ip))return null;
+ const cached=locationCache.get(ip);
+ if(cached&&cached.expiresAt>now)return cached.value;
+ const url=new URL('https://proxycheck.io/v3/'+encodeURIComponent(ip));
+ url.searchParams.set('asn','1');
+ url.searchParams.set('tag','0'); // Do not store extra provider-side query history.
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),timeoutMs);
+ let value:IpLocation|null=null;
+ try{
+  const response=await fetchImpl(url.toString(),{method:'GET',signal:controller.signal,
+   headers:{Accept:'application/json'}});
+  if(response.ok)value=parseProxycheckLocation(await response.json(),ip);
+ }catch{/* Location is optional; never fail or delay auth. */}
+ finally{clearTimeout(timeout);}
+ if(locationCache.size>=MAX_LOCATION_CACHE_ENTRIES){
+  const oldest=locationCache.keys().next().value;
+  if(oldest!==undefined)locationCache.delete(oldest);
+ }
+ locationCache.set(ip,{value,expiresAt:now+(value?600000:30000)});
+ return value;
 }
 export function summarizeUserAgent(ua:string|null):string|null{
  if(!ua||typeof ua!=='string')return null;
@@ -98,7 +185,9 @@ export function discordPayload(n:AuthNotification){
  const client='**IP:** '+(n.ip?spoiler(n.ip):'Unknown')+
   (n.device?' • **Device:** '+n.device:'')+(n.platform?' • **Platform:** '+n.platform:'')+
   (n.sessionId?' • **Session:** '+n.sessionId:'');
- const lines=[user,main,client];
+ const locationText=formatIpLocation(n.location);
+ const location='**Location:** '+(locationText?locationText+' (approx.)':'Unavailable');
+ const lines=[user,main,client,location];
  const acct:string[]=[];
  if(n.accountId)acct.push('**Account:** '+spoiler(n.accountId));
  if(n.discordUserId)acct.push('**Discord:** '+spoiler(n.discordUserId));
@@ -177,7 +266,9 @@ function runInBackground(task:Promise<unknown>){
  }catch{void task;}
 }
 export async function notifyAuthResponse(req:Request,response:Response,db:any,context:any={},
- options:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number,db?:any}={}){
+ options:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number,db?:any,
+  locationLookup?:(ip:string)=>Promise<IpLocation|null>,
+  locationFetchImpl?:typeof fetch,locationTimeoutMs?:number}={}){
  try{
   const body=await req.json();
   if(!AUTH_ACTIONS.has(body?.action))return null;
@@ -244,6 +335,15 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
       {...options,db:effDb});
     return;
    }
+   // Approximate location runs only in this background task, after outage
+   // suppression (summaries carry no per-user location), and can never
+   // delay, block, or fail the auth response.
+   try{
+    if(n.ip&&isPublicIp(n.ip))
+     n.location=options.locationLookup?await options.locationLookup(n.ip)
+      :await lookupIpLocation(n.ip,{fetchImpl:options.locationFetchImpl,
+        timeoutMs:options.locationTimeoutMs});
+   }catch{n.location=null;}
    await notifyAuthEvent(n,{...options,db:effDb});
   })();
   runInBackground(task);

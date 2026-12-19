@@ -5,6 +5,9 @@ const authReq=(body,headers={})=>new Request('https://example.com/auth',{method:
  headers:{'content-type':'application/json',...headers},body:JSON.stringify(body)});
 const capture=()=>{const calls=[];return {calls,fetchImpl:async(url,init)=>{calls.push({url,body:JSON.parse(init.body)});return new Response(null,{status:204});}};};
 const secrets=/never-log|access-secret|refresh-secret|token_hash|hashed-secret/;
+const publicIp='45.33.32.156';
+const stubLocation=async()=>({city:'Menifee',region:'California',country:'United States'});
+const locationLine=/\*\*Location:\*\* Menifee, California, United States \(approx\.\)/;
 test('successful registration, login and failed login send clean Discord embeds',async()=>{
  const cases=[
   [{action:'register',username:'NewPup',password:'never-log'},201,{registered:true,access_token:'access-secret'},'registration','success'],
@@ -13,8 +16,8 @@ test('successful registration, login and failed login send clean Discord embeds'
  ];
  for(const [body,status,payload,event,outcome] of cases){
   const {calls,fetchImpl}=capture();
-  const result=await hook.notifyAuthResponse(authReq(body,{'x-forwarded-for':'203.0.113.7, 10.0.0.1'}),
-   new Response(JSON.stringify(payload),{status}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+  const result=await hook.notifyAuthResponse(authReq(body,{'x-forwarded-for':publicIp+', 10.0.0.1'}),
+   new Response(JSON.stringify(payload),{status}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stubLocation});
   await result.task;
   assert.equal(calls.length,1);
   const sent=calls[0].body;
@@ -25,7 +28,8 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.equal(embed.footer,undefined);
   assert.match(embed.description,/\*\*User:\*\* NewPup/);
   assert.match(embed.description,new RegExp('\\*\\*Status:\\*\\* '+outcome));
-  assert.match(embed.description,/\*\*IP:\*\* \[\|\|203\.0\.113\.7\|\|\]/);
+  assert.match(embed.description,new RegExp('\\*\\*IP:\\*\\* \\[\\|\\|'+publicIp.replaceAll('.','\\.')+'\\|\\|\\]'));
+  assert.match(embed.description,locationLine);
   assert.equal(embed.author.name,'Puppy Clicker');
   assert.equal(embed.author.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
   assert.match(embed.timestamp,/^\d{4}-\d\d-\d\dT/);
@@ -91,18 +95,19 @@ test('non-auth actions are not sent or consumed; failed registrations post with 
  const response=new Response(new ReadableStream({pull(c){consumed=true;c.enqueue(new TextEncoder().encode('{}'));c.close();}},{highWaterMark:0}));
  assert.equal(await hook.notifyAuthResponse(authReq({action:'gameplay'}),response,{},{},{fetchImpl}),null);
  assert.equal(consumed,false);
- const failed=await hook.notifyAuthResponse(authReq({action:'register',username:'NewPup'}),
-  new Response(JSON.stringify({error:'PUP_USERNAME_TAKEN'}),{status:409}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+ const failed=await hook.notifyAuthResponse(authReq({action:'register',username:'NewPup'},{'x-forwarded-for':publicIp}),
+  new Response(JSON.stringify({error:'PUP_USERNAME_TAKEN'}),{status:409}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stubLocation});
  await failed.task;
  assert.equal(calls.length,1);
  assert.equal(calls[0].body.embeds[0].title,'Failed registration');
  assert.match(calls[0].body.embeds[0].description,/\*\*Error:\*\* That username is already registered \(PUP_USERNAME_TAKEN\) — If it is theirs/);
+ assert.match(calls[0].body.embeds[0].description,locationLine);
 });
 test('server errors are flagged orange with a server meaning and session id',async()=>{
  const {calls,fetchImpl}=capture();
- const req=authReq({action:'password-login',login:'NewPup'},{'x-pup-session-id':'12345678-1234-4234-9234-1234567890ab'});
+ const req=authReq({action:'password-login',login:'NewPup'},{'x-pup-session-id':'12345678-1234-4234-9234-1234567890ab','x-forwarded-for':publicIp});
  const result=await hook.notifyAuthResponse(req,
-  new Response(JSON.stringify({error:'PUP_WEB_AUTH_UNAVAILABLE'}),{status:503}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+  new Response(JSON.stringify({error:'PUP_WEB_AUTH_UNAVAILABLE'}),{status:503}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stubLocation});
  await result.task;
  const embed=calls[0].body.embeds[0];
  assert.equal(embed.title,'Server error');
@@ -111,6 +116,7 @@ test('server errors are flagged orange with a server meaning and session id',asy
  assert.match(embed.description,/\*\*HTTP:\*\* 503/);
  assert.match(embed.description,/\*\*Error:\*\* Server error \(PUP_WEB_AUTH_UNAVAILABLE\) — The auth function itself failed/);
  assert.match(embed.description,/\*\*Session:\*\* 12345678/);
+ assert.match(embed.description,locationLine);
 });
 test('repeat failures are flagged from the audit log count',async()=>{
  const {calls,fetchImpl}=capture();
@@ -187,4 +193,103 @@ test('the webhook URL stays server-side',async()=>{
  for(const file of walk(new URL('../src',import.meta.url).pathname))
   assert.ok(!readFileSync(file,'utf8').includes(id),file);
  assert.equal(hook.clientIp(new Request('https://x',{headers:{'x-forwarded-for':'not-an-ip','x-real-ip':'198.51.100.2'}})),'198.51.100.2');
+});
+
+test('location falls back to Unavailable and private IPs skip the lookup',async()=>{
+ const {calls,fetchImpl}=capture();
+ let lookups=0;
+ const counting=async()=>{lookups++;return null;};
+ const unavailable=await hook.notifyAuthResponse(
+  authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':publicIp}),
+  new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),{},{},
+  {fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:counting});
+ await unavailable.task;
+ assert.equal(lookups,1);
+ assert.match(calls[0].body.embeds[0].description,/\*\*Location:\*\* Unavailable/);
+ const priv=await hook.notifyAuthResponse(
+  authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':'192.168.1.5'}),
+  new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),{},{},
+  {fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:counting});
+ await priv.task;
+ assert.equal(lookups,1,'private IP must not be looked up');
+ assert.match(calls[1].body.embeds[0].description,/\*\*Location:\*\* Unavailable/);
+ assert.equal(hook.isPublicIp('10.0.0.1'),false);
+ assert.equal(hook.isPublicIp('203.0.113.7'),false);
+ assert.equal(hook.isPublicIp('::1'),false);
+ assert.equal(hook.isPublicIp(publicIp),true);
+});
+test('provider failure and timeout still post with Location: Unavailable',async()=>{
+ const {calls,fetchImpl}=capture();
+ const failing=await hook.notifyAuthResponse(
+  authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':publicIp}),
+  new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),{},{},
+  {fetchImpl,webhookUrl:'https://example.invalid/hook',
+   locationFetchImpl:async()=>{throw new Error('provider down');}});
+ await failing.task;
+ assert.equal(calls.length,1);
+ assert.match(calls[0].body.embeds[0].description,/\*\*Location:\*\* Unavailable/);
+ const start=Date.now();
+ const timedOut=await hook.notifyAuthResponse(
+  authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':'45.33.32.157'}),
+  new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),{},{},
+  {fetchImpl,webhookUrl:'https://example.invalid/hook',locationTimeoutMs:20,
+   locationFetchImpl:(_u,init)=>new Promise((_r,reject)=>
+    init.signal.addEventListener('abort',()=>reject(init.signal.reason)))});
+ await timedOut.task;
+ assert.ok(Date.now()-start<1000,'location timeout must stay bounded');
+ assert.equal(calls.length,2);
+ assert.match(calls[1].body.embeds[0].description,/\*\*Location:\*\* Unavailable/);
+});
+test('ProxyCheck v3 parse is coarse, keyless, and cached per IP',async()=>{
+ hook.clearIpLocationCache();
+ const urls=[];
+ const locationFetchImpl=async(url)=>{
+  urls.push(String(url));
+  return new Response(JSON.stringify({status:'ok',
+   [publicIp]:{location:{city_name:'Menifee',region_name:'California',
+    country_name:'United States',latitude:33.6,longitude:-117.1,postal_code:'92584'},
+    detections:{vpn:false}}}),{status:200,headers:{'content-type':'application/json'}});
+ };
+ const first=await hook.lookupIpLocation(publicIp,{fetchImpl:locationFetchImpl});
+ const second=await hook.lookupIpLocation(publicIp,{fetchImpl:locationFetchImpl});
+ assert.deepEqual(first,{city:'Menifee',region:'California',country:'United States'});
+ assert.deepEqual(second,first);
+ assert.equal(urls.length,1,'second lookup must come from cache');
+ assert.match(urls[0],/^https:\/\/proxycheck\.io\/v3\/45\.33\.32\.156\?/);
+ assert.doesNotMatch(urls[0],/[?&]key=/);
+ assert.equal(hook.parseProxycheckLocation({status:'denied'},publicIp),null);
+ assert.equal(hook.parseProxycheckLocation({status:'ok'},publicIp),null);
+ hook.clearIpLocationCache();
+});
+test('provider location strings cannot break Discord markdown or spoilers',async()=>{
+ const {calls,fetchImpl}=capture();
+ const result=await hook.notifyAuthResponse(
+  authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':publicIp}),
+  new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),{},{},
+  {fetchImpl,webhookUrl:'https://example.invalid/hook',
+   locationLookup:async()=>({city:'Evil**\n||@everyone||',region:'Cal`ifornia',country:'United_States'})});
+ await result.task;
+ const desc=calls[0].body.embeds[0].description;
+ const line=desc.split('\n').find(l=>l.startsWith('**Location:**'));
+ assert.ok(line);
+ assert.doesNotMatch(line,/\|\||`|\*\*Evil|@everyone\|/);
+ assert.match(line,/^\*\*Location:\*\* Evil @everyone, California, UnitedStates \(approx\.\)$/);
+ assert.deepEqual(calls[0].body.allowed_mentions,{parse:[]});
+});
+test('a stalled location lookup never delays the auth response',async()=>{
+ const {calls,fetchImpl}=capture();
+ let release;
+ const stalled=()=>new Promise(resolve=>{release=resolve;});
+ const start=Date.now();
+ const response=new Response(JSON.stringify({access_token:'access-secret'}),{status:200});
+ const result=await hook.notifyAuthResponse(
+  authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':publicIp}),
+  response,{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stalled});
+ assert.ok(Date.now()-start<40,'auth path must not wait for location');
+ assert.deepEqual(await response.json(),{access_token:'access-secret'});
+ assert.equal(calls.length,0);
+ release({city:'Menifee',region:'California',country:'United States'});
+ await result.task;
+ assert.equal(calls.length,1);
+ assert.match(calls[0].body.embeds[0].description,locationLine);
 });
