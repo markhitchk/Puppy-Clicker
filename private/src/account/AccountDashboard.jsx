@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from "react";
 import ReferralRewards from "../pages/ReferralRewards.jsx";
 import WebAccountGate,{useWebAccount} from "../game/web/AccountGate.jsx";
-import {beginPuppyDiscord,verifyPuppySession,puppyAuthMessage,requestPuppyAuth} from "../game/web/puppyOAuth.js";
+import {beginPuppyDiscord,verifyPuppySession,puppyAuthMessage,requestPuppyAuth,applySessionChoice} from "../game/web/puppyOAuth.js";
 import {describeDevice,formatTime,sessionIsOnline} from "../admin/adminPresentation.js";
 import {DISCORD_ICON_URL} from "../lib/discordIcon.js";
 import PupEyeBrand from "../components/PupEyeBrand.jsx";
@@ -15,7 +15,7 @@ import PasswordField from "./PasswordField.jsx";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {friendInviteUrl} from "../lib/friendInvite.js";
 import {accountRole} from "../lib/accountRole.js";
-import {SESSION_CHOICES,normalizeSessionChoice,setPublicSessionMode,rememberSessionChoice} from "../lib/sessionDuration.js";
+import {SESSION_CHOICES,normalizeSessionChoice,setPublicSessionMode} from "../lib/sessionDuration.js";
 
 function AccountSessions({client,onSignOut}){
  const [sessions,setSessions]=useState(null);
@@ -54,19 +54,15 @@ function AccountSessions({client,onSignOut}){
   if(busy)return;
   setBusy("duration");setMessage("");
   try{
-   const {data,error}=await client.auth.getSession();
-   const token=data?.session?.access_token;
-   if(error||!token)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
-   const result=await requestPuppyAuth("sessions-duration",{sessionChoice:selectedChoice},token);
-   // Move the stored token to match: public = sessionStorage only,
-   // otherwise persistent storage. Refresh rewrites it via auth storage.
-   setPublicSessionMode(selectedChoice==="public");
-   rememberSessionChoice(selectedChoice);
-   try{await client.auth.refreshSession();}catch{}
+   // Shared conversion: captures the refresh token before flipping
+   // storage mode and verifies the token landed in the target
+   // storage. The old inline flip-then-bare-refreshSession() read the
+   // empty target storage and silently failed on mode changes.
+   const session=await applySessionChoice(client,selectedChoice);
    setChoice(null);
    setMessage(selectedChoice==="public"
     ?"Public mode on: your token now lives only in this tab and is removed instantly on close or sign-out (4 hours at most)."
-    :"Session length updated. This session now ends "+new Date(result.session.expiresAt).toLocaleString()+".");
+    :"Session length updated. This session now ends "+new Date(session.expiresAt).toLocaleString()+".");
    await load();
   }catch{setMessage("Could not update your session length. Please refresh and try again.");}
   finally{setBusy("");}

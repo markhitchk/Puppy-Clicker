@@ -75,7 +75,11 @@ test("dedicated post-auth screen and sessions settings expose the choice",()=>{
  const dashboard=read("../src/account/AccountDashboard.jsx");
  assert.match(dashboard,/account-session-choice/);
  assert.match(dashboard,/Sign out & remove token now/);
- assert.match(dashboard,/sessions-duration/);
+ // Dashboard delegates to the shared conversion (which calls
+ // sessions-duration); its old inline flip-then-refresh silently
+ // failed on mode changes.
+ assert.match(dashboard,/applySessionChoice\(client,selectedChoice\)/);
+ assert.doesNotMatch(dashboard,/auth\.refreshSession\(\)/);
 });
 
 test("migration adds policy columns without expiring existing sessions",()=>{

@@ -277,29 +277,52 @@ export async function signInPupUsername(client,login,password){
 // storage — localStorage only from this moment for non-public choices.
 export async function applySessionChoice(client,sessionChoice){
  const choice=normalizeSessionChoice(sessionChoice);
+ const wasPublic=isPublicSessionMode();
  const {data:sessionData}=await client.auth.getSession();
  const token=sessionData?.session?.access_token;
- if(!token)throw new Error("PUP_ACCOUNT_SESSION_REQUIRED");
+ // Capture the refresh token BEFORE flipping storage mode. The auth
+ // storage adapter routes reads by the current mode, so a bare
+ // refreshSession() after the flip looks for the session in the target
+ // storage — which is still empty — and fails with session-missing on
+ // every mode-changing conversion (provisional-public sign-in choosing
+ // 1/7/30/365, or Account -> Sessions switching public<->persistent).
+ // Passing the token explicitly skips that storage read; the refreshed
+ // session is then written into the now-active target storage.
+ let refreshToken=sessionData?.session?.refresh_token;
+ if(!token||!refreshToken)throw new Error("PUP_ACCOUNT_SESSION_REQUIRED");
  const result=await requestPuppyAuth("sessions-duration",{sessionChoice:choice},token);
  setPublicSessionMode(choice==="public");
  rememberSessionChoice(choice);
- const {error}=await client.auth.refreshSession();
- if(error){
-  // Token is still readable tab-only; keep it that way and let the
-  // player retry confirm instead of appearing signed out.
-  setPublicSessionMode(true);
-  throw new Error("PUP_WEB_SESSION_INVALID");
+ let saved=false;
+ for(let attempt=0;attempt<2&&!saved;attempt++){
+  const {data,error}=await client.auth.refreshSession({refresh_token:refreshToken});
+  if(error||!data?.session)break;
+  // Rotation: a retry must use the newest refresh token, never replay
+  // the one just consumed.
+  refreshToken=data.session.refresh_token||refreshToken;
+  // Write-then-verify: getSession reads the now-active target storage,
+  // so a session here proves the token landed where the choice says.
+  const {data:check}=await client.auth.getSession();
+  saved=Boolean(check?.session?.access_token);
  }
- if(choice!=="public"){
-  // Drop the stale tab-only copy now the persistent copy exists.
-  try{
-   const store=globalThis.sessionStorage;
-   if(store)for(let i=store.length-1;i>=0;i--){
-    const key=store.key(i);
-    if(key&&key.includes("auth-token"))store.removeItem(key);
-   }
-  }catch{}
+ if(!saved){
+  // Restore the previous mode so the still-valid copy in the old
+  // storage stays readable and the player can retry confirm instead
+  // of appearing signed out. Cause is unproven here (network, server
+  // or storage), so use the honest catalog wording, not storage blame.
+  setPublicSessionMode(wasPublic);
+  throw new Error("PUP_WEB_SESSION_UNAVAILABLE");
  }
+ // Drop the stale copy in the other storage now the target copy is
+ // verified: tab-only copy for persistent choices, persistent copy
+ // for public (public must leave nothing in localStorage).
+ try{
+  const store=choice==="public"?globalThis.localStorage:globalThis.sessionStorage;
+  if(store)for(let i=store.length-1;i>=0;i--){
+   const key=store.key(i);
+   if(key&&key.includes("auth-token"))store.removeItem(key);
+  }
+ }catch{}
  clearPendingSessionChoice();
  return result.session||{public:choice==="public",days:choice==="public"?null:Number(choice),expiresAt:null};
 }

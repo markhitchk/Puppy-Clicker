@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {markPendingSessionChoice,pendingSessionChoice,clearPendingSessionChoice,
  isPublicSessionMode,setPublicSessionMode} from "../src/lib/sessionDuration.js";
+import {applySessionChoice} from "../src/game/web/puppyOAuth.js";
 
 const read=p=>readFileSync(new URL(p,import.meta.url),"utf8");
 function fakeStorage(){
@@ -57,7 +58,8 @@ test("fresh auth starts provisional-public; confirm applies the choice",()=>{
  assert.match(oauth,/markPendingSessionChoice\("discord"\)/);
  assert.match(oauth,/applySessionChoice/);
  assert.match(oauth,/sessions-duration/);
- assert.match(oauth,/refreshSession\(\)/);
+ assert.match(oauth,/refreshSession\(\{refresh_token:refreshToken\}\)/);
+ assert.doesNotMatch(oauth,/auth\.refreshSession\(\)/);
  // No pre-auth choice is sent or remembered anymore.
  assert.doesNotMatch(oauth,/rememberSessionChoice\(choice\);\n localStorage\.setItem\(PENDING_KEY/);
  const register=read("../src/account/WebRegister.jsx");
@@ -113,4 +115,108 @@ test("recovery and account security reflect the coming-soon verify step",()=>{
  assert.match(dashboard,/Security — verification codes/);
  assert.match(dashboard,/Coming soon/);
  assert.match(dashboard,/Discord DM/);
+});
+
+// Regression (2026-12-19, Mark's first real sign-in): provisional-public
+// auth stores the token tab-only; confirming 1 year flipped storage mode
+// and then called a bare refreshSession(), which reads the session from
+// the now-active (empty) persistent storage and fails session-missing —
+// every non-public choice hit the "could not be saved" fallback. The
+// mock client below mirrors gotrue + the mode-routed auth storage
+// adapter: getSession/refreshSession() read the ACTIVE storage only,
+// refreshSession({refresh_token}) skips that read and writes the
+// refreshed session into the active storage.
+function conversionHarness(){
+ const local=fakeStorage(),tab=fakeStorage();
+ const KEY="sb-test-auth-token";
+ const active=()=>isPublicSessionMode()?tab:local;
+ let generation=0;
+ const client={auth:{
+  async getSession(){
+   const raw=active().getItem(KEY);
+   return {data:{session:raw?JSON.parse(raw):null},error:null};
+  },
+  async refreshSession(current){
+   let refreshToken=current?.refresh_token;
+   if(!refreshToken){
+    const raw=active().getItem(KEY);
+    refreshToken=raw?JSON.parse(raw).refresh_token:null;
+   }
+   if(!refreshToken)return {data:{user:null,session:null},
+    error:new Error("Auth session missing!")};
+   generation+=1;
+   const session={access_token:"access-"+generation,
+    refresh_token:"refresh-"+generation,user:{id:"u1"}};
+   active().setItem(KEY,JSON.stringify(session));
+   return {data:{user:session.user,session},error:null};
+  }
+ }};
+ return {local,tab,KEY,client,
+  seedProvisional(){
+   setPublicSessionMode(true);
+   tab.setItem(KEY,JSON.stringify({access_token:"access-0",
+    refresh_token:"refresh-0",user:{id:"u1"}}));
+   markPendingSessionChoice("signin");
+  }};
+}
+async function withConversionEnv(run){
+ const prev={s:globalThis.sessionStorage,l:globalThis.localStorage,f:globalThis.fetch};
+ const durations=[];
+ globalThis.fetch=async(url,opts)=>{
+  const body=JSON.parse(opts.body);
+  durations.push(body);
+  return {ok:true,json:async()=>({session:{public:body.sessionChoice==="public",
+   days:body.sessionChoice==="public"?null:Number(body.sessionChoice),
+   expiresAt:"2027-12-19T00:00:00.000Z"}})};
+ };
+ try{return await run(durations);}
+ finally{
+  globalThis.fetch=prev.f;
+  for(const [k,v] of [["sessionStorage",prev.s],["localStorage",prev.l]]){
+   if(v===undefined)delete globalThis[k];else globalThis[k]=v;
+  }
+ }
+}
+test("confirming 1 year after provisional-public sign-in saves persistently",async()=>{
+ await withConversionEnv(async durations=>{
+  const h=conversionHarness();
+  globalThis.sessionStorage=h.tab;globalThis.localStorage=h.local;
+  h.seedProvisional();
+  const session=await applySessionChoice(h.client,"365");
+  assert.equal(session.days,365);
+  assert.deepEqual(durations.map(d=>d.sessionChoice),["365"]);
+  assert.ok(h.local.getItem(h.KEY),"token persisted in localStorage");
+  assert.equal(h.tab.getItem(h.KEY),null,"stale tab-only copy removed");
+  assert.equal(isPublicSessionMode(),false);
+  assert.equal(pendingSessionChoice(),null);
+ });
+});
+test("confirming Public keeps token tab-only, nothing persistent",async()=>{
+ await withConversionEnv(async()=>{
+  const h=conversionHarness();
+  globalThis.sessionStorage=h.tab;globalThis.localStorage=h.local;
+  h.seedProvisional();
+  h.local.setItem(h.KEY,"stale-persistent-copy");
+  const session=await applySessionChoice(h.client,"public");
+  assert.equal(session.public,true);
+  assert.ok(h.tab.getItem(h.KEY),"token stays in sessionStorage");
+  assert.equal(h.local.getItem(h.KEY),null,"nothing left in localStorage");
+  assert.equal(isPublicSessionMode(),true);
+ });
+});
+test("Account Sessions switch persistent -> public also converts",async()=>{
+ await withConversionEnv(async()=>{
+  const h=conversionHarness();
+  globalThis.sessionStorage=h.tab;globalThis.localStorage=h.local;
+  setPublicSessionMode(false);
+  h.local.setItem(h.KEY,JSON.stringify({access_token:"access-0",
+   refresh_token:"refresh-0",user:{id:"u1"}}));
+  await applySessionChoice(h.client,"public");
+  assert.ok(h.tab.getItem(h.KEY));
+  assert.equal(h.local.getItem(h.KEY),null);
+  // And back to a persistent length (the reported failure direction).
+  await applySessionChoice(h.client,"30");
+  assert.ok(h.local.getItem(h.KEY));
+  assert.equal(h.tab.getItem(h.KEY),null);
+ });
 });
