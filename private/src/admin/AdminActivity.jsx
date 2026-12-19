@@ -5,19 +5,19 @@ export default function AdminActivity({activity,filter,onFilter,loading=false}){
  const [query,setQuery]=useState('');
  const search=query.trim().toLowerCase();
  const matches=(...values)=>values.some(v=>String(v||'').toLowerCase().includes(search));
- const sessions=(activity.sessions||[]).filter(s=>matches(s.accountName,s.path,...Object.values(describeDevice(s.user_agent))));
- const events=(activity.events||[]).filter(e=>(filter!=='errors'||e.outcome==='failure')&&matches(e.accountName,e.login_hint,e.event_code,e.error_code,e.path,presentActivityEvent(e).title,presentActivityEvent(e).description));
+ const sessions=(activity.sessions||[]).filter(s=>matches(s.accountName,s.ip_address,s.path,...Object.values(describeDevice(s.user_agent))));
+ const events=(activity.events||[]).filter(e=>(filter!=='errors'||e.outcome==='failure')&&matches(e.accountName,e.login_hint,e.event_code,e.error_code,e.ip_address,e.path,presentActivityEvent(e).title,presentActivityEvent(e).description));
  return <div className="pup-admin-activity">
   <section className="pup-admin-panel" style={{order:filter==='errors'?1:0}}>
    <div className="pup-admin-section-heading"><div><h2>Website connections</h2><p className="pup-admin-note">Active means seen in the last 90 seconds. Presence refreshes every 30 seconds while a page is visible.</p></div>
-    <input type="search" aria-label="Search activity and devices" placeholder="Search account or device…" value={query} onChange={e=>setQuery(e.target.value)}/>
+    <input type="search" aria-label="Search activity and devices" placeholder="Search account, device or IP…" value={query} onChange={e=>setQuery(e.target.value)}/>
    </div>
    <div className="pup-admin-table-wrap"><table className="pup-admin-table">
     <thead><tr><th>Account</th><th>Device & browser</th><th>Connection</th><th>Page</th><th>Last seen</th></tr></thead>
     <tbody>{sessions.map(s=>{const device=describeDevice(s.user_agent);return <tr key={s.id}>
      <td><strong>{s.accountName||'Visitor'}</strong><small>{s.account_uuid?'Registered Pup Account':'Not signed in'}</small></td>
      <td><strong>{device.device}</strong><small>{device.browser}</small></td>
-     <td><span className={'pup-admin-status '+(sessionIsOnline(s)?'':'neutral')}>{sessionIsOnline(s)?'Active now':'Offline'}</span></td>
+     <td><span className={'pup-admin-status '+(sessionIsOnline(s)?'':'neutral')}>{sessionIsOnline(s)?'Active now':'Offline'}</span><small>{s.ip_address||'IP unavailable'}</small></td>
      <td>{s.path}</td><td>{formatTime(s.last_seen_at)}</td>
     </tr>;})}</tbody></table></div>
    {!sessions.length?<p className="pup-admin-empty">No matching website connections recorded in the last 24 hours.</p>:null}
@@ -36,7 +36,7 @@ export default function AdminActivity({activity,filter,onFilter,loading=false}){
     <tbody>{events.map(e=>{const view=presentActivityEvent(e),device=describeDevice(e.user_agent);return <tr key={e.id}>
      <td>{formatTime(e.created_at)}</td><td><strong>{view.title}</strong><small><span className={'pup-admin-status '+(e.outcome==='failure'?'danger':e.outcome==='info'?'neutral':'')}>{e.outcome==='failure'?'Failed':e.outcome==='success'?'Succeeded':'Info'}</span></small></td>
      <td>{view.account}</td><td><p className="pup-admin-detail">{view.description}</p><small>{e.source==='server'?'Verified by account server':'Reported by browser'}{e.error_code?' · '+e.error_code:''}{e.browser_session_id?' · Ref '+String(e.browser_session_id).slice(0,8):''}</small></td>
-     <td><strong>{device.device}</strong><small>{device.browser}</small></td>
+     <td><strong>{device.device}</strong><small>{device.browser} · {e.ip_address||'IP unavailable'}</small></td>
     </tr>;})}</tbody></table></div>
    {!events.length&&!loading?<p className="pup-admin-empty">{filter==='errors'?'No matching errors recorded in the last 24 hours.':'No matching activity recorded in the last 24 hours.'}</p>:null}
    <p className="pup-admin-note">Up to 200 recent matching events. Passwords, tokens, and raw exception contents are never stored.</p>
