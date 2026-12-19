@@ -7,7 +7,9 @@ const capture=()=>{const calls=[];return {calls,fetchImpl:async(url,init)=>{call
 const secrets=/never-log|access-secret|refresh-secret|token_hash|hashed-secret/;
 const publicIp='45.33.32.156';
 const stubLocation=async()=>({city:'Menifee',region:'California',country:'United States'});
-const locationLine=/\*\*Location:\*\* Menifee, California, United States \(approx\.\)/;
+const locationValue='Menifee, California, United States (approx.)';
+const fieldValue=(embed,name)=>embed.fields?.find(f=>f.name===name)?.value;
+const LOGO='https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png';
 test('successful registration, login and failed login send clean Discord embeds',async()=>{
  const cases=[
   [{action:'register',username:'NewPup',password:'never-log'},201,{registered:true,access_token:'access-secret'},'registration','success'],
@@ -23,17 +25,20 @@ test('successful registration, login and failed login send clean Discord embeds'
   const sent=calls[0].body;
   assert.deepEqual(sent.allowed_mentions,{parse:[]});
   const embed=sent.embeds[0];
-  assert.equal(embed.fields,undefined);
-  assert.equal(embed.thumbnail,undefined);
-  assert.equal(embed.footer,undefined);
-  assert.match(embed.description,/\*\*User:\*\* NewPup/);
-  assert.match(embed.description,new RegExp('\\*\\*Status:\\*\\* '+outcome));
-  assert.match(embed.description,new RegExp('\\*\\*IP:\\*\\* \\[\\|\\|'+publicIp.replaceAll('.','\\.')+'\\|\\|\\]'));
-  assert.match(embed.description,locationLine);
-  assert.equal(embed.author.name,'Puppy Clicker');
-  assert.equal(embed.author.icon_url,'https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png');
+  assert.ok(Array.isArray(embed.fields)&&embed.fields.length>=4);
+  assert.equal(embed.thumbnail.url,LOGO);
+  assert.equal(embed.footer.text,'Puppy Clicker \u2022 Auth log');
+  assert.equal(embed.footer.icon_url,LOGO);
+  assert.equal(embed.description,'**@NewPup**');
+  assert.equal(fieldValue(embed,'Status'),outcome==='success'?'Success':'Failed');
+  assert.equal(fieldValue(embed,'Method'),event==='registration'?'Registration':'Password');
+  assert.equal(fieldValue(embed,'IP'),'[||'+publicIp+'||]');
+  assert.equal(fieldValue(embed,'Location'),locationValue);
+  assert.equal(embed.author.name,'Puppy Clicker Auth');
+  assert.equal(embed.author.icon_url,LOGO);
+  assert.equal(embed.author.url,'https://puppy-clicker.vercel.app');
   assert.match(embed.timestamp,/^\d{4}-\d\d-\d\dT/);
-  if(outcome==='failure')assert.match(embed.description,/\*\*Error:\*\* Wrong username or password \(PUP_SIGNIN_INVALID\) — Ask them to check caps/);
+  if(outcome==='failure')assert.match(fieldValue(embed,'Error'),/^Wrong username or password \(PUP_SIGNIN_INVALID\) — Ask them to check caps/);
   assert.doesNotMatch(JSON.stringify(sent),secrets);
  }
 });
@@ -48,8 +53,10 @@ test('Discord OAuth login uses the verified account username and skips pending r
  assert.equal(calls.length,0);
  assert.equal(rpcCalls.length,1);
  assert.equal(rpcCalls[0].fn,'pup_web_notify_auth_discord');
- const desc=rpcCalls[0].args.p_payload.embeds[0].description;
- assert.match(desc,/\*\*User:\*\* DiscordPup/);assert.match(desc,/\*\*Method:\*\* discord_oauth/);
+ const embed=rpcCalls[0].args.p_payload.embeds[0];
+ assert.equal(embed.description,'**@DiscordPup**');
+ assert.equal(fieldValue(embed,'Method'),'Discord');
+ assert.equal(embed.thumbnail.url,LOGO);
  assert.doesNotMatch(JSON.stringify(rpcCalls[0].args.p_payload),secrets);
  const pending=await hook.notifyAuthResponse(authReq({action:'discord-exchange'}),
   new Response(JSON.stringify({registration_required:true})),db,{},{fetchImpl});
@@ -71,13 +78,14 @@ test('password login embeds carry support fields from the account row',async()=>
  await result.task;
  assert.equal(calls.length,1);
  const embed=calls[0].body.embeds[0];
- assert.match(embed.description,/\*\*User:\*\* max_puppy4 \(Max Puppy\)/);
- assert.match(embed.description,/\*\*Account:\*\* \[\|\|player-uuid-1\|\|\]/);
- assert.match(embed.description,/\*\*Discord:\*\* \[\|\|123456789012345678\|\|\]/);
- assert.match(embed.description,/\*\*Account status:\*\* active/);
- assert.match(embed.description,/\*\*Platform:\*\* web/);
- assert.match(embed.description,/\*\*Device:\*\* Chrome on Android/);
- assert.match(embed.description,/\*\*Created:\*\* 2026-10-02/);
+ assert.equal(embed.description,'**Max Puppy** (@max_puppy4)');
+ assert.equal(fieldValue(embed,'Account ID'),'[||player-uuid-1||]');
+ assert.equal(fieldValue(embed,'Discord'),'[||123456789012345678||]');
+ assert.equal(fieldValue(embed,'Account status'),'Active');
+ assert.equal(fieldValue(embed,'Platform'),'Web');
+ assert.equal(fieldValue(embed,'Device'),'Chrome on Android');
+ assert.equal(fieldValue(embed,'Created'),'2026-10-02');
+ assert.equal(embed.thumbnail.url,'https://cdn.example.com/avatar.png');
  assert.doesNotMatch(JSON.stringify(calls[0].body),secrets);
 });
 test('vault webhook failures never throw',async()=>{
@@ -99,9 +107,9 @@ test('non-auth actions are not sent or consumed; failed registrations post with 
   new Response(JSON.stringify({error:'PUP_USERNAME_TAKEN'}),{status:409}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stubLocation});
  await failed.task;
  assert.equal(calls.length,1);
- assert.equal(calls[0].body.embeds[0].title,'Failed registration');
- assert.match(calls[0].body.embeds[0].description,/\*\*Error:\*\* That username is already registered \(PUP_USERNAME_TAKEN\) — If it is theirs/);
- assert.match(calls[0].body.embeds[0].description,locationLine);
+ assert.equal(calls[0].body.embeds[0].title,'\u274C Failed registration');
+ assert.match(fieldValue(calls[0].body.embeds[0],'Error'),/^That username is already registered \(PUP_USERNAME_TAKEN\) — If it is theirs/);
+ assert.equal(fieldValue(calls[0].body.embeds[0],'Location'),locationValue);
 });
 test('server errors are flagged orange with a server meaning and session id',async()=>{
  const {calls,fetchImpl}=capture();
@@ -110,13 +118,13 @@ test('server errors are flagged orange with a server meaning and session id',asy
   new Response(JSON.stringify({error:'PUP_WEB_AUTH_UNAVAILABLE'}),{status:503}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stubLocation});
  await result.task;
  const embed=calls[0].body.embeds[0];
- assert.equal(embed.title,'Server error');
+ assert.equal(embed.title,'\u26A0\uFE0F Server error');
  assert.equal(embed.color,0xF97316);
- assert.match(embed.description,/⚠️ Server error/);
- assert.match(embed.description,/\*\*HTTP:\*\* 503/);
- assert.match(embed.description,/\*\*Error:\*\* Server error \(PUP_WEB_AUTH_UNAVAILABLE\) — The auth function itself failed/);
- assert.match(embed.description,/\*\*Session:\*\* 12345678/);
- assert.match(embed.description,locationLine);
+ assert.equal(fieldValue(embed,'Status'),'Server error');
+ assert.equal(fieldValue(embed,'HTTP'),'503');
+ assert.match(fieldValue(embed,'Error'),/^Server error \(PUP_WEB_AUTH_UNAVAILABLE\) — The auth function itself failed/);
+ assert.equal(fieldValue(embed,'Session'),'12345678');
+ assert.equal(fieldValue(embed,'Location'),locationValue);
 });
 test('repeat failures are flagged from the audit log count',async()=>{
  const {calls,fetchImpl}=capture();
@@ -128,8 +136,8 @@ test('repeat failures are flagged from the audit log count',async()=>{
  const result=await hook.notifyAuthResponse(authReq({action:'password-login',login:'NewPup'}),
   new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
  await result.task;
- assert.match(calls[0].body.embeds[0].description,/⚠️ \*\*Repeat failures:\*\* 4 failures in 15 min/);
- assert.match(calls[0].body.embeds[0].description,/\*\*Error:\*\* Wrong username or password \(PUP_SIGNIN_INVALID\)/);
+ assert.match(fieldValue(calls[0].body.embeds[0],'Repeat failures'),/4 failures in 15 min/);
+ assert.match(fieldValue(calls[0].body.embeds[0],'Error'),/^Wrong username or password \(PUP_SIGNIN_INVALID\)/);
 });
 test('failed logins carry the support-only detail line',async()=>{
  const {calls,fetchImpl}=capture();
@@ -139,13 +147,13 @@ test('failed logins carry the support-only detail line',async()=>{
   new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,
   {signinDetail:'wrong_password'},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
  assert.equal(calls.length,1);
- assert.match(calls[0].body.embeds[0].description,
-  /\*\*Detail:\*\* Account exists; the password did not match\./);
+ assert.equal(fieldValue(calls[0].body.embeds[0],'Detail'),
+  'Account exists; the password did not match.');
  await hook.notifyAuthResponse(authReq({action:'password-login',login:'Ghost',password:'never-log'}),
   new Response(JSON.stringify({error:'PUP_SIGNIN_INVALID'}),{status:401}),db,
   {signinDetail:'no_such_account'},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
- assert.match(calls[1].body.embeds[0].description,
-  /\*\*Detail:\*\* No account with that username exists/);
+ assert.match(fieldValue(calls[1].body.embeds[0],'Detail'),
+  /^No account with that username exists/);
 });
 
 function outageDb(count){
@@ -166,8 +174,14 @@ test('repeated server errors are grouped instead of posted one by one',async()=>
   res(),outageDb(9),{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
  await second?.task;
  assert.equal(calls.length,1);
- assert.equal(calls[0].embeds[0].title,'Possible outage');
- assert.match(calls[0].embeds[0].description,/10 failures with this code/);
+ assert.equal(calls[0].embeds[0].title,'\u26A0\uFE0F Possible outage');
+ assert.deepEqual(calls[0].allowed_mentions,{parse:[]});
+ assert.equal(fieldValue(calls[0].embeds[0],'Failures'),'10 in the last 10 minutes');
+ assert.match(fieldValue(calls[0].embeds[0],'Error'),/PUP_WEB_AUTH_UNAVAILABLE/);
+ assert.equal(calls[0].embeds[0].thumbnail.url,LOGO);
+ assert.equal(calls[0].embeds[0].author.name,'Puppy Clicker Auth');
+ assert.equal(calls[0].embeds[0].footer.text,'Puppy Clicker \u2022 Auth log');
+ assert.match(calls[0].embeds[0].timestamp,/^\d{4}-\d\d-\d\dT/);
 });
 
 test('webhook failures and stalls never throw or delay the auth response',async()=>{
@@ -205,14 +219,14 @@ test('location falls back to Unavailable and private IPs skip the lookup',async(
   {fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:counting});
  await unavailable.task;
  assert.equal(lookups,1);
- assert.match(calls[0].body.embeds[0].description,/\*\*Location:\*\* Unavailable/);
+ assert.equal(fieldValue(calls[0].body.embeds[0],'Location'),'Unavailable');
  const priv=await hook.notifyAuthResponse(
   authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':'192.168.1.5'}),
   new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),{},{},
   {fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:counting});
  await priv.task;
  assert.equal(lookups,1,'private IP must not be looked up');
- assert.match(calls[1].body.embeds[0].description,/\*\*Location:\*\* Unavailable/);
+ assert.equal(fieldValue(calls[1].body.embeds[0],'Location'),'Unavailable');
  assert.equal(hook.isPublicIp('10.0.0.1'),false);
  assert.equal(hook.isPublicIp('203.0.113.7'),false);
  assert.equal(hook.isPublicIp('::1'),false);
@@ -227,7 +241,7 @@ test('provider failure and timeout still post with Location: Unavailable',async(
    locationFetchImpl:async()=>{throw new Error('provider down');}});
  await failing.task;
  assert.equal(calls.length,1);
- assert.match(calls[0].body.embeds[0].description,/\*\*Location:\*\* Unavailable/);
+ assert.equal(fieldValue(calls[0].body.embeds[0],'Location'),'Unavailable');
  const start=Date.now();
  const timedOut=await hook.notifyAuthResponse(
   authReq({action:'password-login',login:'NewPup'},{'x-forwarded-for':'45.33.32.157'}),
@@ -238,7 +252,7 @@ test('provider failure and timeout still post with Location: Unavailable',async(
  await timedOut.task;
  assert.ok(Date.now()-start<1000,'location timeout must stay bounded');
  assert.equal(calls.length,2);
- assert.match(calls[1].body.embeds[0].description,/\*\*Location:\*\* Unavailable/);
+ assert.equal(fieldValue(calls[1].body.embeds[0],'Location'),'Unavailable');
 });
 test('ProxyCheck v3 parse is coarse, keyless, and cached per IP',async()=>{
  hook.clearIpLocationCache();
@@ -269,11 +283,10 @@ test('provider location strings cannot break Discord markdown or spoilers',async
   {fetchImpl,webhookUrl:'https://example.invalid/hook',
    locationLookup:async()=>({city:'Evil**\n||@everyone||',region:'Cal`ifornia',country:'United_States'})});
  await result.task;
- const desc=calls[0].body.embeds[0].description;
- const line=desc.split('\n').find(l=>l.startsWith('**Location:**'));
+ const line=fieldValue(calls[0].body.embeds[0],'Location');
  assert.ok(line);
- assert.doesNotMatch(line,/\|\||`|\*\*Evil|@everyone\|/);
- assert.match(line,/^\*\*Location:\*\* Evil @everyone, California, UnitedStates \(approx\.\)$/);
+ assert.doesNotMatch(line,/\|\||`|\*\*/);
+ assert.equal(line,'Evil @everyone, California, UnitedStates (approx.)');
  assert.deepEqual(calls[0].body.allowed_mentions,{parse:[]});
 });
 test('a stalled location lookup never delays the auth response',async()=>{
@@ -291,5 +304,90 @@ test('a stalled location lookup never delays the auth response',async()=>{
  release({city:'Menifee',region:'California',country:'United States'});
  await result.task;
  assert.equal(calls.length,1);
- assert.match(calls[0].body.embeds[0].description,locationLine);
+ assert.equal(fieldValue(calls[0].body.embeds[0],'Location'),locationValue);
+});
+
+test('profile pic priority: direct URL, storage path, Discord, then logo',async()=>{
+ const {calls,fetchImpl}=capture();
+ const uuid='123e4567-e89b-42d3-a456-426614174000';
+ const run=async(db)=>{
+  const result=await hook.notifyAuthResponse(
+   authReq({action:'password-login',login:'PicPup'}),
+   new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),
+   db,{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
+  await result.task;
+  return calls[calls.length-1].body.embeds[0];
+ };
+ const accountDb=(row,extra={})=>({from(table){
+   if(table==='pup_accounts')return {select(){return this;},eq(){return this;},
+    maybeSingle:async()=>({data:row})};
+   if(table==='pupeye_players')return {select(){return this;},
+    eq(col,v){assert.equal(col,'id');assert.equal(v,row.player_uuid);return this;},
+    maybeSingle:async()=>({data:extra.player||null})};
+   throw new Error('unexpected table '+table);
+  },storage:{from(bucket){
+   assert.equal(bucket,'pup-profile-avatars');
+   return {getPublicUrl:path=>({data:{publicUrl:
+    'https://proj.supabase.co/storage/v1/object/public/pup-profile-avatars/'+path}})};
+  }}});
+ // Storage path when no direct URL.
+ let embed=await run(accountDb({username:'PicPup',player_uuid:'player-1',
+  profile_avatar_url:null,profile_avatar_path:uuid+'/avatar.webp',
+  updated_at:'2026-12-19T00:00:00Z'}));
+ assert.equal(embed.thumbnail.url,
+  'https://proj.supabase.co/storage/v1/object/public/pup-profile-avatars/'+
+  uuid+'/avatar.webp?v='+encodeURIComponent('2026-12-19T00:00:00Z'));
+ // Discord animated avatar fallback.
+ embed=await run(accountDb({username:'PicPup',player_uuid:'player-1',
+   discord_user_id:'123456789012345678'},
+  {player:{discord_avatar_hash:'a_abc123'}}));
+ assert.equal(embed.thumbnail.url,
+  'https://cdn.discordapp.com/avatars/123456789012345678/a_abc123.gif?size=256');
+ assert.equal(hook.discordAvatarUrl('123456789012345678','abc123'),
+  'https://cdn.discordapp.com/avatars/123456789012345678/abc123.png?size=256');
+ assert.equal(hook.discordAvatarUrl('not-an-id','abc123'),null);
+ assert.equal(hook.discordAvatarUrl('123456789012345678','bad/hash'),null);
+ // Invalid direct URL is rejected and falls through to the logo.
+ embed=await run(accountDb({username:'PicPup',player_uuid:'player-1',
+  profile_avatar_url:'http://localhost/avatar.png'}));
+ assert.equal(embed.thumbnail.url,LOGO);
+ for(const bad of ['http://cdn.example.com/a.png','https://127.0.0.1/a.png',
+   'https://user:pass@cdn.example.com/a.png','https://cdn.example.com:8443/a.png',
+   'https://intranet/a.png','https://host.internal/a.png','not a url'])
+  assert.equal(hook.normalizeAvatarUrl(bad),null,bad);
+ assert.equal(hook.normalizeAvatarUrl('https://cdn.example.com/a.png'),
+  'https://cdn.example.com/a.png');
+ // Direct URL wins over storage and Discord (no pupeye_players query).
+ embed=await run({from(table){
+   assert.equal(table,'pup_accounts');
+   return {select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{
+    username:'PicPup',player_uuid:'player-1',discord_user_id:'123456789012345678',
+    profile_avatar_url:'https://cdn.example.com/direct.png',
+    profile_avatar_path:uuid+'/avatar.png',updated_at:'x'}})};
+  }});
+ assert.equal(embed.thumbnail.url,'https://cdn.example.com/direct.png');
+});
+test('clean feed layout: titles, identity line, and field limits',()=>{
+ const base={event:'login',status:'success',provider:'password',ip:publicIp,
+  timestamp:new Date().toISOString(),username:'harleytg',displayName:'HarleyTG',
+  platform:'android',device:'Chrome on Android',sessionId:'3ff874c2',
+  accountId:'b5c30c98-9130-4e18-b4db-ec65127044af',
+  discordUserId:'1459731143472713922',accountStatus:'active',
+  accountCreatedAt:'2026-09-30',
+  location:{city:'Menifee',region:'California',country:'United States'}};
+ const embed=hook.discordPayload(base).embeds[0];
+ assert.equal(embed.title,'\u2705 Successful login');
+ assert.equal(embed.description,'**HarleyTG** (@harleytg)');
+ assert.equal(fieldValue(embed,'Platform'),'Android');
+ assert.equal(fieldValue(embed,'Account status'),'Active');
+ assert.ok(embed.fields.every(f=>f.name.length<=256&&f.value.length<=1024));
+ assert.ok(embed.fields.length<=25);
+ const reg=hook.discordPayload({...base,event:'registration',
+  provider:'registration'}).embeds[0];
+ assert.equal(reg.title,'\u{1F195} New registration');
+ assert.equal(fieldValue(reg,'Method'),'Registration');
+ const unknown=hook.discordPayload({...base,username:null,displayName:null,
+  avatarUrl:'https://evil.internal/x.png'}).embeds[0];
+ assert.equal(unknown.description,'Unknown user');
+ assert.equal(unknown.thumbnail.url,LOGO);
 });

@@ -23,6 +23,7 @@ export type AuthNotification={
  httpStatus?:number;
  supportDetail?:string|null;
  location?:IpLocation|null;
+ avatarUrl?:string|null;
 };
 const SIGNIN_DETAIL_TEXT:Record<string,string>={
  no_such_account:'No account with that username exists. (Support only: the player still just sees Wrong username or password.)',
@@ -51,6 +52,55 @@ function cleanText(value:unknown,max=40):string|null{
  if(typeof value!=='string')return null;
  const v=value.replace(/[\r\n]+/g,' ').trim().slice(0,max);
  return v&&SHORT_TEXT.test(v)?v:null;
+}
+
+// Profile picture, same priority as the website (api/_lib/publicAvatar.js):
+// Pup Account avatar (direct URL, else storage path), then Discord avatar,
+// then the site logo. The validator mirrors private/src/lib/avatarUrl.js;
+// it is duplicated here because the Edge bundle cannot import private/src.
+export function normalizeAvatarUrl(value:unknown):string|null{
+ if(typeof value!=='string'||!value.trim()||value.length>2048)return null;
+ try{
+  const url=new URL(value.trim());
+  const host=url.hostname.toLowerCase();
+  if(url.protocol!=='https:'||url.username||url.password||url.port||
+     !host.includes('.')||/^[\d.]+$/.test(host)||host.startsWith('[')||
+     host==='localhost'||host.endsWith('.localhost')||
+     host.endsWith('.local')||host.endsWith('.internal')||
+     host.endsWith('.test'))return null;
+  return url.href;
+ }catch{return null;}
+}
+const AVATAR_BUCKET='pup-profile-avatars';
+const AVATAR_PATH=/^[0-9a-f-]{36}\/avatar\.(png|jpg|webp)$/i;
+export function pupAvatarUrl(db:any,account:any):string|null{
+ try{
+  const direct=normalizeAvatarUrl(account?.profile_avatar_url);
+  if(direct)return direct;
+  const path=account?.profile_avatar_path;
+  if(typeof path!=='string'||!AVATAR_PATH.test(path))return null;
+  const source=db?.storage?.from(AVATAR_BUCKET).getPublicUrl(path).data?.publicUrl;
+  const safe=normalizeAvatarUrl(source);
+  return safe?safe+'?v='+encodeURIComponent(account.updated_at||'1'):null;
+ }catch{return null;}
+}
+const DISCORD_AVATAR_HASH=/^[A-Za-z0-9_]{1,128}$/;
+export function discordAvatarUrl(discordUserId:unknown,hash:unknown):string|null{
+ if(typeof discordUserId!=='string'||!DISCORD_ID.test(discordUserId))return null;
+ if(typeof hash!=='string'||!DISCORD_AVATAR_HASH.test(hash))return null;
+ const ext=hash.startsWith('a_')?'gif':'png';
+ return 'https://cdn.discordapp.com/avatars/'+discordUserId+'/'+hash+'.'+ext+'?size=256';
+}
+// Display strings (names, platform, device) must not break Discord markdown.
+function cleanDisplay(value:unknown,max=64):string|null{
+ if(typeof value!=='string')return null;
+ const v=value.replace(/[\r\n\t]+/g,' ').replace(/[\\`*_~|<>]/g,'')
+  .replace(/\s+/g,' ').trim().slice(0,max).trim();
+ return v||null;
+}
+function capitalize(value:string):string{
+ if(value.toLowerCase()==='ios')return 'iOS';
+ return value.charAt(0).toUpperCase()+value.slice(1);
 }
 // Approximate IP location, same coarse fields/format as Admin
 // (api/_lib/networkRisk.js -> ProxyCheck v3): city/region/country only,
@@ -174,26 +224,37 @@ export function authNotificationFor(action:unknown,status:number,payload:any,use
 }
 export function discordPayload(n:AuthNotification){
  const server=n.status==='failure'&&!!n.serverError;
- const title=n.event==='registration'?(n.status==='success'?'New registration':'Failed registration'):
-  n.status==='success'?'Successful login':server?'Server error':'Failed login attempt';
+ const title=n.event==='registration'
+  ?(n.status==='success'?'\u{1F195} New registration':'\u274C Failed registration')
+  :n.status==='success'?'\u2705 Successful login'
+  :server?'\u26A0\uFE0F Server error':'\u274C Failed login attempt';
  const spoiler=(v:string)=>'[||'+v+'||]';
- const user='**User:** '+(n.username||'Unknown')+
-  (n.displayName&&n.displayName!==n.username?' ('+n.displayName+')':'');
- const main='**Method:** '+n.provider+' • **Status:** '+n.status+
-  (server?' • ⚠️ Server error':'')+
-  (n.status==='failure'&&n.httpStatus?' • **HTTP:** '+n.httpStatus:'');
- const client='**IP:** '+(n.ip?spoiler(n.ip):'Unknown')+
-  (n.device?' • **Device:** '+n.device:'')+(n.platform?' • **Platform:** '+n.platform:'')+
-  (n.sessionId?' • **Session:** '+n.sessionId:'');
+ const display=cleanDisplay(n.displayName);
+ const description=display&&display!==n.username
+  ?'**'+display+'**'+(n.username?' (@'+n.username+')':'')
+  :n.username?'**@'+n.username+'**':'Unknown user';
+ const method=n.provider==='password'?'Password'
+  :n.provider==='discord_oauth'?'Discord':'Registration';
+ const status=server?'Server error':n.status==='success'?'Success':'Failed';
+ const fields:{name:string,value:string,inline?:boolean}[]=[];
+ const field=(name:string,value:string|null|undefined,inline=false)=>{
+  if(value)fields.push({name,value:value.slice(0,1024),inline});
+ };
+ field('Method',method,true);
+ field('Status',status,true);
+ const platform=cleanDisplay(n.platform,30);
+ field('Platform',platform?capitalize(platform):null,true);
+ field('Device',cleanDisplay(n.device,40),true);
  const locationText=formatIpLocation(n.location);
- const location='**Location:** '+(locationText?locationText+' (approx.)':'Unavailable');
- const lines=[user,main,client,location];
- const acct:string[]=[];
- if(n.accountId)acct.push('**Account:** '+spoiler(n.accountId));
- if(n.discordUserId)acct.push('**Discord:** '+spoiler(n.discordUserId));
- if(n.accountStatus)acct.push('**Account status:** '+n.accountStatus);
- if(n.accountCreatedAt)acct.push('**Created:** '+n.accountCreatedAt);
- if(acct.length)lines.push(acct.join(' • '));
+ field('Location',locationText?locationText+' (approx.)':'Unavailable');
+ field('IP',n.ip?spoiler(n.ip):'Unknown',true);
+ field('Session',cleanDisplay(n.sessionId,16),true);
+ const accountStatus=cleanDisplay(n.accountStatus,30);
+ field('Account status',accountStatus?capitalize(accountStatus):null,true);
+ field('Created',cleanDisplay(n.accountCreatedAt,10),true);
+ if(n.status==='failure'&&n.httpStatus)field('HTTP',String(n.httpStatus),true);
+ field('Discord',n.discordUserId?spoiler(n.discordUserId):null,true);
+ field('Account ID',n.accountId?spoiler(n.accountId):null);
  if(n.status==='failure'){
   const code=n.reason||'UNKNOWN';
   const meaning=errorMeaning(n.reason||null,server);
@@ -201,14 +262,18 @@ export function discordPayload(n:AuthNotification){
   let guidance=meaning||'';
   if(plain&&guidance.toLowerCase().startsWith(plain.toLowerCase()))
    guidance=guidance.slice(plain.length).replace(/^\.?\s*/,'');
-  lines.push('**Error:** '+(plain?plain+' ('+code+')':code)+(guidance?' — '+guidance:''));
-  if(n.supportDetail)lines.push('**Detail:** '+n.supportDetail);
+  field('Error',(plain?plain+' ('+code+')':code)+(guidance?' \u2014 '+guidance:''));
+  field('Detail',cleanDisplay(n.supportDetail,512));
   if(n.repeatFailures&&n.repeatFailures>=3)
-   lines.push('⚠️ **Repeat failures:** '+n.repeatFailures+' failures in 15 min for this user/IP');
+   field('Repeat failures','\u26A0\uFE0F '+n.repeatFailures+
+    ' failures in 15 min for this user/IP');
  }
- return {allowed_mentions:{parse:[]},embeds:[{title,color:n.status==='success'?0x22C55E:server?0xF97316:0xEF4444,
-  timestamp:n.timestamp,description:lines.join('\n'),
-  author:{name:'Puppy Clicker',url:SITE_URL,icon_url:SITE_LOGO}}]};
+ return {allowed_mentions:{parse:[]},embeds:[{title,
+  color:n.status==='success'?0x22C55E:server?0xF97316:0xEF4444,
+  description,fields,timestamp:n.timestamp,
+  thumbnail:{url:normalizeAvatarUrl(n.avatarUrl)||SITE_LOGO},
+  author:{name:'Puppy Clicker Auth',url:SITE_URL,icon_url:SITE_LOGO},
+  footer:{text:'Puppy Clicker \u2022 Auth log',icon_url:SITE_LOGO}}]};
 }
 function readWebhookSecret(){
  try{return Deno.env.get('AUTH_WEBHOOK')?.trim()||'';}catch{return '';}
@@ -253,10 +318,18 @@ export async function notifyAuthEvent(n:AuthNotification,opts:{fetchImpl?:typeof
 }
 export function discordOutagePayload(code:string,count:number){
  const info=AUTH_ERRORS[code];
- const lines=['**Error:** Server error ('+code+') — '+(info?info.support:'Server-side failure.'),
-  '⚠️ **Possible outage:** '+count+' failures with this code in the last 10 minutes. Individual posts are paused; this summary replaces them.'];
- return {embeds:[{title:'Possible outage',color:0xDC2626,description:lines.join('\n'),
-  author:{name:'Puppy Clicker Auth',icon_url:SITE_LOGO,url:SITE_URL}}]};
+ const guidance=info?info.support:'Server-side failure.';
+ return {allowed_mentions:{parse:[]},embeds:[{
+  title:'\u26A0\uFE0F Possible outage',color:0xDC2626,
+  description:'Repeated server errors are being grouped into this summary.',
+  fields:[
+   {name:'Error',value:('Server error ('+code+') \u2014 '+guidance).slice(0,1024)},
+   {name:'Failures',value:count+' in the last 10 minutes',inline:true},
+   {name:'Individual posts',value:'Paused while this continues',inline:true}],
+  timestamp:new Date().toISOString(),
+  thumbnail:{url:SITE_LOGO},
+  author:{name:'Puppy Clicker Auth',icon_url:SITE_LOGO,url:SITE_URL},
+  footer:{text:'Puppy Clicker \u2022 Auth log',icon_url:SITE_LOGO}}]};
 }
 function runInBackground(task:Promise<unknown>){
  try{
@@ -302,7 +375,7 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
    // field is optional and sanitized; a failed lookup changes nothing.
    try{
     if(db&&typeof db.from==='function'&&(context.accountUuid||n.username)){
-     const cols='username,display_name,discord_user_id,status,origin_platform,player_uuid,created_at';
+     const cols='username,display_name,discord_user_id,status,origin_platform,player_uuid,created_at,profile_avatar_url,profile_avatar_path,updated_at';
      const query=db.from('pup_accounts').select(cols);
      const {data}=await (context.accountUuid?query.eq('id',context.accountUuid):query.eq('username',n.username)).maybeSingle();
      if(data){
@@ -313,9 +386,19 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
       n.platform=cleanText(data.origin_platform,30);
       n.accountId=typeof data.player_uuid==='string'&&data.player_uuid?data.player_uuid:null;
       n.accountCreatedAt=typeof data.created_at==='string'?data.created_at.slice(0,10):null;
+      n.avatarUrl=pupAvatarUrl(db,data);
      }
     }
    }catch{/* Account enrichment is optional. */}
+   // Profile picture fallback: Discord avatar when the Pup Account has
+   // none. Optional and best-effort; the embed falls back to the site logo.
+   try{
+    if(!n.avatarUrl&&n.discordUserId&&n.accountId&&db&&typeof db.from==='function'){
+     const {data:player}=await db.from('pupeye_players')
+      .select('discord_avatar_hash').eq('id',n.accountId).maybeSingle();
+     n.avatarUrl=discordAvatarUrl(n.discordUserId,player?.discord_avatar_hash);
+    }
+   }catch{/* Avatar lookup is optional. */}
    // Outage grouping: the same server error firing repeatedly posts a
    // summary at milestones instead of one post per failure.
    let outageCount=0;
