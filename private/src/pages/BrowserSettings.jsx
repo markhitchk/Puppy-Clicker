@@ -228,7 +228,7 @@ export default function BrowserSettings(){
   ['browser-storage','fa-floppy-disk','Storage']
  ];
  const categoryKeywords=[
-  'appearance accessibility theme winter snow christmas seasonal dark light device accent color cyan purple interface size compact large contrast reduced motion',
+  'appearance accessibility theme winter snow christmas seasonal dark light device accent color cyan purple interface size compact large contrast reduced motion verbose loading steps percent progress',
   'puppy pointer mouse cursor trackpad system theme light dark size custom highlight clicks preview',
   'graphics performance webgpu webgl canvas backend renderer effects quality battery saver automatic animation tap button compact numbers',
   'sound effects volume mute audio tap button reward casino quiet loud test',
@@ -295,8 +295,9 @@ export default function BrowserSettings(){
     <BrowserChoices label="Interface size" value={prefs.uiScale} choices={[["compact","Compact"],["default","Default"],["large","Large"]]} onChange={value=>change('uiScale',value)}/>
     <BrowserOption label={<><i className="fas fa-snowflake" aria-hidden="true"/> Winter theme</>} ariaLabel="Winter theme" detail="Global website setting. Turn snow on or off sitewide. Trees and lights are exclusive to the Christmas event. The winter theme also changes website colors." checked={prefs.winterSnow} onChange={changeWinterTheme}/>
     <BrowserOption label="High contrast" checked={prefs.highContrast} onChange={value=>change('highContrast',value)}/>
+    <BrowserOption label={<><i className="fas fa-list-check" aria-hidden="true"/> Verbose loading</>} ariaLabel="Verbose loading" detail="Show each loading step and percent on loading screens. Off shows simple loading text only." checked={prefs.verboseLoading} onChange={value=>change('verboseLoading',value)}/>
     <BrowserOption label="Reduced motion" detail="Disable animated GPU effects and reduce other game movement." checked={prefs.reducedMotion} onChange={value=>change('reducedMotion',value)}/>
-    {sectionReset(['themeMode','seasonalTheme','winterSnow','accentHex','uiScale','highContrast','reducedMotion'],'Appearance preferences reset.')}
+    {sectionReset(['themeMode','seasonalTheme','winterSnow','accentHex','uiScale','highContrast','reducedMotion','verboseLoading'],'Appearance preferences reset.')}
    </section>
    <section className="browser-settings-panel browser-pointer-panel" id="puppy-pointer-settings" aria-labelledby="browser-pointer-heading" hidden={!matches(categoryKeywords[1])}>
     <h2 id="browser-pointer-heading"><i className="fas fa-computer-mouse" aria-hidden="true"/> Puppy mouse pointer</h2>

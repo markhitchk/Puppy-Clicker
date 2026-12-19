@@ -1754,7 +1754,7 @@ export function PuppyApp({betaMode=false}){
  const startPhase=betaMode?startupGate({account,cloudState,setupReady:onboarding.ready,
   setupProblem:onboarding.problem,gameReady:state.ready}):'ready';
  if(!betaMode&&cloudState!=='LIVE_SYNCED'){
-   if(cloudState==='LOADING')return <WebLoading stage="progress"/>;
+   if(cloudState==='LOADING')return <WebLoading key="progress" screen="progress"/>;
    const unavailable=cloudState==='NO_CLOUD_SAVE'
     ?'No cloud save is available yet. If you play on Android, connect the existing Pup Account and sync your save first.'
     :startupError?.code==='PUP_OWNER_DEVICE_UNAVAILABLE'
@@ -1796,7 +1796,7 @@ export function PuppyApp({betaMode=false}){
   {state.ready&&g.onboardingComplete&&!secondary&&tab==='play'?<View testID="play-viewport" onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={{flex:1,minHeight:0,minWidth:0,padding:8}}>{main()}</View>:<>
   <ScrollView key={secondary||tab} onLayout={event=>{const height=event.nativeEvent.layout.height;if(height>0)setContentHeight(height);}} style={styles.scroll} contentContainerStyle={[styles.content,(secondary==='settings'||['play','care','roster'].includes(tab)&&!secondary)&&{paddingTop:2,paddingBottom:0,paddingHorizontal:secondary==='settings'?16:tab==='roster'?12:14,gap:0},{maxWidth:desktop?1680:width>650?700:undefined,paddingHorizontal:desktop?24:14,paddingVertical:desktop?18:12}]} keyboardShouldPersistTaps="handled">
    {secondary&&secondary!=='exchange'&&secondary!=='account-details'?<View style={styles.back}>{secondary==='settings'?<Button compact secondary onPress={settingsBack.onPress}>{settingsBack.label}</Button>:<Button compact secondary onPress={()=>setSecondary(null)}><GameIcon name="fa-arrow-left" size={12}/> Back to {TABS.find(x=>x[0]===tab)?.[2]}</Button>}</View>:null}
-   {!state.ready?<WebLoading stage="startup" compact/>:!g.onboardingComplete?<OnboardingScreen g={saved} act={act} notifications={notifications}/>:<>{(secondary==='casino'||tab==='casino'&&!secondary)&&!moreMenuOpen?<Wallet game={g}/>:null}{moreMenuOpen&&activeGroup?.id==='more'&&!secondary?moreMenuView:main()}</>}
+   {!state.ready?<WebLoading key="play" screen="play" compact/>:!g.onboardingComplete?<OnboardingScreen g={saved} act={act} notifications={notifications}/>:<>{(secondary==='casino'||tab==='casino'&&!secondary)&&!moreMenuOpen?<Wallet game={g}/>:null}{moreMenuOpen&&activeGroup?.id==='more'&&!secondary?moreMenuView:main()}</>}
   </ScrollView>
   </>}
   {!desktop&&state.ready&&g.onboardingComplete&&(!secondary||(Platform.OS==='web'&&inSettings))?<View testID="game-bottom-bar" style={styles.bottomBar}>

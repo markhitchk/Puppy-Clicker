@@ -14,6 +14,7 @@ import {PUPPY_IMAGES} from "../game/src/assets/puppies.js";
 import {matchPuppy,puppyAssetId,puppyDetailsHref,readPuppyQuery,withoutPuppyQuery} from "../lib/puppyLinks.js";
 import {QOL_KEYS,favoriteIds,readJson,recallViewState,rememberRecent,rememberViewState,toggleFavorite} from "../qol/qol.js";
 import WebEmptyState from "../components/WebEmptyState.jsx";
+import WebLoading from "../components/WebLoading.jsx";
 
 const info=new Map(LEGACY_V6_PUPPIES.map(p=>[p.id,p]));
 const catalog=new Map(roster.map(p=>[p.id,p]));
@@ -175,11 +176,11 @@ export default function MeetPuppies({preview=false}){
     <p className="meet-count">{catalogState.loading&&!publicPuppies.length?"Loading puppies…":puppies.length+" of "+publicPuppies.length+" puppies"}</p>
    </div>
   </div>:null}
-  <div className="meet-puppy-grid">
+  {catalogState.loading&&!publicPuppies.length
+   ?<WebLoading key="puppies" screen="puppies" variant="skeleton" count={preview?featuredIds.length:8}/>
+   :<div className="meet-puppy-grid">
    {puppies.map(p=><div key={p.id} className="meet-puppy-wrap"><PuppyCard p={p} artVersion={girlTick} onSelect={selectPuppy}/>{!preview?<button type="button" className="meet-puppy-fav" aria-pressed={favorites.includes(p.id)} aria-label={(favorites.includes(p.id)?'Remove ':'Add ')+p.name+(favorites.includes(p.id)?' from favorites':' to favorites')} onClick={()=>setFavorites(toggleFavorite(p.id))}>{favorites.includes(p.id)?<><i className="fas fa-heart" aria-hidden="true"/> Favorite</>:<><i className="fas fa-heart" aria-hidden="true" style={{opacity:.45}}/> Favorite</>}</button>:null}</div>)}
-   {catalogState.loading&&!publicPuppies.length&&Array.from({length:preview?featuredIds.length:8},(_,i)=>
-    <div key={"skeleton-"+i} className="meet-puppy-card meet-puppy-skeleton" aria-hidden="true"/>)}
-  </div>
+  </div>}
   {!puppies.length&&!catalogState.loading?<WebEmptyState title={catalogState.error?"PupDex unavailable":"No puppies match"} message={catalogState.error?"Please try again in a moment.":"Try clearing search and filters."} actionLabel="Clear filters" onAction={()=>{setQuery("");setCategory("all");setTier("all");setOwnedFilter("all");}}/>:null}
   {preview?<div className="meet-more"><a href="/pupdex" className="cta cta-secondary">See the full puppy roster <i className="fas fa-arrow-right" aria-hidden="true"/></a></div>:
    <div className="meet-more"><p>Want to collect these puppies? Your unlocks are managed securely in the game.</p><p><a href="/play" className="cta cta-primary"><i className="fas fa-paw" aria-hidden="true"/> Play Puppy Clicker</a> <a href="/demo" className="cta cta-secondary">Try the demo</a> <button type="button" className="cta cta-secondary" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><i className="fas fa-arrow-up" aria-hidden="true"/> Back to top</button></p></div>}

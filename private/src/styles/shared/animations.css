@@ -6,5 +6,4 @@
  0%{opacity:.9;transform:translate(-50%,-50%) scale(.45)}
  100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}
 }
-@keyframes pup-loading-slide{from{transform:translateX(-55%)}to{transform:translateX(210%)}}
 @keyframes pup-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}

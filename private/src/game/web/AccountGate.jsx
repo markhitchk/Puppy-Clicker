@@ -48,6 +48,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const [user,setUser]=useState(null),[pupAccount,setPupAccount]=useState(null);
  const panelRef=useRef(null);
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
+ const [loadStep,setLoadStep]=useState(0);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[errorCode,setErrorCode]=useState("");
  const [sessionEnded,setSessionEnded]=useState(false);
  const [sessionChoice,setSessionChoice]=useState(()=>rememberedSessionChoice());
@@ -93,6 +94,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     const {data:sessionData}=await client.auth.getSession();
     if(alive&&sessionData?.session?.expires_at)setSessionExpiresAt(sessionData.session.expires_at*1000);
     const sessionUser=sessionData?.session?.user||null;
+    if(sessionUser&&alive&&request===verification)setLoadStep(1);
     if(!sessionUser){
      if(alive&&request===verification){setUser(null);setPupAccount(null);setLoading(false);}return;
     }
@@ -123,7 +125,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   const start=async()=>{
    if(client&&hasPuppyDiscordCallback()){
     const wasLinking=getPendingDiscord()?.mode==="link";
-    try{await completePuppyDiscordCallback(client);}
+    try{await completePuppyDiscordCallback(client);if(alive)setLoadStep(1);}
     catch(e){
      if(alive){setError(puppyAuthMessage(e));setErrorCode(typeof e?.message==="string"?e.message:"");setCallbackFailed(true);
       setCallbackLinkFailed(wasLinking);setLoading(false);}
@@ -227,7 +229,8 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    <a className="pup-link-button" href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
   </section>
  </div>;
- if(loading)return <WebLoading compact={compact} stage={hasPuppyDiscordCallback()?"callback":loadingStage||"account"}/>;
+ if(loading){const screen=hasPuppyDiscordCallback()?"callback":loadingStage||"account";
+  return <WebLoading key={screen} compact={compact} screen={screen} completed={screen==="admin"?undefined:loadStep}/>;}
  // Banned and under-review users may inspect their own standing at
  // /pupeye/status. Other protected routes and all gameplay mutations
  // remain server-denied.

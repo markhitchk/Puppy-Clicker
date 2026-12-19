@@ -50,10 +50,12 @@ const CommunityChat=lazy(()=>import("./pages/CommunityChat.jsx"));
 const AdminChat=lazy(()=>import("./admin/AdminChat.jsx"));
 
 
+const LOADING_SCREENS={home:"home",play:"play",demo:"play",pupdex:"puppies",donate:"donate",xmas26:"christmas",redeem:"redeem",rewards:"rewards",chat:"chat","browser-settings":"settings",account:"account","account-inventory":"account",callback:"callback"};
+function loadingScreenFor(page){return page.startsWith("admin")?"admin":LOADING_SCREENS[page]||"page";}
 function AdminPage(){return <WebAccountGate loadingStage="admin"><AdminPortal/></WebAccountGate>;}
 function DiscordCallbackPage(){
  // Process the browser PKCE callback using the verified website account gate.
- return <WebAccountGate><WebLoading stage="callback"/></WebAccountGate>;
+ return <WebAccountGate><WebLoading key="callback" screen="callback"/></WebAccountGate>;
 }
 // Shared cursor fallback states for normal/hover/click/text/grab across all routes.
 const puppyCursorVariants=[
@@ -302,7 +304,7 @@ export default function App(){
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
   {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
-   <Suspense fallback={<WebLoading stage={page.startsWith("admin")?"admin":undefined}/>}>
+   <Suspense fallback={<WebLoading key={loadingScreenFor(page)} screen={loadingScreenFor(page)}/>}>
    {({
     "home":()=><Home/>,
     "press":()=><div className="landing"><PressKit/></div>,

@@ -279,7 +279,7 @@ export default function AdminPortal(){
   if(!window.confirm("Lift restriction "+(ban.public_ban_id||ban.id)+"?"))return;
   void run({action:"unban-account",banId:ban.id},"Restriction lifted.");
  };
- if(!ready)return <WebLoading stage="admin"/>;
+ if(!ready)return <WebLoading key="admin" screen="admin"/>;
  if(!staff)return <section className="pup-admin-container pup-admin-locked">
   <h1><i className="fas fa-lock" aria-hidden="true"/> Administration restricted</h1>
   <p role="alert">{error}</p>
@@ -295,7 +295,7 @@ export default function AdminPortal(){
    <section className="pup-admin-panel pup-admin-ban-editor">
     <p className="pup-admin-kicker">PUPPY CLICKER · STAFF ACCOUNT ACTION</p>
     {emailNotice?<><p role="status" className="pup-admin-success">Account ban created. Email notice prepared, not sent.</p><AdminEnforcementNotice notice={emailNotice}/><a className="pup-link-button" href="/account/admin/bans">View restriction history</a></>:
-     tabLoading&&!target?<p role="status">Loading registered Pup Account…</p>:
+     tabLoading&&!target?<WebLoading screen="admin" variant="inline" title="Loading registered Pup Account…"/>:
      !target?<><h1>Account not found</h1>
       <p role="alert">{error||"Choose a valid registered Pup Account from the user directory."}</p></>:
      <><h1>Ban @{target.username}</h1>
@@ -355,7 +355,7 @@ export default function AdminPortal(){
   {error?<p className="pup-admin-error" role="alert">{error}</p>:null}
   {message?<p className="pup-admin-success" role="status">{message}</p>:null}
   {emailNotice?<AdminEnforcementNotice key={emailNotice.banId||emailNotice.username} notice={emailNotice} onClose={()=>setEmailNotice(null)}/>:null}
-  {tabLoading?<p className="pup-admin-loading" role="status">Loading {section}…</p>:null}
+  {tabLoading?<WebLoading screen="admin" variant="inline" title={"Loading "+section+"…"}/>:null}
   {section==="users"?<section className="pup-admin-panel" aria-label="Player management">
    <div className="pup-admin-section-heading"><h2>Registered Pup Accounts</h2>
     <input aria-label="Search users" placeholder="Search username, player ID or friend code…"

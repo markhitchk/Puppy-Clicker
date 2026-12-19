@@ -14,7 +14,7 @@ function TryDemoLink(){
 export function DemoPage(){
  const access=useDemoAccess();
  useEffect(()=>{if(access==="member")window.location.replace("/play");},[access]);
- if(access!=="guest")return <WebLoading stage="account" detail="Checking your account before opening the game."/>;
+ if(access!=="guest")return <WebLoading key="account" screen="account" detail="Checking your account before opening the game."/>;
  return <div className="landing"><HomePlayDemo standalone/></div>;
 }
 export default function Home(){
