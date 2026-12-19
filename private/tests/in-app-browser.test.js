@@ -33,3 +33,13 @@ test('real browsers are not flagged',()=>{
  assert.equal(detectInAppBrowser(undefined),null);
  assert.equal(detectInAppBrowser(null),null);
 });
+
+import {readFileSync} from 'node:fs';
+test('unsupported-browser popup explains free demo, no email, and copy link',()=>{
+ const wall=readFileSync(new URL('../src/components/InAppBrowserWall.jsx',import.meta.url),'utf8');
+ assert.match(wall,/Unsupported browser/);
+ assert.match(wall,/don&apos;t need an email/);
+ assert.match(wall,/Copy link/);
+ assert.match(wall,/navigator\.clipboard\.writeText/);
+ assert.match(wall,/role="alertdialog"/);
+});

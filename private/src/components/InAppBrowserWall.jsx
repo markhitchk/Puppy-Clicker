@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useState} from 'react';
 
 // Shown instead of the game when the site is opened inside a social app's
 // built-in browser (Snapchat, Instagram, TikTok, ...). Those webviews
@@ -16,6 +16,18 @@ const styles={
  button:{minHeight:46,width:'100%',boxSizing:'border-box',border:'1px solid #7de3ef',borderRadius:11,background:'#8debf2',color:'#122b3a',fontWeight:800,fontSize:14.5,padding:'10px 14px',textDecoration:'none',display:'flex',alignItems:'center',justifyContent:'center',gap:8},
 };
 export default function InAppBrowserWall({app}){
+ const [copied,setCopied]=useState(false);
+ const copyLink=async()=>{
+  const url=window.location.href;
+  try{await navigator.clipboard.writeText(url);setCopied(true);}
+  catch{
+   const input=document.createElement('textarea');
+   input.value=url;input.style.position='fixed';input.style.opacity='0';
+   document.body.appendChild(input);input.select();
+   try{document.execCommand('copy');setCopied(true);}catch{setCopied(false);}
+   input.remove();
+  }
+ };
  return <main style={styles.page}>
   <style>{`
    @keyframes pup-error-card-flash{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 70px rgba(0,0,0,.55),0 0 18px rgba(255,60,90,.25)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 24px 70px rgba(0,0,0,.55),0 0 46px rgba(255,40,70,.75),0 0 0 2px rgba(255,70,90,.8)}}
@@ -26,17 +38,20 @@ export default function InAppBrowserWall({app}){
   <div className="pup-inapp-page-flash" aria-hidden="true"/>
   <div className="pup-inapp-card" style={styles.card} role="alertdialog" aria-labelledby="inapp-wall-title" aria-describedby="inapp-wall-body">
    <img style={styles.logo} src="/assets/logos/puppy_clicker.png" alt="" width="64" height="64"/>
-   <h1 id="inapp-wall-title" style={styles.title}>Puppy Clicker needs a real browser</h1>
+   <h1 id="inapp-wall-title" style={styles.title}>Unsupported browser</h1>
    <p id="inapp-wall-body" style={styles.body}>
-    You opened the game inside <strong>{app}</strong>. Its built-in browser can&apos;t run the game
-    properly — it causes errors and can lose your sign-in and progress. It only takes a few seconds to switch:
+    You opened Puppy Clicker inside <strong>{app}</strong>, and its built-in browser isn&apos;t supported —
+    it can cause errors and lose your sign-in and progress. The game is <strong>free</strong> and you
+    <strong> don&apos;t need an email</strong> to play the demo. Open this link in Chrome or Safari instead:
    </p>
    <ol style={styles.steps}>
-    <li>Tap the <strong>⋯</strong> menu or the <strong>share</strong> icon in {app}.</li>
-    <li>Choose <strong>“Open in Browser”</strong> (or “Open in Safari” / “Open in Chrome”).</li>
-    <li>Sign in there — your Pup Account and progress are the same.</li>
+    <li>Tap <strong>Copy link</strong> below.</li>
+    <li>Open <strong>Chrome</strong> or <strong>Safari</strong> and paste the link — or tap the <strong>⋯</strong> menu / <strong>share</strong> icon in {app} and choose <strong>“Open in Browser”</strong>.</li>
+    <li>Tap <strong>Demo</strong> to play free, or sign in — your Pup Account and progress are the same.</li>
    </ol>
-   <a href="/" style={styles.button}><i className="fas fa-house" aria-hidden="true"/> Back to Home</a>
+   <button type="button" onClick={copyLink} style={{...styles.button,cursor:'pointer',fontFamily:'inherit'}}>
+    <i className={copied?'fas fa-check':'fas fa-copy'} aria-hidden="true"/> {copied?'Link copied — paste it in Chrome or Safari':'Copy link'}
+   </button>
   </div>
  </main>;
 }
