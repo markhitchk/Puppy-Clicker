@@ -28,7 +28,7 @@ export default function OfflineBanner(){
   position:"fixed",left:"50%",transform:"translateX(-50%)",
   bottom:"calc(14px + env(safe-area-inset-bottom, 0px))",zIndex:1200,
   maxWidth:"min(92vw,520px)",padding:"10px 16px",borderRadius:999,
-  background:"rgba(16,20,34,.92)",color:"#eaf6ff",
+  background:"linear-gradient(160deg,rgba(0,229,255,.16),rgba(16,20,34,.72) 44%,rgba(16,19,31,.78))",backdropFilter:"blur(18px) saturate(1.4)",WebkitBackdropFilter:"blur(18px) saturate(1.4)",color:"#eaf6ff",
   border:"1px solid "+(offline?"rgba(255,196,86,.65)":"rgba(94,234,170,.65)"),
   boxShadow:"0 8px 28px rgba(0,0,0,.45)",fontSize:14,fontWeight:700,
   textAlign:"center",pointerEvents:"none"

@@ -1,5 +1,6 @@
 import React from "react";
 import {notFoundSuggestions} from "../qol/qol.js";
+import WebError from "../components/WebError.jsx";
 
 export const WEB_ERROR_CATALOG=Object.freeze({
  400:{title:"Invalid request",subtitle:"That request couldn't be understood.",help:"Check the website address and try again."},
@@ -19,27 +20,21 @@ export const getWebError=(code)=>WEB_ERROR_CATALOG[Number(code)]||WEB_ERROR_CATA
 export default function WebErrorPage({code=404,title,description,help,onRetry,showRecovery=false}){
  const details=getWebError(code);
  const status=WEB_ERROR_CATALOG[Number(code)]?Number(code):404;
- return <div className="web-error-page">
-  <section className="web-error-panel" role="alert">
-   <img src="/assets/logos/puppy_clicker.png" alt="" width="84" height="84"/>
-   <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · ERROR</p>
-   <p className="web-error-code" aria-label={"Error "+status}>{status}</p>
-   {status===404?<img src="/assets/errors/lost-puppy.webp?v=2" alt="A lost puppy holding a map" width="192" height="192" style={{display:"block",width:"min(160px, 100%)",height:"auto",margin:"0 auto 16px"}}/>:null}
-   <h1>{title||details.title}</h1>
-   <p className="web-error-subtitle">{description||details.subtitle}</p>
-   <p className="web-error-help">{help||details.help}</p>
-   <div className="web-error-actions">
-    {onRetry?<button type="button" className="cta cta-primary" onClick={onRetry}><i className="fas fa-rotate-right" aria-hidden="true"/> Try Again</button>:null}
-    <a href="/" className="cta cta-primary"><i className="fas fa-house" aria-hidden="true"/> Back to Home</a>
-    <a href="/account" className="cta cta-secondary">Pup Account</a>
-    {showRecovery?<a href="/recovery" className="cta cta-secondary">Account Recovery</a>:null}
-   </div>
-   {status===404?<nav className="web-error-suggestions" aria-label="Suggested pages">
-    {notFoundSuggestions(typeof window!=="undefined"?window.location.pathname:"").map(item=>
-     <a key={item.href} href={item.href} className="cta cta-secondary">{item.title}</a>)}
-    <button type="button" className="cta cta-secondary" onClick={()=>window.dispatchEvent(new Event("puppy-open-site-search"))}>Search the site</button>
-   </nav>:null}
-   <p className="web-error-footnote">Error {status} · No private account data is displayed</p>
-  </section>
- </div>;
+ const retryable=[408,429,500,502,503,504].includes(status);
+ return <WebError variant={status===404?"404":status===403?"403":status===503?"503":"http"}
+  code={status} title={title||details.title} message={description||details.subtitle}
+  recovery={help||details.help} onRetry={retryable?onRetry:undefined}
+  image={status===404?<img src="/assets/errors/lost-puppy.webp?v=2" alt="A lost puppy holding a map" width="192" height="192" style={{display:"block",width:"min(160px, 100%)",height:"auto",margin:"0 auto 16px"}}/>:null}
+  footnote={"Error "+status+" · No private account data is displayed"}
+  actions={<>
+   <a href="/" className="cta cta-primary"><i className="fas fa-house" aria-hidden="true"/> Back to Home</a>
+   <a href="/account" className="cta cta-secondary">Pup Account</a>
+   {showRecovery?<a href="/recovery" className="cta cta-secondary">Account Recovery</a>:null}
+  </>}>
+  {status===404?<nav className="web-error-suggestions" aria-label="Suggested pages">
+   {notFoundSuggestions(typeof window!=="undefined"?window.location.pathname:"").map(item=>
+    <a key={item.href} href={item.href} className="cta cta-secondary">{item.title}</a>)}
+   <button type="button" className="cta cta-secondary" onClick={()=>window.dispatchEvent(new Event("puppy-open-site-search"))}>Search the site</button>
+  </nav>:null}
+ </WebError>;
 }

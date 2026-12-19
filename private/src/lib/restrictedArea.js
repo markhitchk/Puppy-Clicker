@@ -111,10 +111,12 @@ export const RESTRICTED_MATCHER = [
   "/assets/logos/logos.readme",
 ];
 
-// Mirrors WebErrorPage (private/src/pages/WebErrorPage.jsx) + .web-error-*
-// in private/src/styles/shared/layout.css so the restricted page matches the
-// 404 and other error pages: same panel, eyebrow, giant gradient code,
-// buttons and footnote. The puppy gets a lock/ban badge instead of the map.
+// Mirrors WebError (private/src/components/WebError.jsx) + .web-loading-*/
+// .web-error-* in private/src/styles/shared/layout.css: same calm
+// background, transparent glass panel and full red offset pulse (card
+// 0.9s, page edge 1.5s phase-shifted .45s) as every other error screen.
+// Static self-contained CSS copy — edge middleware cannot import React/CSS.
+// The puppy gets a lock/ban badge instead of the map. No Try Again.
 const RESTRICTED_HTML = `<!doctype html>
 <html lang="en">
 <head>
@@ -129,25 +131,45 @@ const RESTRICTED_HTML = `<!doctype html>
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   .web-error-page {
-    display: flex; justify-content: center; align-items: center;
-    min-height: 100dvh; padding: 48px 20px;
-    background: radial-gradient(ellipse at 50% 45%, #163c4c, #0b1a24 70%);
+    position: relative; display: flex; justify-content: center; align-items: center;
+    min-height: 100dvh; padding: 48px 20px; overflow: hidden;
+    background:
+      radial-gradient(640px 420px at 50% -8%, rgba(0,229,255,.18), transparent 62%),
+      radial-gradient(720px 480px at 50% 112%, rgba(124,108,255,.14), transparent 64%),
+      linear-gradient(170deg, #0b1226, #070b1d 58%, #0a0d24);
   }
+  .web-error-page::before {
+    content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    box-shadow: inset 0 0 0 2px rgba(255,70,90,.9), inset 0 0 70px rgba(255,40,70,.55);
+    animation: web-loading-page-flash 1.5s ease-in-out .45s infinite;
+  }
+  @keyframes web-loading-page-flash { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
   .web-error-panel {
-    max-width: 610px; width: 100%; padding: 45px 36px;
-    border: 1px solid #3a667a; border-radius: 30px;
-    background: #122d3ced; text-align: center; box-shadow: 0 25px 65px #0004;
+    position: relative; max-width: 610px; width: 100%; padding: 37px 36px 30px;
+    border: 1px solid rgba(255,92,122,.85); border-radius: 24px;
+    background: linear-gradient(160deg, rgba(0,229,255,.16), rgba(25,28,43,.42) 44%, rgba(16,19,31,.48));
+    -webkit-backdrop-filter: blur(22px) saturate(1.55); backdrop-filter: blur(22px) saturate(1.55);
+    text-align: center; text-shadow: 0 1px 12px rgba(0,0,0,.45);
+    animation: web-loading-card-flash .9s ease-in-out infinite;
+  }
+  @keyframes web-loading-card-flash {
+    0%,100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 24px 70px rgba(0,0,0,.55), 0 0 18px rgba(255,60,90,.25); }
+    50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 24px 70px rgba(0,0,0,.55), 0 0 46px rgba(255,40,70,.75), 0 0 0 2px rgba(255,70,90,.8); }
+  }
+  .web-error-panel > img { filter: grayscale(.35) drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .web-error-panel { background: linear-gradient(160deg, #1a2b3d, #10131f); }
   }
   .web-error-panel > img { max-width: 100%; object-fit: contain; }
   .eyebrow {
     font-size: 12px; letter-spacing: .13em; font-weight: 900;
-    color: #73d9f9; margin: 16px 0;
+    color: #ffb4c0; margin: 16px 0;
   }
   .eyebrow svg { width: 13px; height: 13px; vertical-align: -1px; fill: currentColor; }
   .web-error-code {
     font-size: clamp(78px, 16vw, 142px); line-height: 1; font-weight: 1000;
     letter-spacing: -.09em; margin: 3px 0 13px;
-    background: linear-gradient(125deg, #7bdffc, #b9f1ff);
+    background: linear-gradient(125deg, #ff8fa3, #7bdffc 60%, #b9f1ff);
     background-clip: text; -webkit-background-clip: text; color: transparent;
   }
   .guard-puppy { position: relative; width: min(192px, 100%); margin: 0 auto 16px; }
@@ -158,7 +180,7 @@ const RESTRICTED_HTML = `<!doctype html>
   }
   .web-error-panel h1 { font-size: clamp(26px, 4vw, 40px); margin: 0 0 14px; }
   .web-error-subtitle { color: #d2edf7; font-size: 17px; font-weight: 700; line-height: 1.5; margin: 0 0 11px; }
-  .web-error-help { font-size: 14px; line-height: 1.65; color: #9fbeca; margin: 0; }
+  .web-error-help { font-size: 14px; line-height: 1.65; color: #c0d4de; margin: 0; }
   .web-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin: 25px 0; }
   .cta {
     min-height: 46px; min-width: 145px; padding: 14px 22px; border-radius: 999px;
@@ -176,7 +198,11 @@ const RESTRICTED_HTML = `<!doctype html>
     .web-error-actions .cta { width: 100%; }
     .lock-badge { right: -4px; width: 64px; height: 64px; }
   }
-  @media (prefers-reduced-motion: reduce) { .cta { transition: none; } .cta:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cta { transition: none; } .cta:hover { transform: none; }
+    .web-error-page::before { animation: none; opacity: .7; }
+    .web-error-panel { animation: none; }
+  }
 </style>
 </head>
 <body>

@@ -1,6 +1,7 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from "react";
 import {View,Text,Pressable,Image} from "react-native";
 import WebLoading from "../../components/WebLoading.jsx";
+import WebError from "../../components/WebError.jsx";
 import PupAccountBanned from "../../account/PupAccountBanned.jsx";
 import PupAccountReview from "../../account/PupAccountReview.jsx";
 import {client} from "../../lib/supabase.js";
@@ -218,17 +219,17 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   }catch(e){setError(puppyAuthMessage(e));setErrorCode(typeof e?.message==="string"?e.message:"");}
   finally{setBusy(false);setPassword("");}
  };
- if(callbackFailed)return <div role="presentation" style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
-  <section role="alertdialog" aria-modal="true" aria-labelledby="pup-auth-error-title" style={{width:"min(100%,420px)",boxSizing:"border-box",background:"#111827",border:"1px solid #245568",borderRadius:22,padding:22,boxShadow:"0 24px 80px rgba(0,0,0,.55)",display:"grid",gap:14,color:"#f5fcff"}}>
-   <div style={{fontSize:30,textAlign:"center"}}><i className="fas fa-lock" aria-hidden="true"/></div>
-   <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>{callbackLinkFailed?"Discord linking could not complete":"Pup Account verification failed"}</Text>
-   <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}</Text>
-   {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href} style={{textAlign:"center",color:"#9fdff5",fontSize:14}}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
-   {!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0",textAlign:"center"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
-   <a className="pup-link-button" href={callbackLinkFailed?"/account":"/account"} style={{display:"block",textAlign:"center",padding:14,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,textDecoration:"none"}}>Return to sign-in</a>
-   <a className="pup-link-button" href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
-  </section>
- </div>;
+ if(callbackFailed)return <WebError modal variant="auth"
+  eyebrow="PUPPY CLICKER · PUP ACCOUNT"
+  title={callbackLinkFailed?"Discord linking could not complete":"Pup Account verification failed"}
+  message={error||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}
+  code={errorCode||undefined} supportRef={errorCode?(getActivitySessionId()||"").slice(0,8):undefined}
+  actions={<>
+   <a className="cta cta-primary" href="/account">Return to sign-in</a>
+   <a className="cta cta-secondary" href="/recovery">Account recovery</a>
+  </>}>
+  {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="web-error-link" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
+ </WebError>;
  if(loading){const screen=hasPuppyDiscordCallback()?"callback":loadingStage||"account";
   return <WebLoading key={screen} compact={compact} screen={screen} completed={screen==="admin"?undefined:loadStep}/>;}
  // Banned and under-review users may inspect their own standing at
@@ -333,18 +334,18 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      globalThis.history?.replaceState?.(globalThis.history.state,"","/account");
    }} onSignIn={()=>chooseMode("signin")}/></>}
   </section>
-   {error&&mode!=="register"?<div role="presentation" onClick={()=>setError("")} style={{position:"fixed",inset:0,zIndex:99999,background:"rgba(3,8,18,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
-    <section role="alertdialog" aria-modal="true" aria-labelledby="pup-auth-error-title" onClick={event=>event.stopPropagation()} style={{width:"min(100%,420px)",boxSizing:"border-box",background:"#111827",border:"1px solid #245568",borderRadius:22,padding:22,boxShadow:"0 24px 80px rgba(0,0,0,.55)",display:"grid",gap:14,color:"#f5fcff"}}>
-     <div style={{fontSize:30,textAlign:"center"}}><i className="fas fa-lock" aria-hidden="true"/></div>
-     <Text accessibilityRole="header" nativeID="pup-auth-error-title" style={{...text,fontSize:21,fontWeight:"900",textAlign:"center"}}>{/_UNAVAILABLE$|_FAILED$/.test(errorCode)?"Server error — please try again shortly":"Sign-in could not complete"}</Text>
-     <Text accessibilityRole="alert" style={{...text,color:"#c8d9e5",lineHeight:21,textAlign:"center"}}>{error}</Text>
-     {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href} style={{textAlign:"center",color:"#9fdff5",fontSize:14}}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
-     {!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0",textAlign:"center"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
-     <button type="button" onClick={()=>setError("")} style={{padding:14,border:0,borderRadius:12,background:"#00b8f0",color:"#001622",fontWeight:900,fontSize:15}}>Close and retry</button>
-     <a href="/recovery" style={{display:"block",textAlign:"center",padding:12,borderRadius:12,border:"1px solid #426173",color:"#eaf7ff",textDecoration:"none"}}>Account recovery</a>
-     <a href="/account" style={{textAlign:"center",color:"#9fdff5",fontSize:13}}>Contact support / return to account</a>
-    </section>
-   </div>:null}
+   {error&&mode!=="register"?<WebError modal variant="auth"
+    eyebrow="PUPPY CLICKER · PUP ACCOUNT"
+    title={/_UNAVAILABLE$|_FAILED$/.test(errorCode)?"Server error — please try again shortly":"Sign-in could not complete"}
+    message={error} code={errorCode||undefined}
+    supportRef={errorCode?(getActivitySessionId()||"").slice(0,8):undefined}
+    onRetry={()=>setError("")} retryLabel="Close and retry"
+    actions={<>
+     <a className="cta cta-secondary" href="/recovery">Account recovery</a>
+     <a className="web-error-link" href="/account">Contact support / return to account</a>
+    </>}>
+    {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="web-error-link" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
+   </WebError>:null}
  </div>;
  // Warning only after a silent refresh failed for this exact token.
  const expirySoon=sessionExpiresAt>0&&expiryRefreshFailed===sessionExpiresAt&&sessionExpiresAt-nowTick<10*60*1000&&sessionExpiresAt-nowTick>-5*60*1000&&expiryDismissed!==sessionExpiresAt;

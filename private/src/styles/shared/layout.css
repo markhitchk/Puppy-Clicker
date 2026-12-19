@@ -168,17 +168,36 @@ html[data-puppy-performance="battery_saver"] .web-loading-particles{display:none
  .web-loading-error::before,.web-loading-ready::before{animation:none;opacity:.7}
  .web-loading-error .web-loading-panel,.web-loading-ready .web-loading-panel{animation:none}
 }
-.web-error-page{display:flex;justify-content:center;align-items:center;min-height:calc(100dvh - 76px);padding:48px 20px;background:radial-gradient(ellipse at 50% 45%,#163c4c,#0b1a24 70%)}
-.web-error-panel{max-width:610px;width:100%;padding:45px 36px;border:1px solid #3a667a;border-radius:30px;background:#122d3ced;text-align:center;box-shadow:0 25px 65px #0004}
+/* Unified error screens: WebError reuses .web-loading glass/pulse classes;
+   every variant gets the same full red offset pulse (card .9s, page 1.5s/.45s). */
+.web-error-page{min-height:calc(100dvh - 76px)}
+.web-error-panel{max-width:610px;padding:37px 36px 30px}
 .web-error-panel>img{max-width:100%;object-fit:contain}
-.web-error-panel .eyebrow{margin:16px 0}
-.web-error-code{font-size:clamp(78px,16vw,142px);line-height:1;font-weight:1000;letter-spacing:-.09em;background:linear-gradient(125deg,#7bdffc,#b9f1ff);background-clip:text;-webkit-background-clip:text;color:transparent;margin:3px 0 13px}
-.web-error-panel h1{font-size:clamp(26px,4vw,40px);margin:0 0 14px}
-.web-error-subtitle{color:#d2edf7;font-size:17px;font-weight:700;line-height:1.5;margin:0 0 11px}
-.web-error-help{font-size:14px;line-height:1.65;color:#9fbeca;margin:0}
-.web-error-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:11px;margin:25px 0}
+.web-error-eyebrow{margin:25px 0 12px}
+.web-error-code{font-size:clamp(78px,16vw,142px);line-height:1;font-weight:1000;letter-spacing:-.09em;background:linear-gradient(125deg,#ff8fa3,#7bdffc 60%,#b9f1ff);background-clip:text;-webkit-background-clip:text;color:transparent;margin:3px 0 13px}
+.web-error-panel h1{font-size:clamp(26px,4vw,40px)}
+.web-error-subtitle{color:#d2edf7;font-size:17px;font-weight:700;line-height:1.5;margin:0 auto 11px;max-width:480px}
+.web-error-help{font-size:14px;line-height:1.65;color:#c0d4de;margin:0 auto;max-width:480px}
+.web-error-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:11px;margin:25px 0 18px}
 .web-error-actions .cta{min-width:145px}
-.web-error-footnote{color:#86aebe;font-size:11px;margin:0}
+.web-error-suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 18px}
+.web-error-footnote{color:#93b5c5;font-size:11px;margin:0}
+.web-error-modal{position:fixed;inset:0;z-index:99999;background:rgba(3,8,18,.78);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.web-error-modal .web-error-panel{max-width:475px}
+.web-error-link{display:block;text-align:center;color:#9fdff5;font-size:14px;margin:6px 0}
+.pup-banned-wrap{display:flex;flex:1}
+.pup-banned-player{color:#d2edf7;margin:0 0 11px}
+.pup-banned-description{font-size:14px;line-height:1.65;color:#c0d4de;margin:0 auto 18px;max-width:480px}
+.pup-banned-details{display:grid;gap:10px;text-align:left;max-width:440px;margin:0 auto 18px}
+.pup-banned-details div{display:flex;justify-content:space-between;gap:18px;border:1px solid rgb(255 92 122 / .35);border-radius:14px;padding:11px 14px;background:rgb(8 20 29 / .45)}
+.pup-banned-details dt{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#ffb4c0}
+.pup-banned-details dd{margin:0;font-weight:700;color:#f4f7ff;text-align:right}
+.pup-banned-note{font-size:13px;line-height:1.6;color:#c0d4de;margin:0 auto;max-width:480px}
+.pup-banned-primary{appearance:none;border:0;border-radius:14px;padding:12px 22px;background:#50d0f4;color:#06202e;font-size:15px;font-weight:900;cursor:pointer}
+.pup-banned-secondary{display:inline-flex;align-items:center;border:1px solid #39647a;border-radius:14px;padding:12px 18px;background:transparent;color:#e4f6ff;font-size:14px;font-weight:800;cursor:pointer;text-decoration:none}
+@media(max-width:560px){.web-error-panel{padding:25px 17px}.web-error-actions .cta,.web-error-actions .web-loading-retry{width:100%}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.web-error-panel{background:linear-gradient(160deg,#1a2b3d,#10131f)}}
+html[data-puppy-performance="battery_saver"] .web-error-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,#1a2b3d,#10131f)}
 .pup-signin-form{display:flex;flex-direction:column;gap:9px}
 .pup-signin-form label{font-size:12px;font-weight:800;color:#bcdbe8}
 .pup-signin-form input{width:100%;min-height:47px;border-radius:10px;border:1px solid #457789;background:#0d1e29;color:#fff;padding:12px;font-size:15px}
