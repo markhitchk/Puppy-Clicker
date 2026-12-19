@@ -24,7 +24,7 @@ test("every error variant shares the loader glass + full red offset pulse",()=>{
  // kill-switches cannot silently stop them (Mark: "isnt pulsing red").
  assert.match(layout,/\.web-loading-error::before\{[^}]*position:fixed;inset:0;z-index:99998;[^}]*animation:web-loading-page-flash 1\.5s ease-in-out \.45s infinite!important/);
  assert.match(layout,/\.web-loading-error \.web-loading-panel\{[^}]*web-loading-card-flash \.9s ease-in-out infinite!important/);
- assert.match(layout,/\.web-error-page\{[^}]*overflow:visible/);
+ assert.match(layout,/\.web-error-page\{position:fixed;inset:0;[^}]*height:100dvh;[^}]*overflow:hidden\}/);
  assert.match(layout,/@keyframes web-loading-card-flash\{0%,100%\{border-color:/);
  assert.match(layout,/backdrop-filter:blur\(22px\) saturate\(1\.55\)/);
  // Static/inline mirrors carry the identical timings.
@@ -39,20 +39,45 @@ test("every error variant shares the loader glass + full red offset pulse",()=>{
  assert.doesNotMatch(restricted,/\.web-error-panel \{ animation: none; \}/);
 });
 
-test("no Try Again on 403 or banned; retry only where it helps",()=>{
- assert.match(webError,/NO_RETRY=new Set\(\["403","banned"\]\)/);
- assert.doesNotMatch(restricted,/> Try Again</);
- assert.match(banned,/variant="banned"/);
- assert.match(banned,/Check ban status/);
- assert.doesNotMatch(banned,/onRetry/);
- assert.match(errorPage,/retryable=\[408,429,500,502,503,504\]/);
+test("exactly one button on every error screen: site Home (Mark)",()=>{
+ // Shared component renders the single Home button; no retry/actions/copy.
+ assert.equal((webError.match(/Back to Home/g)||[]).length,1);
+ assert.match(webError,/href="\/" className="cta cta-primary web-error-home"/);
+ assert.doesNotMatch(webError,/onRetry|web-loading-copy|Copy diagnostics|\{actions\}/);
+ // Callers pass no extra actions/buttons/links.
+ for(const src of [errorPage,banned])
+  assert.doesNotMatch(src,/actions=\{|onRetry=|Check ban status|Account recovery|Return to sign-in/);
+ // Auth modals in AccountGate pass no actions/retry either (recovery links
+ // elsewhere in the gate are sign-in page chrome, not error screens).
+ assert.doesNotMatch(gate,/actions=\{|onRetry=|Return to sign-in|Close and retry/);
+ assert.doesNotMatch(errorPage,/notFoundSuggestions|Search the site/);
+ assert.doesNotMatch(banned,/ConfirmSignOut|Sign out/);
+ // Static 403 + in-app wall mirrors: one anchor, no buttons.
+ assert.equal((restricted.match(/<a href=/g)||[]).length,1);
+ assert.match(restricted,/href="\/" class="cta cta-primary"/);
+ assert.doesNotMatch(restricted,/Pup Account|Try Again</);
+ assert.equal((wall.match(/<a /g)||[]).length,1);
+ assert.doesNotMatch(wall,/<button|Copy the game link/);
+ assert.match(wall,/href="\/" style=\{styles\.button\}/);
+});
+
+test("error screens fit the viewport: no page scroll",()=>{
+ assert.match(layout,/\.web-error-page\{position:fixed;inset:0;z-index:99990;height:100vh;height:100dvh;min-height:0;padding:12px;box-sizing:border-box;overflow:hidden\}/);
+ assert.match(layout,/body:has\(\.web-error-page,\.web-error-modal,\.pup-banned-wrap\)\{overflow:hidden\}/);
+ assert.match(layout,/\.web-error-panel\{[^}]*max-height:calc\(100dvh - 24px\);overflow-y:auto/);
+ assert.match(layout,/\.web-error-modal\{[^}]*overflow:hidden\}/);
+ assert.match(webError,/document\.documentElement/);
+ assert.match(webError,/html\.style\.overflow="hidden";body\.style\.overflow="hidden"/);
+ // Static/inline mirrors lock scroll the same way.
+ assert.match(restricted,/html, body \{ height: 100%; overflow: hidden; \}/);
+ assert.match(restricted,/height: 100vh; height: 100dvh; padding: 12px; overflow: hidden/);
+ assert.match(wall,/height:'100vh',maxHeight:'100dvh',overflow:'hidden'/);
 });
 
 test("catalog shape: plain language, code chip vs giant code, support ref",()=>{
  assert.match(webError,/safeCode==="403"\|\|safeCode==="404"/);
  assert.match(webError,/web-loading-error-code/);
  assert.match(webError,/Support ref:/);
- assert.match(webError,/Copy diagnostics/);
  // Only catalog-shaped codes display — never raw exceptions.
  assert.match(webError,/\^\[A-Za-z0-9_-\]\{1,64\}\$/);
  assert.match(errorPage,/WEB_ERROR_CATALOG/);

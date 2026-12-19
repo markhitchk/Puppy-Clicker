@@ -1,4 +1,4 @@
-import React,{useState} from "react";
+import React,{useEffect} from "react";
 
 // Unified web error screen: same glass panel, calm background, logo
 // treatment and full red offset pulse as the WebLoading error state
@@ -12,19 +12,24 @@ export const WEB_ERROR_VARIANTS=Object.freeze([
  "403","404","crash","offline","banned","auth","http","503"
 ]);
 
-// Retry never helps on these; the component refuses to render Try Again.
-const NO_RETRY=new Set(["403","banned"]);
+// Mark, 2026-12-19: exactly ONE button on every error screen — site Home.
+// No Try Again / Pup Account / recovery / copy buttons anywhere.
 
 export default function WebError({
  variant="http",code,eyebrow="PUPPY CLICKER · ERROR",title,message,recovery,
- supportRef,onRetry,retryLabel="Try Again",footnote,image,modal=false,
- verbose=false,log=[],children,actions
+ supportRef,footnote,image,modal=false,verbose=false,log=[],children
 }){
- const [copied,setCopied]=useState(false);
+ // Error screens fit the viewport: lock page scroll while mounted.
+ useEffect(()=>{
+  if(typeof document==="undefined")return undefined;
+  const html=document.documentElement,body=document.body;
+  const prevHtml=html.style.overflow,prevBody=body.style.overflow;
+  html.style.overflow="hidden";body.style.overflow="hidden";
+  return()=>{html.style.overflow=prevHtml;body.style.overflow=prevBody;};
+ },[]);
  // Only catalog-shaped codes are ever displayed — never raw exceptions.
  const safeCode=code&&/^[A-Za-z0-9_-]{1,64}$/.test(String(code))?String(code):undefined;
  const giant=safeCode==="403"||safeCode==="404";
- const showRetry=!!onRetry&&!NO_RETRY.has(String(variant))&&String(code)!=="403";
  const panel=<section className="web-loading-panel web-error-panel" role={modal?"alertdialog":"alert"}
    aria-modal={modal||undefined} aria-labelledby="web-error-title">
   <div className="web-loading-particles" aria-hidden="true">
@@ -52,17 +57,9 @@ export default function WebError({
     {log.map((entry,index)=><li key={index} className={"web-loading-log-"+(entry.level||"info")}>
      <span className="web-loading-log-at">{entry.at||""}</span><span>{entry.text}</span></li>)}
    </ul>
-   <button type="button" className="web-loading-copy" onClick={async()=>{
-     const text=["Puppy Clicker error diagnostics","Variant: "+variant,
-       safeCode?"Code: "+safeCode:null,supportRef?"Support ref: "+supportRef:null,
-       ...log.map(entry=>(entry.at?entry.at+" ":"")+entry.text)].filter(Boolean).join("\n");
-     try{await navigator.clipboard.writeText(text);setCopied(true);}catch{}
-   }}>{copied?"Copied":"Copy diagnostics"}</button>
   </div>:null}
   <div className="web-error-actions">
-   {showRetry?<button type="button" className="web-loading-retry" onClick={onRetry}>
-    <i className="fas fa-rotate-right" aria-hidden="true"/> {retryLabel}</button>:null}
-   {actions}
+   <a href="/" className="cta cta-primary web-error-home"><i className="fas fa-house" aria-hidden="true"/> Back to Home</a>
   </div>
   {footnote?<p className="web-error-footnote">{footnote}</p>:null}
  </section>;

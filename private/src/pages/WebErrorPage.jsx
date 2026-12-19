@@ -1,5 +1,4 @@
 import React from "react";
-import {notFoundSuggestions} from "../qol/qol.js";
 import WebError from "../components/WebError.jsx";
 
 export const WEB_ERROR_CATALOG=Object.freeze({
@@ -17,24 +16,12 @@ export const WEB_ERROR_CATALOG=Object.freeze({
 });
 export const getWebError=(code)=>WEB_ERROR_CATALOG[Number(code)]||WEB_ERROR_CATALOG[404];
 
-export default function WebErrorPage({code=404,title,description,help,onRetry,showRecovery=false}){
+export default function WebErrorPage({code=404,title,description,help}){
  const details=getWebError(code);
  const status=WEB_ERROR_CATALOG[Number(code)]?Number(code):404;
- const retryable=[408,429,500,502,503,504].includes(status);
  return <WebError variant={status===404?"404":status===403?"403":status===503?"503":"http"}
   code={status} title={title||details.title} message={description||details.subtitle}
-  recovery={help||details.help} onRetry={retryable?onRetry:undefined}
-  image={status===404?<img src="/assets/errors/lost-puppy.webp?v=2" alt="A lost puppy holding a map" width="192" height="192" style={{display:"block",width:"min(160px, 100%)",height:"auto",margin:"0 auto 16px"}}/>:null}
-  footnote={"Error "+status+" · No private account data is displayed"}
-  actions={<>
-   <a href="/" className="cta cta-primary"><i className="fas fa-house" aria-hidden="true"/> Back to Home</a>
-   <a href="/account" className="cta cta-secondary">Pup Account</a>
-   {showRecovery?<a href="/recovery" className="cta cta-secondary">Account Recovery</a>:null}
-  </>}>
-  {status===404?<nav className="web-error-suggestions" aria-label="Suggested pages">
-   {notFoundSuggestions(typeof window!=="undefined"?window.location.pathname:"").map(item=>
-    <a key={item.href} href={item.href} className="cta cta-secondary">{item.title}</a>)}
-   <button type="button" className="cta cta-secondary" onClick={()=>window.dispatchEvent(new Event("puppy-open-site-search"))}>Search the site</button>
-  </nav>:null}
- </WebError>;
+  recovery={help||details.help}
+  image={status===404?<img src="/assets/errors/lost-puppy.webp?v=2" alt="A lost puppy holding a map" width="96" height="96" style={{display:"block",width:"min(88px, 100%)",height:"auto",margin:"0 auto 8px"}}/>:null}
+  footnote={"Error "+status+" · No private account data is displayed"}/>;
 }

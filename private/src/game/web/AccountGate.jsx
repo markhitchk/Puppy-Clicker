@@ -224,12 +224,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   title={callbackLinkFailed?"Discord linking could not complete":"Pup Account verification failed"}
   message={error||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support."}
   code={errorCode||undefined} supportRef={errorCode?(getActivitySessionId()||"").slice(0,8):undefined}
-  actions={<>
-   <a className="cta cta-primary" href="/account">Return to sign-in</a>
-   <a className="cta cta-secondary" href="/recovery">Account recovery</a>
-  </>}>
-  {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="web-error-link" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
- </WebError>;
+  />;
  if(loading){const screen=hasPuppyDiscordCallback()?"callback":loadingStage||"account";
   return <WebLoading key={screen} compact={compact} screen={screen} completed={screen==="admin"?undefined:loadStep}/>;}
  // Banned and under-review users may inspect their own standing at
@@ -339,13 +334,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     title={/_UNAVAILABLE$|_FAILED$/.test(errorCode)?"Server error — please try again shortly":"Sign-in could not complete"}
     message={error} code={errorCode||undefined}
     supportRef={errorCode?(getActivitySessionId()||"").slice(0,8):undefined}
-    onRetry={()=>setError("")} retryLabel="Close and retry"
-    actions={<>
-     <a className="cta cta-secondary" href="/recovery">Account recovery</a>
-     <a className="web-error-link" href="/account">Contact support / return to account</a>
-    </>}>
-    {!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="web-error-link" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
-   </WebError>:null}
+   />:null}
  </div>;
  // Warning only after a silent refresh failed for this exact token.
  const expirySoon=sessionExpiresAt>0&&expiryRefreshFailed===sessionExpiresAt&&sessionExpiresAt-nowTick<10*60*1000&&sessionExpiresAt-nowTick>-5*60*1000&&expiryDismissed!==sessionExpiresAt;
