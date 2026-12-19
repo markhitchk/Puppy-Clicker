@@ -27,8 +27,9 @@ test("verified presence captures request-header User-Agent and server-derived IP
   assert.match(presence,/account_uuid:account\.id,auth_user_id:authUserId/);
   assert.ok(!presence.includes("req.body.ip"));
   assert.ok(!presence.includes("req.body.userAgent"));
-  assert.match(admin,/select\("account_uuid,ip_address,user_agent,path,started_at,last_seen_at,ended_at"\)/);
-  assert.match(ui,/<th>IP address \/ location<\/th><th>User-Agent<\/th>/);
-  assert.match(ui,/lastIp\(user\)/);
+  // Admin responses/UI never expose player IPs (Mark, 2026-12-19).
+  assert.match(admin,/select\("account_uuid,user_agent,path,started_at,last_seen_at,ended_at"\)/);
+  assert.ok(!ui.includes("IP address / location"));
+  assert.ok(!ui.includes("lastIp"));
   assert.match(ui,/lastUserAgent\(user\)/);
 });

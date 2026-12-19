@@ -11,6 +11,19 @@ const ensure=(result)=>{
   if(result.error)throw new AdminError(503,"ADMIN_DATA_UNAVAILABLE");
   return result.data;
 };
+// Alt detection uses IPs server-side only; evidence sent to the Admin UI is
+// signal types/counts/severity, never raw addresses (Mark, 2026-12-19).
+const IP_EVIDENCE_KEYS=new Set(["ip","ips","ip_address","ipAddress","registrationIp","registrationIps","last_ip","client_ip","location"]);
+function stripIpEvidence(value){
+  if(Array.isArray(value))return value.map(stripIpEvidence);
+  if(value&&typeof value==="object"){
+    const out={};
+    for(const [key,item] of Object.entries(value))
+      if(!IP_EVIDENCE_KEYS.has(key))out[key]=stripIpEvidence(item);
+    return out;
+  }
+  return value;
+}
 export const altReviewDedupeKey=(accountIds)=>
   createHash("sha256").update([...accountIds].sort().join("|")).digest("hex");
 
@@ -102,7 +115,7 @@ async function loadCases(db){
     .select("id,username,display_name,contact_email,created_at,status").in("id",accountIds))||[]:[];
   const byAccount=new Map(accounts.map(a=>[a.id,a]));
   return cases.map(c=>({
-    id:c.id,status:c.status,severity:c.severity,score:c.score,evidence:c.evidence,
+    id:c.id,status:c.status,severity:c.severity,score:c.score,evidence:stripIpEvidence(c.evidence),
     lastScannedAt:c.last_scanned_at,lastNotifiedAt:c.last_notified_at,
     approvedAt:c.approved_at,closedAt:c.closed_at,closeNote:c.close_note,
     createdAt:c.created_at,updatedAt:c.updated_at,
@@ -172,7 +185,7 @@ function noticeFor(caseRow){
     type:"alt-review",caseId:caseRow.id,
     accounts:caseRow.accounts.map(a=>({username:a.username,
       displayName:a.displayName,createdAt:a.createdAt})),
-    evidence:caseRow.evidence,
+    evidence:stripIpEvidence(caseRow.evidence),
     contactEmail:recipient?.contactEmail||null,
     recipientUsername:recipient?.username||null,
   };

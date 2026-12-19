@@ -1,6 +1,5 @@
 import {resolveRegistrationMethod} from "./_lib/registrationMethod.js";
 import {publicAvatarUrl} from "./_lib/publicAvatar.js";
-import {detectNetworkRisk} from "./_lib/networkRisk.js";
 import {isEventSetting,normalizeEventSettings} from "../private/supabase/functions/_shared/event-settings.js";
 import {validatePrivacyReview} from "./_lib/privacyReview.js";
 import {checkWebPupEye,WebPupEyeError} from './_lib/webPupEye.js';
@@ -71,6 +70,20 @@ const ensure = (result) => {
   if (result.error) throw new AdminError(503,"ADMIN_DATA_UNAVAILABLE");
   return result.data;
 };
+// Player IP addresses never leave the server in admin responses (Mark,
+// 2026-12-19). Collection, storage, IP bans and PupEye alt detection keep
+// using them internally; the Admin UI only sees labels/counts/severity.
+const IP_FIELD_KEYS=new Set(["ip","ip_address","ipAddress","last_ip","registration_ip","client_ip","location"]);
+function stripIpFields(value){
+  if(Array.isArray(value))return value.map(stripIpFields);
+  if(value&&typeof value==="object"){
+    const out={};
+    for(const [key,item] of Object.entries(value))
+      if(!IP_FIELD_KEYS.has(key))out[key]=stripIpFields(item);
+    return out;
+  }
+  return value;
+}
 function dbClient() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -152,7 +165,7 @@ async function users(db,query) {
   const inviters=new Map((inviterRows.data||[]).map(r=>[r.id,r.username]));
   if (accountIds.length) {
     const response=await db.from("pup_web_network_checks")
-      .select("account_uuid,ip_address,user_agent,checked_at,vpn,proxy,tor,hosting,detection_status")
+      .select("account_uuid,user_agent,checked_at,vpn,proxy,tor,hosting,detection_status")
       .in("account_uuid",accountIds).order("checked_at",{ascending:false}).limit(500);
     if (!response.error) network=response.data || [];
   }
@@ -168,7 +181,7 @@ async function users(db,query) {
     .select("id,status,reason_code,public_reason,expires_at,revoked_at,issued_by")
     .in("id",banIds).eq("status","active"))||[]:[];
   const sessions=await db.from("pup_web_sessions")
-    .select("account_uuid,ip_address,user_agent,path,started_at,last_seen_at,ended_at")
+    .select("account_uuid,user_agent,path,started_at,last_seen_at,ended_at")
     .in("account_uuid",accountIds).order("last_seen_at",{ascending:false}).limit(500);
   const latestSession=new Map();
   for(const s of sessions.data||[])if(!latestSession.has(s.account_uuid))latestSession.set(s.account_uuid,s);
@@ -194,10 +207,10 @@ async function users(db,query) {
        invitedBy:sources.get(a.id)?.inviter_account_uuid?inviters.get(sources.get(a.id).inviter_account_uuid)||null:null,
        joinSource:sources.get(a.id)?.inviter_account_uuid?"invite_link":sources.get(a.id)?.source||null,
       joinDetails:sources.get(a.id)?.inviter_account_uuid?null:sources.get(a.id)?.details||null,
-      connection:session?{ip:session.ip_address,userAgent:session.user_agent,path:session.path,
+      connection:session?{userAgent:session.user_agent,path:session.path,
         startedAt:session.started_at,lastSeenAt:session.last_seen_at,
         recentlyActive:!session.ended_at&&Date.parse(session.last_seen_at)>Date.now()-90000}:null,
-      network:n ? {ip:n.ip_address,userAgent:n.user_agent,checkedAt:n.checked_at,
+      network:n ? {userAgent:n.user_agent,checkedAt:n.checked_at,
         vpn:n.vpn,proxy:n.proxy,tor:n.tor,hosting:n.hosting,status:n.detection_status} : null
     };
   });
@@ -275,23 +288,13 @@ export async function action(db,actor,body) {
     const listed=await users(db,body.search);
     return {users:listed};
   }
-  if(type==="user-ip-location"){
-    const id=requireId(body.targetPlayerId);
-    const account=ensure(await db.from("pup_accounts").select("id").eq("player_uuid",id).maybeSingle());
-    if(!account)throw new AdminError(404,"TARGET_NOT_FOUND");
-    const active=await db.from("pup_web_sessions").select("ip_address").eq("account_uuid",account.id).order("last_seen_at",{ascending:false}).limit(1).maybeSingle();
-    const network=active.data?.ip_address?null:await db.from("pup_web_network_checks").select("ip_address").eq("account_uuid",account.id).order("checked_at",{ascending:false}).limit(1).maybeSingle();
-    const ip=active.data?.ip_address||network?.data?.ip_address||null;
-    const result=await detectNetworkRisk(ip,{key:process.env.PROXYCHECK_API_KEY});
-    return {ip,location:result.location||null};
-  }
   if (type==="audit") {
     const rows=ensure(await db.from("pup_admin_actions")
       .select("id,actor_player_uuid,target_player_uuid,action_code,detail,created_at")
       .not("action_code","in","(WEB_USERS_VIEW,WEB_BANS_VIEW,WEB_AUDIT_VIEW)")
       .order("created_at",{ascending:false}).limit(150)) || [];
     const names=await playerNames(db,rows.flatMap(e=>[e.actor_player_uuid,e.target_player_uuid]));
-    return {events:rows.map(e=>({...e,actorName:names.get(e.actor_player_uuid),targetName:names.get(e.target_player_uuid)}))};
+    return {events:rows.map(e=>({...e,detail:stripIpFields(e.detail),actorName:names.get(e.actor_player_uuid),targetName:names.get(e.target_player_uuid)}))};
   }
   if (type==="bans") {
     const listed=await bans(db);
@@ -302,13 +305,13 @@ export async function action(db,actor,body) {
     // Staff has already been verified against the authoritative player role.
     // This service-role-only function never grants browser table access.
     const rows=ensure(await db.rpc('pupeye_web_admin_events',{p_limit:80}));
-    return {events:rows||[]};
+    return {events:stripIpFields(rows||[])};
   }
   if(type==="fairplay-cases"){
     // Only an authorized staff member can reach these service-role-only findings.
     const rows=ensure(await db.rpc("pupeye_web_fairplay_admin_cases",{p_limit:160}));
     const overview=ensure(await db.rpc("pupeye_web_strict_overview"));
-    return {cases:rows||[],players:overview?.players||[]};
+    return {cases:stripIpFields(rows||[]),players:stripIpFields(overview?.players||[])};
   }
   if(type==="fairplay-review"){
     const caseId=Number(body.caseId);
@@ -432,7 +435,7 @@ export async function action(db,actor,body) {
   }
   if (type==="ip-bans") {
     const rows=ensure(await db.from("pup_web_ip_bans")
-      .select("id,ip_address,reason,expires_at,revoked_at,actor_player_uuid,created_at")
+      .select("id,reason,expires_at,revoked_at,actor_player_uuid,created_at")
       .order("created_at",{ascending:false}).limit(200)) || [];
     const names=await playerNames(db,rows.map(r=>r.actor_player_uuid));
     return {ipBans:rows.map(r=>({...r,actorName:names.get(r.actor_player_uuid)||null}))};
@@ -451,18 +454,18 @@ export async function action(db,actor,body) {
     const saved=ensure(await db.from("pup_web_ip_bans").insert({
       ip_address:ip,reason,expires_at:expiresAt,actor_player_uuid:actor.player.id
     }).select("id").maybeSingle());
-    await audit(db,actor,null,"WEB_IP_BANNED",{ipAddress:ip,expiresAt});
+    await audit(db,actor,null,"WEB_IP_BANNED",{expiresAt});
     return {created:true,banId:saved?.id||null};
   }
   if (type==="unban-ip") {
     const id=requireId(body.banId);
     const row=ensure(await db.from("pup_web_ip_bans")
-      .select("id,ip_address,revoked_at").eq("id",id).maybeSingle());
+      .select("id,revoked_at").eq("id",id).maybeSingle());
     if (!row) throw new AdminError(404,"BAN_NOT_FOUND");
     if (row.revoked_at) return {revoked:true,unchanged:true};
     ensure(await db.from("pup_web_ip_bans")
       .update({revoked_at:new Date().toISOString()}).eq("id",id).is("revoked_at",null));
-    await audit(db,actor,null,"WEB_IP_UNBANNED",{ipAddress:row.ip_address});
+    await audit(db,actor,null,"WEB_IP_UNBANNED",{});
     return {revoked:true};
   }
   if (typeof type==="string"&&type.startsWith("alt-review-")) {
@@ -475,13 +478,13 @@ async function activity(db,filter){
  const day=new Date(Date.now()-86400000).toISOString();
  const online=new Date(Date.now()-90000).toISOString();
  let eventsQuery=db.from("pup_web_activity_events").select(
-  "id,account_uuid,event_code,source,outcome,provider,error_code,login_hint,path,ip_address,user_agent,created_at"
+  "id,account_uuid,event_code,source,outcome,provider,error_code,login_hint,path,user_agent,created_at"
  ).gte("created_at",day).order("created_at",{ascending:false}).limit(200);
  if(filter==="errors")eventsQuery=eventsQuery.eq("outcome","failure");
  if(filter==="auth")eventsQuery=eventsQuery.in("event_code",["login_success","login_failed","register_success","register_failed","discord_authorized","discord_registration_required","auth_error"]);
  if(filter==="connections")eventsQuery=eventsQuery.in("event_code",["page_view","session_end","logout"]);
  const results=await Promise.all([
-  db.from("pup_web_sessions").select("id,account_uuid,ip_address,user_agent,path,started_at,last_seen_at,ended_at")
+  db.from("pup_web_sessions").select("id,account_uuid,user_agent,path,started_at,last_seen_at,ended_at")
    .gte("last_seen_at",day).order("last_seen_at",{ascending:false}).limit(150),
   eventsQuery,
   db.from("pup_web_sessions").select("id",{count:"exact",head:true}).gte("last_seen_at",online).is("ended_at",null),

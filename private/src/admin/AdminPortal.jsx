@@ -22,7 +22,6 @@ const joinSourceNames={invite_link:"Invite link (automatic)",friend:"Friend or p
  instagram:"Instagram",reddit:"Reddit",google:"Google Search",play_store:"Google Play Store",other:"Other",snapchat:"Snapchat",facebook:"Facebook",x:"X (Twitter)",twitch:"Twitch"};
 const authMethodLabel=method=>method==="discord"?"Discord":method==="password"?"Pup Account":"";
 const detectedAuthLabel=user=>(user.detectedAuthMethods||[]).map(authMethodLabel).filter(Boolean).join(" + ");
-const lastIp=user=>user.connection?.ip||user.network?.ip||null;
 const lastUserAgent=user=>(user.connection?user.connection.userAgent:user.network?.userAgent)||null;
 const normalizeError=(code)=>{
  const errors={
@@ -54,7 +53,7 @@ function Connection({user}){
  const connection=user.connection,network=user.network;
  if(!connection&&!network)return <small>No website connection recorded yet</small>;
  const device=describeDevice(connection?.userAgent||network?.userAgent);
- return <><strong>{device.device}</strong><small>{device.browser} · {connection?.ip||network?.ip||'IP unavailable'}</small>
+ return <><strong>{device.device}</strong><small>{device.browser}</small>
   <small>{connection?.recentlyActive?'Active now · ':''}{formatTime(connection?.lastSeenAt||network?.checkedAt)}</small>
   {connection?.path?<small>Page: {connection.path}</small>:null}
   {typeof network?.vpn==='boolean'?<small>VPN {network.vpn?'detected':'not detected'}</small>:null}</>;
@@ -68,7 +67,6 @@ export default function AdminPortal(){
  const [users,setUsers] = useState([]);
  const [eventSettings,setEventSettings]=useState(null);
  const [announcement,setAnnouncement]=useState(null);
- const [ipLocations,setIpLocations]=useState({});
  const [bans,setBans] = useState([]);
  const [ipBans,setIpBans]=useState([]);
  const [ipForm,setIpForm]=useState({address:"",reason:"",duration:""});
@@ -108,15 +106,6 @@ export default function AdminPortal(){
   return result;
  },[client]);
 
- async function lookupLocation(user){
-  const ip=lastIp(user);if(!ip)return;
-  const key=user.id+"|"+ip;
-  setIpLocations(old=>({...old,[key]:{loading:true}}));
-  try{
-   const result=await request({action:"user-ip-location",targetPlayerId:user.id});
-   setIpLocations(old=>({...old,[key]:result.ip===ip?{location:result.location||null}:{error:true}}));
-  }catch{setIpLocations(old=>({...old,[key]:{error:true}}));}
- }
  async function banIp(event){
   event.preventDefault();
   setBusy(true);setError("");setMessage("");
@@ -133,7 +122,7 @@ export default function AdminPortal(){
   setBusy(true);setError("");setMessage("");
   try{
    await request({action:"unban-ip",banId:row.id});
-   setMessage("IP ban lifted for "+row.ip_address+".");
+   setMessage("IP ban lifted.");
    await refresh("bans",true);
   }catch(e){setError(normalizeError(e.message));}
   finally{setBusy(false);}
@@ -361,9 +350,9 @@ export default function AdminPortal(){
     <input aria-label="Search users" placeholder="Search username, player ID or friend code…"
       value={query} onChange={e=>setQuery(e.target.value)} type="search" />
    </div>
-   <p className="pup-admin-note">Registered Pup Accounts only. Manage access and review the latest website connection. IP locations are approximate network estimates, not GPS or residential addresses. Saved progress and Android installation records are preserved.</p>
+   <p className="pup-admin-note">Registered Pup Accounts only. Manage access and review the latest website connection. Player IP addresses and locations are hidden. Saved progress and Android installation records are preserved.</p>
    <div className="pup-admin-table-wrap"><table className="pup-admin-table">
-    <thead><tr><th>Player</th><th>Joined via</th><th>Standing</th><th>Role</th><th>Latest connection</th><th>IP address / location</th><th>User-Agent</th><th>Actions</th></tr></thead>
+    <thead><tr><th>Player</th><th>Joined via</th><th>Standing</th><th>Role</th><th>Latest connection</th><th>User-Agent</th><th>Actions</th></tr></thead>
     <tbody>{visibleUsers.map(user=>
      <tr key={user.id}>
       <td><div className="pup-admin-player"><UserAvatar src={user.avatarUrl} name={user.displayName||user.username} className="pup-admin-avatar"/>
@@ -384,12 +373,6 @@ export default function AdminPortal(){
        </select><button type="button" disabled={busy||!selectedRole[user.id]||selectedRole[user.id]===user.role}
        onClick={()=>confirmedRole(user)}>Save</button></div>:user.role}</td>
       <td><Connection user={user}/></td>
-      <td><code className="pup-admin-network-value" data-testid="user-ip">{lastIp(user)||'Not recorded'}</code>{lastIp(user)&&(()=>{
-        const lookup=ipLocations[user.id+"|"+lastIp(user)];
-        const location=lookup?.location;
-        return <div><small>{location?[location.city,location.region,location.country].filter(Boolean).join(", ")+" (approx.)":lookup?.error?"Location unavailable":lookup?.loading?"Looking up…":lookup?"Location unavailable":"Approximate IP location"}</small>
-         <button type="button" disabled={lookup?.loading} onClick={()=>void lookupLocation(user)}>{lookup&&!lookup.error?"Refresh location":"Look up location"}</button></div>;
-       })()}</td>
       <td><details className="pup-admin-agent-details"><summary aria-label={"Show user agent for "+user.username}>Browser details</summary><code className="pup-admin-user-agent" data-testid="user-agent">{lastUserAgent(user)||'Not recorded'}</code></details></td>
       <td><div className="pup-admin-row-actions">
        <button type="button" disabled={busy||user.id===staff.playerUuid||staff.role==='ADMIN'&&['ADMIN','DEVELOPER'].includes(user.role)}
@@ -512,7 +495,7 @@ export default function AdminPortal(){
    <h3 style={{marginTop:28}}>IP address bans</h3>
    <p className="pup-admin-note">IP bans are enforced by web PupEye on sign-in actions, gifts, avatars, chat and this panel. They do not block anonymous page views. Permanent bans stay until lifted.</p>
    <form onSubmit={banIp} className="pup-admin-ip-form" style={{display:"flex",gap:8,flexWrap:"wrap",margin:"12px 0"}}>
-    <input type="text" required placeholder="IP address (e.g. 203.0.113.7)" value={ipForm.address}
+    <input type="text" required placeholder="IP address to ban" value={ipForm.address}
      onChange={e=>setIpForm(f=>({...f,address:e.target.value}))} style={{flex:"1 1 180px"}}/>
     <input type="text" required placeholder="Reason (3-300 characters)" value={ipForm.reason}
      onChange={e=>setIpForm(f=>({...f,reason:e.target.value}))} style={{flex:"2 1 240px"}}/>
@@ -523,9 +506,8 @@ export default function AdminPortal(){
     <button type="submit" disabled={busy}>Ban IP</button>
    </form>
    <div className="pup-admin-table-wrap"><table className="pup-admin-table">
-    <thead><tr><th>IP address</th><th>Reason</th><th>Banned</th><th>Ends</th><th>Status</th><th>Action</th></tr></thead>
+    <thead><tr><th>Reason</th><th>Banned</th><th>Ends</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>{ipBans.map(b=><tr key={b.id}>
-     <td><strong>{b.ip_address}</strong></td>
      <td>{b.reason||"Not provided"}<small>{b.actorName?"by "+b.actorName:""}</small></td>
      <td>{formatTime(b.created_at)}</td>
      <td>{b.expires_at?formatTime(b.expires_at):"Permanent"}</td>
