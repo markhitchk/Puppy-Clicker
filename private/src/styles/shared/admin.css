@@ -207,3 +207,18 @@
 .pup-admin-stat-action:hover,.pup-admin-stat-action:focus-visible{border-color:#73eaff;outline:2px solid #73eaff;outline-offset:2px}
 .pup-admin-stat-action small{display:block;color:#9deeff;font-size:12px;margin-top:6px}
 .pup-admin-activity{display:flex;flex-direction:column;gap:16px}
+
+/* Account migrations (admin-only) */
+.pup-admin-migration-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:18px 0}
+.pup-admin-migration-form label,.pup-admin-migration-execute label{display:flex;flex-direction:column;gap:7px;color:#d8ecf6;font-size:13px;font-weight:700;min-width:0}
+.pup-admin-migration-form input,.pup-admin-migration-form select,.pup-admin-migration-execute input{width:100%;min-height:46px;border:1px solid #527084;border-radius:13px;background:#0e1927;color:#fff;padding:12px;font:inherit;min-width:0}
+.pup-admin-migration-form button,.pup-admin-migration-execute button{justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;border:1px solid #3b8ca5;background:#145770;color:#e5fbff;font:inherit;font-weight:800;cursor:pointer}
+.pup-admin-migration-form button:disabled,.pup-admin-migration-execute button:disabled{opacity:.5;cursor:not-allowed}
+.pup-admin-migration-check{flex-direction:row!important;align-items:center}
+.pup-admin-migration-check input{width:20px;min-height:20px;accent-color:#00cce9}
+.pup-admin-migration-execute{display:grid;gap:12px;margin-top:18px;padding:16px;border:1px solid #a85562;border-radius:16px;background:#2a1620}
+.pup-admin-migration-execute .pup-admin-danger-button{background:#743444;border-color:#af586c;color:#fff}
+@media(max-width:680px){
+ .pup-admin-migration-form{grid-template-columns:1fr}
+ .pup-admin-migration-form button,.pup-admin-migration-execute button{width:100%;justify-content:center}
+}

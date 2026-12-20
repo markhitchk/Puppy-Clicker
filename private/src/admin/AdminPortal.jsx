@@ -10,12 +10,13 @@ import WebLoading from "../components/WebLoading.jsx";
 import AdminRestrictionDialog from "./AdminRestrictionDialog.jsx";
 import AdminEnforcementNotice from "./AdminEnforcementNotice.jsx";
 import AdminAltReview from "./AdminAltReview.jsx";
+import AdminMigrations from "./AdminMigrations.jsx";
 import {noticeFromHistory} from "../lib/enforcementEmail.js";
 import {EVENT_SETTINGS} from "../../supabase/functions/_shared/event-settings.js";
 import {formatTime,describeDevice,presentAuditEvent} from "./adminPresentation.js";
 
 const initialSection=()=> {
- const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review)\/?$/);
+ const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review|migrations)\/?$/);
  return match?.[1] || "users";
 };
 const joinSourceNames={invite_link:"Invite link (automatic)",friend:"Friend or player",discord:"Discord",youtube:"YouTube",tiktok:"TikTok",
@@ -45,7 +46,20 @@ const normalizeError=(code)=>{
   DEVELOPER_ROLE_REQUIRED:"Only Developers can change staff roles.",
   REGISTERED_PUP_ACCOUNT_REQUIRED:"This player does not have a registered Pup Account.",
   MANAGE_FROM_ORIGINAL_SYSTEM:"This ban must be managed in the original PupEye support system.",
-  ROLE_CHANGED_CONCURRENTLY:"This account's role was changed. Refresh and try again."
+  ROLE_CHANGED_CONCURRENTLY:"This account's role was changed. Refresh and try again.",
+  MIGRATION_NOT_FOUND:"That migration was not found.",
+  MIGRATION_SOURCE_NOT_FOUND:"That old account was not found.",
+  MIGRATION_TARGET_NOT_FOUND:"That new account was not found.",
+  MIGRATION_SAME_ACCOUNT:"The old and new accounts are the same account.",
+  MIGRATION_PROOF_INSUFFICIENT:"Ownership proof is not strong enough yet. A support email alone is not proof.",
+  MIGRATION_PROOF_NOTE_REQUIRED:"Add a short note describing how ownership was verified.",
+  MIGRATION_CONFIRMATION_REQUIRED:"Type the old account username to confirm.",
+  MIGRATION_CONFIRMATION_MISMATCH:"Typed confirmation does not match the old username.",
+  MIGRATION_STATE_INVALID:"This migration cannot do that from its current state.",
+  MIGRATION_BLOCKED:"This migration is blocked. Check the preview conflicts.",
+  MIGRATION_EXPIRED:"This migration has expired. Create a new one.",
+  MIGRATION_ALREADY_ACTIVE:"A migration for one of these accounts is already in progress.",
+  MIGRATION_UNAVAILABLE:"Account migration is temporarily unavailable. Try again."
  };
  return errors[code] || (code?"Request failed: "+code:"The administration service is temporarily unavailable.");
 };
@@ -77,6 +91,7 @@ export default function AdminPortal(){
  const [fairplayCases,setFairplayCases]=useState([]);
  const [altReviewCases,setAltReviewCases]=useState([]);
  const [altReviewScan,setAltReviewScan]=useState(null);
+ const [migrations,setMigrations]=useState([]);
  const [strictPlayers,setStrictPlayers]=useState([]);
  const [caseReview,setCaseReview]=useState({});
  const [query,setQuery] = useState("");
@@ -140,15 +155,16 @@ export default function AdminPortal(){
  }
  const ipBanStatus=(row)=>row.revoked_at?"Revoked":(row.expires_at&&Date.parse(row.expires_at)<=Date.now()?"Expired":"Active");
  const refresh=useCallback(async(tab,silent=false)=>{
-  if(!['users','bans','audit','activity','pupeye-web','events','alt-review'].includes(tab))return;
+  if(!['users','bans','audit','activity','pupeye-web','events','alt-review','migrations'].includes(tab))return;
   if(!silent){setTabLoading(true);setError("");}
   try {
-   const result=await request({action:tab==="events"?"event-settings":tab==="alt-review"?"alt-review-list":tab,filter:activityFilter});
+   const result=await request({action:tab==="events"?"event-settings":tab==="alt-review"?"alt-review-list":tab==="migrations"?"migration-list":tab,filter:activityFilter});
    if(tab==="events"){setEventSettings(result.settings);try{const a=await request({action:"announcement"});setAnnouncement(a.announcement?{title:a.announcement.title||"",body:a.announcement.body||"",url:a.announcement.url||"",enabled:a.announcement.enabled===true,endsAt:a.announcement.ends_at?a.announcement.ends_at.slice(0,16):""}:null);}catch{}}
    if(tab==="users")setUsers(result.users||[]);
    if(tab==="bans"){setBans(result.bans||[]);const ipResult=await request({action:"ip-bans"});setIpBans(ipResult.ipBans||[]);}
    if(tab==="audit")setEvents(result.events||[]);
    if(tab==="alt-review"){setAltReviewCases(result.altReviewCases||[]);setAltReviewScan(result.altReviewScan||null);}
+   if(tab==="migrations")setMigrations(result.migrations||[]);
    if(tab==="activity")setActivity(result);
    if(tab==="pupeye-web"){
     setWebPupEyeEvents(result.events||[]);
@@ -252,6 +268,20 @@ export default function AdminPortal(){
   }catch(e){setError(normalizeError(e.message));}
   finally{setBusy(false);}
  };
+ const migrationRequest=async(body,success)=>{
+  if(busy)return;
+  setBusy(true);setError("");setMessage("");
+  try{
+   const result=await request(body);
+   if(result.migration)setMigrations(old=>{
+    const next=old.filter(m=>m.id!==result.migration.id);
+    return [result.migration,...next].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+   });
+   setMessage(success);
+   await refresh("audit",true);
+  }catch(e){setError(normalizeError(e.message));await refresh("migrations",true);}
+  finally{setBusy(false);}
+ };
  const restrictUser=body=>run(body,body.action==='suspend-account'?'Account suspended until the selected end time.':'Account ban created.');
  const liftRestriction=user=>{
   if(!window.confirm('Lift the current restriction on @'+user.username+'?'))return;
@@ -344,7 +374,7 @@ export default function AdminPortal(){
    <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} loading={!statsLoaded.activity} onClick={()=>navigate("activity","errors")}/>
   </div>
   <nav className="pup-admin-tabs" aria-label="Administration sections">
-   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>]].map(([tab,label])=>
+   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>]].map(([tab,label])=>
     <button key={tab} type="button" className={section===tab?"is-selected":""}
      aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
    <a className="pup-admin-link pup-link-button" href="/account/admin/creator"><i className="fas fa-palette" aria-hidden="true"/> Creator review</a>
@@ -476,6 +506,7 @@ export default function AdminPortal(){
     {action:"alt-review-close",caseId:item.id,resolution,note},
     resolution==="separate_users"?"Case closed as separate users and whitelisted.":
     resolution==="alt_removed"?"Case closed as alt removed (record only).":"Case dismissed.")}/>:null}
+  {section==="migrations"?<AdminMigrations migrations={migrations} busy={busy} onRequest={migrationRequest}/>:null}
   {section==="events"?<section className="pup-admin-panel" aria-label="Events and holiday settings"><h2>Events &amp; holidays</h2><p className="pup-admin-note">Global event settings apply to all website users. Disabling an event does not remove previously collected rewards or change the UTC event schedule. Changes reach open pages on their next refresh; the server checks new gift claims.</p>
     {eventSettings?EVENT_SETTINGS.map(event=><div key={event.id} className="pup-admin-section-heading" style={{padding:"12px 0",flexWrap:"wrap"}}>
      <div><strong>{event.name}</strong><p className="pup-admin-note">{event.description}</p>{event.id!=="all_events"&&!eventSettings.all_events&&<small>Paused by master switch</small>}</div>

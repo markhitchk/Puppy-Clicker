@@ -980,6 +980,42 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Wrong HTTP method used (client bug).",
   "user": "That request was not allowed. Refresh and try again."
  },
+ "MIGRATION_ALREADY_ACTIVE": {
+  "category": "account",
+  "plain": "Migration already active",
+  "support": "A non-terminal migration already exists for the source or target account. Finish or cancel it first.",
+  "user": "A migration for one of these accounts is already in progress."
+ },
+ "MIGRATION_BLOCKED": {
+  "category": "account",
+  "plain": "Migration blocked",
+  "support": "Preview conflicts block execution (unknown save key, active casino round, unsettled AFK, active ban, parental PIN mismatch, or similar). Resolve the listed conflicts first.",
+  "user": "This migration is blocked until the listed problems are fixed."
+ },
+ "MIGRATION_CONFIRMATION_MISMATCH": {
+  "category": "user",
+  "plain": "Migration confirmation mismatch",
+  "support": "Typed confirmation did not match the source username.",
+  "user": "Type the old account username exactly to confirm."
+ },
+ "MIGRATION_CONFIRMATION_REQUIRED": {
+  "category": "user",
+  "plain": "Migration confirmation required",
+  "support": "Execute requires typing the source username.",
+  "user": "Type the old account username to confirm this migration."
+ },
+ "MIGRATION_EXPIRED": {
+  "category": "account",
+  "plain": "Migration expired",
+  "support": "The migration passed its expiry and must be recreated with fresh proof and preview.",
+  "user": "This migration request has expired. Create a new one."
+ },
+ "MIGRATION_MODE_INVALID": {
+  "category": "user",
+  "plain": "Migration mode invalid",
+  "support": "Mode must be combine or replace.",
+  "user": "Choose Combine or Replace for this migration."
+ },
  "MIGRATION_NOT_FOUND": {
   "category": "user",
   "plain": "Migration not found",
@@ -991,6 +1027,66 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "plain": "Migration not pending",
   "support": "The migration request was already approved, rejected, or otherwise closed.",
   "user": "This migration request can no longer be reviewed."
+ },
+ "MIGRATION_PROOF_INSUFFICIENT": {
+  "category": "account",
+  "plain": "Migration proof insufficient",
+  "support": "Support email alone is not proof of ownership. Record signed-in-both, Discord match, verified recovery email, or staff manual review before approving.",
+  "user": "Ownership proof is not strong enough yet for this migration."
+ },
+ "MIGRATION_PROOF_INVALID": {
+  "category": "user",
+  "plain": "Migration proof invalid",
+  "support": "Unknown proof method.",
+  "user": "Choose how ownership was verified."
+ },
+ "MIGRATION_PROOF_NOTE_REQUIRED": {
+  "category": "user",
+  "plain": "Migration proof note required",
+  "support": "Sufficient proof methods require a short note describing how ownership was verified. Never record a password or PIN.",
+  "user": "Add a short note describing how ownership was verified."
+ },
+ "MIGRATION_SAME_ACCOUNT": {
+  "category": "user",
+  "plain": "Migration same account",
+  "support": "Source and target resolved to the same Pup Account.",
+  "user": "The old and new accounts are the same account."
+ },
+ "MIGRATION_SOURCE_INVALID": {
+  "category": "user",
+  "plain": "Migration source invalid",
+  "support": "Source must be a username or friend code.",
+  "user": "Enter the old account username or friend code."
+ },
+ "MIGRATION_SOURCE_NOT_FOUND": {
+  "category": "account",
+  "plain": "Migration source not found",
+  "support": "No Pup Account matches the source username or friend code.",
+  "user": "That old account was not found."
+ },
+ "MIGRATION_STATE_INVALID": {
+  "category": "account",
+  "plain": "Migration state invalid",
+  "support": "The requested transition is not legal from the current migration state.",
+  "user": "This migration cannot do that from its current state."
+ },
+ "MIGRATION_TARGET_INVALID": {
+  "category": "user",
+  "plain": "Migration target invalid",
+  "support": "Target must be a username.",
+  "user": "Enter the new account username to keep."
+ },
+ "MIGRATION_TARGET_NOT_FOUND": {
+  "category": "account",
+  "plain": "Migration target not found",
+  "support": "No Pup Account matches the target username.",
+  "user": "That new account was not found."
+ },
+ "MIGRATION_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Migration unavailable",
+  "support": "Migration RPC failed unexpectedly; details withheld. Check Supabase logs and the migration timeline.",
+  "user": "Account migration is temporarily unavailable. Try again."
  },
  "NOTE_TOO_LONG": {
   "category": "user",

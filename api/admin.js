@@ -12,6 +12,7 @@ import {
 import {dbClient as privacyDbClient,validateRequest as privacyValidateRequest,PupError as privacyPupError,fail as privacyFail} from './_lib/pupIdentity.js';
 import {normalizePrivacyRequest,publicRequestRows,privacyRequestsAllowed} from './_lib/privacyPolicy.js';
 import {altReviewAction} from "./_lib/altReviewAdmin.js";
+import {accountMigrationAction} from "./_lib/accountMigrationAdmin.js";
 
 // ===== privacy (merged) =====
 // Account-scoped rights access remains possible even if gameplay is banned.
@@ -467,6 +468,10 @@ export async function action(db,actor,body) {
   }
   if (typeof type==="string"&&type.startsWith("alt-review-")) {
     const result=await altReviewAction(db,actor,body,audit);
+    if(result)return result;
+  }
+  if (typeof type==="string"&&type.startsWith("migration-")) {
+    const result=await accountMigrationAction(db,actor,body,audit);
     if(result)return result;
   }
   throw new AdminError(400,"INVALID_ADMIN_ACTION");
