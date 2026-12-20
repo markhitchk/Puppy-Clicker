@@ -1,6 +1,8 @@
 // Puppy Clicker service worker: offline shell only.
 // Network-first for navigations; never cache API, auth, or account data.
-const CACHE="puppy-clicker-shell-v1";
+// Bump the cache version to evict stale shells/assets from older builds:
+// activate deletes every cache that is not the current version.
+const CACHE="puppy-clicker-shell-v2";
 const SHELL=["/","/manifest.webmanifest","/assets/logos/puppy_clicker.png"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
