@@ -27,6 +27,11 @@ for (const width of [320,360,390,768,1024,1440]) {
  test('signed-in account controls and password form fit at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:850});
   await page.goto('/account');
+  // Compact dashboard: rare forms start collapsed on phone, open on desktop.
+  for(const name of [/Profile settings/,/Username & password login/]){
+   const toggle=page.getByRole('button',{name}).first();
+   if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+  }
   const controls=page.locator('.account-management-actions');
   const accountCard=page.locator('.account-management-card');
   await expect(accountCard).toBeVisible();
@@ -43,7 +48,8 @@ for (const width of [320,360,390,768,1024,1440]) {
    expect(b.width).toBeGreaterThan(100);
    expect(b.x).toBeGreaterThanOrEqual(card.x-1);
    expect(b.x+b.width).toBeLessThanOrEqual(card.x+card.width+1);
-   if(i>0)expect(b.y-(boxes[i-1].y+boxes[i-1].height)).toBeGreaterThanOrEqual(10);
+   if(i>0&&width<1051)expect(b.y-(boxes[i-1].y+boxes[i-1].height)).toBeGreaterThanOrEqual(10);
+   if(i>0&&width>=1051)expect(Math.abs(b.y-boxes[0].y)).toBeLessThanOrEqual(2);
   }
   expect(Math.max(...boxes.map(b=>b.width))-Math.min(...boxes.map(b=>b.width))).toBeLessThanOrEqual(2);
   const passwordButton=page.getByRole('button',{name:/Update password login|Enable password login/});

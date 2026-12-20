@@ -3,7 +3,7 @@ import {pupWebApi} from "../lib/pupWebApi.js";
 const human=id=>id?.replace(/^v[0-9]_/, "").replaceAll("_"," ")||"Puppy";
 const time=t=>t?new Date(t).toLocaleString():"—";
 
-export default function PupGiftRequests(){
+export default function PupGiftRequests({embedded=false}={}){
  const [puppies,setPuppies]=useState([]);
  const [requests,setRequests]=useState([]);
  const [puppyId,setPuppyId]=useState("");
@@ -35,8 +35,7 @@ export default function PupGiftRequests(){
     PUPPY_NOT_REQUESTABLE:"This puppy is not available for requests."})[e.message]||"Unable to submit the request.");
   }finally{setBusy(false);}
  };
- return <section className="portal-card pup-request-card" id="puppy-requests">
-  <h3><i className="fas fa-gift" aria-hidden="true"/> Request a puppy</h3>
+ const body=<>
   <p>Request a system puppy for staff review. Requests do not automatically unlock puppies. Developer-only and account-bound puppies cannot be requested.</p>
   <form onSubmit={submit} className="pup-request-form">
    <label htmlFor="pup-request-puppy">Puppy</label>
@@ -59,5 +58,10 @@ export default function PupGiftRequests(){
     {r.review_note?<small>Staff note: {r.review_note}</small>:null}
    </div>)}
   </div>}
+ </>;
+ if(embedded)return body;
+ return <section className="portal-card pup-request-card" id="puppy-requests">
+  <h3><i className="fas fa-gift" aria-hidden="true"/> Request a puppy</h3>
+  {body}
  </section>;
 }
