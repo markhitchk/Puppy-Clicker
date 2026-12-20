@@ -20,6 +20,7 @@ export type AuthNotification={
  serverError?:boolean;
  sessionId?:string|null;
  repeatFailures?:number|null;
+ newDevice?:boolean;
  httpStatus?:number;
  supportDetail?:string|null;
  location?:IpLocation|null;
@@ -214,6 +215,29 @@ export function summarizeUserAgent(ua:string|null):string|null{
   /Linux/.test(ua)?'Linux':null;
  return os?browser+'/'+os:browser;
 }
+// New-device detection, server-side only, no client tracking or
+// fingerprinting: "this device" is the same coarse browser/OS summary the
+// embed shows (e.g. Chrome/Android), derived from the user-agent already
+// recorded on prior auth events. It flags when no prior successful
+// sign-in (password or Discord) or registration for the account used the
+// same summary. Known limit: another phone with the same browser/OS will
+// not flag, and switching browsers on the same phone will. Fail-open:
+// any error, timeout, or unknown device returns false so the post goes
+// out without the flag and sign-in is never delayed or broken.
+const PRIOR_SIGNIN_EVENTS=['login_success','discord_authorized','register_success'];
+export async function checkNewDevice(db:any,accountUuid:string|null,
+ device:string|null,beforeIso:string,timeoutMs=1500):Promise<boolean>{
+ if(!db||typeof db.from!=='function'||!accountUuid||!device)return false;
+ try{
+  const query=db.from('pup_web_activity_events').select('user_agent')
+   .eq('account_uuid',accountUuid).in('event_code',PRIOR_SIGNIN_EVENTS)
+   .lt('created_at',beforeIso).order('created_at',{ascending:false}).limit(1000);
+  const result=await Promise.race([query,
+   new Promise<null>(resolve=>setTimeout(()=>resolve(null),timeoutMs))]);
+  if(!result||result.error||!Array.isArray(result.data))return false;
+  return !result.data.some((row:any)=>summarizeUserAgent(row?.user_agent)===device);
+ }catch{return false;}
+}
 const AUTH_ACTIONS=new Set(['register','discord-register','password-login','discord-exchange']);
 const USERNAME=/^[A-Za-z0-9_-]{3,20}$/;
 const ERROR_CODE=/^[A-Z][A-Z0-9_]{2,79}$/;
@@ -295,6 +319,11 @@ export function discordPayload(n:AuthNotification){
   session?'**Session:** '+session:null]);
  if(n.discordUserId)lines.push('**Discord:** '+spoiler(n.discordUserId));
  if(n.accountId)lines.push('**ID:** '+spoiler(n.accountId));
+ // New-device flag: login posts only (registration is by definition a
+ // first device, so flagging it would be noise). Sits after ID; the
+ // repeat-failure flag stays last.
+ if(n.event==='login'&&n.newDevice)
+  lines.push('\u26A0\uFE0F **New device:** first sign-in from this device');
  if(n.status==='failure'&&n.repeatFailures&&n.repeatFailures>=3)
   lines.push('**Repeat failures:** \u26A0\uFE0F '+n.repeatFailures+
    ' in 15 min for this user/IP');
@@ -406,12 +435,14 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
    // Enrich with the account row when we can identify it: by account id from
    // the auth flow, or by the claimed username for password logins. Every
    // field is optional and sanitized; a failed lookup changes nothing.
+   let resolvedAccountUuid=typeof context.accountUuid==='string'?context.accountUuid:null;
    try{
     if(db&&typeof db.from==='function'&&(context.accountUuid||n.username)){
-     const cols='username,display_name,discord_user_id,status,origin_platform,player_uuid,created_at,profile_avatar_url,profile_avatar_path,updated_at';
+     const cols='id,username,display_name,discord_user_id,status,origin_platform,player_uuid,created_at,profile_avatar_url,profile_avatar_path,updated_at';
      const query=db.from('pup_accounts').select(cols);
      const {data}=await (context.accountUuid?query.eq('id',context.accountUuid):query.eq('username',n.username)).maybeSingle();
      if(data){
+      if(!resolvedAccountUuid&&typeof data.id==='string')resolvedAccountUuid=data.id;
       if(!n.username&&typeof data.username==='string'&&USERNAME.test(data.username))n.username=data.username;
       n.displayName=cleanText(data.display_name);
       n.discordUserId=typeof data.discord_user_id==='string'&&DISCORD_ID.test(data.discord_user_id)?data.discord_user_id:null;
@@ -451,6 +482,14 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
       {...options,db:effDb});
     return;
    }
+   // New-device flag: login posts with a known account only, never on
+   // registration (first device by definition) and never guessed when
+   // the account is unknown. Runs in this background task after outage
+   // suppression; fail-open inside checkNewDevice. The before bound is
+   // the notification time so the current attempt's own audit row (written
+   // right after this task starts) can never count as prior history.
+   if(n.event==='login'&&resolvedAccountUuid&&n.device)
+    n.newDevice=await checkNewDevice(effDb,resolvedAccountUuid,n.device,n.timestamp);
    // IP location lookup runs only in this background task, after outage
    // suppression (summaries carry no per-user location), and can never
    // delay, block, or fail the auth response.

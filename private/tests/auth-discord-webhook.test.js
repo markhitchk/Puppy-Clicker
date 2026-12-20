@@ -455,3 +455,118 @@ test('render D slim layout: one-line author header, grouped lines, footer',()=>{
  assert.equal(unknown.author.name,'\u2705 Successful login \u2014 Unknown user');
  assert.equal(unknown.author.icon_url,LOGO);
 });
+
+const NEW_DEVICE_LINE='\u26A0\uFE0F **New device:** first sign-in from this device';
+const ANDROID_UA='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36';
+const IPHONE_UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1';
+function activityDb({account=null,history=[],historyError=null,repeatCount=0}={}){
+ const seen={activityQueries:0,eqArgs:[],inArgs:null};
+ const db={seen,from(table){
+  if(table==='pup_accounts')return {select(){return this;},eq(){return this;},
+   maybeSingle:async()=>({data:account})};
+  if(table==='pup_web_activity_events'){
+   const chain={select(){return chain;},
+    eq(col,v){seen.eqArgs.push([col,v]);return chain;},
+    in(col,v){seen.inArgs=[col,v];return chain;},
+    lt(){return chain;},order(){return chain;},
+    limit(){seen.activityQueries++;return chain;},
+    gte(){return chain;},
+    or:async()=>({count:repeatCount}),
+    then(res){res(historyError?{data:null,error:historyError}:{data:history,error:null});}};
+   return chain;
+  }
+  throw new Error('unexpected table '+table);
+ }};
+ return db;
+}
+test('new-device flag: placement after ID, repeat flag stays last, never on registration',()=>{
+ const base={event:'login',status:'success',provider:'password',ip:publicIp,
+  timestamp:new Date().toISOString(),username:'harleytg',displayName:'HarleyTG',
+  platform:'android',device:'Chrome/Android',sessionId:'3ff874c2',
+  accountId:'b5c30c98-9130-4e18-b4db-ec65127044af',
+  discordUserId:'1459731143472713922',accountStatus:'active',
+  accountCreatedAt:'2026-09-30',newDevice:true,
+  location:{region:'California',country:'United States'}};
+ const lines=desc(hook.discordPayload(base).embeds[0]).split('\n');
+ assert.equal(lines[lines.length-1],NEW_DEVICE_LINE);
+ assert.ok(lines[lines.length-2].startsWith('**ID:** [||'));
+ const failed=desc(hook.discordPayload({...base,status:'failure',
+  reason:'PUP_SIGNIN_INVALID',httpStatus:401,repeatFailures:4}).embeds[0]).split('\n');
+ assert.ok(failed.indexOf(NEW_DEVICE_LINE)<failed.length-1);
+ assert.match(failed[failed.length-1],/^\*\*Repeat failures:\*\*/);
+ const reg=hook.discordPayload({...base,event:'registration',
+  provider:'registration'}).embeds[0];
+ assert.doesNotMatch(desc(reg),/New device/,'registration never flags');
+ const unflagged=hook.discordPayload({...base,newDevice:false}).embeds[0];
+ assert.doesNotMatch(desc(unflagged),/New device/);
+});
+test('checkNewDevice: seen device, unseen device, and fail-open paths',async()=>{
+ const before=new Date().toISOString();
+ const seenDb=activityDb({history:[{user_agent:ANDROID_UA}]});
+ assert.equal(await hook.checkNewDevice(seenDb,'acct-1','Chrome/Android',before),false);
+ assert.deepEqual(seenDb.seen.eqArgs,[['account_uuid','acct-1']]);
+ assert.deepEqual(seenDb.seen.inArgs,
+  ['event_code',['login_success','discord_authorized','register_success']]);
+ assert.equal(await hook.checkNewDevice(
+  activityDb({history:[{user_agent:IPHONE_UA}]}),'acct-1','Chrome/Android',before),true);
+ assert.equal(await hook.checkNewDevice(
+  activityDb({history:[]}),'acct-1','Chrome/Android',before),true,
+  'no usable history flags once');
+ assert.equal(await hook.checkNewDevice(
+  activityDb({historyError:new Error('db down')}),'acct-1','Chrome/Android',before),false,
+  'lookup error posts without the flag');
+ assert.equal(await hook.checkNewDevice(seenDb,null,'Chrome/Android',before),false);
+ assert.equal(await hook.checkNewDevice(seenDb,'acct-1',null,before),false);
+ assert.equal(await hook.checkNewDevice(null,'acct-1','Chrome/Android',before),false);
+ const stalled={from:()=>{const chain={select:()=>chain,eq:()=>chain,in:()=>chain,
+  lt:()=>chain,order:()=>chain,limit:()=>chain,then(){}};return chain;}};
+ const start=Date.now();
+ assert.equal(await hook.checkNewDevice(stalled,'acct-1','Chrome/Android',before,20),false,
+  'lookup timeout posts without the flag');
+ assert.ok(Date.now()-start<1000,'timeout must stay bounded');
+});
+test('new-device flag end to end: unseen flags, seen does not, registration and lookup failure do not',async()=>{
+ const {calls,fetchImpl}=capture();
+ const account={id:'acct-1',username:'NewPup',display_name:'New Pup',
+  player_uuid:'player-uuid-1',status:'active',origin_platform:'web',
+  created_at:'2026-10-02T10:00:00Z'};
+ const run=async(body,status,payload,db)=>{
+  const result=await hook.notifyAuthResponse(
+   authReq(body,{'user-agent':ANDROID_UA,'x-forwarded-for':publicIp}),
+   new Response(JSON.stringify(payload),{status}),db,{},
+   {fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stubLocation});
+  await result.task;
+  return calls[calls.length-1].body.embeds[0];
+ };
+ // First sign-in from Chrome/Android (history only has Safari/iOS).
+ let embed=await run({action:'password-login',login:'NewPup',password:'never-log'},
+  200,{access_token:'access-secret'},
+  activityDb({account,history:[{user_agent:IPHONE_UA}]}));
+ assert.ok(desc(embed).includes(NEW_DEVICE_LINE));
+ assert.ok(desc(embed).includes('**ID:** [||player-uuid-1||]'));
+ // Same device seen before: no flag.
+ embed=await run({action:'password-login',login:'NewPup',password:'never-log'},
+  200,{access_token:'access-secret'},
+  activityDb({account,history:[{user_agent:ANDROID_UA}]}));
+ assert.doesNotMatch(desc(embed),/New device/);
+ // Failed login, known account, unseen device: flags, repeat stays last.
+ embed=await run({action:'password-login',login:'NewPup',password:'never-log'},
+  401,{error:'PUP_SIGNIN_INVALID'},
+  activityDb({account,history:[],repeatCount:3}));
+ const failedLines=desc(embed).split('\n');
+ assert.ok(failedLines.includes(NEW_DEVICE_LINE));
+ assert.match(failedLines[failedLines.length-1],/^\*\*Repeat failures:\*\*/);
+ // Registration: never flags and never even queries history.
+ const regDb=activityDb({account,history:[]});
+ embed=await run({action:'register',username:'NewPup',password:'never-log'},
+  201,{registered:true},regDb);
+ assert.doesNotMatch(desc(embed),/New device/);
+ assert.equal(regDb.seen.activityQueries,0,'registration must not query device history');
+ // Lookup failure: post still goes out, without the flag.
+ embed=await run({action:'password-login',login:'NewPup',password:'never-log'},
+  200,{access_token:'access-secret'},
+  activityDb({account,historyError:new Error('db down')}));
+ assert.doesNotMatch(desc(embed),/New device/);
+ assert.ok(desc(embed).includes('**Location:** '+locationValue));
+ assert.doesNotMatch(JSON.stringify(calls),secrets);
+});
