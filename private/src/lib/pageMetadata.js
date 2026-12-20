@@ -37,11 +37,13 @@ const PAGES={
  "/creator/submissions":{title:"Creator Submissions | Puppy Clicker",description:"Track your Pup Creator Studio design submissions and their review status.",noindex:true},
 };
 const ADMIN_META={title:"Admin Portal | Puppy Clicker",description:"Puppy Clicker staff administration.",noindex:true};
+const SUPPORT_META={title:"Support Panel | Puppy Clicker",description:"Puppy Clicker staff support console.",noindex:true};
 
 export function pageMetadataFor(pathname){
  const path=String(pathname??"").replace(/\/+$/,"")||"/";
  if(PAGES[path])return PAGES[path];
  if(path==="/account/admin"||path.startsWith("/account/admin/")||path==="/account/bansys/user")return ADMIN_META;
+ if(path==="/account/support"||path.startsWith("/account/support/"))return SUPPORT_META;
  return null;
 }
 
@@ -63,4 +65,4 @@ export function pagePreviewFor(pathname){
   noindex:Boolean(meta.noindex)
  };
 }
-export const METADATA_PATHS=Object.freeze([...Object.keys(PAGES),"/account/admin","/account/bansys/user"]);
+export const METADATA_PATHS=Object.freeze([...Object.keys(PAGES),"/account/admin","/account/support","/account/bansys/user"]);

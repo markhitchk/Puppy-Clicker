@@ -1,7 +1,10 @@
 import {isIP} from "node:net";
 
+// STAFF_ROLES is the ADMIN panel gate only. SUPPORT is a limited
+// help-desk role served by the dedicated /api/support API; it must never
+// be added here or support accounts would gain full admin powers.
 export const STAFF_ROLES = new Set(["ADMIN","DEVELOPER"]);
-export const ROLES = new Set(["GUEST","PUP_MEMBER","ADMIN","DEVELOPER"]);
+export const ROLES = new Set(["GUEST","PUP_MEMBER","SUPPORT","ADMIN","DEVELOPER"]);
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export class AdminError extends Error {

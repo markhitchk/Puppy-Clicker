@@ -3,7 +3,7 @@ import {UUID_PATTERN} from './adminPolicy.js';
 const BROWSER_EVENTS=new Set(['page_view','heartbeat','session_end','logout','client_error','auth_error']);
 export function safeActivityPath(value){
  const path=typeof value==='string'?value.split(/[?#]/)[0]: '/';
- return /^\/(?:play|account(?:\/admin(?:\/(?:users|bans|audit|gifts|activity))?)?|register|recovery|puppies|auth\/discord\/callback)?\/?$/.test(path)?path:'/other';
+ return /^\/(?:play|account(?:\/(?:admin(?:\/(?:users|bans|audit|gifts|activity))?|support(?:\/(?:users|bans|signin))?))?|register|recovery|puppies|auth\/discord\/callback)?\/?$/.test(path)?path:'/other';
 }
 export function normalizeBrowserEvent(body){
  if(!BROWSER_EVENTS.has(body?.event))throw new PupError(400,'INVALID_ACTIVITY_EVENT');

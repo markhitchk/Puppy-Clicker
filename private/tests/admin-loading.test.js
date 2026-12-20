@@ -15,10 +15,11 @@ test("admin loading stage exists with staff console copy",()=>{
 test("admin routes show only the admin loading screen through every layer",()=>{
  // Suspense fallback for lazy admin chunks
  assert.match(app,/Suspense fallback=\{<WebLoading key=\{loadingScreenFor\(page\)\} screen=\{loadingScreenFor\(page\)\}\/>\}/);
- assert.match(app,/page\.startsWith\("admin"\)\?"admin"/);
+ assert.match(app,/page\.startsWith\("admin"\)\|\|page==="support-panel"\?"admin"/);
  // Account gate on admin routes
  assert.match(app,/function AdminPage\(\)\{return <WebAccountGate loadingStage="admin">/);
- assert.equal((app.match(/loadingStage="admin"/g)||[]).length,4);
+ // 4 admin routes + the support panel share the staff loading stage
+ assert.equal((app.match(/loadingStage="admin"/g)||[]).length,5);
  assert.match(gate,/loadingStage\|\|"account"/);
  assert.match(gate,/<WebLoading key=\{screen\} compact=\{compact\} screen=\{screen\}/);
  // Portal staff verification uses the same screen, no own verifying header

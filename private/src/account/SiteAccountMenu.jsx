@@ -7,7 +7,7 @@ import {avatarForAccount} from "../lib/pupWebApi.js";
 export const PUP_ACCOUNT_CHANGED="puppy-clicker:pup-account-changed";
 
 const displayName=account=>account?.displayName?.trim()||account?.username||"Pup Member";
-const roleLabel=role=>({DEVELOPER:"Developer",ADMIN:"Administrator",PUP_MEMBER:"Pup Member",GUEST:"Guest"})[role]||"Player";
+const roleLabel=role=>({DEVELOPER:"Developer",ADMIN:"Administrator",SUPPORT:"Support",PUP_MEMBER:"Pup Member",GUEST:"Guest"})[role]||"Player";
 
 function discordAvatar(account){
  const url=account?.discordProfile?.avatarUrl;
@@ -124,6 +124,7 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
  const name=displayName(account);
  const username=account.username?"@"+account.username:"Pup Member";
  const staff=["ADMIN","DEVELOPER"].includes(account.guildRole);
+ const support=["SUPPORT","ADMIN","DEVELOPER"].includes(account.guildRole);
  return <div ref={container} className={"site-account "+(compact?"site-account-compact ":"")+(placement==="up"?"site-account-up":"site-account-down")}
    data-testid="site-account">
   <button ref={trigger} type="button" className="site-account-trigger"
@@ -151,6 +152,7 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
     <a className="pup-link-button" href="/account/privacy"><span aria-hidden="true"><i className="fas fa-user-shield"/></span>Privacy & Data</a>
     <a className="pup-link-button" href="/pupeye/status"><span aria-hidden="true"><i className="fas fa-eye"/></span>My PupEye status</a>
     <a className="pup-link-button" href="/account#account-management"><span aria-hidden="true"><i className="fas fa-gear"/></span>Account settings</a>
+    {support?<a className="pup-link-button" href="/account/support"><span aria-hidden="true"><i className="fas fa-headset"/></span>Support Panel</a>:null}
     {staff?<a className="pup-link-button" href="/account/admin"><span aria-hidden="true"><i className="fas fa-shield-halved"/></span>Administration</a>:null}
    </nav>
    <div className="site-account-dropdown-footer">

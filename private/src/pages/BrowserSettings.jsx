@@ -277,10 +277,11 @@ export default function BrowserSettings(){
     </div>
    </div>:null}
   {account?<div className="browser-settings-audience">
-    <p><i className="fas fa-circle-user" aria-hidden="true"/> <strong>Signed in as {account.displayName?.trim()||account.username||'Pup Member'}</strong> <span>@{account.username} · {({DEVELOPER:'Developer',ADMIN:'Administrator',PUP_MEMBER:'Pup Member',GUEST:'Guest'})[account.guildRole]||'Player'}</span></p>
+    <p><i className="fas fa-circle-user" aria-hidden="true"/> <strong>Signed in as {account.displayName?.trim()||account.username||'Pup Member'}</strong> <span>@{account.username} · {({DEVELOPER:'Developer',ADMIN:'Administrator',SUPPORT:'Support',PUP_MEMBER:'Pup Member',GUEST:'Guest'})[account.guildRole]||'Player'}</span></p>
     <p className="browser-settings-detail">Account-only settings are unlocked below — reward and event reminder choices are saved in this browser.</p>
     <div className="browser-settings-transfer">
      <a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> View Pup Account</a>
+     {["SUPPORT","ADMIN","DEVELOPER"].includes(account.guildRole)?<a className="pup-link-button" href="/account/support"><i className="fas fa-headset" aria-hidden="true"/> Support Panel</a>:null}
      {["ADMIN","DEVELOPER"].includes(account.guildRole)?<a className="pup-link-button" href="/account/admin"><i className="fas fa-shield-halved" aria-hidden="true"/> Administration</a>:null}
     </div>
    </div>:null}

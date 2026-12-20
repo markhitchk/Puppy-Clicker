@@ -377,6 +377,7 @@ export default function AdminPortal(){
    {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>]].map(([tab,label])=>
     <button key={tab} type="button" className={section===tab?"is-selected":""}
      aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
+   <a className="pup-admin-link pup-link-button" href="/account/support"><i className="fas fa-headset" aria-hidden="true"/> Support Panel</a>
    <a className="pup-admin-link pup-link-button" href="/account/admin/creator"><i className="fas fa-palette" aria-hidden="true"/> Creator review</a>
    <a className="pup-admin-link pup-link-button" href="/account/admin/chat"><i className="fas fa-comments" aria-hidden="true"/> Chat moderation</a>
    <a className="pup-admin-link pup-link-button" href="/account/admin/privacy"><i className="fas fa-lock" aria-hidden="true"/> Privacy requests</a>
@@ -410,6 +411,7 @@ export default function AdminPortal(){
        <div className="pup-admin-role"><select aria-label={"Role for "+user.username}
        value={selectedRole[user.id]||user.role} onChange={e=>setSelectedRole(prev=>({...prev,[user.id]:e.target.value}))}>
        <option value="GUEST">Guest</option><option value="PUP_MEMBER">Pup Member</option>
+       <option value="SUPPORT">Support</option>
        <option value="ADMIN">Admin</option><option value="DEVELOPER">Developer</option>
        </select><button type="button" disabled={busy||!selectedRole[user.id]||selectedRole[user.id]===user.role}
        onClick={()=>confirmedRole(user)}>Save</button></div>:user.role}</td>

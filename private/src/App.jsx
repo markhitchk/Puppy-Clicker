@@ -48,11 +48,13 @@ const LegalReader=lazy(()=>import("./pages/LegalReader.jsx"));
 const Leaderboard=lazy(()=>import("./pages/Leaderboard.jsx"));
 const CommunityChat=lazy(()=>import("./pages/CommunityChat.jsx"));
 const AdminChat=lazy(()=>import("./admin/AdminChat.jsx"));
+const SupportPortal=lazy(()=>import("./admin/SupportPortal.jsx"));
 
 
 const LOADING_SCREENS={home:"home",play:"play",demo:"play",pupdex:"puppies",donate:"donate",xmas26:"christmas",redeem:"redeem",rewards:"rewards",chat:"chat","browser-settings":"settings",account:"account","account-inventory":"account",callback:"callback"};
-function loadingScreenFor(page){return page.startsWith("admin")?"admin":LOADING_SCREENS[page]||"page";}
+function loadingScreenFor(page){return page.startsWith("admin")||page==="support-panel"?"admin":LOADING_SCREENS[page]||"page";}
 function AdminPage(){return <WebAccountGate loadingStage="admin"><AdminPortal/></WebAccountGate>;}
+function SupportPanelPage(){return <WebAccountGate loadingStage="admin"><SupportPortal/></WebAccountGate>;}
 function DiscordCallbackPage(){
  // Process the browser PKCE callback using the verified website account gate.
  return <WebAccountGate><WebLoading key="callback" screen="callback"/></WebAccountGate>;
@@ -97,6 +99,7 @@ const ROUTES=[
  [/^\/press(?:kit)?\/?$/,"press"],
  [/^\/(?:pupdex|puppies)\/?$/,"pupdex"],
  [p=>/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events|alt-review|migrations))?\/?$/.test(p)||/^\/account\/bansys\/user=?\/?$/.test(p),"admin"],
+ [/^\/account\/support(?:\/(?:users|bans|signin))?\/?$/,"support-panel"],
  ["/account/inventory","account-inventory"],
  [p=>p==="/account"||p==="/register","account"],
  ["/support","support"],
@@ -302,7 +305,7 @@ export default function App(){
  const showHeader=page!=="play"||mobileShell;
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
-  {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
+  {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
    <Suspense fallback={<WebLoading key={loadingScreenFor(page)} screen={loadingScreenFor(page)}/>}>
    {({
@@ -336,6 +339,7 @@ export default function App(){
     "admin-chat":()=><AdminChat/>,
     "admin-privacy":()=><WebAccountGate loadingStage="admin"><AdminPrivacy/></WebAccountGate>,
     "admin":()=><AdminPage/>,
+    "support-panel":()=><SupportPanelPage/>,
     "recovery":()=><RecoveryPage/>,
     "callback":()=><DiscordCallbackPage/>,
     "error":()=><WebErrorPage code={errorRoute?Number(errorRoute[1]):404}/>,

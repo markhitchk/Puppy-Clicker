@@ -14,7 +14,7 @@ export const ALT_REVIEW_STATUSES = [
 ];
 
 const TEST_USERNAME = /^(test|puptest\d*|test[_-].*)$/i;
-const STAFF_ROLES = new Set(["ADMIN", "DEVELOPER"]);
+const STAFF_ROLES = new Set(["SUPPORT", "ADMIN", "DEVELOPER"]);
 
 export function isAltReviewExcluded(account) {
   if (!account || !account.id) return true;

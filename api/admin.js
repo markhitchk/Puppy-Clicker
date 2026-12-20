@@ -13,6 +13,7 @@ import {dbClient as privacyDbClient,validateRequest as privacyValidateRequest,Pu
 import {normalizePrivacyRequest,publicRequestRows,privacyRequestsAllowed} from './_lib/privacyPolicy.js';
 import {altReviewAction} from "./_lib/altReviewAdmin.js";
 import {accountMigrationAction} from "./_lib/accountMigrationAdmin.js";
+import {supportHandler} from "./_lib/supportApi.js";
 
 // ===== privacy (merged) =====
 // Account-scoped rights access remains possible even if gameplay is banned.
@@ -537,8 +538,12 @@ async function adminHandler(req,res) {
     return res.status(status).json({error:known?e.code:"ADMIN_UNAVAILABLE"});
   }
 }
-// ===== merged dispatcher: /api/privacy rewrites here =====
+// ===== merged dispatcher: /api/privacy and /api/support rewrite here =====
+// /api/support is a dedicated API (own handler + allowlist in
+// _lib/supportApi.js); it rides this function via ?svc=support only to
+// keep the settled 4-Vercel-functions rule. The admin gate is untouched.
 export default async function handler(req,res){
  if(req.query?.svc==="privacy")return privacyHandler(req,res);
+ if(req.query?.svc==="support")return supportHandler(req,res);
  return adminHandler(req,res);
 }

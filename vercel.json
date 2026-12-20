@@ -150,6 +150,10 @@
       "destination": "/api/admin?svc=privacy"
     },
     {
+      "source": "/api/support",
+      "destination": "/api/admin?svc=support"
+    },
+    {
       "source": "/api/presence",
       "destination": "/api/chat?svc=presence"
     },

@@ -27,6 +27,8 @@ const titles={
  WEB_ACCOUNT_PROGRESS_COMBINED:'Old account progress combined',WEB_ACCOUNT_DELETED:'Old account deleted after migration',
  WEB_SYSTEM_PUPPY_GRANTED:'System puppy delivered',WEB_PUPPY_REQUEST_DECLINED:'Puppy request declined',
  WEB_PUPPY_REQUEST_CREATED:'Puppy requested',WEB_PROFILE_UPDATED:'Profile updated',
+ WEB_SUPPORT_NOTIFICATION_SENT:'Support notification sent',WEB_SUPPORT_NOTE:'Support note added',
+ WEB_SUPPORT_ESCALATION:'Escalated to Admin by Support',WEB_SUPPORT_FORCE_SIGNOUT:'Force signed out by Support',
  login_success:'Sign-in succeeded',login_failed:'Sign-in failed',register_success:'Registration succeeded',
  register_failed:'Registration failed',discord_authorized:'Discord authorization completed',
  discord_registration_required:'Discord registration started',page_view:'Page visited',
@@ -53,6 +55,8 @@ export function friendlyError(code){
 export function presentAuditEvent(event){
  const d=event.detail||{},parts=[];
  if(typeof d.reason==='string')parts.push(d.reason.slice(0,300));
+ if(typeof d.note==='string')parts.push(d.note.slice(0,300));
+ if(typeof d.message==='string')parts.push(d.message.slice(0,300));
  if(['WEB_BAN_CREATED','WEB_SUSPENSION_CREATED'].includes(event.action_code))
   parts.push(d.expiresAt?'Until '+formatTime(d.expiresAt):'Permanent');
  if(typeof d.before==='string'&&typeof d.after==='string')parts.push(humanize(d.before)+' → '+humanize(d.after));

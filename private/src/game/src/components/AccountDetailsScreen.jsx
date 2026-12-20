@@ -17,6 +17,7 @@ export default function AccountDetailsScreen({account,cloudState,onBack,onManage
  const verified=account?.status==='VERIFIED';
  const role=account?.guildRole==='DEVELOPER'?'Developer':
   account?.guildRole==='ADMIN'?'Administrator':
+  account?.guildRole==='SUPPORT'?'Support':
   account?.guildRole==='PUP_MEMBER'?'Pup Member':'Player';
  const code=verified?account?.friendCode:null;
  const linked=account?.linkedFromPlay===true;
