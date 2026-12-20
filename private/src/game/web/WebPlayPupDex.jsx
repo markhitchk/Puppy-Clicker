@@ -1,3 +1,4 @@
+import {readGirlMapSync} from '../../storage/girlVersion.js';
 import PuppyAssetViewer from './PuppyAssetViewer.jsx';
 import React from 'react';
 import PuppyCollectionCard from '../../components/PuppyCollectionCard.jsx';
@@ -16,7 +17,7 @@ function transparentArt(puppy){
  // details dialog (localStorage 'pup-girl-version' map by puppy id), show
  // the girl art here too. Girl PNGs are already transparent, so no
  // /assets/transparent rewrite applies to them.
- if(puppy.girlImage){try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');if(m[puppy.id]==='girl')return puppy.girlImage;}catch{}}
+ if(puppy.girlImage){try{const m=readGirlMapSync();if(m[puppy.id]==='girl')return puppy.girlImage;}catch{}}
  return boyArt(puppy);
 }
 const groupFor=puppy=>puppy.groupTitle||'Puppies';

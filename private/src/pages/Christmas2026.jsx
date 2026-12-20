@@ -1,3 +1,4 @@
+import {readGirlMapSync} from '../storage/girlVersion.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import WebAccountGate from '../game/web/AccountGate.jsx';
@@ -264,7 +265,7 @@ export default function Christmas2026({winterEffects=true}){
  const [decor,setDecor]=useState(true);
  // Frost has a girl version: honor the same device-local Boy/Girl choice
  // ('pup-girl-version' map by puppy id) as PupDex and the game roster.
- const [girlFrost]=useState(()=>{try{return JSON.parse(localStorage.getItem('pup-girl-version')||'{}')['v2_frost']==='girl';}catch{return false;}});
+ const [girlFrost]=useState(()=>{try{return readGirlMapSync()['v2_frost']==='girl';}catch{return false;}});
  return <div className="xmas26-page" data-winter-decor={decor&&winterEffects}>
    {decor&&winterEffects&&<WinterDecor/>}
    <header className="xmas26-hero">

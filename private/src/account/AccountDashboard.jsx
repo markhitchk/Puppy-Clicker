@@ -1,3 +1,4 @@
+import {getPlayerCacheSync,setPlayerCacheSync} from '../storage/playerCacheWeb.js';
 import React,{useEffect,useState} from "react";
 import ReferralRewards from "../pages/ReferralRewards.jsx";
 import WebAccountGate,{useWebAccount} from "../game/web/AccountGate.jsx";
@@ -132,7 +133,7 @@ function AccountDashboard(){
  const [profile,setProfile]=useState(pupAccount);
  const [displayName,setDisplayName]=useState(pupAccount.displayName||pupAccount.username||"");
  const [editing,setEditing]=useState(false);
- const [inviteStyle,setInviteStyle]=useState(()=>{try{return localStorage.getItem("pup-invite-link-style")==="v1"?"v1":"v2";}catch{return "v2";}});
+ const [inviteStyle,setInviteStyle]=useState(()=>getPlayerCacheSync('inviteLinkStyle',{fallback:null})==="v1"||(()=>{try{return localStorage.getItem("pup-invite-link-style")==="v1";}catch{return false;}})()?"v1":"v2");
  const [saving,setSaving]=useState(false);
  const [status,setStatus]=useState("");
  const [cloud,setCloud]=useState({loading:true,exists:null,updatedAt:null});
@@ -263,7 +264,7 @@ function AccountDashboard(){
   }
  };
  const inviteUrl=friendInviteUrl(inviteStyle==="v1"?profile.friendCode:profile.username);
- const chooseInviteStyle=style=>{setInviteStyle(style);try{localStorage.setItem("pup-invite-link-style",style);}catch{}};
+ const chooseInviteStyle=style=>{setInviteStyle(style);setPlayerCacheSync('inviteLinkStyle',style);};
  const shareFriendCode=async(value=inviteUrl,label="Invite link")=>{
   if(!value)return;
   try{

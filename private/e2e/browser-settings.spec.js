@@ -363,3 +363,38 @@ test('desktop settings cards are organized in aligned rows with no orphan panel'
  expect(Math.abs(boxes['browser-storage'].left-boxes['browser-appearance'].left)).toBeLessThanOrEqual(1);
  expect(Math.abs(boxes['browser-storage'].right-boxes['browser-pointer-heading'].right)).toBeLessThanOrEqual(1);
 });
+
+test('player cache diagnostics card renders, clears a category, keeps protected data',async({page})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('pup-girl-version',JSON.stringify({v2_frost:'girl'}));
+  localStorage.setItem('puppy-clicker:qol-favorite-puppies:v1',JSON.stringify(['v2_frost']));
+  localStorage.setItem('puppy-clicker:react-native:guest:v1','GUEST_SENTINEL');
+  localStorage.setItem('puppy-test-do-not-clear','KEEP');
+ });
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/settings#browser-storage');
+ const card=page.getByTestId('player-cache-diagnostics');
+ await expect(card).toBeVisible();
+ await expect(card.getByRole('heading',{name:'Player cache on this browser'})).toBeVisible();
+ await expect(card).toContainText('Queued actions waiting to sync:');
+ await expect(card).toContainText('Last cache update:');
+ await card.scrollIntoViewIfNeeded();
+ await page.screenshot({path:'/tmp/player-cache-settings-phone.png'});
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
+ expect(overflow).toBe(true);
+ // Clear QoL category; guest sentinel + unrelated keys survive.
+ await card.getByRole('button',{name:'Clear Favorites & view state cache'}).click();
+ await card.getByRole('button',{name:'Confirm clear'}).click();
+ await expect(card).toContainText('cache cleared on this browser');
+ const kept=await page.evaluate(()=>({
+  guest:localStorage.getItem('puppy-clicker:react-native:guest:v1'),
+  sentinel:localStorage.getItem('puppy-test-do-not-clear'),
+ }));
+ expect(kept.guest).toBe('GUEST_SENTINEL');
+ expect(kept.sentinel).toBe('KEEP');
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/settings#browser-storage');
+ await expect(page.getByTestId('player-cache-diagnostics')).toBeVisible();
+ await page.getByTestId('player-cache-diagnostics').scrollIntoViewIfNeeded();
+ await page.screenshot({path:'/tmp/player-cache-settings-desktop.png'});
+});

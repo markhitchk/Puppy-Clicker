@@ -1,3 +1,4 @@
+import {readGirlMapSync} from '../storage/girlVersion.js';
 import PuppyCollectionCard from '../components/PuppyCollectionCard.jsx';
 import PuppyCollectionDetails from '../components/PuppyCollectionDetails.jsx';
 import "../styles/puppy-details.css";
@@ -50,7 +51,7 @@ const transparentImage=p=>(p.image||'').replace(/^\/assets\/(v1|v2)\//,"/assets/
 // Girl PNGs are already transparent, so no transparent rewrite applies.
 const girlImageFor=p=>{
  if(!p.girlImage)return null;
- try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');return m[p.id]==='girl'?p.girlImage:null;}catch{return null;}
+ try{const m=readGirlMapSync();return m[p.id]==='girl'?p.girlImage:null;}catch{return null;}
 };
 const displayImage=p=>girlImageFor(p)||transparentImage(p);
 

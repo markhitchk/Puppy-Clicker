@@ -12,6 +12,8 @@ import {summarizeTapRegularity} from '../../../lib/webFairplaySignals.js';
 import {readNotificationUiState,applyNotificationUiState,saveNotificationUiAction} from './notificationUiState.js';
 import {normalizeSystemNotifications,mergeSystemNotifications,systemNotificationMarkAction} from './systemNotifications.js';
 import {normalizeParentalSettings,setParentalSettings as setEngineParentalSettings} from '../engine/parentalSettings.js';
+import {initPlayerCache} from '../../../storage/playerCacheWeb.js';
+import {recordGameplayFailure} from './gameplayOutbox.js';
 
 // The browser is now a Pup Account companion, not a separate economy.
 // Never read or write puppy_web_saves, never forge a PupEye signed envelope.
@@ -339,6 +341,21 @@ export function useGame(){
       dispatch({type:"webActionFailed",message:gameplayMessage(code)});
       continue;
      }
+     // Player Cache v2 outbox: record the failure durably. Conflicts and
+     // rate limits back off without counting toward dead-letter; repeated
+     // transient failures park the action visibly instead of wedging the
+     // queue, and later actions keep flowing.
+     const countsTowardDeadLetter=!["CLOUD_SAVE_CONFLICT","PUP_TAP_RATE_LIMIT",
+      "PUPEYE_WEB_RATE_LIMIT"].includes(code);
+     const recorded=await recordGameplayFailure(accountId,op.id,code,
+      {countAttempt:countsTowardDeadLetter}).catch(()=>null);
+     inFlight.current.delete(exclusiveIntentKey(op.intent));
+     if(recorded?.status==='dead-letter'){
+      setSyncStatus({state:"REJECTED",revision:revision.current,errorCode:code});
+      dispatch({type:"webActionFailed",message:
+       "One saved action could not sync after repeated tries and is parked safely on this device. Open Browser Settings storage to retry it — nothing was deleted."});
+      continue;
+     }
      retryAttempt.current=Math.min(7,retryAttempt.current+1);
      const delay=code==="PUP_TAP_RATE_LIMIT"?250:
       code==="PUPEYE_WEB_RATE_LIMIT"?4000:
@@ -503,11 +520,22 @@ export function useGame(){
    try{
     const rewardDate=webServerRewardsDate();
     const month=monthKey(rewardDate);
+    // Player Cache v2: render the cached schedule instantly (stale is
+    // fine), then refresh in the background within its TTL.
+    try{
+     const cache=await initPlayerCache();
+     const {value:cached,stale}=await cache.getStale('monthlyRewards',{fallback:null});
+     if(cached?.month===month&&alive){
+      try{dispatch({type:"monthlySchedule",schedule:parseMonthlySchedule(cached.json,rewardDate)});}catch{}
+      if(!stale)return;
+     }
+    }catch{}
     const response=await fetch("https://raw.githubusercontent.com/markhitchk/pup-clinker/main/assets/rewards/"+month+".json");
     if(!response.ok)return;
     const json=await response.text();
     if(json.length>524288)return;
     const schedule=parseMonthlySchedule(json,rewardDate);
+    try{(await initPlayerCache()).set('monthlyRewards',{month,json}).catch(()=>{});}catch{}
     if(alive&&schedule)dispatch({type:"monthlySchedule",schedule});
    }catch{}
   };

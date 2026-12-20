@@ -1,3 +1,4 @@
+import {readGirlMapSync,pickGirlVersionSync,readGirlMapNative,writeGirlMapNative} from '../../../storage/girlVersion.js';
 import React,{useEffect,useState} from 'react';
 import {Image,Modal,Platform,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -53,14 +54,10 @@ const artworkUri=(p,girlMap={})=>{
  const image=PUPPY_IMAGES[p.id]?.uri||p.image||'';
  return image.replace(/^\/assets\/(v1|v2)\//,'/assets/transparent/$1/');
 };
-const loadGirlMap=()=>{
- try{if(Platform.OS==='web'&&typeof localStorage!=='undefined')return JSON.parse(localStorage.getItem('pup-girl-version')||'{}');}catch{}
- return {};
-};
+const loadGirlMap=()=>Platform.OS==='web'?readGirlMapSync():{};
 const saveGirlChoice=(id,version)=>{
- const apply=m=>{m[id]=version;return JSON.stringify(m);};
- try{if(Platform.OS==='web'&&typeof localStorage!=='undefined'){localStorage.setItem('pup-girl-version',apply(loadGirlMap()));return;}}catch{}
- AsyncStorage.getItem('pup-girl-version').then(raw=>{let m={};try{m=JSON.parse(raw||'{}');}catch{}return AsyncStorage.setItem('pup-girl-version',apply(m));}).catch(()=>{});
+ if(Platform.OS==='web'){pickGirlVersionSync(id,version);return;}
+ readGirlMapNative(AsyncStorage).then(m=>writeGirlMapNative(AsyncStorage,{...m,[id]:version})).catch(()=>{});
 };
 
 function FilterSelect({label,value,options,onSelect}){
@@ -141,7 +138,7 @@ export default function GameInventoryScreen({game,registry}){
  const [detailsId,setDetailsId]=useState(null);
  const [girlMap,setGirlMap]=useState(loadGirlMap);
  useEffect(()=>{if(Platform.OS==='web')return;let alive=true;
-  AsyncStorage.getItem('pup-girl-version').then(v=>{if(alive&&v){try{setGirlMap(JSON.parse(v));}catch{}}}).catch(()=>{});
+  readGirlMapNative(AsyncStorage).then(m=>{if(alive)setGirlMap(m);}).catch(()=>{});
   return()=>{alive=false;};},[]);
  const pickGirl=(id,version)=>{saveGirlChoice(id,version);setGirlMap(m=>({...m,[id]:version}));};
  const catalog=usePuppyRarity();

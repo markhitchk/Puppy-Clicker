@@ -1,3 +1,4 @@
+import {readGirlMapSync} from '../storage/girlVersion.js';
 import PuppyCollectionCard from '../components/PuppyCollectionCard.jsx';
 import "../styles/puppy-details.css";
 import React,{useEffect,useState} from 'react';
@@ -47,7 +48,7 @@ const artworkUri=p=>{
 // The details dialog keeps receiving artworkUri (boy) and swaps itself.
 const girlArtworkUri=p=>{
  if(!p.girlImage)return null;
- try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');return m[p.id]==='girl'?p.girlImage:null;}catch{return null;}
+ try{const m=readGirlMapSync();return m[p.id]==='girl'?p.girlImage:null;}catch{return null;}
 };
 const safeRarity=p=>rarityLabels[p.rarity]||'Rarity unavailable';
 

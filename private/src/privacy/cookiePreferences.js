@@ -5,7 +5,9 @@ export const COOKIE_CHOICE_CHANGED="puppy-clicker:cookie-choice-changed";
 export const COOKIE_PREFERENCES_OPEN="puppy-clicker:cookie-preferences-open";
 const CUSTOMIZATION_KEYS=[
  "puppy-clicker:web-preferences:v1",
- "puppy-clicker:language:v1"
+ "puppy-clicker:language:v1",
+ "pc:v2:webPreferences",
+ "pc:v2:language"
 ];
 const browserStorage=()=>{try{return globalThis.localStorage??null;}catch{return null;}};
 const notify=()=>{
@@ -40,7 +42,17 @@ export function saveCookieChoice(functional,storage=browserStorage()){
   if(!storage)return null;
   storage.setItem(COOKIE_CHOICE_KEY,JSON.stringify(value));
   // Removing consent must remove optional persistent customization.
-  if(!value.functional)for(const key of CUSTOMIZATION_KEYS)storage.removeItem(key);
+  if(!value.functional){
+   for(const key of CUSTOMIZATION_KEYS)storage.removeItem(key);
+   // Player Cache v2 bootstrap mirror must not retain customization.
+   try{
+    const raw=storage.getItem("pc:v2:bootstrap");
+    if(raw){const boot=JSON.parse(raw);
+     delete boot.webPreferences;delete boot.language;
+     if(Object.keys(boot).length)storage.setItem("pc:v2:bootstrap",JSON.stringify(boot));
+     else storage.removeItem("pc:v2:bootstrap");}
+   }catch{}
+  }
   notify();
   return value;
  }catch{return null;}

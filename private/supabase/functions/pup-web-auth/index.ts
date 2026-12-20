@@ -676,10 +676,10 @@ async function handleAuthRequest(req,auditContext){
    if(error||!data)throw new PublicError(503,"PUPEYE_FAIRPLAY_UNAVAILABLE");
    return json(200,{accepted:true,fairplay:data},origin);
   }
-  if(["cloud-save-read","gameplay","account-update","parental-settings-update"].includes(body.action)){
-   const {account,token}=await currentSession(req);
+  if(["cloud-save-read","gameplay","account-update","parental-settings-update","preferences-read","preferences-update"].includes(body.action)){
+   const {account,token,sessionPolicy}=await currentSession(req);
    await enforceWebPupEye(account,body.action==='gameplay'?'gameplay':'profile');
-   const outcome=await crossPlay(admin,account,body);
+   const outcome=await crossPlay(admin,account,body,sessionPolicy);
    // A profile change clears every other session for the account.
    if(body.action==="account-update"&&outcome?.updated)
     await clearSessionsOnChange(req,account,token);

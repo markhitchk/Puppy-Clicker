@@ -1,3 +1,4 @@
+import {getPlayerCacheSync,setPlayerCacheSync,initPlayerCache} from '../storage/playerCacheWeb.js';
 // Shared website QoL helpers. Pure/injectable where practical so every
 // similar screen uses one behavior and tests need no browser or account.
 export const QOL_KEYS=Object.freeze({
@@ -11,11 +12,30 @@ export const QOL_KEYS=Object.freeze({
  onboarding:'puppy-clicker:qol-onboarding:v1',
  notificationPrefs:'puppy-clicker:qol-notification-prefs:v1',
 });
+const ENTRY_BY_LEGACY_KEY=Object.freeze({
+ 'puppy-clicker:qol-view-state:v1':'qolViewState',
+ 'puppy-clicker:qol-favorite-puppies:v1':'qolFavorites',
+ 'puppy-clicker:qol-recent-puppies:v1':'qolRecentPuppies',
+ 'puppy-clicker:qol-recent-searches:v1':'qolRecentSearches',
+ 'puppy-clicker:qol-whats-new-seen:v1':'qolWhatsNewSeen',
+ 'puppy-clicker:qol-install-dismissed:v1':'qolInstallDismissed',
+ 'puppy-clicker:qol-perf-dismissed:v1':'qolPerfDismissed',
+ 'puppy-clicker:qol-onboarding:v1':'qolOnboarding',
+ 'puppy-clicker:qol-notification-prefs:v1':'qolNotificationPrefs',
+});
 const store=(storage)=>{try{return storage??globalThis.localStorage??null;}catch{return null;}};
 export function readJson(key,fallback,storage){
+ const entryId=ENTRY_BY_LEGACY_KEY[key];
+ if(storage===undefined&&entryId){
+  const cached=getPlayerCacheSync(entryId,{fallback:null});
+  if(cached!==null&&cached!==undefined)return cached;
+  void initPlayerCache();
+ }
  try{const raw=store(storage)?.getItem(key);return raw?JSON.parse(raw):fallback;}catch{return fallback;}
 }
 export function writeJson(key,value,storage){
+ const entryId=ENTRY_BY_LEGACY_KEY[key];
+ if(storage===undefined&&entryId)return setPlayerCacheSync(entryId,value);
  try{store(storage)?.setItem(key,JSON.stringify(value));return true;}catch{return false;}
 }
 export function rememberViewState(name,patch,storage){

@@ -7,6 +7,7 @@ import {applyBetaLiveGameplay} from "../_shared/beta-live-gameplay.ts";
 import {applyBetaEconomy} from "../_shared/beta-economy.ts";
 import {applyBetaBlackjack} from "../_shared/beta-blackjack.ts";
 import {normalizeParentalSettings,isParentalPinFormat,hashParentalPin,verifyParentalPin} from "../_shared/parental-settings.ts";
+import {sanitizePlayerPreferences} from "../_shared/player-preferences.ts";
 
 // Web and native players share ONE authoritative pup_account_saves row.
 // No browser-generated Kotlin saves, arbitrary balances, or client RNG.
@@ -128,7 +129,7 @@ async function strictScan(admin:any,account:Dict,kind:string){
   if(error)throw error;
  }catch{console.error("PupEye behavioral telemetry unavailable");}
 }
-export async function crossPlay(admin:any,account:Dict,body:Dict){
+export async function crossPlay(admin:any,account:Dict,body:Dict,sessionPolicy:Dict|null=null){
  if(body.action==="account-update"){
   const name=body.displayName;
   if(typeof name!=="string"||name.trim().length<2||name.trim().length>24||
@@ -169,6 +170,33 @@ export async function crossPlay(admin:any,account:Dict,body:Dict){
   }
   return {updated:hasSettings||newPin!==null,verified:true,
    parentalSettings:nextSettings,parentalPinSet:newPin!==null||!!storedPin};
+ }
+ if(body.action==="preferences-read"||body.action==="preferences-update"){
+  // Player Cache v2 account-synced preferences. Allowlist-sanitized,
+  // last-write-wins by client updatedAt, scoped to the verified account
+  // row only. Fails closed (503) until the migration is applied; the
+  // client keeps working from its on-device cache.
+  const {data:row,error:readError}=await admin.from("pup_player_preferences")
+   .select("preferences,updated_at").eq("account_uuid",account.id).maybeSingle();
+  if(readError)reject(503,"PUP_PREFERENCES_UNAVAILABLE");
+  const stored=row?.preferences??null;
+  const storedAt=row?.updated_at?Date.parse(row.updated_at):0;
+  if(body.action==="preferences-read")
+   return {verified:true,preferences:stored,updatedAt:storedAt||null};
+  // Public-computer sessions may read/apply prefs in-tab but never
+  // persist them to the account (server-side, not just client-side).
+  if(sessionPolicy?.public===true)reject(403,"PUP_PREFERENCES_INVALID");
+  const clean=sanitizePlayerPreferences(body.preferences);
+  const clientAt=Number(body.updatedAt);
+  if(!clean||!Number.isFinite(clientAt)||clientAt<=0)
+   reject(400,"PUP_PREFERENCES_INVALID");
+  if(storedAt&&clientAt<=storedAt)
+   return {verified:true,updated:false,preferences:stored,updatedAt:storedAt};
+  const {error}=await admin.from("pup_player_preferences").upsert({
+   account_uuid:account.id,preferences:clean,
+   updated_at:new Date(clientAt).toISOString()},{onConflict:"account_uuid"});
+  if(error)reject(503,"PUP_PREFERENCES_UNAVAILABLE");
+  return {verified:true,updated:true,preferences:clean,updatedAt:clientAt};
  }
  const current=await authoritativeSave(admin,account);
  if(body.action==="cloud-save-read")return {

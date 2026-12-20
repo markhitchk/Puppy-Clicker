@@ -1,3 +1,4 @@
+import {readGirlMapSync,readGirlMapNative} from '../../../storage/girlVersion.js';
 import React,{useEffect,useState} from 'react';
 import DangerHoldDialog from './DangerHoldDialog.jsx';
 import GameIcon from './GameIcon.jsx';
@@ -72,8 +73,8 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
  const stylePup=registry?.items?.find(p=>p.id===g.puppyStyle);
  const [girlIdentity,setGirlIdentity]=useState(false);
  useEffect(()=>{if(!stylePup?.girlImage){setGirlIdentity(false);return;}
-  try{if(web&&typeof localStorage!=='undefined'){setGirlIdentity(JSON.parse(localStorage.getItem('pup-girl-version')||'{}')[g.puppyStyle]==='girl');return;}}catch{}
-  let alive=true;AsyncStorage.getItem('pup-girl-version').then(v=>{if(alive){try{setGirlIdentity(JSON.parse(v||'{}')[g.puppyStyle]==='girl');}catch{setGirlIdentity(false);}}}).catch(()=>{});
+  try{if(web&&typeof localStorage!=='undefined'){setGirlIdentity(readGirlMapSync()[g.puppyStyle]==='girl');return;}}catch{}
+  let alive=true;readGirlMapNative(AsyncStorage).then(m=>{if(alive)setGirlIdentity(m[g.puppyStyle]==='girl');}).catch(()=>{});
   return()=>{alive=false;};},[web,g.puppyStyle,stylePup?.girlImage]);
  useEffect(()=>{if(!profileBusy)setName(g.guestName);},[g.guestName,profileBusy]);
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!expanded)return false;setExpanded(null);return true;});return ()=>sub.remove();},[expanded]);

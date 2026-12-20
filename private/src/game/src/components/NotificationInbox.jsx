@@ -1,3 +1,5 @@
+import {getPlayerCacheSync,setPlayerCacheSync} from '../../../storage/playerCacheWeb.js';
+import {packEnvelope,unpackEnvelope} from '../../../storage/playerCache.js';
 import React,{useEffect,useState} from 'react';
 import {Alert,Image,Linking,Modal,Platform,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -18,10 +20,15 @@ const tabsV2=[['all','All'],['reward','Reward'],['pup','Pup'],['system','System'
 // to the localStorage adapter in src/game/webStorage.js) under the
 // identical key and value, hydrated after mount because it is async.
 const PANEL_KEY='pup-notifications-panel';
-const readPanelVersion=()=>{try{if(Platform.OS==='web'&&typeof localStorage!=='undefined')return localStorage.getItem(PANEL_KEY)==='v2'?'v2':'v1';}catch{}return 'v1';};
+const readPanelVersion=()=>{try{if(Platform.OS==='web'){
+ const cached=getPlayerCacheSync('notificationPanel',{fallback:null});
+ if(cached==='v1'||cached==='v2')return cached;
+ if(typeof localStorage!=='undefined')return localStorage.getItem(PANEL_KEY)==='v2'?'v2':'v1';
+}}catch{}return 'v1';};
 const savePanelVersion=v=>{try{
- if(Platform.OS==='web'){if(typeof localStorage!=='undefined')localStorage.setItem(PANEL_KEY,v);}
- else void AsyncStorage.setItem(PANEL_KEY,v).catch(()=>{});
+ if(Platform.OS==='web')setPlayerCacheSync('notificationPanel',v);
+ else void AsyncStorage.setItem('pc:v2:notificationPanel',packEnvelope(v))
+  .then(()=>AsyncStorage.removeItem(PANEL_KEY)).catch(()=>{});
 }catch{}};
 const dayStart=value=>{const d=new Date(value);d.setHours(0,0,0,0);return d.getTime();};
 const faIcon=(name,size,color)=><GameIcon name={name} size={size} color={color}/>;
@@ -35,7 +42,12 @@ export default function NotificationInbox({visible,g,act,onClose,onNavigate,serv
  // hydrated after mount (initial render uses the 'v1' default). Web read
  // its choice synchronously in the initializer above.
  useEffect(()=>{if(Platform.OS==='web')return;let alive=true;
-  AsyncStorage.getItem(PANEL_KEY).then(v=>{if(alive&&(v==='v1'||v==='v2'))setPanelVersion(v);}).catch(()=>{});
+  AsyncStorage.getItem('pc:v2:notificationPanel').then(raw=>{
+   const env=unpackEnvelope(raw);const v=env&&!env.expired?env.value:null;
+   if(alive&&(v==='v1'||v==='v2')){setPanelVersion(v);return;}
+   return AsyncStorage.getItem(PANEL_KEY).then(legacy=>{
+    if(alive&&(legacy==='v1'||legacy==='v2'))setPanelVersion(legacy);});
+  }).catch(()=>{});
   return()=>{alive=false;};},[]);
  const [pickerOpen,setPickerOpen]=useState(false);
  const v2=panelVersion==='v2';

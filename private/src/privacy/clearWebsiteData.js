@@ -3,6 +3,7 @@ import {COOKIE_CHOICE_KEY,clearCookieChoice} from "./cookiePreferences.js";
 import {WEB_PREFERENCES_KEY,WEB_PREFERENCES_CHANGED,resetVolatileWebPreferences} from "../game/web/preferences.js";
 import {LANGUAGE_KEY,LANGUAGE_CHANGED} from "../lib/communityI18n.js";
 import {resetVolatileWebLanguage as resetVolatileLanguage} from "./webLanguagePreference.js";
+import {initPlayerCache} from "../storage/playerCacheWeb.js";
 
 export const CLEARABLE_WEBSITE_DATA=Object.freeze([
  "customization","notificationDisplay","appReminder","cookieDecision","login"
@@ -41,9 +42,21 @@ export async function clearSelectedWebsiteData(selection,{
    try{temporary?.removeItem(key);}catch{}
   }
  }
+ // Player Cache v2 entries for the same allowlisted categories. The
+ // cache layer refuses protected categories (guest/outbox/auth), so this
+ // can never widen the allowlist.
+ for(const category of categories){
+  if(["customization","notificationDisplay","appReminder"].includes(category)){
+   try{await (await initPlayerCache()).clearCategory(category);}catch{}
+  }
+ }
  if(categories.includes("customization")){
   storage.removeItem(WEB_PREFERENCES_KEY);
   storage.removeItem(LANGUAGE_KEY);
+  storage.removeItem("pc:v2:webPreferences");
+  storage.removeItem("pc:v2:language");
+  storage.removeItem("pc:v2:girlVersion");
+  storage.removeItem("pc:v2:bootstrap");
   resetVolatileWebPreferences();
   resetVolatileLanguage();
   broadcast(WEB_PREFERENCES_CHANGED);
@@ -51,10 +64,14 @@ export async function clearSelectedWebsiteData(selection,{
  }
  if(categories.includes("notificationDisplay")){
   for(const key of keysWithPrefix(storage,NOTIFICATION_PREFIX))storage.removeItem(key);
+  for(const key of keysWithPrefix(storage,"pc:v2:notificationUi:"))storage.removeItem(key);
+  storage.removeItem("pc:v2:notificationPanel");
  }
  if(categories.includes("appReminder")){
   storage.removeItem(ANDROID_BANNER_LAST_SEEN);
   storage.removeItem(ANDROID_BANNER_PERMANENTLY_DISMISSED);
+  storage.removeItem("pc:v2:androidBannerLastSeen");
+  storage.removeItem("pc:v2:androidBannerDismissed");
  }
  if(categories.includes("cookieDecision")){
   if(!clearCookieChoice(storage))throw Error("CLEAR_CONSENT_FAILED");

@@ -1,6 +1,7 @@
 import React from "react";
 import { useFonts } from "expo-font";
 import NativeApp from "../src/game/App.jsx";
+import {initPlayerCacheNative} from "../src/storage/playerCacheNative.js";
 
 // One game UI: this Expo (Android) entry mounts the exact same root
 // component the website's /play route renders (src/App.jsx -> <NativeApp/>),
@@ -17,6 +18,7 @@ import NativeApp from "../src/game/App.jsx";
 // family name GameIcon uses. Render nothing until it is ready (a failed
 // load still mounts the game; only the icons would be missing).
 export default function App() {
+  React.useEffect(()=>{void initPlayerCacheNative();},[]);
   const [fontsLoaded, fontError] = useFonts({
     "FontAwesome6Free-Solid": require("@fortawesome/fontawesome-free/webfonts/fa-solid-900.ttf"),
   });

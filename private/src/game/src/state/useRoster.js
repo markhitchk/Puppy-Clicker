@@ -2,10 +2,12 @@ import {useCreatorRoster} from "../../../hooks/useCreatorRoster.js";
 import {mergeCreatorRoster} from "../../../creator/creatorRoster.js";
 import {loadRosterCatalog} from '../../web/rosterLoader.js';
 import {useEffect,useRef,useState} from 'react';
-import {AppState} from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {AppState,Platform} from 'react-native';
+import {initPlayerCache} from '../../../storage/playerCacheWeb.js';
+import {initPlayerCacheNative} from '../../../storage/playerCacheNative.js';
+const rosterCache=()=>Platform.OS==='web'?initPlayerCache():initPlayerCacheNative();
 import {
- ROSTER_CACHE_KEY,ROSTER_REFRESH_MS,ROSTER_RETRY_MS,utf8WithinLimit,
+ ROSTER_REFRESH_MS,ROSTER_RETRY_MS,utf8WithinLimit,
  parseCachedRoster,packRosterCache,mergeRoster,categoriesForRoster
 } from '../engine/dynamicRoster.js';
 
@@ -45,7 +47,7 @@ export function useRoster(){
     if(!alive)return;
     remote.current=assets;
     const json=packRosterCache(assets);
-    await AsyncStorage.setItem(ROSTER_CACHE_KEY,json);
+    await (await rosterCache()).set('roster',json).catch(()=>{});
     if(!alive)return;
     lastSuccess=partial?0:Date.now();
     update(assets,partial?'cached':'live');setStatus(partial?'Some folders are offline. Keeping available puppy artwork.':'Assets refreshed successfully.');
@@ -54,12 +56,12 @@ export function useRoster(){
   };
   const init=async()=>{
    try{
-    const cached=await AsyncStorage.getItem(ROSTER_CACHE_KEY);
+    const {value:cached}=await (await rosterCache()).getStale('roster',{fallback:null});
     if(cached&&alive){remote.current=parseCachedRoster(cached);update(remote.current,'cached');}
    }catch{/* Corrupt cache falls back to bundled registry. */}
    void refresh();
   };
-  controls.current={refresh:()=>refresh(true),clearCache:async()=>{if(loading)return;try{await AsyncStorage.removeItem(ROSTER_CACHE_KEY);remote.current=[];update([],'bundled');lastAttempt=0;lastSuccess=0;setStatus('Roster metadata cache cleared. Bundled artwork remains available.');}catch{if(alive)setStatus('Unable to clear roster cache.');}}};
+  controls.current={refresh:()=>refresh(true),clearCache:async()=>{if(loading)return;try{await (await rosterCache()).remove('roster');remote.current=[];update([],'bundled');lastAttempt=0;lastSuccess=0;setStatus('Roster metadata cache cleared. Bundled artwork remains available.');}catch{if(alive)setStatus('Unable to clear roster cache.');}}};
   void init();
   const timer=setInterval(()=>void refresh(),ROSTER_REFRESH_MS);
   const listener=AppState.addEventListener('change',status=>{if(status==='active')void refresh();});

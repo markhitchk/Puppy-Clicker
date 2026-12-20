@@ -1,3 +1,4 @@
+import {getPlayerCacheSync,setPlayerCacheSync,initPlayerCache} from '../../../storage/playerCacheWeb.js';
 // Browser-only notification presentation state, scoped to the verified Pup Account.
 // This never alters currency, claim status, signed rewards or the cloud save.
 const PREFIX='puppy-clicker-notification-ui:v1:';
@@ -12,9 +13,16 @@ const initial=()=>({read:[],hidden:[]});
 const browserStorage=()=>{
  try{return globalThis.localStorage||null;}catch{return null;}
 };
-export function readNotificationUiState(accountId,storage=browserStorage()){
+export function readNotificationUiState(accountId,storage){
  const k=key(accountId);
- if(!k||!storage)return initial();
+ if(!k)return initial();
+ if(storage===undefined){
+  const cached=getPlayerCacheSync('notificationUi',{accountId,fallback:null});
+  if(cached)return {read:unique(cached.read),hidden:unique(cached.hidden)};
+  void initPlayerCache();
+  storage=browserStorage();
+ }
+ if(!storage)return initial();
  try{
   const data=JSON.parse(storage.getItem(k)||'null');
   if(!data||data.version!==1)return initial();
@@ -34,10 +42,12 @@ export function applyNotificationUiState(game,ui){
   notificationSeenIds:unique([...(game.notificationSeenIds||[]),...hidden])
  };
 }
-export function saveNotificationUiAction(accountId,action,notifications,storage=browserStorage()){
+export function saveNotificationUiAction(accountId,action,notifications,storage){
  const k=key(accountId);
- if(!k||!storage)return false;
- const ui=readNotificationUiState(accountId,storage);
+ if(!k)return false;
+ const useCache=storage===undefined;
+ if(useCache)storage=browserStorage();
+ const ui=readNotificationUiState(accountId,useCache?undefined:storage);
  const read=new Set(ui.read),hidden=new Set(ui.hidden);
  const items=Array.isArray(notifications)?notifications:[];
  if(action?.type==='openNotification'){
@@ -49,8 +59,10 @@ export function saveNotificationUiAction(accountId,action,notifications,storage=
    if(safeId(n.id)&&(n.read===true||read.has(n.id))&&!claimable(n))hidden.add(n.id);
   }
  }else return true;
+ const value={version:1,read:unique([...read]),hidden:unique([...hidden])};
+ if(useCache)return setPlayerCacheSync('notificationUi',value,{accountId});
  try{
-  storage.setItem(k,JSON.stringify({version:1,read:unique([...read]),hidden:unique([...hidden])}));
+  storage.setItem(k,JSON.stringify(value));
   return true;
  }catch{return false;}
 }

@@ -60,7 +60,10 @@ test("new visitors without consent never persist new customizations",()=>{
   assert.equal(loadWebPreferences().themeMode,WEB_PREFERENCE_DEFAULTS.themeMode);
   saveCookieChoice(true);
   assert.equal(saveWebPreferences({...WEB_PREFERENCE_DEFAULTS,themeMode:"light"}),true);
-  assert.ok(storage.getItem(WEB_PREFERENCES_KEY));
+  // Player Cache v2: persisted in the bootstrap mirror + pc:v2 store,
+  // not the legacy key.
+  assert.equal(storage.getItem(WEB_PREFERENCES_KEY),null);
+  assert.ok((storage.getItem("pc:v2:bootstrap")||"").includes('"light"'));
  }finally{resetVolatileWebPreferences();if(prior===undefined)delete globalThis.localStorage;else globalThis.localStorage=prior;}
 });
 test("malformed cookie records cannot enable unused trackers",()=>{

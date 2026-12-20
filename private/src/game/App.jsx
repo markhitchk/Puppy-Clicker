@@ -1,3 +1,5 @@
+import {getPlayerCacheSync,setPlayerCacheSync} from '../storage/playerCacheWeb.js';
+import {readGirlMapSync,readGirlMapNative} from '../storage/girlVersion.js';
 import {rarityLabels,rarityOrder,collectionStats,unlockText,transferText,poolOdds} from '../lib/puppyRarity.js';
 import {usePuppyRarity} from '../hooks/usePuppyRarity.js';
 import DesktopNavigation from './web/DesktopNavigation.jsx';
@@ -151,8 +153,8 @@ function Portrait({puppy,size=228,unlocked=true,accessory='None',lazy=false,imag
 function GirlPortrait({puppy,...rest}){
  const [girl,setGirl]=useState(false);
  useEffect(()=>{if(!puppy?.girlImage){setGirl(false);return;}
-  try{if(Platform.OS==='web'&&typeof localStorage!=='undefined'){setGirl(JSON.parse(localStorage.getItem('pup-girl-version')||'{}')[puppy.id]==='girl');return;}}catch{}
-  let alive=true;AsyncStorage.getItem('pup-girl-version').then(v=>{if(alive){try{setGirl(JSON.parse(v||'{}')[puppy.id]==='girl');}catch{setGirl(false);}}}).catch(()=>{});
+  try{if(Platform.OS==='web'&&typeof localStorage!=='undefined'){setGirl(readGirlMapSync()[puppy.id]==='girl');return;}}catch{}
+  let alive=true;readGirlMapNative(AsyncStorage).then(m=>{if(alive)setGirl(m[puppy.id]==='girl');}).catch(()=>{});
   return()=>{alive=false;};},[puppy?.id,puppy?.girlImage]);
  return <Portrait puppy={puppy} imageUri={girl&&puppy?.girlImage?puppy.girlImage:null} {...rest}/>;
 }
@@ -247,12 +249,12 @@ function DailyGoalCard({g,goal,act,clock,onOpen,readOnly=false,compact=false,pen
 // renders compact (one line, no subtitle) on mobile and desktop so
 // it stops squeezing the Play stage, energy bar and tap button.
 function ChristmasEventBanner({banner,compact=false}){
- const [dismissed,setDismissed]=useState(()=>{try{return localStorage.getItem('pup-christmas-banner-dismissed')||'';}catch{return '';}});
+ const [dismissed,setDismissed]=useState(()=>getPlayerCacheSync('christmasBannerDismissed',{fallback:''})||(()=>{try{return localStorage.getItem('pup-christmas-banner-dismissed')||'';}catch{return '';}})());
  if(!banner)return null;
  const key=banner.kind+':'+(banner.count||0)+':'+new Date().toISOString().slice(0,10);
  if(dismissed===key)return null;
  const gift=banner.kind==='gift';
- const dismiss=e=>{e?.stopPropagation?.();setDismissed(key);try{localStorage.setItem('pup-christmas-banner-dismissed',key);}catch{}};
+ const dismiss=e=>{e?.stopPropagation?.();setDismissed(key);setPlayerCacheSync('christmasBannerDismissed',key);};
  return <Pressable accessibilityRole="button"
   accessibilityLabel={gift?'Choose your Christmas puppy, Elf or Reindeer':'Open the Santa Paws Advent Calendar, '+banner.count+' gifts waiting'}
   onPress={()=>window.location.assign('/26xmas')}
@@ -274,9 +276,9 @@ function ChristmasEventBanner({banner,compact=false}){
 // Christmas banner is not up, so new features/accessories get seen
 // without a code push. Dismissal is per announcement version.
 function AnnouncementBanner({announcement,compact=false}){
- const [dismissed,setDismissed]=useState(()=>{try{return localStorage.getItem('pup-announcement-dismissed')||'';}catch{return '';}});
+ const [dismissed,setDismissed]=useState(()=>getPlayerCacheSync('announcementDismissed',{fallback:''})||(()=>{try{return localStorage.getItem('pup-announcement-dismissed')||'';}catch{return '';}})());
  if(!announcement||dismissed===announcement.updatedAt)return null;
- const dismiss=e=>{e?.stopPropagation?.();setDismissed(announcement.updatedAt);try{localStorage.setItem('pup-announcement-dismissed',announcement.updatedAt);}catch{}};
+ const dismiss=e=>{e?.stopPropagation?.();setDismissed(announcement.updatedAt);setPlayerCacheSync('announcementDismissed',announcement.updatedAt);};
  return <Pressable accessibilityRole="button" accessibilityLabel={announcement.title}
   onPress={()=>{if(announcement.url)window.location.assign(announcement.url);}}
   style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:compact?8:10,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.card,borderRadius:16,paddingHorizontal:compact?10:12,paddingVertical:compact?6:9,minHeight:48,boxShadow:'0 12px 32px rgba(0,0,0,0.45)',opacity:pressed?0.85:1})}>

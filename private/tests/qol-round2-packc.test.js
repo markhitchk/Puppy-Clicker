@@ -36,7 +36,7 @@ test('creator draft actions explain disabled state, delete is danger styled',()=
  // Last-saved timestamp is recorded on save/autosave and shown next to Save draft.
  assert.match(jsx,/className="pc-last-saved" aria-live="polite">\{lastSavedLabel\}/);
  assert.match(jsx,/"Last saved "\+new Date\(lastSaved\)/);
- assert.ok((jsx.match(/DRAFT\+"-saved-at"/g)||[]).length>=3);
+ assert.ok((jsx.match(/creatorDraftSavedAt/g)||[]).length>=3);
 });
 
 test('creator review submission waits for name, artwork and description with a hint',()=>{

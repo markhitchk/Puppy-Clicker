@@ -9,6 +9,7 @@ import {
   shouldShowAndroidBanner,
 } from "../lib/androidBannerPolicy.js";
 import {COOKIE_CHOICE_CHANGED, readCookieChoice} from "../privacy/cookiePreferences.js";
+import {getPlayerCacheSync,setPlayerCacheSync} from "../storage/playerCacheWeb.js";
 
 const androidUrl = getConfiguredAndroidUrl(
   import.meta.env.VITE_ANDROID_APP_URL ||
@@ -25,7 +26,10 @@ export default function AndroidAppBanner() {
       navigator.userAgentData?.mobile === true,
     )) return;
     if (window.location.pathname === "/auth/discord/callback") return;
-    if (!shouldShowAndroidBanner(window.localStorage)) return;
+    const bannerStorage={getItem:key=>key===ANDROID_BANNER_PERMANENTLY_DISMISSED
+      ?(getPlayerCacheSync('androidBannerDismissed',{fallback:null})??window.localStorage.getItem(key))
+      :(getPlayerCacheSync('androidBannerLastSeen',{fallback:null})??window.localStorage.getItem(key))};
+    if (!shouldShowAndroidBanner(bannerStorage)) return;
     // Overlay queue: wait until the cookie choice is made so banners never stack.
     if (!readCookieChoice()) {
       const show = () => { if (readCookieChoice()) { window.removeEventListener(COOKIE_CHOICE_CHANGED, show); setVisible(true); } };
@@ -33,7 +37,7 @@ export default function AndroidAppBanner() {
       return () => window.removeEventListener(COOKIE_CHOICE_CHANGED, show);
     }
     setVisible(true);
-    try { window.localStorage.setItem(ANDROID_BANNER_LAST_SEEN, String(Date.now())); } catch {}
+    setPlayerCacheSync('androidBannerLastSeen',String(Date.now()));
   }, []);
 
   useEffect(() => {
@@ -58,7 +62,7 @@ export default function AndroidAppBanner() {
   const close = (permanently = false) => {
     try {
       if (permanently) {
-        window.localStorage.setItem(ANDROID_BANNER_PERMANENTLY_DISMISSED, "1");
+        setPlayerCacheSync('androidBannerDismissed','1');
       }
     } catch {}
     setVisible(false);

@@ -1654,6 +1654,16 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Password setup path is unavailable (configuration). Discord sign-in still works.",
   "user": "Password registration is unavailable; Discord sign-in remains available."
  },
+ "PUP_PREFERENCES_INVALID": {
+  "category": "user",
+  "support": "Synced preference payload failed the allowlist validation. Likely an app bug or tampering.",
+  "user": "Those preferences could not be synced. Your settings on this device were not changed."
+ },
+ "PUP_PREFERENCES_UNAVAILABLE": {
+  "category": "server",
+  "support": "Account preference sync storage is unavailable. Check the player_preferences migration and pup-web-auth logs.",
+  "user": "Preference sync is temporarily unavailable. Your settings on this device still work."
+ },
  "PUP_RECOVERY_EMAIL_SYNC_UNAVAILABLE": {
   "category": "server",
   "support": "The recovery email could not be saved on the server. Check the pup-web-auth logs.",

@@ -1,3 +1,4 @@
+import {readGirlMapSync,pickGirlVersionSync} from '../storage/girlVersion.js';
 import React,{useEffect,useId,useRef,useState} from 'react';
 import PuppyArtwork from '../game/web/PuppyArtwork.jsx';
 import PuppyAssetViewer from '../game/web/PuppyAssetViewer.jsx';
@@ -18,8 +19,8 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
  // localStorage under 'pup-girl-version' (a JSON map by puppy id); Boy is
  // the default. The native dialog persists the same key/value shape.
  const girlImage=puppy.girlImage||null;
- const [version,setVersion]=useState(()=>{try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');return girlImage&&m[puppy.id]==='girl'?'girl':'boy';}catch{return 'boy';}});
- const pickVersion=v=>{setVersion(v);try{const m=JSON.parse(localStorage.getItem('pup-girl-version')||'{}');m[puppy.id]=v;localStorage.setItem('pup-girl-version',JSON.stringify(m));}catch{};try{window.dispatchEvent(new Event('pup-girl-version-change'));}catch{}};
+ const [version,setVersion]=useState(()=>{try{const m=readGirlMapSync();return girlImage&&m[puppy.id]==='girl'?'girl':'boy';}catch{return 'boy';}});
+ const pickVersion=v=>{setVersion(v);pickGirlVersionSync(puppy.id,v);};
  const shownImage=girlImage&&version==='girl'?girlImage:image;
  const freeTest=['test_v1_crash_dummy','test_v2_crash_dummy'].includes(puppy.id)&&puppy.rarity==='common'&&puppy.acquisition==='standard';
  const caps=collectionCapabilities(area,{owned,current,freeTest});

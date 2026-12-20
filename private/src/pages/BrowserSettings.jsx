@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import LanguagePicker from '../components/LanguagePicker.jsx';
 import {CookiePrivacySettings} from '../privacy/CookieConsent.jsx';
+import PlayerCacheSettings from '../privacy/PlayerCacheSettings.jsx';
 import {canPersistCustomization} from '../privacy/cookiePreferences.js';
 import {client} from '../lib/supabase.js';
 import {verifyPuppySession} from '../game/web/puppyOAuth.js';
@@ -233,7 +234,7 @@ export default function BrowserSettings(){
   'graphics performance webgpu webgl canvas backend renderer effects quality battery saver automatic animation tap button compact numbers',
   'sound effects volume mute audio tap button reward casino quiet loud test',
   'notifications display permissions reminders daily rewards events fullscreen account signed in guest',
-  'storage privacy browser preferences reset data progress account clear sync usage quota persistent export import download diagnostics support device copy'
+  'storage privacy browser preferences reset data progress account clear sync usage quota persistent export import download diagnostics support device copy player cache queued dead letter parked migration categories'
  ];
  const anyMatch=categoryKeywords.some(matches);
  const size=bytes=>{
@@ -387,6 +388,7 @@ export default function BrowserSettings(){
      <button className="browser-settings-action secondary" type="button" onClick={copyDiagnostics}><i className="fas fa-copy" aria-hidden="true"/> Copy diagnostics</button>
      <p className="browser-settings-detail">Sharing these details with support shows your whole browser setup at once — no account or progress data is included.</p>
     </div>
+    <PlayerCacheSettings accountId={account?.id||account?.accountId||null}/>
     <div className="browser-settings-transfer">
      <button className="browser-settings-action secondary" type="button" onClick={exportPrefs}><i className="fas fa-download" aria-hidden="true"/> Download settings file</button>
      <button className="browser-settings-action secondary" type="button" onClick={()=>importRef.current?.click()}><i className="fas fa-upload" aria-hidden="true"/> Import settings file</button>

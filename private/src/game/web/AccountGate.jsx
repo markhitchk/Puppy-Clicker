@@ -12,7 +12,10 @@ import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
 import {AuthStepBar,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,AuthOrDivider} from "../../account/AuthFlow.jsx";
 import {getActivitySessionId} from "../../lib/webActivity.js";
 import {rememberedSessionChoice,isPublicSessionMode,setPublicSessionMode,pendingSessionChoice,clearPendingSessionChoice} from "../../lib/sessionDuration.js";
-import {GUEST_SAVE_KEY,parseGuestSave} from "../src/state/guestSave.js";
+import {GUEST_SAVE_KEY,parseGuestSave,parseGuestSaveValue} from "../src/state/guestSave.js";
+import {getPlayerCacheSync,initPlayerCache} from "../../storage/playerCacheWeb.js";
+import {syncPlayerPreferences} from "../../storage/preferenceSync.js";
+import {loadWebPreferences,saveWebPreferences} from "./preferences.js";
 // Demo/guest progress preview for the sign-in page: shows what is saved
 // on this device so creating an account never feels like losing it.
 // Demo progress stays separate from the Pup Account (it is not merged,
@@ -45,6 +48,16 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const guestBase=GUEST_PAGES[globalThis.location?.pathname]||{label:"PUP ACCOUNT",title:"Pup Account",why:"This page belongs to your Pup Account, so sign in to continue.",links:[["/help","Help & Support"]]};
  const guestPage={...guestBase,title:guestTitle||guestBase.title,why:guestWhy||guestBase.why,links:guestLinks||guestBase.links};
  const [user,setUser]=useState(null),[pupAccount,setPupAccount]=useState(null);
+ // Player Cache v2: account-synced preferences reconcile once per
+ // verified sign-in (public mode / consent-off skip inside the sync).
+ const syncedAccountRef=useRef(null);
+ useEffect(()=>{
+  const id=pupAccount?.id;
+  if(!id||syncedAccountRef.current===id)return;
+  syncedAccountRef.current=id;
+  void initPlayerCache().then(cache=>syncPlayerPreferences(
+   {client,cache,loadWebPreferences,saveWebPreferences})).catch(()=>{});
+ },[pupAccount?.id]);
  const panelRef=useRef(null);
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
  const [loadStep,setLoadStep]=useState(0);

@@ -1,5 +1,7 @@
 import {DEFAULT_PREFERENCES,preferenceValue} from '../src/engine/settings.js';
 import {canPersistCustomization} from '../../privacy/cookiePreferences.js';
+import {getPlayerCacheSync,setPlayerCacheSync,initPlayerCache} from '../../storage/playerCacheWeb.js';
+import {packEnvelope,unpackEnvelope} from '../../storage/playerCache.js';
 
 export const WEB_PREFERENCES_KEY='puppy-clicker:web-preferences:v1';
 export const WEB_PREFERENCES_CHANGED='puppy-clicker:web-preferences-changed';
@@ -96,7 +98,14 @@ export function loadWebPreferences(storage){
  const target=storage??globalThis.localStorage;
  if(storage===undefined&&!canPersistCustomization(target))
   return volatilePreferences?{...volatilePreferences}:{...WEB_PREFERENCE_DEFAULTS};
+ if(storage===undefined){
+  const cached=getPlayerCacheSync('webPreferences',{fallback:null});
+  if(cached)return sanitize(cached);
+  void initPlayerCache();
+ }
  try{
+  const v2=unpackEnvelope(target.getItem('pc:v2:webPreferences'));
+  if(v2&&!v2.expired)return sanitize(v2.value);
   const raw=target.getItem(WEB_PREFERENCES_KEY);
   return sanitize(raw?JSON.parse(raw):null);
  }catch{return {...WEB_PREFERENCE_DEFAULTS};}
@@ -106,8 +115,12 @@ export function saveWebPreferences(preferences,storage){
  let saved=true;
  if(storage===undefined&&!canPersistCustomization()){
   volatilePreferences=cleaned;
+ }else if(storage===undefined){
+  saved=setPlayerCacheSync('webPreferences',cleaned);
+  if(saved)volatilePreferences=null;
  }else{
-  try{(storage??globalThis.localStorage).setItem(WEB_PREFERENCES_KEY,JSON.stringify(cleaned));volatilePreferences=null;}
+  try{storage.setItem('pc:v2:webPreferences',packEnvelope(cleaned));
+   storage.removeItem?.(WEB_PREFERENCES_KEY);volatilePreferences=null;}
   catch{saved=false;}
  }
  // Same-tab changes do not fire a browser storage event.
