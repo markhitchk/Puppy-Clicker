@@ -26,14 +26,15 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.deepEqual(sent.allowed_mentions,{parse:[]});
   const embed=sent.embeds[0];
   assert.equal(embed.fields,undefined,'compact layout must not use embed fields');
-  assert.equal(embed.footer,undefined,'compact layout drops the footer');
-  assert.equal(embed.thumbnail.url,LOGO);
-  assert.ok(desc(embed).startsWith('**@NewPup**\n'));
+  assert.equal(embed.title,undefined,'render D has no embed title');
+  assert.equal(embed.thumbnail,undefined,'render D has no thumbnail');
+  assert.equal(embed.footer,undefined,'no account row means no footer');
+  assert.ok(desc(embed).startsWith('**Method:** '));
   assert.ok(desc(embed).includes('**Status:** '+(outcome==='success'?'Success':'Failed')));
   assert.ok(desc(embed).includes('**Method:** '+(event==='registration'?'Registration':'Password')));
   assert.ok(desc(embed).includes('**IP:** [||'+publicIp+'||]'));
   assert.ok(desc(embed).includes('**Location:** '+locationValue));
-  assert.equal(embed.author.name,'Puppy Clicker Auth');
+  assert.ok(embed.author.name.endsWith(' \u2014 @NewPup'),embed.author.name);
   assert.equal(embed.author.icon_url,LOGO);
   assert.equal(embed.author.url,'https://puppy-clicker.vercel.app');
   assert.match(embed.timestamp,/^\d{4}-\d\d-\d\dT/);
@@ -53,9 +54,10 @@ test('Discord OAuth login uses the verified account username and skips pending r
  assert.equal(rpcCalls.length,1);
  assert.equal(rpcCalls[0].fn,'pup_web_notify_auth_discord');
  const embed=rpcCalls[0].args.p_payload.embeds[0];
- assert.ok(desc(embed).startsWith('**@DiscordPup**\n'));
+ assert.equal(embed.author.name,'\u2705 Successful login \u2014 @DiscordPup');
  assert.ok(desc(embed).includes('**Method:** Discord'));
- assert.equal(embed.thumbnail.url,LOGO);
+ assert.equal(embed.thumbnail,undefined);
+ assert.equal(embed.author.icon_url,LOGO);
  assert.doesNotMatch(JSON.stringify(rpcCalls[0].args.p_payload),secrets);
  const pending=await hook.notifyAuthResponse(authReq({action:'discord-exchange'}),
   new Response(JSON.stringify({registration_required:true})),db,{},{fetchImpl});
@@ -77,14 +79,16 @@ test('password login embeds carry support fields from the account row',async()=>
  await result.task;
  assert.equal(calls.length,1);
  const embed=calls[0].body.embeds[0];
- assert.ok(desc(embed).startsWith('**Max Puppy** (@max_puppy4)\n'));
- assert.ok(desc(embed).includes('**Account ID:** [||player-uuid-1||]'));
+ assert.equal(embed.author.name,'\u2705 Successful login \u2014 Max Puppy (@max_puppy4)');
+ assert.equal(embed.title,undefined);
+ assert.equal(embed.thumbnail,undefined);
+ assert.ok(desc(embed).includes('**ID:** [||player-uuid-1||]'));
+ assert.ok(!desc(embed).includes('**Account ID:**'));
  assert.ok(desc(embed).includes('**Discord:** [||123456789012345678||]'));
- assert.ok(desc(embed).includes('**Account:** Active'));
  assert.ok(desc(embed).includes('**Platform:** Web'));
- assert.ok(desc(embed).includes('**Device:** Chrome on Android'));
- assert.ok(desc(embed).includes('**Created:** 2026-10-02'));
- assert.equal(embed.thumbnail.url,'https://cdn.example.com/avatar.png');
+ assert.ok(desc(embed).includes('**Device:** Chrome/Android'));
+ assert.equal(embed.footer.text,'Account: Active \u00B7 Created: 2026-10-02');
+ assert.equal(embed.author.icon_url,'https://cdn.example.com/avatar.png');
  assert.doesNotMatch(JSON.stringify(calls[0].body),secrets);
 });
 test('vault webhook failures never throw',async()=>{
@@ -106,7 +110,8 @@ test('non-auth actions are not sent or consumed; failed registrations post with 
   new Response(JSON.stringify({error:'PUP_USERNAME_TAKEN'}),{status:409}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stubLocation});
  await failed.task;
  assert.equal(calls.length,1);
- assert.equal(calls[0].body.embeds[0].title,'\u274C Failed registration');
+ assert.equal(calls[0].body.embeds[0].title,undefined);
+ assert.equal(calls[0].body.embeds[0].author.name,'\u274C Failed registration \u2014 @NewPup');
  assert.match(desc(calls[0].body.embeds[0]),/\*\*Error:\*\* That username is already registered \(PUP_USERNAME_TAKEN\) — If it is theirs/);
  assert.ok(desc(calls[0].body.embeds[0]).includes('**Location:** '+locationValue));
 });
@@ -117,7 +122,8 @@ test('server errors are flagged orange with a server meaning and session id',asy
   new Response(JSON.stringify({error:'PUP_WEB_AUTH_UNAVAILABLE'}),{status:503}),{},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',locationLookup:stubLocation});
  await result.task;
  const embed=calls[0].body.embeds[0];
- assert.equal(embed.title,'\u26A0\uFE0F Server error');
+ assert.equal(embed.title,undefined);
+ assert.equal(embed.author.name,'\u26A0\uFE0F Server error \u2014 @NewPup');
  assert.equal(embed.color,0xF97316);
  assert.ok(desc(embed).includes('**Status:** Server error'));
  assert.ok(desc(embed).includes('**HTTP:** 503'));
@@ -173,14 +179,15 @@ test('repeated server errors are grouped instead of posted one by one',async()=>
   res(),outageDb(9),{},{fetchImpl,webhookUrl:'https://example.invalid/hook'});
  await second?.task;
  assert.equal(calls.length,1);
- assert.equal(calls[0].embeds[0].title,'\u26A0\uFE0F Possible outage');
+ assert.equal(calls[0].embeds[0].title,undefined);
+ assert.equal(calls[0].embeds[0].author.name,'\u26A0\uFE0F Possible outage');
  assert.deepEqual(calls[0].allowed_mentions,{parse:[]});
  assert.equal(calls[0].embeds[0].fields,undefined);
  assert.equal(calls[0].embeds[0].footer,undefined);
  assert.ok(desc(calls[0].embeds[0]).includes('**Failures:** 10 in the last 10 minutes'));
  assert.match(desc(calls[0].embeds[0]),/PUP_WEB_AUTH_UNAVAILABLE/);
- assert.equal(calls[0].embeds[0].thumbnail.url,LOGO);
- assert.equal(calls[0].embeds[0].author.name,'Puppy Clicker Auth');
+ assert.equal(calls[0].embeds[0].thumbnail,undefined);
+ assert.equal(calls[0].embeds[0].author.icon_url,LOGO);
  assert.match(calls[0].embeds[0].timestamp,/^\d{4}-\d\d-\d\dT/);
 });
 
@@ -365,14 +372,14 @@ test('profile pic priority: direct URL, storage path, Discord, then logo',async(
  let embed=await run(accountDb({username:'PicPup',player_uuid:'player-1',
   profile_avatar_url:null,profile_avatar_path:uuid+'/avatar.webp',
   updated_at:'2026-12-19T00:00:00Z'}));
- assert.equal(embed.thumbnail.url,
+ assert.equal(embed.author.icon_url,
   'https://proj.supabase.co/storage/v1/object/public/pup-profile-avatars/'+
   uuid+'/avatar.webp?v='+encodeURIComponent('2026-12-19T00:00:00Z'));
  // Discord animated avatar fallback.
  embed=await run(accountDb({username:'PicPup',player_uuid:'player-1',
    discord_user_id:'123456789012345678'},
   {player:{discord_avatar_hash:'a_abc123'}}));
- assert.equal(embed.thumbnail.url,
+ assert.equal(embed.author.icon_url,
   'https://cdn.discordapp.com/avatars/123456789012345678/a_abc123.gif?size=256');
  assert.equal(hook.discordAvatarUrl('123456789012345678','abc123'),
   'https://cdn.discordapp.com/avatars/123456789012345678/abc123.png?size=256');
@@ -381,7 +388,7 @@ test('profile pic priority: direct URL, storage path, Discord, then logo',async(
  // Invalid direct URL is rejected and falls through to the logo.
  embed=await run(accountDb({username:'PicPup',player_uuid:'player-1',
   profile_avatar_url:'http://localhost/avatar.png'}));
- assert.equal(embed.thumbnail.url,LOGO);
+ assert.equal(embed.author.icon_url,LOGO);
  for(const bad of ['http://cdn.example.com/a.png','https://127.0.0.1/a.png',
    'https://user:pass@cdn.example.com/a.png','https://cdn.example.com:8443/a.png',
    'https://intranet/a.png','https://host.internal/a.png','not a url'])
@@ -396,9 +403,9 @@ test('profile pic priority: direct URL, storage path, Discord, then logo',async(
     profile_avatar_url:'https://cdn.example.com/direct.png',
     profile_avatar_path:uuid+'/avatar.png',updated_at:'x'}})};
   }});
- assert.equal(embed.thumbnail.url,'https://cdn.example.com/direct.png');
+ assert.equal(embed.author.icon_url,'https://cdn.example.com/direct.png');
 });
-test('compact organized layout: grouped lines, no fields or footer',()=>{
+test('render D slim layout: one-line author header, grouped lines, footer',()=>{
  const base={event:'login',status:'success',provider:'password',ip:publicIp,
   timestamp:new Date().toISOString(),username:'harleytg',displayName:'HarleyTG',
   platform:'android',device:'Chrome on Android',sessionId:'3ff874c2',
@@ -407,26 +414,44 @@ test('compact organized layout: grouped lines, no fields or footer',()=>{
   accountCreatedAt:'2026-09-30',
   location:{city:'Menifee',region:'California',country:'United States'}};
  const embed=hook.discordPayload(base).embeds[0];
- assert.equal(embed.title,'\u2705 Successful login');
+ assert.equal(embed.title,undefined,'no embed title');
+ assert.equal(embed.thumbnail,undefined,'no thumbnail');
  assert.equal(embed.fields,undefined);
- assert.equal(embed.footer,undefined);
+ assert.equal(embed.author.name,'\u2705 Successful login \u2014 HarleyTG (@harleytg)');
+ assert.equal(embed.author.icon_url,LOGO);
+ assert.equal(embed.footer.text,'Account: Active \u00B7 Created: 2026-09-30');
  assert.deepEqual(desc(embed).split('\n'),[
-  '**HarleyTG** (@harleytg)',
-  '**Method:** Password · **Status:** Success · **Platform:** Android',
-  '**Device:** Chrome on Android · **Session:** 3ff874c2',
+  '**Method:** Password \u00B7 **Status:** Success',
+  '**Device:** Chrome/Android \u00B7 **Platform:** Android',
   '**Location:** California, United States',
-  '**IP:** [||'+publicIp+'||]',
-  '**Account:** Active · **Created:** 2026-09-30',
+  '**IP:** [||'+publicIp+'||] \u00B7 **Session:** 3ff874c2',
   '**Discord:** [||1459731143472713922||]',
-  '**Account ID:** [||b5c30c98-9130-4e18-b4db-ec65127044af||]']);
+  '**ID:** [||b5c30c98-9130-4e18-b4db-ec65127044af||]']);
  assert.doesNotMatch(desc(embed),/Menifee|approx/,
   'no guessed city, no approx label');
  const reg=hook.discordPayload({...base,event:'registration',
   provider:'registration'}).embeds[0];
- assert.equal(reg.title,'\u{1F195} New registration');
+ assert.equal(reg.author.name,'\u{1F195} New registration \u2014 HarleyTG (@harleytg)');
  assert.ok(desc(reg).includes('**Method:** Registration'));
+ const failed=hook.discordPayload({...base,status:'failure',
+  reason:'PUP_SIGNIN_INVALID',httpStatus:401,repeatFailures:3}).embeds[0];
+ assert.equal(failed.author.name,'\u274C Failed login attempt \u2014 HarleyTG (@harleytg)');
+ assert.ok(desc(failed).split('\n')[1].startsWith('**Error:** Wrong username or password'),
+  'error line sits right under Method/Status');
+ assert.ok(desc(failed).endsWith('in 15 min for this user/IP'),
+  'repeat flag is the last line');
+ // No Discord linked and no session: those segments drop entirely.
+ const bare=hook.discordPayload({...base,discordUserId:null,sessionId:null}).embeds[0];
+ assert.doesNotMatch(desc(bare),/\*\*Discord:\*\*/);
+ assert.doesNotMatch(desc(bare),/\*\*Session:\*\*/);
+ assert.ok(desc(bare).includes('**IP:** [||'+publicIp+'||]'));
+ // Over-long display names truncate inside Discord's 256-char author cap.
+ const long=hook.discordPayload({...base,
+  displayName:'A'.repeat(300)}).embeds[0];
+ assert.ok(long.author.name.length<=256,long.author.name.length);
+ assert.ok(long.author.name.startsWith('\u2705 Successful login \u2014 AAA'));
  const unknown=hook.discordPayload({...base,username:null,displayName:null,
   avatarUrl:'https://evil.internal/x.png'}).embeds[0];
- assert.ok(desc(unknown).startsWith('Unknown user\n'));
- assert.equal(unknown.thumbnail.url,LOGO);
+ assert.equal(unknown.author.name,'\u2705 Successful login \u2014 Unknown user');
+ assert.equal(unknown.author.icon_url,LOGO);
 });

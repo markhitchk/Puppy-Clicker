@@ -212,7 +212,7 @@ export function summarizeUserAgent(ua:string|null):string|null{
  const os=/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS':
   /Windows/.test(ua)?'Windows':/Mac OS X|Macintosh/.test(ua)?'macOS':
   /Linux/.test(ua)?'Linux':null;
- return os?browser+' on '+os:browser;
+ return os?browser+'/'+os:browser;
 }
 const AUTH_ACTIONS=new Set(['register','discord-register','password-login','discord-exchange']);
 const USERNAME=/^[A-Za-z0-9_-]{3,20}$/;
@@ -246,37 +246,30 @@ export function discordPayload(n:AuthNotification){
   :n.status==='success'?'\u2705 Successful login'
   :server?'\u26A0\uFE0F Server error':'\u274C Failed login attempt';
  const spoiler=(v:string)=>'[||'+v+'||]';
- const display=cleanDisplay(n.displayName);
+ const display=cleanDisplay(n.displayName,200);
  const identity=display&&display!==n.username
-  ?'**'+display+'**'+(n.username?' (@'+n.username+')':'')
-  :n.username?'**@'+n.username+'**':'Unknown user';
+  ?display+(n.username?' (@'+n.username+')':'')
+  :n.username?'@'+n.username:'Unknown user';
+ // Slim one-line header (render D): status + identity merged into the
+ // author line with the profile pic as its icon. No title, no thumbnail
+ // squeezing the text into wraps, no duplicate "Puppy Clicker Auth"
+ // author line (the webhook name already says it). Author names are
+ // capped at 256 chars by Discord, so an over-long display name is
+ // truncated instead of failing the whole post.
+ let authorName=title+' \u2014 '+identity;
+ if(authorName.length>256)authorName=authorName.slice(0,255).trimEnd()+'\u2026';
  const method=n.provider==='password'?'Password'
   :n.provider==='discord_oauth'?'Discord':'Registration';
  const status=server?'Server error':n.status==='success'?'Success':'Failed';
  // Compact grouped description lines, not embed fields: Discord mobile
- // stacks fields full-width (especially beside a thumbnail), which made
- // every post huge. Lines stay short and organized on phone and desktop.
- const lines:string[]=[identity];
+ // stacks fields full-width, which made every post huge. Lines stay
+ // short and organized on phone and desktop.
+ const lines:string[]=[];
  const join=(parts:(string|null)[])=>{
   const kept=parts.filter(Boolean);
   if(kept.length)lines.push(kept.join(' \u00B7 '));
  };
- const platform=cleanDisplay(n.platform,30);
- join(['**Method:** '+method,'**Status:** '+status,
-  platform?'**Platform:** '+capitalize(platform):null]);
- const device=cleanDisplay(n.device,40);
- const session=cleanDisplay(n.sessionId,16);
- join([device?'**Device:** '+device:null,
-  session?'**Session:** '+session:null]);
- const locationText=formatIpLocation(n.location);
- lines.push('**Location:** '+(locationText||'Unavailable'));
- lines.push('**IP:** '+(n.ip?spoiler(n.ip):'Unknown'));
- const accountStatus=cleanDisplay(n.accountStatus,30);
- const created=cleanDisplay(n.accountCreatedAt,10);
- join([accountStatus?'**Account:** '+capitalize(accountStatus):null,
-  created?'**Created:** '+created:null]);
- if(n.discordUserId)lines.push('**Discord:** '+spoiler(n.discordUserId));
- if(n.accountId)lines.push('**Account ID:** '+spoiler(n.accountId));
+ join(['**Method:** '+method,'**Status:** '+status]);
  if(n.status==='failure'){
   const code=n.reason||'UNKNOWN';
   const meaning=errorMeaning(n.reason||null,server);
@@ -290,15 +283,31 @@ export function discordPayload(n:AuthNotification){
    n.httpStatus?'**HTTP:** '+n.httpStatus:null]);
   const detail=cleanDisplay(n.supportDetail,512);
   if(detail)lines.push('**Detail:** '+detail);
-  if(n.repeatFailures&&n.repeatFailures>=3)
-   lines.push('**Repeat failures:** \u26A0\uFE0F '+n.repeatFailures+
-    ' in 15 min for this user/IP');
  }
- return {allowed_mentions:{parse:[]},embeds:[{title,
+ const platform=cleanDisplay(n.platform,30);
+ const device=cleanDisplay(n.device,40)?.replace(' on ','/');
+ join([device?'**Device:** '+device:null,
+  platform?'**Platform:** '+capitalize(platform):null]);
+ const locationText=formatIpLocation(n.location);
+ lines.push('**Location:** '+(locationText||'Unavailable'));
+ const session=cleanDisplay(n.sessionId,16);
+ join(['**IP:** '+(n.ip?spoiler(n.ip):'Unknown'),
+  session?'**Session:** '+session:null]);
+ if(n.discordUserId)lines.push('**Discord:** '+spoiler(n.discordUserId));
+ if(n.accountId)lines.push('**ID:** '+spoiler(n.accountId));
+ if(n.status==='failure'&&n.repeatFailures&&n.repeatFailures>=3)
+  lines.push('**Repeat failures:** \u26A0\uFE0F '+n.repeatFailures+
+   ' in 15 min for this user/IP');
+ const accountStatus=cleanDisplay(n.accountStatus,30);
+ const created=cleanDisplay(n.accountCreatedAt,10);
+ const footerParts=[accountStatus?'Account: '+capitalize(accountStatus):null,
+  created?'Created: '+created:null].filter(Boolean);
+ return {allowed_mentions:{parse:[]},embeds:[{
   color:n.status==='success'?0x22C55E:server?0xF97316:0xEF4444,
   description:lines.join('\n').slice(0,4096),timestamp:n.timestamp,
-  thumbnail:{url:normalizeAvatarUrl(n.avatarUrl)||SITE_LOGO},
-  author:{name:'Puppy Clicker Auth',url:SITE_URL,icon_url:SITE_LOGO}}]};
+  ...(footerParts.length?{footer:{text:footerParts.join(' \u00B7 ')}}:{}),
+  author:{name:authorName,url:SITE_URL,
+   icon_url:normalizeAvatarUrl(n.avatarUrl)||SITE_LOGO}}]};
 }
 function readWebhookSecret(){
  try{return Deno.env.get('AUTH_WEBHOOK')?.trim()||'';}catch{return '';}
@@ -351,10 +360,9 @@ export function discordOutagePayload(code:string,count:number){
    '**Individual posts:** Paused while this continues'
  ].join('\n');
  return {allowed_mentions:{parse:[]},embeds:[{
-  title:'\u26A0\uFE0F Possible outage',color:0xDC2626,
+  color:0xDC2626,
   description,timestamp:new Date().toISOString(),
-  thumbnail:{url:SITE_LOGO},
-  author:{name:'Puppy Clicker Auth',icon_url:SITE_LOGO,url:SITE_URL}}]};
+  author:{name:'\u26A0\uFE0F Possible outage',icon_url:SITE_LOGO,url:SITE_URL}}]};
 }
 function runInBackground(task:Promise<unknown>){
  try{
