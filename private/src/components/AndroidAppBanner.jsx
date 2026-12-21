@@ -9,7 +9,8 @@ import {
   shouldShowAndroidBanner,
 } from "../lib/androidBannerPolicy.js";
 import {COOKIE_CHOICE_CHANGED, readCookieChoice} from "../privacy/cookiePreferences.js";
-import {getPlayerCacheSync,setPlayerCacheSync} from "../storage/playerCacheWeb.js";
+import {getPlayerCacheSync,setPlayerCacheSync,initPlayerCache} from "../storage/playerCacheWeb.js";
+import {claimPopup,releasePopup,subscribePopupQueue} from "../lib/popupQueue.js";
 
 const androidUrl = getConfiguredAndroidUrl(
   import.meta.env.VITE_ANDROID_APP_URL ||
@@ -17,10 +18,18 @@ const androidUrl = getConfiguredAndroidUrl(
 );
 
 export default function AndroidAppBanner() {
-  const [visible, setVisible] = useState(false);
+  const [wanted, setWanted] = useState(false);
+  const [claimed, setClaimed] = useState(false);
+  const visible = wanted && claimed;
   const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
+    let alive = true;
+    // Dismissal/cooldown live in Player Cache v2; the legacy
+    // localStorage keys are deleted by migration. A sync read before
+    // hydration misses them and the banner resurrects, so wait for
+    // init (hydrate + migrate) before deciding.
+    const decide = () => {
     if (typeof window === "undefined" || !isAndroidPhone(
       navigator.userAgent,
       navigator.userAgentData?.mobile === true,
@@ -32,14 +41,27 @@ export default function AndroidAppBanner() {
     if (!shouldShowAndroidBanner(bannerStorage)) return;
     // Overlay queue: wait until the cookie choice is made so banners never stack.
     if (!readCookieChoice()) {
-      const show = () => { if (readCookieChoice()) { window.removeEventListener(COOKIE_CHOICE_CHANGED, show); setVisible(true); } };
+      const show = () => { if (readCookieChoice()) { window.removeEventListener(COOKIE_CHOICE_CHANGED, show); setWanted(true); } };
       window.addEventListener(COOKIE_CHOICE_CHANGED, show);
       return () => window.removeEventListener(COOKIE_CHOICE_CHANGED, show);
     }
-    setVisible(true);
-    setPlayerCacheSync('androidBannerLastSeen',String(Date.now()));
+    setWanted(true);
+    };
+    initPlayerCache().then(() => { if (alive) decide(); }).catch(() => { if (alive) decide(); });
+    return () => { alive = false; };
   }, []);
+  // One bottom popup at a time: wait behind any QoL notice.
+  useEffect(() => {
+    if (!wanted) { releasePopup("android-banner"); setClaimed(false); return; }
+    const tryClaim = () => setClaimed(claimPopup("android-banner"));
+    tryClaim();
+    const unsub = subscribePopupQueue(tryClaim);
+    return () => { unsub(); releasePopup("android-banner"); };
+  }, [wanted]);
 
+  useEffect(() => {
+    if (visible) setPlayerCacheSync('androidBannerLastSeen',String(Date.now()));
+  }, [visible]);
   useEffect(() => {
     if (!visible || !client) return;
     let alive = true;
@@ -65,7 +87,7 @@ export default function AndroidAppBanner() {
         setPlayerCacheSync('androidBannerDismissed','1');
       }
     } catch {}
-    setVisible(false);
+    setWanted(false);
   };
 
   if (!visible) return null;

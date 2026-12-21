@@ -2,6 +2,8 @@ import React,{useEffect,useState} from "react";
 import {ONBOARDING_STEPS,QOL_KEYS,markWhatsNewSeen,onboardingState,readJson,shouldOfferPerformanceMode,shouldShowWhatsNew,writeJson} from "../qol/qol.js";
 import {loadWebPreferences,saveWebPreferences,updateWebPreference} from "../game/web/preferences.js";
 import {COOKIE_CHOICE_CHANGED,readCookieChoice} from "../privacy/cookiePreferences.js";
+import {initPlayerCache} from "../storage/playerCacheWeb.js";
+import {claimPopup,releasePopup,subscribePopupQueue} from "../lib/popupQueue.js";
 
 // Dismissible, non-blocking website notices: What's New, getting-started
 // checklist, install prompt (only when the browser offers it and the player
@@ -12,6 +14,17 @@ export default function QolNotices(){
  const [installEvent,setInstallEvent]=useState(null);
  const [perfOffer,setPerfOffer]=useState(false);
  const [cookieChoiceMade,setCookieChoiceMade]=useState(()=>Boolean(readCookieChoice()));
+ // Dismissals live in Player Cache v2 (legacy localStorage keys are
+ // deleted by migration). Never decide to show a notice from a sync
+ // read taken before hydration/migration finishes, or a dismissed
+ // checklist resurrects. Wait for init, then re-read.
+ const [cacheReady,setCacheReady]=useState(false);
+ const [claimed,setClaimed]=useState(false);
+ useEffect(()=>{let alive=true;
+  initPlayerCache().then(()=>{if(!alive)return;
+   setOnboarding(onboardingState());setCacheReady(true);}).catch(()=>{if(alive)setCacheReady(true);});
+  return()=>{alive=false;};
+ },[]);
  useEffect(()=>{
   const refresh=()=>setCookieChoiceMade(Boolean(readCookieChoice()));
   window.addEventListener(COOKIE_CHOICE_CHANGED,refresh);
@@ -19,6 +32,7 @@ export default function QolNotices(){
   return()=>{window.removeEventListener(COOKIE_CHOICE_CHANGED,refresh);window.removeEventListener("storage",refresh);};
  },[]);
  useEffect(()=>{
+  if(!cacheReady)return;
   // Delay so notices never compete with first paint or gameplay entry.
   const timer=setTimeout(()=>setWhatsNew(shouldShowWhatsNew()),2500);
   const onInstall=event=>{
@@ -34,13 +48,21 @@ export default function QolNotices(){
     setPerfOffer(true);
   }catch{}
   return()=>{clearTimeout(timer);window.removeEventListener("beforeinstallprompt",onInstall);};
- },[]);
+ },[cacheReady]);
  const saveOnboarding=next=>{setOnboarding(next);writeJson(QOL_KEYS.onboarding,next);};
  const remaining=ONBOARDING_STEPS.filter(([id])=>!onboarding.done.includes(id));
- // Overlay queue: cookie choice first, then one notice at a time.
- if(!cookieChoiceMade)return null;
- const activeNotice=whatsNew?"whats-new":(!onboarding.dismissed&&remaining.length)?"getting-started":installEvent?"install":perfOffer?"performance":null;
- if(!activeNotice)return null;
+ // Overlay queue: cookie choice first, then one notice at a time,
+ // and never stacked with the Android app banner (popupQueue).
+ const activeNotice=!cacheReady||!cookieChoiceMade?null:
+  whatsNew?"whats-new":(!onboarding.dismissed&&remaining.length)?"getting-started":installEvent?"install":perfOffer?"performance":null;
+ useEffect(()=>{
+  if(!activeNotice){releasePopup("qol-notices");setClaimed(false);return;}
+  const tryClaim=()=>setClaimed(claimPopup("qol-notices"));
+  tryClaim();
+  const unsub=subscribePopupQueue(tryClaim);
+  return()=>{unsub();releasePopup("qol-notices");};
+ },[activeNotice]);
+ if(!activeNotice||!claimed)return null;
  return <div className="qol-notices">
   {activeNotice==="whats-new"?<section className="qol-notice" aria-label="What's new">
    <strong>What's new</strong>

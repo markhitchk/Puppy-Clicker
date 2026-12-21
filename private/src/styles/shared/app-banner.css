@@ -5,6 +5,9 @@
   right: max(12px, env(safe-area-inset-right));
   bottom: max(12px, env(safe-area-inset-bottom));
   max-width: 600px;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  box-sizing: border-box;
   margin-inline: auto;
   display: flex;
   align-items: flex-start;
