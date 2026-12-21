@@ -196,6 +196,14 @@ test("mobile demo has dedicated screens mirroring the full game tabs",()=>{
   ["Play","Puppies","Shop","Rewards","More"]);
  assert.match(demo,/data-screen=\{screen\}/);
  assert.match(demo,/aria-label="Demo screens"/);
+ // Tab bar lives inside the demo window, not floating over the page:
+ // it renders after the window's bottom row and before the demo footer.
+ const tabAt=demo.indexOf("home-play-demo__tabbar");
+ assert.ok(tabAt>demo.indexOf("home-play-demo__bottom")
+  &&tabAt<demo.indexOf("home-play-demo__footer"),
+  "tab bar is inside the demo window");
+ assert.doesNotMatch(mobile,/\.home-play-demo__tabbar\{position:fixed/,
+  "tab bar is not fixed to the viewport");
  assert.match(demo,/aria-pressed=\{screen===id\}/);
  // Desktop keeps the single-page layout: tab bar hidden outside mobile CSS.
  assert.match(shared,/\.home-play-demo__tabbar[^{]*\{display:none\}/);

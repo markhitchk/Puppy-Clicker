@@ -1,4 +1,4 @@
-import React,{useEffect,useReducer,useRef,useState} from "react";
+import React,{useEffect,useReducer,useState} from "react";
 import {portraitSources,portraitThumbnail} from "../game/web/portraitSources.js";
 import {
  careTapBonus,cost,boneCost,ticketCost,format,level,UPGRADE_PREREQUISITES,UPGRADES,
@@ -35,7 +35,8 @@ const CARE_STATS=[
 ];
 // Dedicated mobile screens mirroring the full game's bottom tabs. Screen
 // state is in-memory only; desktop keeps the single-page layout (the tab
-// bar and per-screen filtering live in the mobile stylesheet).
+// bar lives inside the demo window; per-screen filtering is in the
+// mobile stylesheet).
 const DEMO_SCREENS=[
  ["play","Play","fa-paw"],["puppies","Puppies","fa-dog"],
  ["shop","Shop","fa-bag-shopping"],["rewards","Rewards","fa-gift"],
@@ -48,8 +49,6 @@ export default function HomePlayDemo({standalone=false}){
  const [game,dispatch]=useReducer(reduceHomePlayDemo,undefined,createHomePlayDemo);
  const [now,setNow]=useState(()=>Date.now());
  const [screen,setScreen]=useState("play");
- const [tabBarVisible,setTabBarVisible]=useState(true);
- const sectionRef=useRef(null);
  const puppy=HOME_DEMO_PUPPIES.find(p=>p.id===game.puppyStyle)||HOME_DEMO_PUPPIES[0];
  const tapGain=game.clickPower+careTapBonus(game);
  const progress=Math.min(HOME_DEMO_GOAL,game.totalTaps);
@@ -70,19 +69,9 @@ export default function HomePlayDemo({standalone=false}){
   const timer=setInterval(()=>setNow(Date.now()),250);
   return()=>clearInterval(timer);
  },[game.parkActive,game.parkReadyAtMs]);
- // The mobile tab bar is fixed like the full game's; hide it once the demo
- // itself has scrolled out of view so it never covers the site footer.
- useEffect(()=>{
-  const node=sectionRef.current;
-  if(!node||typeof IntersectionObserver==="undefined")return;
-  const observer=new IntersectionObserver(
-   entries=>setTabBarVisible(entries[0].isIntersecting),{threshold:0.02});
-  observer.observe(node);
-  return()=>observer.disconnect();
- },[]);
  const screenLabel=DEMO_SCREENS.find(([id])=>id===screen)?.[1]||"Play";
  const resetDemo=()=>{dispatch({type:"reset"});setScreen("play");};
- return <section ref={sectionRef} className="home-section home-play-demo" id="try-play" aria-labelledby="home-demo-heading" data-testid="home-play-demo" data-screen={screen}>
+ return <section className="home-section home-play-demo" id="try-play" aria-labelledby="home-demo-heading" data-testid="home-play-demo" data-screen={screen}>
   <div className="home-play-demo__intro">
    <div><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> TRY BEFORE YOU SIGN IN</p>
     <h2 id="home-demo-heading">{standalone?"Puppy Clicker · Play Demo":"Try Puppy Clicker right here"}</h2>
@@ -207,20 +196,20 @@ export default function HomePlayDemo({standalone=false}){
     </div>
     <button type="button" className="home-play-demo__reset" title="Starts the demo over: Treats, upgrades, care, walk, accessories and goals reset. Nothing outside the demo is affected." onClick={resetDemo}><i className="fas fa-rotate-left" aria-hidden="true"/> Reset demo</button>
    </div>
+   <nav className="home-play-demo__tabbar" aria-label="Demo screens">
+    {DEMO_SCREENS.map(([id,label,icon])=>
+     <button key={id} type="button" className={screen===id?"selected":""}
+      aria-pressed={screen===id} aria-current={screen===id?"page":undefined}
+      onClick={()=>setScreen(id)}>
+      <i className={"fas "+icon} aria-hidden="true"/><span>{label}</span>
+      {walkReady&&(id==="rewards"||id==="more")
+       ?<span className="home-play-demo__tab-dot" aria-label="Walk reward ready"/>:null}
+     </button>)}
+   </nav>
   </div>
   <div className="home-play-demo__footer">
    <p><strong><i className="fas fa-lock" aria-hidden="true"/> Demo only.</strong> All Treats, upgrades, puppy care, walks and accessory try-on here are temporary samples that stay on this page. No Pup Account is needed or changed, nothing is unlocked, and demo progress is never saved.</p>
    <div className="home-play-demo__footer-actions">{!standalone?<a href="/demo" className="cta cta-secondary"><i className="fas fa-gamepad" aria-hidden="true"/> Open demo page</a>:<a href="/" className="cta cta-secondary"><i className="fas fa-arrow-left" aria-hidden="true"/> Homepage</a>}<a href="/play" className="cta cta-primary"><i className="fas fa-paw" aria-hidden="true"/> Play the full game</a><a href="/settings" className="cta cta-secondary"><i className="fas fa-gear" aria-hidden="true"/> Browser settings</a><a href="/pupdex" className="cta cta-secondary"><i className="fas fa-dog" aria-hidden="true"/> PupDex</a><a href="/help" className="cta cta-secondary">Help</a></div>
   </div>
-  <nav className={"home-play-demo__tabbar"+(tabBarVisible?"":" is-hidden")} aria-label="Demo screens">
-   {DEMO_SCREENS.map(([id,label,icon])=>
-    <button key={id} type="button" className={screen===id?"selected":""}
-     aria-pressed={screen===id} aria-current={screen===id?"page":undefined}
-     onClick={()=>setScreen(id)}>
-     <i className={"fas "+icon} aria-hidden="true"/><span>{label}</span>
-     {walkReady&&(id==="rewards"||id==="more")
-      ?<span className="home-play-demo__tab-dot" aria-label="Walk reward ready"/>:null}
-    </button>)}
-  </nav>
  </section>;
 }

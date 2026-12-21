@@ -101,7 +101,6 @@
    shows its slice of the same panels, so wallet/goal/walk never desync.
    Phone only (<=650px): tablet and desktop keep the single-page layout. */
 @media(max-width:650px){
- .home-play-demo{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
  .home-play-demo__toolbar-tag{display:none}
  .home-play-demo__toolbar-screen{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:999px;background:#11374b;border:1px solid #25617e;color:#8fe7fa;padding:4px 9px;white-space:nowrap}
  /* Intro only on Play; other screens go straight to game chrome */
@@ -141,9 +140,10 @@
  .home-play-demo[data-screen="more"] .home-play-demo__goal-panel,
  .home-play-demo[data-screen="more"] .home-play-demo__shop,
  .home-play-demo[data-screen="more"] .home-play-demo__roster{display:none}
- /* Bottom tab bar, fixed like the full game; hides when the demo scrolls away */
- .home-play-demo__tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(10,16,26,.94);border-top:1px solid #2c5264;box-shadow:0 -8px 24px #0008;backdrop-filter:blur(10px);transition:transform .2s ease}
- .home-play-demo__tabbar.is-hidden{transform:translateY(110%)}
+ /* Bottom tab bar inside the demo window, sticky to the window's bottom
+    edge so it stays reachable while a screen scrolls, bounded by the
+    demo area instead of floating over the page */
+ .home-play-demo__tabbar{position:sticky;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px;background:rgba(10,16,26,.94);border-top:1px solid #2c5264;box-shadow:0 -8px 24px #0008;backdrop-filter:blur(10px)}
  .home-play-demo__tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 2px;border:1px solid transparent;border-radius:13px;background:transparent;color:#9db8c9;font-size:10.5px;font-weight:800;cursor:pointer}
  .home-play-demo__tabbar button i.fas{font-size:17px;line-height:1}
  .home-play-demo__tabbar button.selected{color:#7df3ff;background:#0d3247;border-color:#1d6d8a;box-shadow:inset 0 0 0 1px #00e5ff33,0 0 12px #00e5ff22}
@@ -153,8 +153,6 @@
  .home-play-demo__tabbar button{font-size:9.5px;min-height:50px}
  .home-play-demo__tabbar button i.fas{font-size:15px}
  .home-play-demo[data-screen="puppies"] .home-play-demo__portrait{width:min(176px,68%)}}
-@media(prefers-reduced-motion:reduce){
- .home-play-demo__tabbar{transition:none}}
 @media(max-width:650px){
  /* Play screen: intro copy lives on desktop/tablet; phone goes game-first
     so the wallet strip lands on the first screen */
