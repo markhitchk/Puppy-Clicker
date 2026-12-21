@@ -3,9 +3,10 @@ import LanguagePicker,{useLanguage} from "./LanguagePicker.jsx";
 import SiteAccountMenu from "../account/SiteAccountMenu.jsx";
 import {christmasEnabled} from "../../supabase/functions/_shared/event-settings.js";
 import SiteSearch from "./SiteSearch.jsx";
+import {ChristmasGarland,ChristmasWreath} from "./ChristmasDecor.jsx";
 
 const logo="/assets/logos/puppy_clicker.png";
-export default function Header({page,eventSettings}){
+export default function Header({page,eventSettings,christmasDecor=false}){
  const {t:tr}=useLanguage();
  const [menuOpen,setMenuOpen]=useState(false);
  const navId=useId(),navRef=useRef(null),menuButton=useRef(null),moreRef=useRef(null);
@@ -94,9 +95,9 @@ export default function Header({page,eventSettings}){
   onClick={()=>openSiteSearch(returnFocus())}>
   <i className="nav-ico fas fa-magnifying-glass" aria-hidden="true"/><span>Search Puppy Clicker</span><kbd>Ctrl K</kbd>
  </button>;
- return <header className="site-header">
+ return <header className={"site-header"+(christmasDecor?" has-christmas-decor":"")}>
   <a className="site-brand" href="/" aria-label="Puppy Clicker home">
-   <img src={logo} alt="" /><span><strong>Puppy Clicker</strong><small>Harley's Studios</small></span>
+   <span className="site-brand-logo-wrap"><img src={logo} alt="" />{christmasDecor&&<ChristmasWreath/>}</span><span><strong>Puppy Clicker</strong><small>Harley's Studios</small></span>
   </a>
   {menuOpen?<div className="site-nav-scrim" aria-hidden="true" onClick={()=>setMenuOpen(false)}/>:null}
   <nav ref={navRef} id={navId} className={"site-nav"+(menuOpen?" is-open":"")} aria-label="Website"
@@ -124,6 +125,7 @@ export default function Header({page,eventSettings}){
    <SiteAccountMenu active={page==="account"||page==="pupeye-status"}/>
   </div>
   <SiteSearch/>
+  {christmasDecor&&<ChristmasGarland/>}
  </header>;
 }
 // Event settings stay null while loading and when the lookup fails, so show a

@@ -1,0 +1,121 @@
+/* Sitewide Christmas decorations (Option C). Colors/geometry reuse the
+   Christmas 2026 page: .xmas26-lights bulbs/wire, ChristmasTree greens,
+   .xmas26-snowbank gradient. Everything decorative is pointer-events
+   none and aria-hidden in markup; twinkle stops under the site's own
+   Reduced motion switch (same control as WinterSnow). */
+
+.pup-xmas-garland{
+  position:absolute;left:0;right:0;bottom:-17px;height:20px;
+  pointer-events:none;z-index:0;overflow:visible;
+}
+.pup-xmas-garland-swag{
+  position:absolute;left:0;right:0;top:-7px;height:26px;
+  border-top:5px dashed #185c50;border-radius:50%;
+  opacity:.9;
+}
+.pup-xmas-garland-bulbs{
+  position:absolute;left:8px;right:8px;top:0;height:18px;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  border-top:2px solid #769c91;border-radius:40%;
+}
+.pup-xmas-garland-bulbs i{
+  width:7px;height:10px;margin-top:1px;flex:0 0 auto;
+  background:var(--light-color);border-radius:4px 4px 8px 8px;
+  box-shadow:0 0 9px var(--light-color);transform:rotate(-12deg);
+  animation:pup-xmas-twinkle 1.9s ease-in-out infinite alternate;
+}
+.pup-xmas-garland-bulbs i:nth-child(even){transform:translateY(4px) rotate(12deg)}
+@keyframes pup-xmas-twinkle{
+  from{opacity:.55;box-shadow:0 0 3px var(--light-color)}
+  to{opacity:1;box-shadow:0 0 11px var(--light-color)}
+}
+@media(max-width:760px){
+  .pup-xmas-garland-bulbs i:nth-child(2n){display:none}
+}
+
+/* Wreath around the real header logo. The brand gap grows when decor is
+   on so the wreath never touches the Puppy Clicker title. */
+.site-brand-logo-wrap{position:relative;display:inline-flex;flex-shrink:0}
+.pup-xmas-wreath{
+  position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);
+  pointer-events:none;
+}
+.site-header.has-christmas-decor .site-brand{gap:18px}
+.site-frame-game .site-header.has-christmas-decor .site-brand{gap:14px}
+.site-frame-game .pup-xmas-wreath{inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px)}
+
+/* Bow on glass-card corners, one shared rule for every similar card.
+   App.jsx sets data-puppy-christmas-decor from the same gate as snow. */
+html[data-puppy-christmas-decor="true"] :where(
+  .feature-card,
+  .portal-card:not(.account-section),
+  .home-play-demo__panel
+){position:relative}
+html[data-puppy-christmas-decor="true"] :where(
+  .feature-card,
+  .portal-card:not(.account-section),
+  .home-play-demo__panel
+)::after{
+  content:"";position:absolute;top:-11px;right:14px;width:36px;height:25px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M20 13 6 5q-5 8 1 13l13-3z' fill='%23ab395b' stroke='%23ef7e8b' stroke-width='1.6'/%3E%3Cpath d='M20 13l14-8q5 8-1 13l-13-3z' fill='%23ab395b' stroke='%23ef7e8b' stroke-width='1.6'/%3E%3Cpath d='M17 16l-3 9 6-3 6 3-3-9z' fill='%23ab395b' stroke='%23ef7e8b' stroke-width='1.4'/%3E%3Ccircle cx='20' cy='14' r='3.6' fill='%23ef7e8b'/%3E%3C/svg%3E") center/contain no-repeat;
+  pointer-events:none;z-index:3;
+}
+
+/* Footer: in-flow tree + snowbank row above the brand marks. */
+.pup-xmas-footer-decor{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  margin:0 0 10px;pointer-events:none;
+}
+.pup-xmas-footer-tree{width:54px;height:auto;flex:0 0 auto}
+.pup-xmas-snowbank{
+  flex:1 1 auto;height:16px;margin-bottom:3px;
+  border-radius:50% 50% 6px 6px/100% 100% 6px 6px;
+  background:linear-gradient(#eefaff,#a8d8f2);opacity:.85;
+}
+
+/* Hero tree (homepage) and demo-scene tree: corner dressing inside the
+   existing hero/scene boxes, clear of tags, name and Tap button. */
+.pup-xmas-hero-tree{
+  position:absolute;right:1%;bottom:14px;width:78px;height:auto;
+  pointer-events:none;z-index:2;
+}
+.pup-xmas-demo-tree{
+  position:absolute;left:2px;bottom:132px;width:58px;height:auto;
+  pointer-events:none;z-index:1;
+}
+@media(max-width:760px){
+  .pup-xmas-hero-tree{width:52px;bottom:-2px;right:0}
+  .pup-xmas-demo-tree{width:48px;bottom:118px}
+  .pup-xmas-footer-tree{width:44px}
+}
+
+/* Lights arc over the hero/demo puppy. */
+.pup-xmas-arc{pointer-events:none;overflow:visible}
+.pup-xmas-hero-arc{
+  position:absolute;left:50%;top:-6px;width:min(380px,92%);
+  transform:translateX(-50%);z-index:2;
+}
+.pup-xmas-demo-arc{
+  position:absolute;left:50%;top:-14px;width:min(340px,94%);
+  transform:translateX(-50%);z-index:1;
+}
+.pup-xmas-arc-bulb{animation:pup-xmas-arc-twinkle 1.9s ease-in-out infinite alternate}
+@keyframes pup-xmas-arc-twinkle{from{opacity:.55}to{opacity:1}}
+
+/* Christmas event chip: same styling family as the demo badge. */
+.pup-xmas-chip-row{display:flex;justify-content:flex-end;margin:12px 0 0}
+.pup-xmas-event-chip{
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  border:1px solid #00e5ff77;background:#002e41;color:#88f0ff;
+  border-radius:999px;padding:9px 15px;font-size:12px;font-weight:900;
+  letter-spacing:.04em;text-decoration:none;
+}
+.pup-xmas-event-chip:hover{border-color:#00e5ff;color:#d9f8ff}
+.pup-xmas-event-chip:focus-visible{outline:2px solid #00e5ff;outline-offset:3px}
+.pup-xmas-event-chip .fas{color:#a8edc6}
+
+/* Reduced motion: static decor, no twinkle (site switch, like snow). */
+html[data-puppy-reduced-motion="true"] .pup-xmas-garland-bulbs i,
+html[data-puppy-reduced-motion="true"] .pup-xmas-arc-bulb{
+  animation:none!important;
+}

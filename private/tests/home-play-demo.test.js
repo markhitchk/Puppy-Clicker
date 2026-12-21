@@ -52,12 +52,12 @@ test("homepage demo changes puppies, restores energy, and resets without an acco
 test("the demo lives at /demo and is not embedded in the homepage",()=>{
  const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx")),demo=read("src/pages/HomePlayDemo.jsx");
  const state=read("src/lib/homePlayDemoState.js"),styles=read("src/styles/shared/demo.css")+read("src/styles/mobile/demo.css");
- const home=read("src/pages/Home.jsx").slice(read("src/pages/Home.jsx").indexOf("export default function Home(){"));
+ const home=read("src/pages/Home.jsx").slice(read("src/pages/Home.jsx").indexOf("export default function Home({christmasDecor=false}){"));
  assert.match(app,/import HomePlayDemo from "\.\/HomePlayDemo\.jsx"/);
  assert.match(app,/function TryDemoLink\(\)/);
  assert.match(app,/access==="guest"\?<a className="cta cta-secondary" href="\/demo"/);
- assert.match(app,/function DemoPage\(\)/);
- assert.match(app,/"demo":\(\)=><DemoPage\/>/);
+ assert.match(app,/function DemoPage\(\{christmasDecor=false\}\)/);
+ assert.match(app,/"demo":\(\)=><DemoPage christmasDecor=\{christmasDecorOn\}\/>/);
  assert.match(app,/window.location.replace\("\/play"\)/);
  assert.doesNotMatch(home,/<HomePlayDemo/);
  assert.match(demo,/data-testid="home-play-demo"/);
@@ -92,7 +92,7 @@ test("explicit demo route bypasses only its own frontend screen, never the live 
  const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
  const demo=read("src/pages/HomePlayDemo.jsx");
  assert.match(app,/\["\/play","play"\]/);
- assert.match(app,/"demo":\(\)=><DemoPage\/>/);
+ assert.match(app,/"demo":\(\)=><DemoPage christmasDecor=\{christmasDecorOn\}\/>/);
  assert.match(app,/"error":\(\)=><WebErrorPage/);
  assert.match(app,/href="\/demo"/);
  assert.match(demo,/standalone=false/);

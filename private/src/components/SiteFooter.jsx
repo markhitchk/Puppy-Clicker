@@ -1,12 +1,13 @@
 import {useEffect,useId,useRef,useState} from "react";
 import FooterSystemClock from "./FooterSystemClock.jsx";
+import {ChristmasFooterDecor} from "./ChristmasDecor.jsx";
 
 const FOOTER_BRANDS=[
  {name:"Harley's Studios",href:"/press",hrefLabel:"Press Kit",asset:"harleys_studios.png",alt:"Harley's Studios logo",subtitle:"The studio",description:"Harley's Studios is the developer and publisher behind Puppy Clicker."},
  {name:"Puppy Clicker",href:"/",hrefLabel:"Puppy Clicker home",asset:"puppy_clicker.png",alt:"Puppy Clicker game logo",subtitle:"The game",description:"Tap, collect and care for puppies, earn Treats and build your collection."},
  {name:"PupEye",href:"/pupeye",hrefLabel:"About PupEye",asset:"PupEye.png",alt:"PupEye anti-cheat logo",subtitle:"Fair play & anti-cheat",description:"PupEye helps protect Puppy Clicker through verified accounts, server-side gameplay checks and fair-play review."}
 ];
-export default function BrandFooter(){
+export default function BrandFooter({christmasDecor=false}){
  const [brand,setBrand]=useState(null);
  const dialog=useRef(null),closeButton=useRef(null),trigger=useRef(null);
  const title=useId(),description=useId();
@@ -20,6 +21,7 @@ export default function BrandFooter(){
  },[brand]);
  const close=()=>setBrand(null);
  return <footer className="site-footer" aria-label="Website footer">
+  {christmasDecor&&<ChristmasFooterDecor/>}
   <div className="site-footer-brands" aria-label="Website brands">
    {FOOTER_BRANDS.map(item=><button key={item.asset} type="button" className="site-footer-brandmark"
     aria-label={"About "+item.name} aria-haspopup="dialog" onClick={event=>{trigger.current=event.currentTarget;setBrand(item);}}>

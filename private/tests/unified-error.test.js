@@ -103,7 +103,7 @@ test("web only: native startup screen untouched by error restyle",()=>{
 
 test("error screens never show the site footer; normal pages keep it",()=>{
  // Error route: footer not rendered at all.
- assert.match(app,/page!=="play"&&page!=="error"&&<BrandFooter\/>/);
+ assert.match(app,/page!=="play"&&page!=="error"&&<BrandFooter christmasDecor=\{christmasDecorOn\}\/>/);
  // Modal/banned error surfaces on other routes hide it via :has().
  assert.match(layout,/body:has\(\.web-error-page,\.web-error-modal,\.pup-banned-wrap\) \.site-footer\{display:none!important\}/);
  // Footer still exists for normal pages.

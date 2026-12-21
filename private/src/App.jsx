@@ -303,13 +303,20 @@ export default function App(){
  // stays full-bleed — the desktop stylesheet also hides the header there
  // whenever the game's own desktop navigation is on screen).
  const showHeader=page!=="play"||mobileShell;
+ // Christmas decorations share the snow gate exactly: admin winter
+ // effects on, user Winter theme on, creator routes excluded.
+ const christmasDecorOn=!/^\/creator(?:\/|$)/.test(path)&&winterEnabled(eventSettings)&&winterSnow;
+ useEffect(()=>{
+  document.documentElement.dataset.puppyChristmasDecor=christmasDecorOn?"true":"false";
+  return()=>{delete document.documentElement.dataset.puppyChristmasDecor;};
+ },[christmasDecorOn]);
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
-  {showHeader&&<Header eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
+  {showHeader&&<Header christmasDecor={christmasDecorOn} eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
    <Suspense fallback={<WebLoading key={loadingScreenFor(page)} screen={loadingScreenFor(page)}/>}>
    {({
-    "home":()=><Home/>,
+    "home":()=><Home christmasDecor={christmasDecorOn}/>,
     "press":()=><div className="landing"><PressKit/></div>,
     "support":()=><SupportPage/>,
     "transparency":()=><TransparencyPage/>,
@@ -317,7 +324,7 @@ export default function App(){
     "pupeye":()=><PupEyeOverview/>,
     "pupeye-status":()=><WebAccountGate><PupEyeAccountStatus/></WebAccountGate>,
     "xmas26":()=>christmasEnabled(eventSettings)?<Christmas2026 winterEffects={winterEnabled(eventSettings)}/>:<div className="landing"><section className="portal-card" role="status"><h1>Christmas 2026</h1><p><EventAvailabilityMessage settings={eventSettings}/></p></section></div>,
-    "demo":()=><DemoPage/>,
+    "demo":()=><DemoPage christmasDecor={christmasDecorOn}/>,
     "pupdex":()=><div className="landing"><MeetPuppies/></div>,
     "creator-submissions":()=><CreatorSubmissions/>,
     "admin-creator":()=><WebAccountGate loadingStage="admin"><CreatorSubmissions admin/></WebAccountGate>,
@@ -346,11 +353,11 @@ export default function App(){
    }[page]||(()=><NativeApp/>))()}
    </Suspense>
   </main>
-  {page!=="play"&&page!=="error"&&<BrandFooter/>}
+  {page!=="play"&&page!=="error"&&<BrandFooter christmasDecor={christmasDecorOn}/>}
   {!gameRoute&&<OfflineBanner/>}
   {!gameRoute&&<QolNotices/>}
   {page==="play"?<AdaptiveGraphics/>:null}
-  {!/^\/creator(?:\/|$)/.test(path)&&winterEnabled(eventSettings)&&winterSnow&&<WinterSnow/>}
+  {christmasDecorOn&&<WinterSnow/>}
   {!gameRoute&&<>
   <NetworkCheckReporter/>
   <AndroidAppBanner/>

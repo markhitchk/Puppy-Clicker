@@ -5,19 +5,20 @@ import WebLoading from "../components/WebLoading.jsx";
 import HomePlayDemo from "./HomePlayDemo.jsx";
 import {useDemoAccess} from "../hooks/useDemoAccess.js";
 import {useLanguage} from "../components/LanguagePicker.jsx";
+import {ChristmasEventChip,ChristmasLightsArc,ChristmasTreeDecor} from "../components/ChristmasDecor.jsx";
 
 function TryDemoLink(){
  const {t:tr}=useLanguage();
  const access=useDemoAccess();
  return access==="guest"?<a className="cta cta-secondary" href="/demo"><i className="fas fa-gamepad" aria-hidden="true"/> {tr("heroDemo")}</a>:null;
 }
-export function DemoPage(){
+export function DemoPage({christmasDecor=false}){
  const access=useDemoAccess();
  useEffect(()=>{if(access==="member")window.location.replace("/play");},[access]);
  if(access!=="guest")return <WebLoading key="account" screen="account" detail="Checking your account before opening the game."/>;
- return <div className="landing"><HomePlayDemo standalone/></div>;
+ return <div className="landing"><HomePlayDemo standalone christmasDecor={christmasDecor}/></div>;
 }
-export default function Home(){
+export default function Home({christmasDecor=false}){
  const {t:tr}=useLanguage();
  return <div className="landing">
   <section className="hero">
@@ -26,14 +27,17 @@ export default function Home(){
     <h1>{tr("heroLine1")}<br/><span>{tr("heroLine2")}</span></h1>
     <p className="hero-lede">{tr("heroIntro")}</p>
     <div className="hero-actions"><a className="cta cta-primary" href="/play"><i className="fas fa-dog" aria-hidden="true"/> {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Pup Account</a></div>
+    {christmasDecor&&<p className="pup-xmas-chip-row"><ChristmasEventChip/></p>}
     <p className="hero-note">Demo needs no account. Play uses your Pup Account so progress is saved.</p>
     <p className="hero-note">Already play on Android? Use your existing Pup Account to access your linked cloud progression. Gameplay access depends on your account's verified save.</p>
    </div>
    <div className="hero-art">
+    {christmasDecor&&<ChristmasLightsArc className="pup-xmas-hero-arc"/>}
     <div className="art-glow"></div>
     <div className="hero-pup"><img {...portraitSources("classic","/assets/transparent/v1/v1_classic.png")} sizes="(max-width:650px) 235px, 370px" width="640" height="640" alt="Classic Puppy Clicker puppy" loading="eager" fetchPriority="high" decoding="async" /></div>
     <span className="art-tag tag-left"><i className="fas fa-cookie" aria-hidden="true"/> Earn Treats</span>
     <span className="art-tag tag-right"><i className="fas fa-heart" aria-hidden="true"/> Care for pups</span>
+    {christmasDecor&&<ChristmasTreeDecor className="pup-xmas-hero-tree"/>}
     <span className="hero-art-caption">One puppy world. Your progress.</span>
    </div>
   </section>

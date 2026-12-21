@@ -38,7 +38,8 @@ test('winter theme is one global browser setting, not an event-panel toggle',()=
  assert.match(settings,/updateWebPreference\(next,'winterSnow',value\)/);
  assert.match(settings,/Global website setting\. Turn snow on or off sitewide\./);
  assert.match(preferences,/winterSnow:true/);
- assert.match(app,/winterEnabled\(eventSettings\)&&winterSnow&&<WinterSnow\/>/);
+ assert.match(app,/const christmasDecorOn=!\/\^\\\/creator\(\?:\\\/|\$\)\/\.test\(path\)&&winterEnabled\(eventSettings\)&&winterSnow;/);
+ assert.match(app,/\{christmasDecorOn&&<WinterSnow\/>\}/);
  assert.doesNotMatch(christmas,/return <><WinterSnow\/>/);
  assert.doesNotMatch(christmas,/Enable winter theme|Winter theme enabled|showTheme/);
  assert.doesNotMatch(advent,/Enable winter theme|Disable winter theme|showTheme|pup-advent-theme/);
