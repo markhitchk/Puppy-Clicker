@@ -10,9 +10,9 @@ import {newBetaKotlinSave} from '../supabase/functions/_shared/beta-economy.ts';
 import {projectKotlinCloudSave} from '../src/game/src/production/kotlinCloudPreview.js';
 import {crossplayDb} from './helpers/crossplay-db.js';
 
-test('gift window is Christmas Day through December 31 Pacific',()=>{
- assert.equal(new Date(CHRISTMAS_GIFT_START).toISOString(),'2026-12-25T08:00:00.000Z');
- assert.equal(new Date(CHRISTMAS_GIFT_END).toISOString(),'2027-01-01T08:00:00.000Z');
+test('gift window is Christmas Day through December 31 UTC',()=>{
+ assert.equal(new Date(CHRISTMAS_GIFT_START).toISOString(),'2026-12-25T00:00:00.000Z');
+ assert.equal(new Date(CHRISTMAS_GIFT_END).toISOString(),'2027-01-01T00:00:00.000Z');
  assert.equal(christmasGiftPhase(CHRISTMAS_GIFT_START-1),'upcoming');
  assert.equal(christmasGiftPhase(CHRISTMAS_GIFT_START),'active');
  assert.equal(christmasGiftPhase(CHRISTMAS_GIFT_END-1),'active');
@@ -71,15 +71,28 @@ test('event switch off refuses the choice without queueing a gift',async t=>{
  assert.equal(db.writes(),0);
 });
 
-test('migration enforces one choice, eligibility, and the Pacific window in Postgres',()=>{
- const sql=readFileSync('private/supabase/migrations/20261212233000_christmas_gift.sql','utf8');
- assert.match(sql,/source in \('advent','referral','admin','player','redeem','christmas'\)/);
+test('UTC migration enforces one choice, eligibility, and the UTC window in Postgres',()=>{
+ const sql=readFileSync('private/supabase/migrations/20261220210000_christmas_gift_utc_window.sql','utf8');
  assert.match(sql,/p_puppy not in \('v2_elf','v2_reindeer'\)/);
  assert.match(sql,/acct\.username='test'/);
- assert.match(sql,/acct\.created_at>='2026-12-25 08:00:00\+00'/);
- assert.match(sql,/now\(\)<'2026-12-25 08:00:00\+00'/);
- assert.match(sql,/now\(\)>='2027-01-01 08:00:00\+00'/);
+ assert.match(sql,/acct\.created_at>='2026-12-25 00:00:00\+00'/);
+ assert.match(sql,/now\(\)<'2026-12-25 00:00:00\+00'/);
+ assert.match(sql,/now\(\)>='2027-01-01 00:00:00\+00'/);
+ assert.doesNotMatch(sql,/08:00:00\+00/);
  assert.match(sql,/on conflict\(account_uuid,source,source_key\) do nothing/);
- assert.match(sql,/Merry Christmas from HarleyTG!/);
  assert.match(sql,/grant execute on function public\.pup_christmas_gift_queue\(uuid,text,bigint\) to service_role/);
+});
+
+test('player wording shows the explicit UTC window on page, banner, patch notes, and errors',()=>{
+ const page=readFileSync('private/src/pages/Christmas2026.jsx','utf8');
+ const play=readFileSync('private/src/game/App.jsx','utf8');
+ const notes=readFileSync('private/src/pages/PatchNotesPage.jsx','utf8');
+ const errors=readFileSync('private/src/game/web/auth-errors.js','utf8');
+ assert.match(page,/Opens December 25 at 12:00 AM UTC/);
+ assert.match(page,/choose through December 31 at 11:59 PM UTC/);
+ assert.match(page,/December 25 at 12:00 AM UTC through December 31 at 11:59 PM UTC/);
+ assert.doesNotMatch(page,/Pacific/);
+ assert.match(play,/pick by December 31, 11:59 PM UTC/);
+ assert.match(notes,/December 25\\u201331 UTC/);
+ assert.match(errors,/outside Dec 25-31 UTC/);
 });

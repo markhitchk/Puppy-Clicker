@@ -200,12 +200,12 @@ function ChristmasGiftChoice({game,act,clock,readOnly=false,guest=false,onSignIn
  const status=chosen
   ? 'You chose '+chosen.name+'! Claim your gift from game notifications. Merry Christmas from HarleyTG!'
   : phase==='upcoming'
-   ? 'Opens Christmas Day. Pick one puppy to keep — you can choose through December 31.'
+   ? 'Opens December 25 at 12:00 AM UTC. Pick one puppy to keep — you can choose through December 31 at 11:59 PM UTC.'
    : phase==='ended'
-    ? 'The Christmas gift choice closed after December 31.'
+    ? 'The Christmas gift choice closed December 31 at 11:59 PM UTC.'
     : guest
-     ? 'Sign in to choose your Christmas puppy. You can pick through December 31.'
-     : 'Pick one puppy to keep. Your gift goes to game notifications to claim.';
+     ? 'Sign in to choose your Christmas puppy. You can pick through December 31 at 11:59 PM UTC.'
+     : 'Pick one puppy to keep by December 31 at 11:59 PM UTC. Your gift goes to game notifications to claim.';
  return <section className="xmas26-panel xmas26-gift" aria-label="Christmas Day gift">
   <span className="xmas26-kicker">DECEMBER 25 · CHRISTMAS DAY GIFT</span>
   <h2><i className="fas fa-gift" aria-hidden="true"/> Choose Elf or Reindeer</h2>
@@ -294,7 +294,7 @@ export default function Christmas2026({winterEffects=true}){
     </div>
     <aside className="xmas26-side">
      <section className="xmas26-panel"><span className="xmas26-kicker">DECEMBER 25</span><h2><i className="fas fa-gift" aria-hidden="true"/> Christmas jackpot</h2><div className="xmas26-jackpot-rewards"><div><strong><i className="fas fa-dog" aria-hidden="true"/></strong><span>Special puppy or Treats fallback</span></div></div><p>Open the final gift on Christmas Day, then claim it from game notifications.</p><p><a href="/play?notifications=1">Open game notifications</a> · <a href="/rewards">Rewards HQ</a></p></section>
-     <section className="xmas26-panel"><h2>Event rules</h2><ul className="xmas26-rules-list"><li>Doors unlock at 00:00 UTC (midnight UTC — that can be the evening before in your local time; each door shows your local unlock time).</li><li>Catch up through December 31 — missed doors stay open.</li><li>One reward per door. Claim each reward from game notifications, or use Claim All on the calendar to collect everything at once.</li><li><i className="fas fa-gift" aria-hidden="true"/> The Santa Hat accessory is free in the Shop (Pup Coins tab) — claim it and wear it on any puppy.</li></ul></section>
+     <section className="xmas26-panel"><h2>Event rules</h2><ul className="xmas26-rules-list"><li>Doors unlock at 00:00 UTC (midnight UTC — that can be the evening before in your local time; each door shows your local unlock time).</li><li>Catch up through December 31 at 11:59 PM UTC — missed doors stay open until then.</li><li>Elf or Reindeer choice: December 25 at 12:00 AM UTC through December 31 at 11:59 PM UTC (midnight UTC — that can be December 24 evening in your local time).</li><li>One reward per door. Claim each reward from game notifications, or use Claim All on the calendar to collect everything at once.</li><li><i className="fas fa-gift" aria-hidden="true"/> The Santa Hat accessory is free in the Shop (Pup Coins tab) — claim it and wear it on any puppy.</li></ul></section>
     </aside>
    </div>
    <section className="xmas26-collection"><div><span className="xmas26-kicker">PUPDEX COLLECTION</span><h2>Winter puppies</h2><p>Meet the seasonal catalog. Selected winter puppies can be awarded by opening Advent doors and claiming the notification.</p></div><div className="xmas26-pups">

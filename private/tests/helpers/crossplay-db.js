@@ -45,7 +45,7 @@ export function crossplayDb(save, {owner=true, race=false, webOnly=false,eventSe
     const existing=gifts.get('christmas:2026');
     if(existing)return {data:{status:'duplicate',label:existing.label,puppy:existing.puppy},error:null};
     if(!['v2_elf','v2_reindeer'].includes(args.p_puppy))return {data:{status:'CHRISTMAS_GIFT_INVALID'},error:null};
-    if(now<Date.UTC(2026,11,25,8)||now>=Date.UTC(2027,0,1,8))return {data:{status:'CHRISTMAS_GIFT_CLOSED'},error:null};
+    if(now<Date.UTC(2026,11,25)||now>=Date.UTC(2027,0,1))return {data:{status:'CHRISTMAS_GIFT_CLOSED'},error:null};
     if(race||row.revision!==args.p_revision)return {data:{status:'CLOUD_SAVE_CONFLICT'},error:null};
     if((v.unlocked_puppies||[]).includes(args.p_puppy))return {data:{status:'CHRISTMAS_GIFT_ALREADY_OWNED'},error:null};
     const label=args.p_puppy==='v2_elf'?'Puppy: Elf':'Puppy: Reindeer';

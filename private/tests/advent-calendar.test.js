@@ -24,8 +24,8 @@ test('25 doors and exact UTC event boundaries',()=>{
  assert.throws(()=>requireAdventReward('2026-12-25',[],ADVENT_START),{message:'ADVENT_DAY_LOCKED'});
  assert.throws(()=>requireAdventReward('2026-12-01',['2026-12-01'],ADVENT_START),{message:'ADVENT_ALREADY_CLAIMED'});
  assert.equal(requireAdventReward('2026-12-01',[],ADVENT_END-1).day,1);
- // Catch-up runs through December 31 Pacific, not Christmas afternoon.
- assert.equal(new Date(ADVENT_END).toISOString(),'2027-01-01T08:00:00.000Z');
+ // Catch-up runs through December 31 23:59 UTC (midnight UTC end).
+ assert.equal(new Date(ADVENT_END).toISOString(),'2027-01-01T00:00:00.000Z');
  assert.equal(adventDoorState(ADVENT_REWARDS[0],[],Date.UTC(2026,11,28)),'available');
  assert.equal(availableAdventDoors(['2026-12-01'],Date.UTC(2026,11,13,8)).length,12);
  assert.equal(ADVENT_REWARDS[24].treats,10000);
@@ -91,7 +91,7 @@ test('Play banner announces waiting gifts, then the Elf/Reindeer choice',()=>{
  // Already chosen, or owning both, falls back to the doors.
  assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,26,16),christmasGiftChoice:'v2_elf'}),{kind:'advent',count:25});
  assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,26,16),unlockedPuppies:['v2_elf','v2_reindeer']}),{kind:'advent',count:25});
- assert.equal(christmasBannerState({...base,now:Date.UTC(2027,0,1,8)}),null);
+ assert.equal(christmasBannerState({...base,now:Date.UTC(2027,0,1)}),null);
  // Mobile and desktop Play: both banners render compact (one line)
  // so they stop squeezing the stage/energy/tap items, the Christmas
  // dismissal is stored so it survives tab switches, and the puppy
@@ -137,7 +137,12 @@ test('Claim All refuses without a durable operation id and when disabled',async 
 
 test('migration extends catch-up and redeems Claim All through the inbox',()=>{
  const sql=readFileSync(new URL('../supabase/migrations/20261213083000_advent_claim_all.sql',import.meta.url),'utf8');
- assert.match(sql,/create or replace function public\.pup_advent_claim_all\(p_account uuid, p_revision bigint\)/);
+ const utc=readFileSync(new URL('../supabase/migrations/20261220210000_christmas_gift_utc_window.sql',import.meta.url),'utf8');
+ assert.equal((utc.match(/2027-01-01 00:00:00\+00/g)||[]).length,3);
+ assert.doesNotMatch(utc,/08:00:00/);
+ assert.match(utc,/create or replace function public\.pup_advent_queue\(p_account uuid, p_day text, p_revision bigint\)/i);
+ assert.match(utc,/create or replace function public\.pup_advent_claim_all\(p_account uuid, p_revision bigint\)/i);
+ assert.match(sql,/create or replace function public\.pup_advent_claim_all\(p_account uuid, p_revision bigint\)/i);
  assert.match(sql,/puppy_web\.pup_reward_redeem_checked\(p_account,inbox_id,s\.revision\)/);
  assert.match(sql,/raise exception 'ADVENT_CLAIM_ALL_FAILED/);
  assert.equal((sql.match(/2027-01-01 08:00:00\+00/g)||[]).length,2);

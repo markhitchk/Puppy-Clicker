@@ -369,7 +369,7 @@ export const AUTH_ERRORS={
  },
  "CHRISTMAS_GIFT_CLOSED": {
   "category": "account",
-  "support": "Christmas gift choice attempted outside Dec 25-31 Pacific. The queued gift itself does not expire.",
+  "support": "Christmas gift choice attempted outside Dec 25-31 UTC. The queued gift itself does not expire.",
   "user": "The Christmas gift choice opens on Christmas Day and closes after December 31."
  },
  "CHRISTMAS_GIFT_DISABLED": {

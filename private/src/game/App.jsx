@@ -262,7 +262,7 @@ function ChristmasEventBanner({banner,compact=false}){
   <GameIcon name="fa-gift" size={compact?18:22} color="#FFE3A5"/>
   <View style={{flex:1,minWidth:0}}>
    <Txt numberOfLines={2} style={{fontSize:compact?13:14,fontWeight:'900',color:'#FFE3A5'}}>{gift?'Choose your Christmas puppy — Elf or Reindeer!':banner.count+' Christmas gift'+(banner.count===1?'':'s')+' waiting'}</Txt>
-   {!compact?<Txt numberOfLines={1} style={{fontSize:11,fontWeight:'700',color:'#F3D9C8'}}>{gift?'Free gift from HarleyTG · pick by December 31':'Santa Paws Advent Calendar · tap to open your gifts'}</Txt>:null}
+   {!compact?<Txt numberOfLines={1} style={{fontSize:11,fontWeight:'700',color:'#F3D9C8'}}>{gift?'Free gift from HarleyTG · pick by December 31, 11:59 PM UTC':'Santa Paws Advent Calendar · tap to open your gifts'}</Txt>:null}
   </View>
   <GameIcon name="fa-chevron-right" size={15} color="#FFE3A5"/>
   <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Christmas banner"
