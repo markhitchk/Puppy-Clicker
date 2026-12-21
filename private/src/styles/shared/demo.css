@@ -68,3 +68,31 @@
  .home-play-demo__portrait,.home-play-demo__tap,.home-play-demo__progress span{transition:none}}
 .home-play-demo__footer-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;flex-shrink:0}
 .home-play-demo__footer-actions .cta{white-space:nowrap}
+.home-play-demo__portrait img.home-play-demo__puppy-art{width:100%;height:100%}
+.home-play-demo__portrait img.home-play-demo__accessory-art{position:absolute;height:auto;object-fit:contain;filter:drop-shadow(0 6px 8px #0007);z-index:3}
+.home-play-demo__accessories{width:min(440px,100%);margin-top:14px;position:relative;z-index:2;text-align:center}
+.home-play-demo__accessories>strong{font-size:12px;color:#d7ecf7}
+.home-play-demo__accessories>strong small{color:#8fe7fa;font-weight:700;margin-left:5px}
+.home-play-demo__accessory-row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:9px}
+.home-play-demo__accessory-row button{background:#0b2233cc;border:1px solid #34576b;border-radius:999px;padding:8px 12px;color:#c6e6f3;font-size:11px;font-weight:700;cursor:pointer}
+.home-play-demo__accessory-row button.selected{border-color:#00e5ff;background:#124557;color:white;box-shadow:0 0 12px #00e5ff33}
+.home-play-demo__upgrades{display:grid;gap:13px}
+.home-play-demo__upgrade{padding-bottom:13px;border-bottom:1px solid #26394e}
+.home-play-demo__upgrade:last-child{padding-bottom:0;border-bottom:0}
+.home-play-demo__upgrade .home-play-demo__locked{color:#f0c674}
+.home-play-demo__care-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.home-play-demo__care .home-play-demo__care-actions button{width:auto;margin-top:0;text-align:left;line-height:1.35}
+.home-play-demo__care-actions button small{display:block;font-weight:600;color:#a8c4d4;margin-top:3px}
+.home-play-demo__care-actions button:last-child{grid-column:span 2}
+.home-play-demo__walk button{border:1px solid #24caeb;border-radius:12px;background:#113a4d;color:#a0f2ff;padding:11px 12px;font-size:12px;font-weight:800;cursor:pointer;width:100%;margin-top:12px}
+.home-play-demo__walk button:disabled{opacity:.45;cursor:not-allowed}
+.home-play-demo__walk button:not(:disabled):hover{background:#20516a}
+.home-play-demo__walk p{margin-top:0}
+.home-play-demo__portrait{width:min(340px,85%)}
+.home-play-demo__window{overflow:clip}
+@media(min-width:851px){
+ .home-play-demo__layout{align-items:start}
+ .home-play-demo__scene{position:sticky;top:14px}}
+/* Dedicated demo screens are mobile-only: desktop keeps the single-page
+   layout, so the tab bar and per-screen toolbar label stay hidden here. */
+.home-play-demo__tabbar,.home-play-demo__toolbar-screen{display:none}
