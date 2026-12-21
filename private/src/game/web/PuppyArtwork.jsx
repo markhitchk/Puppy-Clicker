@@ -43,12 +43,12 @@ export default React.memo(function PuppyArtwork({id,name,uri,size,lazy=false,ful
    style={{width:size,height:size}}/>;
  }
  if(!source||unavailable)return <span className="puppy-art-unavailable" role="img" aria-label={name+' artwork unavailable'}><i className="fas fa-paw" aria-hidden="true"/></span>;
- return <img className="puppy-artwork" alt={name} src={source}
+ return <img className="puppy-artwork" alt={name} src={source} draggable={false}
   srcSet={srcSet} sizes={srcSet?Math.round(size)+'px':undefined}
   width={size} height={size}
   loading={fullResolution?'eager':lazy?'lazy':'eager'} decoding="async"
   fetchPriority={fullResolution?'high':undefined}
   onError={()=>{if(!fullResolution&&!failed&&bundled&&source!==(bundled.fallback||uri))setFailed(true);else {setUnavailable(true);onUnavailable?.();}}}
   onLoad={()=>setLoaded(true)}
-  style={{width:size,height:size,objectFit:'contain',display:'block',...placeholder}}/>;
+  style={{width:size,height:size,objectFit:'contain',display:'block',backgroundColor:'transparent',userSelect:'none',WebkitUserDrag:'none',...placeholder}}/>;
 });

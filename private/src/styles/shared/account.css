@@ -110,11 +110,11 @@ html .portal-message,html .cloud-status{background:#00e5ff0a;border-color:var(--
 .account-heading{margin-bottom:30px}
 .account-heading h1{font-size:clamp(35px,4vw,52px);margin:0 0 12px;letter-spacing:-.04em}
 .account-heading>p:last-child{color:#b2cbd9;font-size:15px;line-height:1.6}
-.account-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:20px;align-items:start}
+.account-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:12px;align-items:start}
 .portal-card{padding:26px}
 .portal-card h3{font-size:19px;margin:0 0 16px}
 .portal-card p{line-height:1.65;color:#afc7d5;font-size:14px}
-.portal-stack{display:flex;flex-direction:column;gap:20px}
+.portal-stack{display:flex;flex-direction:column;gap:12px}
 .profile-head{display:flex;align-items:center;gap:15px}
 .profile-head img{width:75px;height:75px;object-fit:contain;background:#214152;border-radius:20px;padding:6px}
 .profile-head h2{font-size:23px;margin:2px 0}
@@ -158,7 +158,7 @@ html .portal-message,html .cloud-status{background:#00e5ff0a;border-color:var(--
 .account-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .account-actions .cta{min-width:190px}
 .recovery-content{max-width:1180px}
-.recovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.recovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .recovery-grid .portal-card{height:100%;min-width:0}
 .recovery-grid h2,.recovery-status-card h2{font-size:23px;letter-spacing:-.03em;margin:6px 0 18px}
 .recovery-step{font-size:11px;font-weight:900;letter-spacing:.14em;color:#79d9f5}
@@ -355,7 +355,7 @@ html .account-auth-text-button{
 html .account-auth-text-button:hover:not(:disabled){background:#244e60;border-color:#7bd4ea;color:#fff;text-decoration:none}
 html .account-auth-text-button:disabled{opacity:.55;cursor:not-allowed}
 html[data-puppy-theme="light"] .account-auth-text-button{background:#eaf4fa;color:#163b4e;border-color:#8cabbc}
-.account-content .portal-stack{min-width:0;gap:14px}
+.account-content .portal-stack{min-width:0;gap:10px}
 .account-content .portal-card{box-sizing:border-box;min-width:0;border-radius:18px;padding:clamp(16px,2vw,22px)}
 .account-content .portal-card h3{margin:0 0 10px;font-size:17px}
 .account-content .portal-card p{line-height:1.5}
@@ -467,12 +467,12 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 /* /account compact dashboard (phone) + rail/two-column (desktop) — renders B+C.
    One responsive implementation: grouped collapsible sections, invite and
    sessions open by default on phone, everything open on desktop. */
-.account-content.account-bc{max-width:1240px}
-.account-bc .account-heading{margin-bottom:18px}
-.account-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-.account-rail{display:grid;gap:14px;min-width:0}
-.account-main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0}
-.account-bc .account-profile-card{text-align:center;padding:22px 18px}
+.account-content.account-bc{max-width:1240px;padding-top:34px;padding-bottom:44px}
+.account-bc .account-heading{margin-bottom:12px}
+.account-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.account-rail{display:grid;gap:10px;min-width:0}
+.account-main{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+.account-bc .account-profile-card{text-align:center;padding:16px 14px}
 .account-bc .account-profile-avatar{width:84px;height:84px;font-size:40px;margin:0 auto 10px}
 .account-bc .account-profile-card h2{margin:0;font-size:24px;overflow-wrap:anywhere}
 .account-profile-handle{margin:4px 0 0;color:#9cb9c8;font-size:13px;overflow-wrap:anywhere}
@@ -485,7 +485,7 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-group-label:first-child{margin-top:0}
 .account-bc .account-section{padding:0;overflow:hidden}
 .account-bc .account-section-heading{margin:0;font-size:inherit}
-.account-section-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;box-sizing:border-box;padding:13px 16px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.account-section-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;box-sizing:border-box;padding:10px 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .account-section-toggle:hover{background:rgba(0,229,255,.05)}
 .account-section-toggle:focus-visible{outline:3px solid #8deaff;outline-offset:-3px}
 .account-section-icon{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(0,229,255,.1);color:#67e8f9;font-size:16px}
@@ -494,7 +494,7 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-section-text small{font-size:12px;line-height:1.4;color:#9cb9c8;overflow-wrap:anywhere}
 .account-section-chevron{flex:none;color:#67e8f9;transition:transform .15s}
 .account-section-toggle[aria-expanded="true"] .account-section-chevron{transform:rotate(180deg)}
-.account-section-body{padding:2px 16px 18px;min-width:0}
+.account-section-body{padding:2px 14px 14px;min-width:0}
 .account-section-body[hidden]{display:none}
 .account-bc .account-details{grid-template-columns:minmax(0,1fr);gap:0;border:1px solid #2c4252;border-radius:15px;overflow:hidden;background:#0d1e29}
 .account-bc .account-detail{display:grid;grid-template-columns:minmax(110px,.42fr) minmax(0,1fr);column-gap:14px;align-items:start;padding:11px 14px;border:0;border-bottom:1px solid #22394a;border-radius:0;background:transparent}
@@ -505,14 +505,14 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-bc .account-detail small{grid-column:2;margin-top:3px}
 .account-copy-code{flex:none;min-width:42px;min-height:42px;padding:8px}
 .account-bc .pup-admin-note{font-size:12px;line-height:1.55;color:#92b8cb}
-.account-bc a.account-link-row{display:flex;align-items:center;gap:12px;min-height:62px;box-sizing:border-box;padding:13px 16px;text-decoration:none;color:inherit}
+.account-bc a.account-link-row{display:flex;align-items:center;gap:12px;min-height:54px;box-sizing:border-box;padding:10px 14px;text-decoration:none;color:inherit}
 .account-bc a.account-link-row:hover{background:rgba(0,229,255,.05)}
 .account-bc a.account-link-row:focus-visible{outline:3px solid #8deaff;outline-offset:-3px}
 .account-row-chevron{flex:none;color:#67e8f9}
 .account-bc .account-shortcut-card{padding:6px 0;overflow:hidden}
 .account-bc a.account-link-row-flat{min-height:58px;border-bottom:1px solid #22394a}
 .account-bc a.account-link-row-flat:last-child{border-bottom:0}
-.account-bc .account-management-card{padding:18px 16px}
+.account-bc .account-management-card{padding:14px}
 .account-bc .account-signout-button{color:#ffb4ad;border-color:rgba(255,120,110,.45)}
 .account-bc .referral-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
 @media(max-width:420px){
@@ -522,7 +522,7 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
  .account-bc .account-invite-styles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:1051px){
- .account-layout{grid-template-columns:300px minmax(0,1fr);gap:18px}
+ .account-layout{grid-template-columns:300px minmax(0,1fr);gap:12px}
  .account-rail{position:sticky;top:92px}
  .account-rail-nav{display:grid;gap:2px;padding:12px}
  .account-rail-nav a,.account-rail-signout{display:flex;align-items:center;gap:11px;min-height:44px;box-sizing:border-box;padding:10px 12px;border:0;border-radius:12px;background:transparent;color:#c9f2ff;font:inherit;font-size:14px;font-weight:800;text-align:left;text-decoration:none;cursor:pointer}
@@ -533,20 +533,14 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
  .account-rail-signout i{color:#ffb4ad}
  .account-profile-actions{grid-template-columns:minmax(0,1fr)}
  .account-group-label{display:none}
- .account-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;grid-template-areas:"details details" "invite profile" "invite cloud" "discord sessions" "password sessions" "verification request" "recovery inventory" "pupeye pupeye" "management management"}
- .account-main>#account-details{grid-area:details}
- .account-main>#profile-settings{grid-area:profile}
- .account-main>#cloud-progress{grid-area:cloud}
- .account-main>#account-inventory{grid-area:inventory}
- .account-main>#invite-friends{grid-area:invite}
- .account-main>#puppy-requests{grid-area:request}
- .account-main>#discord-account{grid-area:discord}
- .account-main>#account-security{grid-area:password}
- .account-main>#account-verification{grid-area:verification}
- .account-main>.account-link-row{grid-area:recovery}
- .account-main>#account-sessions{grid-area:sessions}
- .account-main>.account-shortcut-card{grid-area:pupeye}
- .account-main>.account-management-card{grid-area:management}
+ /* Independent columns, not fixed grid rows/areas: an expanded tall card
+    must not grow a shared row track and push the paired column off-center.
+    Each card stays full column width; full-width cards span both columns. */
+ .account-main{display:block;columns:2;column-gap:10px}
+ .account-main>*{break-inside:avoid;margin:0 0 10px;width:100%;box-sizing:border-box}
+ .account-main>#account-details,.account-main>.account-shortcut-card,.account-main>.account-management-card{column-span:all}
+ .account-bc .account-section,.account-bc .account-section-body{width:100%;box-sizing:border-box}
+ .account-bc .account-section-body>*{max-width:100%;box-sizing:border-box}
  .account-bc .account-details{grid-template-columns:repeat(2,minmax(0,1fr))}
  .account-bc .account-detail{border-bottom:1px solid #22394a}
  .account-bc .account-shortcut-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));padding:6px}

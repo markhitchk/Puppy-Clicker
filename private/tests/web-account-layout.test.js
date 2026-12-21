@@ -63,12 +63,14 @@ test('account dashboard is the compact B/C layout with every section preserved',
  const durations=read('src/lib/sessionDuration.js');
  for(const value of ['"public"','"1"','"7"','"30"','"365"'])
   assert.ok(durations.includes(value),value);
- // Desktop rail + two-column areas; phone single column; tap targets.
+ // Desktop rail + two independent columns (expanded cards stay centered);
+ // phone single column; tap targets.
  assert.match(css,/@media\(min-width:1051px\)\{[^}]*\.account-layout\{grid-template-columns:300px/);
- assert.match(css,/grid-template-areas:"details details"/);
- assert.match(css,/\.account-section-toggle\{[^}]*min-height:62px/);
+ assert.match(css,/\.account-main\{display:block;columns:2;column-gap:10px\}/);
+ assert.doesNotMatch(css,/grid-template-areas:"details details"/);
+ assert.match(css,/\.account-section-toggle\{[^}]*min-height:54px/);
  assert.match(css,/\.account-rail-nav\{display:none\}/);
  // Patch notes announce the redesign at the top.
  const notes=read('src/pages/PatchNotesPage.jsx');
- assert.match(notes,/PATCH_NOTES=\[\n \{id:"2026-12-20"[^}]*Your account page, redesigned/);
+ assert.match(notes,/PATCH_NOTES=\[\n \{id:"2026-12-21"/); assert.match(notes,/id:"2026-12-20"[^}]*Your account page, redesigned/);
 });

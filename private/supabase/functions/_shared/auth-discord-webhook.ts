@@ -210,8 +210,10 @@ export function summarizeUserAgent(ua:string|null):string|null{
  const browser=/Edg\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':
   /Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':
   /Safari\//.test(ua)?'Safari':'Browser';
- const os=/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS':
-  /Windows/.test(ua)?'Windows':/Mac OS X|Macintosh/.test(ua)?'macOS':
+ // Windows first: some Windows UAs mention Android (compat tokens),
+ // and a Windows sign-in must never summarize as Android.
+ const os=/Windows NT|Windows Phone/.test(ua)?'Windows':/Android/.test(ua)?'Android':
+  /iPhone|iPad|iPod/.test(ua)?'iOS':/Mac OS X|Macintosh/.test(ua)?'macOS':
   /Linux/.test(ua)?'Linux':null;
  return os?browser+'/'+os:browser;
 }
@@ -311,7 +313,11 @@ export function discordPayload(n:AuthNotification){
  const platform=cleanDisplay(n.platform,30);
  const device=cleanDisplay(n.device,40)?.replace(' on ','/');
  join([device?'**Device:** '+device:null,
-  platform?'**Platform:** '+capitalize(platform):null]);
+  // n.platform is the account's origin_platform (where the account
+  // was created), NOT this sign-in's device. Label it as origin so a
+  // Windows sign-in on an Android-created account doesn't read as an
+  // Android login (Mark, 2026-12-21).
+  platform?'**Account origin:** '+capitalize(platform):null]);
  const locationText=formatIpLocation(n.location);
  lines.push('**Location:** '+(locationText||'Unavailable'));
  const session=cleanDisplay(n.sessionId,16);

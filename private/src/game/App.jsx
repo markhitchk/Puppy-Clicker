@@ -301,7 +301,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  // PuppyPlatform's flex-end alignment then spills the portrait (and its
  // emoji badge) out of the top of the stage, over the wallet bar.
  const layout={...revampedPlayLayout(viewportHeight)};
- if(desktop)layout.portrait=260;
+ if(desktop)layout.portrait=Math.min(260,Math.max(200,Math.round((Number(viewportHeight)||900)*0.29)));
  const eventSettings=useEventSettings();
  const announcement=useAnnouncement();
  const christmasBanner=Platform.OS==='web'?christmasBannerState({now:clock+(Number.isFinite(g.adventClockOffset)?g.adventClockOffset:0),adventClaims:g.adventClaims,christmasGiftChoice:g.christmasGiftChoice,unlockedPuppies:g.unlockedPuppies,enabled:christmasEnabled(eventSettings)}):null;
@@ -1859,11 +1859,11 @@ const styles=themedStyles(()=>({
  // Play screen (RN port of the former .cyber-play DOM layout; values follow
  // the effective in-viewport CSS: [data-testid=play-viewport] rules win).
  playRoot:{flex:1,minHeight:0,width:'100%',position:'relative',gap:8},
- playRootDesktop:{flex:1.37,borderWidth:1,borderColor:'#263944',borderRadius:18,paddingTop:16,paddingHorizontal:18,paddingBottom:30,overflow:'hidden',backgroundColor:'#0A0C12'},
+ playRootDesktop:{flex:1.37,borderWidth:1,borderColor:'#263944',borderRadius:18,paddingTop:12,paddingHorizontal:14,paddingBottom:14,overflow:'hidden',backgroundColor:'#0A0C12'},
  playYard:{position:'absolute',top:0,left:0,right:0,bottom:0},
  playYardShade:{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(5,10,18,0.28)'},
  playStage:{flex:1,minHeight:0,overflow:'hidden',borderWidth:1,borderColor:C.glassLine,borderRadius:24,backgroundColor:C.glass,paddingTop:8,paddingHorizontal:12,paddingBottom:14,gap:6,boxShadow:C.glow,...C.glowShadow},
- playStageDesktop:{borderWidth:0,backgroundColor:'transparent',paddingTop:0,paddingHorizontal:58,paddingBottom:0,overflow:'visible'},
+ playStageDesktop:{borderWidth:0,backgroundColor:'transparent',paddingTop:0,paddingHorizontal:24,paddingBottom:0,overflow:'visible',gap:8},
  playEnergy:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:12,paddingHorizontal:12,paddingVertical:8,minHeight:48},
  playEnergyDesktop:{width:'100%',alignSelf:'stretch',flexWrap:'nowrap',backgroundColor:'transparent',borderWidth:0,paddingHorizontal:0,paddingVertical:0,minHeight:26,gap:5},
  playEnergyCell:{flex:1,textAlign:'center',fontSize:11,color:C.muted},
@@ -1873,7 +1873,7 @@ const styles=themedStyles(()=>({
  playEnergyStrongDesktop:{color:'#DCE5F2',fontWeight:'600'},
  playEnergySep:{flexShrink:0,fontSize:14,color:'#C4D2E4'},
  playTap:{width:'100%',minHeight:58,borderRadius:20,borderWidth:1,borderColor:'#8AF6FF',backgroundColor:C.accent,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,paddingHorizontal:12,paddingVertical:7,boxShadow:'0 0 22px rgba(0,229,255,0.33)'},
- playTapDesktop:{minHeight:76,borderRadius:30,borderColor:'#22E8FF',boxShadow:'0 0 24px rgba(0,196,224,0.16)'},
+ playTapDesktop:{minHeight:64,borderRadius:30,borderColor:'#22E8FF',boxShadow:'0 0 24px rgba(0,196,224,0.16)'},
  playTapPaw:{fontSize:24},
  playTapText:{alignItems:'center',minWidth:0},
  playTapTextDesktop:{flexDirection:'row',alignItems:'center',gap:18},
@@ -1882,7 +1882,7 @@ const styles=themedStyles(()=>({
  playTapSmall:{fontSize:12,fontWeight:'600',color:C.onAccent,marginTop:2},
  playTapSmallDesktop:{fontSize:24,fontWeight:'800',color:'#031924',marginTop:0},
  playNextReward:{flexDirection:'row',alignItems:'center',gap:8,minHeight:56,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:18,paddingHorizontal:12,paddingVertical:10},
- playNextRewardDesktop:{paddingHorizontal:16,paddingVertical:16,borderRadius:22,backgroundColor:'rgba(8,45,64,0.86)',borderColor:'#16465A',gap:14},
+ playNextRewardDesktop:{paddingHorizontal:14,paddingVertical:12,borderRadius:22,backgroundColor:'rgba(8,45,64,0.86)',borderColor:'#16465A',gap:14},
  playRewardIcon:{fontSize:26},
  playRewardHeading:{flexDirection:'row',justifyContent:'space-between',gap:10,marginBottom:7},
  playRewardTitle:{fontSize:12,fontWeight:'700',color:C.text},
@@ -1890,14 +1890,14 @@ const styles=themedStyles(()=>({
  playBadge:{borderWidth:1,borderColor:C.accent,backgroundColor:C.accentSoft,borderRadius:999,paddingHorizontal:10,paddingVertical:2,alignSelf:'center'},
  playBadgeDesktop:{backgroundColor:'rgba(0,103,128,0.72)',borderWidth:0,paddingHorizontal:8,paddingVertical:4,alignSelf:'flex-start'},
  playBadgeText:{fontSize:10,fontWeight:'600',color:C.accentInk,lineHeight:13},
- playIdentity:{position:'absolute',top:120,left:18,zIndex:2,maxWidth:'55%',flexDirection:'row',gap:12},
+ playIdentity:{position:'absolute',top:84,left:14,zIndex:2,maxWidth:'55%',flexDirection:'row',gap:12},
  playIdentityPortrait:{width:64,height:64,borderWidth:1,borderColor:'#00C4E0',borderRadius:14,backgroundColor:'rgba(7,23,35,0.73)',overflow:'hidden',alignItems:'center',justifyContent:'center',flexShrink:0},
  playIdentityName:{fontSize:24,fontWeight:'700',color:'#FFFFFF',lineHeight:29,textShadowColor:'#031019',textShadowOffset:{width:0,height:2},textShadowRadius:10},
  playIdentityMeta:{fontSize:13,color:'#B9C4DA',marginTop:5,marginBottom:8},
  playIdentityButton:{minHeight:34,paddingHorizontal:14,paddingVertical:6,borderRadius:11,backgroundColor:'rgba(8,35,49,0.78)',borderWidth:1,borderColor:C.glassLine,alignItems:'center',justifyContent:'center'},
  playIdentityButtonText:{fontSize:12,fontWeight:'700',color:C.text},
- playDashboard:{flexDirection:'row',gap:18,width:'100%',flex:1,minHeight:0,alignItems:'stretch'},
- playPanels:{flex:1,minWidth:0,gap:8},
+ playDashboard:{flexDirection:'row',gap:12,width:'100%',flex:1,minHeight:0,alignItems:'stretch'},
+ playPanels:{flex:1,minWidth:0,gap:10},
  playPanel:{backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:18,paddingHorizontal:12,paddingVertical:10,gap:8,boxShadow:C.glow,flexShrink:0},
  playPanelHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
  playPanelTitle:{fontSize:15,fontWeight:'700',color:C.text,lineHeight:18},
@@ -2129,7 +2129,7 @@ const styles=themedStyles(()=>({
  rosterSelected:{borderColor:C.accent},wager:{backgroundColor:C.card,padding:10,borderRadius:10,borderWidth:1,borderColor:C.glassLine},wagerSelected:{borderColor:C.accent,backgroundColor:C.accentSoft},
  notice:{padding:10,paddingHorizontal:16,backgroundColor:C.accentSoft},
  playBannerOverlay:{position:'absolute',top:96,left:0,right:0,zIndex:40},
- playBannerOverlayDesktop:{top:132,left:18,right:18},
+ playBannerOverlayDesktop:{top:12,left:14,right:14},
  playAlertStack:{position:'absolute',left:8,right:8,bottom:76,zIndex:60,gap:8},
  playAlertStackDesktop:{left:'auto',right:16,bottom:16,width:420,maxWidth:'90%'},
  noticeToast:{flexDirection:'row',alignItems:'center',gap:10,minHeight:48,paddingVertical:8,paddingHorizontal:14,backgroundColor:C.card,borderWidth:1,borderColor:C.glassLine,borderRadius:16,boxShadow:'0 12px 32px rgba(0,0,0,0.45)'},

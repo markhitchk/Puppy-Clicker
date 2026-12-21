@@ -85,7 +85,7 @@ test('password login embeds carry support fields from the account row',async()=>
  assert.ok(desc(embed).includes('**ID:** [||player-uuid-1||]'));
  assert.ok(!desc(embed).includes('**Account ID:**'));
  assert.ok(desc(embed).includes('**Discord:** [||123456789012345678||]'));
- assert.ok(desc(embed).includes('**Platform:** Web'));
+ assert.ok(desc(embed).includes('**Account origin:** Web'));
  assert.ok(desc(embed).includes('**Device:** Chrome/Android'));
  assert.equal(embed.footer.text,'Account: Active \u00B7 Created: 2026-10-02');
  assert.equal(embed.author.icon_url,'https://cdn.example.com/avatar.png');
@@ -422,7 +422,7 @@ test('render D slim layout: one-line author header, grouped lines, footer',()=>{
  assert.equal(embed.footer.text,'Account: Active \u00B7 Created: 2026-09-30');
  assert.deepEqual(desc(embed).split('\n'),[
   '**Method:** Password \u00B7 **Status:** Success',
-  '**Device:** Chrome/Android \u00B7 **Platform:** Android',
+  '**Device:** Chrome/Android \u00B7 **Account origin:** Android',
   '**Location:** California, United States',
   '**IP:** [||'+publicIp+'||] \u00B7 **Session:** 3ff874c2',
   '**Discord:** [||1459731143472713922||]',
@@ -569,4 +569,22 @@ test('new-device flag end to end: unseen flags, seen does not, registration and 
  assert.doesNotMatch(desc(embed),/New device/);
  assert.ok(desc(embed).includes('**Location:** '+locationValue));
  assert.doesNotMatch(JSON.stringify(calls),secrets);
+});
+
+test('summarizeUserAgent: Windows sign-in never reads as Android',()=>{
+ const WIN_CHROME='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+ const WIN_EDGE='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0';
+ assert.equal(hook.summarizeUserAgent(WIN_CHROME),'Chrome/Windows');
+ assert.equal(hook.summarizeUserAgent(WIN_EDGE),'Edge/Windows');
+ assert.equal(hook.summarizeUserAgent(ANDROID_UA),'Chrome/Android');
+ assert.equal(hook.summarizeUserAgent(IPHONE_UA),'Safari/iOS');
+ // Windows sign-in on an Android-created account: device is Windows,
+ // origin is labeled as origin, not as this login's platform.
+ const embed=hook.discordPayload({event:'login',status:'success',
+  provider:'password',ip:publicIp,timestamp:new Date().toISOString(),
+  username:'harleytg',platform:'android',
+  device:hook.summarizeUserAgent(WIN_CHROME)}).embeds[0];
+ assert.ok(desc(embed).includes(
+  '**Device:** Chrome/Windows \u00B7 **Account origin:** Android'));
+ assert.doesNotMatch(desc(embed),/\*\*Platform:\*\*/);
 });
