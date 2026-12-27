@@ -5,7 +5,7 @@ export const DEFAULT_PREFERENCES=Object.freeze({
  animatedUi:true,buttonAnimations:true,reducedMotion:false,highContrast:false,
  hapticsEnabled:true,animationsEnabled:true,compactNumbers:true,puppyPointerEnabled:true,
  dailyRewardNotifications:true,gameEventNotifications:true,updateNotifications:true,puppyAttentionNotifications:false,
- quietHoursEnabled:false,quietHoursStart:22,quietHoursEnd:8,
+ quietHoursEnabled:false,quietHoursStart:22,quietHoursEnd:8,helpPopupsEnabled:true,
  anonymousDiagnosticsEnabled:false,crashReportsEnabled:false,supportIdentityEnabled:false
 });
 const enums={themeMode:['light','dark','system'],uiScale:['compact','default','large'],performancePreset:['automatic','quality','battery_saver']};

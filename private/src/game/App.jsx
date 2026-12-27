@@ -30,6 +30,10 @@ import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context
 import {applyAppearance,interaction} from './src/theme.js';
 import {DEFAULT_PREFERENCES,effectiveMotion} from './src/engine/settings.js';
 import SettingsScreen from './src/components/SettingsScreen.jsx';
+import PupOverlay from './src/components/PupOverlay.jsx';
+import {inQuietHours} from './src/engine/overlay.js';
+import {pupRewardsApi} from '../lib/pupWebApi.js';
+import {writeJson as writeQolJson,QOL_KEYS} from '../qol/qol.js';
 import useEventSettings from '../hooks/useEventSettings.js';
 import useAnnouncement from '../hooks/useAnnouncement.js';
 import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.js';
@@ -294,7 +298,7 @@ function AnnouncementBanner({announcement,compact=false}){
   </Pressable>
  </Pressable>;
 }
-function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pendingTaps=0,registry}){
+function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pendingTaps=0,registry,onTired}){
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  // Use the height-fitted portrait from revampedPlayLayout on mobile: a
  // fixed 220 portrait is taller than the stage on short viewports, and
@@ -322,7 +326,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  },[g.ticketDropSerial,g.lastTicketDrop]);
  const doTap=()=>{
   if(v6CooldownSeconds(g,Date.now()))return;
-  if(g.energy<=10){Alert.alert(g.puppyName+' is tired','Rest in Pup Care to keep playing.');return;}
+  if(g.energy<=10){if(onTired?.())return;Alert.alert(g.puppyName+' is tired','Rest in Pup Care to keep playing.');return;}
   act({type:'tap',now:Date.now()});
   if(g.hapticsEnabled)Vibration.vibrate(12);
   if(!animate)return;
@@ -357,7 +361,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
    {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement} compact/>:null}
   </View>
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
-  <View style={[styles.playStage,desktop&&styles.playStageDesktop]}>
+  <View testID="play-stage" style={[styles.playStage,desktop&&styles.playStageDesktop]}>
    {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
     <Txt style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent}}>CURRENT PUPPY</Txt>
    </View>:null}
@@ -368,7 +372,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
      </Animated.View>
     </Pressable>
    </PuppyPlatform>
-   <View style={[styles.playEnergy,desktop&&styles.playEnergyDesktop]}>
+   <View testID="play-energy" style={[styles.playEnergy,desktop&&styles.playEnergyDesktop]}>
     <Txt style={[styles.playEnergyCell,desktop&&styles.playEnergyCellDesktop]}><GameIcon name="fa-bolt" size={13}/> Energy <Txt style={[styles.playEnergyStrong,desktop&&styles.playEnergyStrongDesktop]}>{g.energy}%</Txt></Txt>
     {desktop?<Txt style={styles.playEnergySep}>·</Txt>:null}
     <Txt style={[styles.playEnergyCell,desktop&&styles.playEnergyCellDesktop,!desktop&&styles.playEnergyCellDivider]}><GameIcon name="fa-heart" size={13}/> Care bonus <Txt style={[styles.playEnergyStrong,desktop&&styles.playEnergyStrongDesktop]}>+{bonus} <GameIcon name="fa-cookie" size={12}/> / tap</Txt></Txt>
@@ -381,7 +385,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     </View>
    </Pressable>
   </View>
-  <View style={[styles.playNextReward,desktop&&styles.playNextRewardDesktop]}>
+  <View testID="play-next-reward" style={[styles.playNextReward,desktop&&styles.playNextRewardDesktop]}>
    <GameIcon name="fa-gift" size={desktop?40:30}/>
    <View style={{flex:1,minWidth:0}}>
     <View style={styles.playRewardHeading}>
@@ -400,10 +404,10 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
   {ticketVisible?<View pointerEvents="none" style={[styles.ticketOverlay,{top:2}]}><Txt style={styles.ticketOverlayTitle}><GameIcon name="fa-ticket" size={14}/> {g.lastTicketDrop} UPGRADE TICKET</Txt></View>:null}
  </View>;
 }
-function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTaps=0,registry}){
+function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTaps=0,registry,onTired}){
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  return <View style={styles.playDashboard}>
-  <PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={schedule} viewportHeight={viewportHeight} onOpen={onOpen} pendingTaps={pendingTaps} desktop/>
+  <PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={schedule} viewportHeight={viewportHeight} onOpen={onOpen} pendingTaps={pendingTaps} onTired={onTired} desktop/>
   <View style={styles.playPanels}>
    <View style={styles.playPanel}>
     <Txt style={styles.playPanelTitle}>Your Resources</Txt>
@@ -458,7 +462,7 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
   <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{min:0,max:100,now:value}} style={styles.compactCareTrack}><View style={[styles.compactCareFill,{width:Math.max(0,Math.min(100,value))+'%'}]}/></View>
   <Txt style={styles.compactCareValue}>{value}%</Txt>
  </View>;
- const action=(kind,title,detail,label)=><Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:careBusy||!canPerformCare(g,kind)}} disabled={careBusy||!canPerformCare(g,kind)} onPress={()=>{act({type:'care',kind,now:Date.now()});if(Platform.OS==='web')setCareBurst({key:Date.now(),kind});}} style={[styles.restoredCareAction,(careBusy||!canPerformCare(g,kind))&&{opacity:.45}]}>
+ const action=(kind,title,detail,label)=><Pressable testID={'care-'+kind} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:careBusy||!canPerformCare(g,kind)}} disabled={careBusy||!canPerformCare(g,kind)} onPress={()=>{act({type:'care',kind,now:Date.now()});if(Platform.OS==='web')setCareBurst({key:Date.now(),kind});}} style={[styles.restoredCareAction,(careBusy||!canPerformCare(g,kind))&&{opacity:.45}]}>
   <GameIcon name={CARE_FA_ICONS[kind]||'fa-heart'} size={21} color={C.accentInk}/><Txt style={styles.restoredCareActionTitle}>{title}</Txt><Txt muted style={styles.restoredCareActionDetail}>{detail}</Txt>
  </Pressable>;
  return <View style={[styles.restoredCare,{gap:tiny?5:8}]}>
@@ -468,11 +472,12 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
    <View style={{flex:1,gap:4}}><Txt style={{fontSize:16,fontWeight:'900'}}>{g.puppyName}</Txt><Txt muted style={{fontSize:12}}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt></View>
    {careBurst?<CelebrationBurst key={careBurst.key} icon={CARE_FA_ICONS[careBurst.kind]}/>:null}
   </View>
-  <View style={[styles.restoredCarePanel,{paddingVertical:tiny?6:8},careWide]}>
+  <View testID="care-stats" style={[styles.restoredCarePanel,{paddingVertical:tiny?6:8},careWide]}>
    {[['Happiness','fa-heart',g.happiness],['Fullness','fa-drumstick-bite',g.fullness],['Energy','fa-bolt',g.energy],['Cleanliness','fa-soap',g.cleanliness],['Bond','fa-handshake',g.bond]].map(([label,fa,value])=>meter(label,fa,value))}
    <View style={styles.restoredCareDivider}/><Txt muted style={{fontSize:12,fontWeight:'700',color:g.energy<=10?C.danger:C.muted}}>{note}</Txt>
   </View>
   <Txt style={{fontSize:14,fontWeight:'900'}}>{careBusy?"Synchronizing care…":"Care actions"}</Txt>
+  <View testID="care-actions" style={{gap:tiny?5:8}}>
   <View style={[styles.restoredCareRow,careWide]}>
    {action('feed','Feed',<>-{careTreatCost('feed')} <GameIcon name="fa-cookie" size={11}/></>,'Feed, costs '+careTreatCost('feed')+' Treats')}
    {action('play','Play',<>-1 <GameIcon name="fa-bone" size={11}/> · -12 <GameIcon name="fa-bolt" size={11}/></>,'Play, costs 1 Bone and 12 energy')}
@@ -482,6 +487,7 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
    {action('rest','Rest',<>Free · +30 <GameIcon name="fa-bolt" size={11}/></>,'Rest, free, restores 30 energy')}
    {action('cuddle','Cuddle','Free · +Happy / Bond','Cuddle, free, improves happiness and bond')}
   </View>
+  </View>
  </View>;
 }
 // Part 3: actual launched Kotlin V6Shop / V6Prestige, not a generic store.
@@ -489,7 +495,7 @@ function ShopScreen({g,act,onOpen}){
  const [shopTab,setShopTab]=useState('upgrades');
  const branches=upgradeBranchesForShopTab(shopTab);
  const compact=g.compactNumbers!==false;
- return <View style={styles.gamePage}>
+ return <View testID="shop-screen" style={styles.gamePage}>
   <PageHeader withLogo title="Puppy Shop" subtitle="Active upgrades, rare tickets, Pup Coins and Puppy Codes."/>
   <Wallet game={g}/>
   <View style={styles.shopTopActions}>
@@ -855,7 +861,7 @@ function RosterScreen({g,act,registry,onUse}){
    </View>
    {selected.id===g.puppyStyle?<View style={styles.restoredRosterFilters}>
     <Pressable accessibilityRole="button" accessibilityLabel="Rename current puppy" onPress={()=>setRenameOpen(true)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3}]}><Txt style={styles.rosterActionText}>Rename</Txt></Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel="Choose accessory" accessibilityState={{expanded:accessoriesOpen}} onPress={()=>setAccessoriesOpen(!accessoriesOpen)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3,flex:1}]}><Txt style={styles.rosterActionText}>Accessory: {g.accessory}</Txt></Pressable>
+    <Pressable testID="accessory-picker" accessibilityRole="button" accessibilityLabel="Choose accessory" accessibilityState={{expanded:accessoriesOpen}} onPress={()=>setAccessoriesOpen(!accessoriesOpen)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3,flex:1}]}><Txt style={styles.rosterActionText}>Accessory: {g.accessory}</Txt></Pressable>
    </View>:null}
    {accessoriesOpen&&selected.id===g.puppyStyle?<View style={styles.rosterOptions}>{['None','Bandana','Bow','Crown'].map(name=><Pressable accessibilityRole="button" accessibilityLabel={'Equip '+name} accessibilityState={{disabled:!g.ownedAccessories.includes(name),selected:g.accessory===name}} disabled={!g.ownedAccessories.includes(name)} key={name} onPress={()=>{act({type:'equip',name});setAccessoriesOpen(false);}} style={styles.rosterOption}><Txt>{name}{g.ownedAccessories.includes(name)?g.accessory===name?<> <GameIcon name="fa-check" size={12}/></>:'':<> <GameIcon name="fa-lock" size={12}/></>}</Txt></Pressable>)}</View>:null}
    {renameOpen&&selected.id===g.puppyStyle?<View style={styles.rosterRename}><TextInput value={editing} onChangeText={setEditing} maxLength={18} accessibilityLabel="Rename puppy" placeholder="Puppy name" placeholderTextColor={C.muted} style={styles.input}/><View style={styles.actions}><Pressable accessibilityRole="button" accessibilityLabel="Save puppy name" disabled={!editing.trim()} onPress={()=>{act({type:'rename',name:editing});setRenameOpen(false);}} style={styles.rosterOutline}><Txt style={styles.rosterActionText}>Save</Txt></Pressable><Pressable accessibilityRole="button" onPress={()=>{setEditing(g.puppyName);setRenameOpen(false);}} style={styles.rosterOutline}><Txt style={styles.rosterActionText}>Cancel</Txt></Pressable></View></View>:null}
@@ -1119,7 +1125,7 @@ function RewardsScreen({g,act,clock,schedule,onOpen,onPrestige,readOnly=false,pe
   <View style={styles.pair}><Txt style={styles.sectionTitle}>{tr("todaysGoals")}</Txt><Txt muted style={styles.small}>{monthKey(date)} · {readOnly?'Rewards not yet live':schedule?.source==='github'?'Live':schedule?.source==='cache'?'Cached':'Built-in schedule'}</Txt></View>
   {active.length?[...readyGoals,...pendingGoals].map(goal=><DailyGoalCard g={g} goal={goal} act={act} clock={clock} onOpen={onOpen} pendingTaps={pendingTaps} readOnly={readOnly} key={goal.id}/>):<Card title={<><GameIcon name="fa-champagne-glasses" size={16}/> All of today’s goals claimed</>}/>}
  </RewardsGroup>;
- return <View style={styles.gamePage}>
+ return <View testID="rewards-screen" style={styles.gamePage}>
   <PageHeader title={tr("rewards")} subtitle={tr("rewardsSubtitle")}/>
    {Platform.OS==="web"&&christmasEnabled(eventSettings)&&<button type="button" className="cyber-button secondary" onClick={()=>window.location.assign("/26xmas")}><i className="fas fa-tree" aria-hidden="true"/> Explore Christmas 2026</button>}
   <View style={styles.summaryStrip}>
@@ -1444,7 +1450,7 @@ function OnboardingScreen({g,act,notifications}){
 // Beta uses the real Puppy Clicker screen hierarchy, not a migration-only page.
 // The production package continues to require an original-key-signed Play upgrade.
 export default function App(){return <SafeAreaProvider><PuppyErrorBoundary><WebAccountGate><PuppyApp/></WebAccountGate></PuppyErrorBoundary></SafeAreaProvider>;}
-function GameHelpScreen({onOpen}){
+function GameHelpScreen({onOpen,onStartGuide,onStartHunt}){
  // RN port of the former web-only DesktopHelp: same copy, panels and
  // actions, so the in-game Help screen renders on web and Android alike.
  return <View style={{gap:12}}>
@@ -1455,6 +1461,8 @@ function GameHelpScreen({onOpen}){
    <View style={styles.actions}>
     <Button secondary onPress={()=>onOpen('care')}>Open Pup Care</Button>
     <Button secondary onPress={()=>onOpen('rewards')}>Goals & rewards</Button>
+    <Button secondary onPress={()=>onStartGuide?.()}>Replay guide</Button>
+    <Button secondary onPress={()=>onStartHunt?.()}>Today's Paw Hunt</Button>
    </View>
   </View>
   <View style={styles.card}>
@@ -1475,7 +1483,10 @@ export function PuppyApp({betaMode=false}){
  const casinoLocked=parentalSettings?.lockCasino===true;
  const gachaLocked=parentalSettings?.lockGacha===true;
  const onboarding=useAccountOnboarding({enabled:betaMode,account,activateAccount:refreshAccount});
+ const overlayRef=useRef(null);
+ const [careSerial,setCareSerial]=useState(0);
  const act=useCallback(action=>{
+  if(action?.type==='care')setCareSerial(n=>n+1);
   // Web-only feedback, fired from the player's own tap/press gesture.
   // Android keeps haptics only; gameplay dispatch is never delayed by audio.
   if(Platform.OS==='web'){const sound=gameActionSound(action);if(sound)playWebSound(sound,{fromGesture:true});}
@@ -1709,14 +1720,14 @@ export function PuppyApp({betaMode=false}){
  // RewardsScreen in main().
  const park=parkPreview(g,clock);
  const gameplayReadOnly=Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true));
- const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['park','fa-tree','Dog Park Adventure',''],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']].filter(([id])=>!(casinoLocked&&id==='casino')&&!(gachaLocked&&id==='gacha'));
+ const MORE_MENU_ITEMS=[['care','fa-heart','Pup Care','Feed, play, clean, rest and cuddle your active puppy.'],['park','fa-tree','Dog Park Adventure',''],['gacha','fa-gem','Puppy Gacha','Pull capsules with Treats or tickets to win new puppies.'],['casino','fa-dice','Puppy Casino','Slots, roulette, blackjack, plinko, scratchers and the lucky wheel.'],['exchange','fa-handshake','Trade Hub','Gift and trade puppies with friends using your Friend Code.'],['guide','fa-compass','Guide','Replay the 12-step tour: basics, puppies, Pup Care and more.'],['hunt','fa-paw','Paw Hunt','Find today\'s 3 hidden gold paws for 100 Treats.'],['settings','fa-gear','Game Settings','Sound, display, notifications and other game options.']].filter(([id])=>!(casinoLocked&&id==='casino')&&!(gachaLocked&&id==='gacha'));
  const moreMenuView=<View style={styles.moreMenu}>
   <Txt muted style={styles.small}>Everything else to play — pick one:</Txt>
-  {MORE_MENU_ITEMS.map(([id,fa,title,detail])=>id==='park'?<View key={id} style={styles.moreMenuItem}>
+  {MORE_MENU_ITEMS.map(([id,fa,title,detail])=>id==='park'?<View key={id} testID="more-park" style={styles.moreMenuItem}>
    <View style={styles.moreMenuIcon}><GameIcon name={fa} size={20} color={C.accentInk}/></View>
    <View style={{flex:1,gap:2}}><Txt style={styles.moreMenuTitle}>{title}</Txt><Txt muted style={styles.small}>{park.detail}</Txt></View>
    <Button compact disabled={gameplayReadOnly||park.disabled} onPress={()=>act({type:park.ready?'parkClaim':'parkStart',now:Date.now()})}>{gameplayReadOnly?'View only':park.label}</Button>
-  </View>:<Pressable key={id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>id==='settings'?openMoreSettings():openMoreItem(id)} style={styles.moreMenuItem}>
+  </View>:<Pressable key={id} testID={'more-'+id} accessibilityRole="button" accessibilityLabel={title} onPress={()=>id==='settings'?openMoreSettings():id==='guide'?overlayRef.current?.startGuide():id==='hunt'?overlayRef.current?.startHunt():openMoreItem(id)} style={styles.moreMenuItem}>
    <View style={styles.moreMenuIcon}><GameIcon name={fa} size={20} color={C.accentInk}/></View>
    <View style={{flex:1,gap:2}}><Txt style={styles.moreMenuTitle}>{title}</Txt><Txt muted style={styles.small}>{detail}</Txt></View>
    <Txt style={{fontSize:22,color:C.muted}}>›</Txt>
@@ -1732,14 +1743,14 @@ export function PuppyApp({betaMode=false}){
  const headerActions=<HeaderActions><Pressable accessibilityRole="button" accessibilityLabel="Open inventory" onPress={()=>setSecondary('inventory')} style={styles.headerButton}><GameIcon name="fa-suitcase" size={16} color={C.text}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel={'Notifications, '+inboxGame.notificationInbox.filter(n=>!n.read).length+' unread'} onPress={()=>{notifications.check();setInboxOpen(true);}} style={styles.headerButton}><GameIcon name="fa-bell" size={16} color={C.text}/>{inboxGame.notificationInbox.some(n=>!n.read)?<View style={styles.unreadDot}/>:null}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={()=>setSecondary('help')} style={styles.headerButton}><GameIcon name="fa-circle-question" size={16} color={C.text}/></Pressable></HeaderActions>;
  const usePuppy=id=>{if(!saved.unlockedPuppies.includes(id))return;act({type:'switch',id,now:Date.now()});setTab('play');setSecondary(null);};
  const main=()=>{
-  if(secondary==='help')return <GameHelpScreen onOpen={openScreen}/>;
+  if(secondary==='help')return <GameHelpScreen onOpen={openScreen} onStartGuide={()=>{setSecondary(null);overlayRef.current?.startGuide();}} onStartHunt={()=>{setSecondary(null);overlayRef.current?.startHunt();}}/>;
   if(secondary==='inventory')return <GameInventoryScreen game={g} registry={registry}/>;
   if(secondary==='achievements')return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
   // Settings presentation: one unified settings screen over the shared
   // settings model renders on both platforms; the few platform-only extras
   // (browser fullscreen and the sign-out dialog on web, haptics and the
   // release hub on Android) are gated inside the component.
-  if(secondary==='settings')return <SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode={Platform.OS==='web'} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} lastSavedAt={lastSavedAt} pendingActions={pendingActions} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount} parentalSettings={parentalSettings} parentalPinSet={parentalPinSet} onUpdateParentalSettings={updateParentalSettings} focusSection={settingsFocus}/>;
+  if(secondary==='settings')return <SettingsScreen g={saved} act={act} onOpen={openScreen} registry={registry} notifications={notifications} betaMode={betaMode} webMode={Platform.OS==='web'} account={account} onConnectAccount={()=>webClient.auth.signOut()} onUpdateAccountName={updateAccountName} onUpdateBirthday={onboarding.update} cloudState={cloudState} syncStatus={syncStatus} lastSavedAt={lastSavedAt} pendingActions={pendingActions} gameplayBusy={gameplayBusy} queuedTaps={queuedTaps} onRefreshAccount={refreshAccount} parentalSettings={parentalSettings} parentalPinSet={parentalPinSet} onUpdateParentalSettings={updateParentalSettings} focusSection={settingsFocus} onReplayGuide={()=>{setSecondary(null);overlayRef.current?.startGuide();}} onStartHunt={()=>{setSecondary(null);overlayRef.current?.startHunt();}}/>;
   if(secondary==='account-details')return <AccountDetailsScreen account={account} cloudState={cloudState}
    onBack={()=>setSecondary('settings')} onManage={()=>openAccount('signin')} onRefresh={refreshAccount}/>;
   if(secondary==='prestige')return <PrestigeScreen g={g} act={act} activeCasinoRound={Boolean(state.blackjack||g.nativeCasinoPending||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)}/>;
@@ -1751,7 +1762,7 @@ export function PuppyApp({betaMode=false}){
   if(secondary==='rewards'||tab==='rewards'&&!secondary)return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
   if(secondary==='gacha'||tab==='gacha'&&!secondary)return <GachaScreen g={{...g,gameplayBusy}} act={act} state={state} registry={registry} onBack={()=>backToMoreMenu()} viewportHeight={contentHeight-6}/>;
   if(secondary==='casino'||tab==='casino'&&!secondary)return <CasinoScreen g={{...g,gameplayBusy}} act={act} bet={bet} setBet={setBet} state={state} onBack={()=>backToMoreMenu()}/>;
-  if(tab==='play')return desktop?<DesktopPlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps}/>:<PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps}/>
+  if(tab==='play')return desktop?<DesktopPlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps} onTired={()=>overlayRef.current?.showTip('tired')}/>:<PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps} onTired={()=>overlayRef.current?.showTip('tired')}/>
   if(tab==='care')return <CareScreen registry={registry} g={g} act={act} viewportHeight={contentHeight-6} careBusy={careBusy}/>;
   if(tab==='shop')return <ShopScreen g={g} act={act} onOpen={openScreen}/>;
   return null;
@@ -1807,7 +1818,7 @@ export function PuppyApp({betaMode=false}){
   </ScrollView>
   </>}
   {!desktop&&state.ready&&g.onboardingComplete&&(!secondary||(Platform.OS==='web'&&inSettings))?<View testID="game-bottom-bar" style={styles.bottomBar}>
-   {TAB_GROUPS.map(group=>{const selected=Platform.OS==='web'&&inSettings?group.id==='more':!secondary&&activeGroup?.id===group.id;return <Pressable key={group.id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>openGroup(group)} style={[styles.tab,{minWidth:0,paddingHorizontal:0},selected&&styles.tabSelected]}><GameIcon name={group.icon} size={19} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.tabLabel,width<420&&{fontSize:9},selected&&{color:C.accentInk}]}>{group.label}</Txt></Pressable>;})}
+   {TAB_GROUPS.map(group=>{const selected=Platform.OS==='web'&&inSettings?group.id==='more':!secondary&&activeGroup?.id===group.id;return <Pressable key={group.id} testID={'tab-'+group.id} accessibilityRole="tab" accessibilityState={{selected}} onPress={()=>openGroup(group)} style={[styles.tab,{minWidth:0,paddingHorizontal:0},selected&&styles.tabSelected]}><GameIcon name={group.icon} size={19} color={selected?C.accentInk:C.muted}/><Txt numberOfLines={1} style={[styles.tabLabel,width<420&&{fontSize:9},selected&&{color:C.accentInk}]}>{group.label}</Txt></Pressable>;})}
   </View>:null}
   <View pointerEvents="box-none" style={[styles.playAlertStack,desktop&&styles.playAlertStackDesktop]}>
 {Platform.OS==='web'?(()=>{const save=saveStatusPresentation(syncStatus,{pendingActions,queuedTaps});return save.showBanner?<View accessibilityRole="alert" style={styles.noticeToast}><Txt style={[styles.small,styles.noticeToastText]}>{save.label}{save.detail?' ('+save.detail+')':''}</Txt>{save.canRetry?<Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button>:null}</View>:null;})():gameplayBusy&&["RETRYING","BLOCKED"].includes(syncStatus?.state)?<View accessibilityRole="alert" style={styles.noticeToast}><Txt style={[styles.small,styles.noticeToastText]}>Your gameplay action is still pending. {syncStatus.state==="RETRYING"?"The server will be retried automatically.":"Check your connection or site storage."}</Txt><Button compact onPress={()=>retryPendingActions?.()}>Retry sync</Button></View>:null}
@@ -1821,6 +1832,38 @@ export function PuppyApp({betaMode=false}){
    <Pressable accessibilityRole="button" accessibilityLabel="Refresh status" onPress={()=>void refreshFairplay()} style={styles.fairplayRefresh}><Txt style={styles.fairplayRefreshText}>Refresh status</Txt></Pressable>
   </View>:null}
   </View>
+  {state.ready&&g.onboardingComplete?<PupOverlay ref={overlayRef} surface="play"
+   game={g} puppyName={g.puppyName}
+   screen={moreMenuOpen&&activeGroup?.id==='more'&&!secondary?'more':secondary||tab}
+   navigateTo={dest=>{
+    if(dest?.moreMenu){setSecondary(null);if(tabGroupOf(tab)?.id!=='more')setTab(dest.tab||'care');setMoreMenuOpen(true);}
+    else if(dest?.tab){setMoreMenuOpen(false);openScreen(dest.tab);}
+   }}
+   performCare={kind=>act({type:'care',kind,now:Date.now()})}
+   careSerial={careSerial}
+   flags={{
+    unclaimedRewards:notificationInbox.some(n=>!n.read&&(n.action==='claimInboxReward'||n.action==='afkClaim')),
+    affordableUpgrade:UPGRADES.some(u=>g.treats>=cost(g,u)&&g.bones>=boneCost(u)),
+    walkReady:park.ready===true,
+   }}
+   helpEnabled={saved.helpPopupsEnabled!==false}
+   quiet={inQuietHours(saved)}
+   blocked={showPinPopup||inboxOpen||profileMenuOpen
+    ||secondary==='casino'||secondary==='gacha'
+    ||(!moreMenuOpen&&!secondary&&(tab==='casino'||tab==='gacha'))}
+   parentalNoWaiting={parentalSettings?.noWaiting===true}
+   locks={{lockCasino:casinoLocked,lockGacha:gachaLocked}}
+   persistence={Platform.OS==='web'?{
+    load:()=>getPlayerCacheSync('pupOverlay',{fallback:null}),
+    save:value=>setPlayerCacheSync('pupOverlay',value),
+   }:null}
+   huntStart={()=>pupRewardsApi({action:'paw-hunt-start'})}
+   huntClaim={()=>pupRewardsApi({action:'paw-hunt-claim'})}
+   onGuideFinished={()=>{if(Platform.OS==='web')writeQolJson(QOL_KEYS.onboarding,{done:['play','pupdex','rewards','settings'],dismissed:true});}}
+   bottomInset={desktop?24:76}
+   reducedMotion={!motion.decorative}
+   autoGuide={!showPinPopup}
+  />:null}
     </View>
    </View>
   <Modal visible={profileMenuOpen} transparent animationType="fade" onRequestClose={()=>setProfileMenuOpen(false)}><Pressable style={{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'flex-start',alignItems:'flex-end',padding:12,paddingTop:insets.top+52}} onPress={()=>setProfileMenuOpen(false)}><Pressable onPress={()=>{}} style={{width:260,maxWidth:'100%',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:14,padding:14,gap:12,boxShadow:C.glow}}><Txt style={{fontWeight:'800'}}>{account?.status==='VERIFIED'?(account?.email||account?.handle||'Pup Account'):'Not signed in'}</Txt>{account?.status!=='VERIFIED'?<Txt style={{color:C.warning||C.text,fontSize:12}}>No active save. Sign in with the Pup Account linked to your Android save to enable web gameplay.</Txt>:null}<Pressable accessibilityRole="button" accessibilityLabel={account?.status==='VERIFIED'?'Sign out':'Sign in'} onPress={()=>{setProfileMenuOpen(false);if(account?.status==='VERIFIED'){void webClient.auth.signOut().then(()=>refreshAccount());}else{openAccount('signin');}}}><Txt>{account?.status==='VERIFIED'?'Sign out':'Sign in'}</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>{setProfileMenuOpen(false);setSettingsOrigin('profile');setSecondary('settings');}}><Txt>Settings</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Backpack" onPress={()=>{setProfileMenuOpen(false);setSecondary('inventory');}}><Txt>Backpack</Txt></Pressable></Pressable></Pressable></Modal>

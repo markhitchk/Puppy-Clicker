@@ -35,7 +35,7 @@ function LegalLink({path,children}){
  if(Platform.OS==='web')return <a className="cyber-button secondary" href={path}>{children}</a>;
  return <Action onPress={()=>Linking.openURL('https://puppy-clicker.vercel.app'+path)}>{children}</Action>;
 }
-export default function SettingsScreen({g,act,onOpen,registry,notifications,diagnostics,betaMode=false,account,onConnectAccount,onUpdateAccountName,onUpdateBirthday,cloudState,syncStatus,lastSavedAt=null,pendingActions=0,gameplayBusy=false,queuedTaps=0,onRefreshAccount,webMode=false,parentalSettings=null,parentalPinSet=false,onUpdateParentalSettings,focusSection=null}){
+export default function SettingsScreen({g,act,onOpen,registry,notifications,diagnostics,betaMode=false,account,onConnectAccount,onUpdateAccountName,onUpdateBirthday,cloudState,syncStatus,lastSavedAt=null,pendingActions=0,gameplayBusy=false,queuedTaps=0,onRefreshAccount,webMode=false,parentalSettings=null,parentalPinSet=false,onUpdateParentalSettings,focusSection=null,onReplayGuide=null,onStartHunt=null}){
  const web=Platform.OS==='web';
  const [expanded,setExpanded]=useState(null),[danger,setDanger]=useState(false),[dangerAction,setDangerAction]=useState(null);
  const [name,setName]=useState(g.guestName),[puppy,setPuppy]=useState(g.puppyName);
@@ -189,6 +189,9 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
    {toggle('gameEventNotifications','Game event reminders','Dog Park Adventure completion alerts.')}
    {toggle('updateNotifications','App Updates','Keep update notices in the notification inbox when available.')}
    {toggle('puppyAttentionNotifications','Puppy Attention',"Every two hours while away, using your puppy's care status when scheduled.")}
+   {toggle('helpPopupsEnabled','Help pop-ups','Need help? dialogs when a puppy need or reward is left too long. Snoozing a tip pauses it; turning this off stops them all.')}
+   {onReplayGuide?<Action onPress={onReplayGuide}>Replay guide</Action>:null}
+   {onStartHunt?<Action onPress={onStartHunt}>Today's Paw Hunt</Action>:null}
    {toggle('quietHoursEnabled','Quiet hours','Hold reminder alerts overnight. The in-game inbox still records everything.')}
    {g.quietHoursEnabled?<>
     <Choices label="Quiet from" value={g.quietHoursStart} items={[[21,'9 PM'],[22,'10 PM'],[23,'11 PM'],[0,'12 AM']]} onChange={v=>pref('quietHoursStart',v)}/>

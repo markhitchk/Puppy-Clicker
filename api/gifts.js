@@ -305,6 +305,16 @@ async function giftsHandler(req,res){
    result=await review(db,actor,req.body);
   }else if(action==="redeem"){
    result=await redeemCode(db,actor,req.body);
+  }else if(action==="paw-hunt-start"||action==="paw-hunt-claim"){
+   // Daily Paw Hunt: server owns day/amount/once-per-day (migration
+   // 20261227120000_pup_paw_hunt.sql). Until that migration is applied
+   // the RPC is missing and the client keeps the claim pending.
+   const rpc=action==="paw-hunt-start"?"pup_paw_hunt_start":"pup_paw_hunt_claim";
+   const {data,error}=await db.rpc(rpc,{p_account:actor.account.id});
+   if(error)throw new PupError(503,"PAW_HUNT_UNAVAILABLE");
+   if(data?.status==="too-fast")throw new PupError(409,"PAW_HUNT_TOO_FAST");
+   result={status:data?.status||"started",day:data?.day||null,
+    rewardTreats:data?.rewardTreats||null};
   }else if(action==="rewards-overview"){
    const data=ensure(await db.rpc("pup_rewards_overview",{p_account:actor.account.id}));
    result={pending:data?.pending||[],claimed:data?.claimed||[],redemptions:data?.redemptions||[]};

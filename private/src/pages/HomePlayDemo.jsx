@@ -1,4 +1,5 @@
-import React,{useEffect,useReducer,useState} from "react";
+import React,{useEffect,useReducer,useRef,useState} from "react";
+import PupOverlay from "../game/src/components/PupOverlay.jsx";
 import {portraitSources,portraitThumbnail} from "../game/web/portraitSources.js";
 import {
  careTapBonus,cost,boneCost,ticketCost,format,level,UPGRADE_PREREQUISITES,UPGRADES,
@@ -23,7 +24,7 @@ const CARE_ACTIONS=[
   disabled:g=>g.treats<20||g.fullness>=100},
  {kind:"play",icon:"fa-baseball",label:"Play",detail:"1 Bone · +20 happiness, -12 energy",
   disabled:g=>g.bones<1||g.energy<12||(g.happiness>=100&&g.bond>=100)},
- {kind:"wash",icon:"fa-soap",label:"Wash",detail:"10 Treats · +35 cleanliness",
+ {kind:"wash",icon:"fa-soap",label:"Clean",detail:"10 Treats · +35 cleanliness",
   disabled:g=>g.treats<10||g.cleanliness>=100},
  {kind:"rest",icon:"fa-bed",label:"Rest",detail:"Free · +30 energy",
   disabled:g=>g.energy>=100},
@@ -50,6 +51,15 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
  const [game,dispatch]=useReducer(reduceHomePlayDemo,undefined,createHomePlayDemo);
  const [now,setNow]=useState(()=>Date.now());
  const [screen,setScreen]=useState("play");
+ const overlayRef=useRef(null);
+ const [careSerial,setCareSerial]=useState(0);
+ const [narrow,setNarrow]=useState(()=>typeof window!=="undefined"&&window.innerWidth<=650);
+ useEffect(()=>{
+  const onResize=()=>setNarrow(window.innerWidth<=650);
+  window.addEventListener("resize",onResize);
+  return()=>window.removeEventListener("resize",onResize);
+ },[]);
+ const demoCare=kind=>{dispatch({type:"care",kind});setCareSerial(n=>n+1);};
  const puppy=HOME_DEMO_PUPPIES.find(p=>p.id===game.puppyStyle)||HOME_DEMO_PUPPIES[0];
  const tapGain=game.clickPower+careTapBonus(game);
  const progress=Math.min(HOME_DEMO_GOAL,game.totalTaps);
@@ -80,20 +90,22 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
    </div>
    <span className="home-play-demo__badge">DEMO · NO LOGIN</span>
   </div>
-  <div className="home-play-demo__window">
+  <div className="home-play-demo__window" style={{position:"relative"}}>
    <div className="home-play-demo__toolbar">
     <div className="home-play-demo__toolbar-title"><span aria-hidden="true"><i className="fas fa-paw"/></span><strong>Puppy Clicker</strong><span className="home-play-demo__toolbar-tag">Play preview</span><span className="home-play-demo__toolbar-screen">{screenLabel}</span></div>
+    <button type="button" className="home-play-demo__open pup-link-button" onClick={()=>overlayRef.current?.startGuide()}>Guide</button>
+    <button type="button" className="home-play-demo__open pup-link-button" onClick={()=>overlayRef.current?.startHunt()}>Paw Hunt</button>
     <a href="/play" className="home-play-demo__open pup-link-button">Open full game <span aria-hidden="true"><i className="fas fa-arrow-up-right-from-square"/></span></a>
    </div>
    <div className="home-play-demo__layout">
-    <div className="home-play-demo__scene">
+    <div className="home-play-demo__scene" data-overlay-target="demo-scene">
      {christmasDecor&&<ChristmasTreeDecor className="pup-xmas-demo-tree"/>}
      <div className="home-play-demo__scene-heading"><div><h3>Play</h3><p>Tap your puppy and earn Treats.</p></div>
       <span className="home-play-demo__current">Current Puppy</span>
      </div>
      <div className="home-play-demo__portrait-wrap">
       {christmasDecor&&<ChristmasLightsArc className="pup-xmas-demo-arc"/>}
-      <button type="button" className="home-play-demo__portrait" onClick={demoTap} aria-label={`Tap ${game.puppyName} to earn ${tapGain} demo Treats`}>
+      <button type="button" className="home-play-demo__portrait" data-overlay-target="puppy-tap-target" onClick={demoTap} aria-label={`Tap ${game.puppyName} to earn ${tapGain} demo Treats`}>
        <img className="home-play-demo__puppy-art" {...portraitSources(puppy.id,puppy.image.replace("/assets/","/assets/transparent/"))} sizes="320px" alt={puppy.name} decoding="async" loading="eager" fetchPriority="high"/>
        {accArt&&accPlace?<img className="home-play-demo__accessory-art" src={accArt.uri} alt="" aria-hidden="true" decoding="async"
         style={{left:accPlace.left,top:accPlace.top,width:accPlace.width,aspectRatio:accPlace.aspect,transform:`rotate(${accPlace.rotate})`}}/>:null}
@@ -101,12 +113,12 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
       <div className="home-play-demo__orbit" aria-hidden="true"/>
      </div>
      <div className="home-play-demo__name">{game.puppyName}<small>{puppy.name} · Sample puppy</small></div>
-     <div className="home-play-demo__energy"><span><i className="fas fa-heart" aria-hidden="true"/> Care bonus <strong>+{careTapBonus(game)} / tap</strong></span>
+     <div className="home-play-demo__energy" data-overlay-target="play-energy"><span><i className="fas fa-heart" aria-hidden="true"/> Care bonus <strong>+{careTapBonus(game)} / tap</strong></span>
       {game.activeBonus>0?<span><i className="fas fa-bolt" aria-hidden="true"/> Active bonus <strong>+{format(game.activeBonus)} every 10 taps</strong></span>:null}</div>
      <button type="button" className="home-play-demo__tap" onClick={demoTap}>
       <span aria-hidden="true"><i className="fas fa-paw"/></span> Tap {game.puppyName} <strong>+{format(tapGain)} <i className="fas fa-cookie" aria-hidden="true"/></strong>
      </button>
-     <div className="home-play-demo__accessories">
+     <div className="home-play-demo__accessories" data-overlay-target="accessory-picker">
       <strong><i className="fas fa-ribbon" aria-hidden="true"/> Accessory try-on <small>Free in demo</small></strong>
       <div className="home-play-demo__accessory-row">{HOME_DEMO_ACCESSORIES.map(name=>
        <button key={name} type="button" aria-pressed={game.accessory===name}
@@ -118,20 +130,20 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
      </div>
     </div>
     <aside className="home-play-demo__sidebar" aria-label="Sample game information">
-     <div className="home-play-demo__panel home-play-demo__wallet-panel">
+     <div className="home-play-demo__panel home-play-demo__wallet-panel" data-overlay-target="resource-strip" data-testid="demo-wallet">
       <h4>Sample wallet</h4>
       <div className="home-play-demo__wallet">{resources.map(([icon,label,value])=>
        <div className="home-play-demo__wallet-item" key={label}><span aria-hidden="true"><i className={"fas "+icon}/></span><strong>{format(value)}</strong><small>{label}</small></div>
       )}</div>
       <p>Seeded for the demo so every tier below can be tried. The full game earns these as you play.</p>
      </div>
-     <div className="home-play-demo__panel home-play-demo__goal-panel">
+     <div className="home-play-demo__panel home-play-demo__goal-panel" data-overlay-target="demo-goal" data-testid="rewards-screen">
       <h4><span><i className="fas fa-bullseye" aria-hidden="true"/> Today's goals</span> <small>Sample challenge</small></h4>
       <div className="home-play-demo__goal-label"><strong>Tap your puppy</strong><span>{progress}/{HOME_DEMO_GOAL}</span></div>
       <div className="home-play-demo__progress" role="progressbar" aria-label="Demo tap goal" aria-valuemin={0} aria-valuemax={HOME_DEMO_GOAL} aria-valuenow={progress}><span style={{width:100*progress/HOME_DEMO_GOAL+"%"}}/></div>
       <p>{progress===HOME_DEMO_GOAL?<><i className="fas fa-champagne-glasses" aria-hidden="true"/> Sample goal complete!</>:"Keep tapping to try a daily-style goal."}</p>
      </div>
-     <div className="home-play-demo__panel home-play-demo__shop">
+     <div className="home-play-demo__panel home-play-demo__shop" data-overlay-target="demo-shop" data-testid="shop-screen">
       <h4><span><i className="fas fa-bag-shopping" aria-hidden="true"/> Upgrade shop</span> <small>Sample tiers</small></h4>
       <div className="home-play-demo__upgrades">{HOME_DEMO_UPGRADES.map(upgrade=>{
        const treats=cost(game,upgrade),bones=boneCost(upgrade),tickets=ticketCost(game,upgrade);
@@ -155,21 +167,24 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
       })}</div>
       <p>Tap your puppy or finish a walk to earn more Treats for the next tier.</p>
      </div>
-     <div className="home-play-demo__panel home-play-demo__care">
+     <div className="home-play-demo__panel home-play-demo__care" data-overlay-target="demo-care" data-testid="more-care">
       <h4><span><i className="fas fa-heart" aria-hidden="true"/> Pup Care</span></h4>
+      <div data-overlay-target="care-stats">
       {CARE_STATS.map(([label,key])=><React.Fragment key={key}>
        <div className="home-play-demo__care-row"><span>{label}</span><strong>{game[key]}%</strong></div>
        <div className="home-play-demo__progress"><span style={{width:game[key]+"%"}}/></div>
       </React.Fragment>)}
-      <div className="home-play-demo__care-actions">{CARE_ACTIONS.map(action=>
+      </div>
+      <div className="home-play-demo__care-actions" data-overlay-target="care-actions">{CARE_ACTIONS.map(action=>
        <button key={action.kind} type="button" disabled={action.disabled(game)}
-        onClick={()=>dispatch({type:"care",kind:action.kind})}
+        data-overlay-target={"care-"+action.kind}
+        onClick={()=>demoCare(action.kind)}
         aria-label={`${action.label} your puppy: ${action.detail}`}>
         <i className={"fas "+action.icon} aria-hidden="true"/> {action.label}<small>{action.detail}</small>
        </button>)}
       </div>
      </div>
-     <div className="home-play-demo__panel home-play-demo__walk">
+     <div className="home-play-demo__panel home-play-demo__walk" data-overlay-target="demo-walk">
       <h4><span><i className="fas fa-person-walking" aria-hidden="true"/> Go for a walk</span> <small>Demo: {HOME_DEMO_WALK_MS/1000}s</small></h4>
       <p>{game.parkActive
         ?walkReady?`${game.puppyName} is back from the walk!`
@@ -188,7 +203,7 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
     </aside>
    </div>
    <div className="home-play-demo__bottom">
-    <div className="home-play-demo__roster"><strong><i className="fas fa-dog" aria-hidden="true"/> Switch puppy</strong>
+    <div className="home-play-demo__roster" data-overlay-target="demo-roster" data-testid="current-puppy-hero"><strong><i className="fas fa-dog" aria-hidden="true"/> Switch puppy</strong>
      <div className="home-play-demo__puppies">{HOME_DEMO_PUPPIES.map(p=>
       <button key={p.id} type="button" aria-label={`Play with ${p.name}`} aria-pressed={p.id===game.puppyStyle} className={p.id===game.puppyStyle?"selected":""}
        onClick={()=>dispatch({type:"switch",id:p.id,now:Date.now()})}>
@@ -209,6 +224,17 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
        ?<span className="home-play-demo__tab-dot" aria-label="Walk reward ready"/>:null}
      </button>)}
    </nav>
+   <PupOverlay ref={overlayRef} surface="demo" game={game}
+    puppyName={game.puppyName} screen={narrow?screen:"all"}
+    navigateTo={dest=>{if(dest?.screen)setScreen(dest.screen);}}
+    performCare={demoCare} careSerial={careSerial}
+    flags={{walkReady,unclaimedRewards:progress===HOME_DEMO_GOAL,
+     affordableUpgrade:HOME_DEMO_UPGRADES.some(u=>game.treats>=cost(game,u)&&game.bones>=boneCost(u))}}
+    helpEnabled quiet={false} blocked={false}
+    persistence={null}
+    demoReward={()=>dispatch({type:"hunt-reward"})}
+    onFinishCta={()=>{window.location.assign("/play");}}
+    bottomInset={narrow?76:16} autoGuide/>
   </div>
   <div className="home-play-demo__footer">
    <p><strong><i className="fas fa-lock" aria-hidden="true"/> Demo only.</strong> All Treats, upgrades, puppy care, walks and accessory try-on here are temporary samples that stay on this page. No Pup Account is needed or changed, nothing is unlocked, and demo progress is never saved.</p>

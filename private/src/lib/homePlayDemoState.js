@@ -76,6 +76,10 @@ export function reduceHomePlayDemo(state,action){
   case "walk-claim":
    claimPark(next,action.now);
    break;
+  case "hunt-reward":
+   // Practice Paw Hunt pays sample Treats only, in demo memory.
+   next.treats+=100;next.lifetimeTreats+=100;
+   break;
   case "accessory":
    if(!HOME_DEMO_ACCESSORIES.includes(action.name))return state;
    next.accessory=action.name;

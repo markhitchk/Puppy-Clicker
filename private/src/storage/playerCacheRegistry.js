@@ -47,6 +47,10 @@ export const PLAYER_CACHE_REGISTRY=Object.freeze([
  entry('qolNotificationPrefs','qol',['puppy-clicker:qol-notification-prefs:v1'],
   {maxBytes:4096,accountSync:true}),
  entry('inviteLinkStyle','qol',['pup-invite-link-style'],{maxBytes:256}),
+ // Overlay guide/hunt/help progress. syncCritical so a finished guide
+ // never resurrects on first paint (same lesson as qolOnboarding).
+ entry('pupOverlay','qol',['puppy-clicker:pup-overlay:v1'],
+  {syncCritical:true,maxBytes:8192}),
  entry('christmasBannerDismissed','qol',['pup-christmas-banner-dismissed'],
   {maxBytes:512,ttlMs:90*DAY}),
  entry('announcementDismissed','qol',['pup-announcement-dismissed'],
@@ -116,7 +120,7 @@ export const ACCOUNT_SYNC_PREFERENCE_FIELDS=Object.freeze([
  'themeMode','accentHex',
  'soundEffectsEnabled','soundEffectsVolume',
  'dailyRewardNotifications','gameEventNotifications','updateNotifications',
- 'puppyAttentionNotifications','quietHoursEnabled','quietHoursStart','quietHoursEnd',
+ 'puppyAttentionNotifications','quietHoursEnabled','quietHoursStart','quietHoursEnd','helpPopupsEnabled',
 ]);
 export const cacheKeyFor=(id,accountId=null)=>{
  const def=PLAYER_CACHE_BY_ID[id];

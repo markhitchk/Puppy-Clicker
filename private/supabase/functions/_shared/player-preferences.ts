@@ -6,7 +6,7 @@
 // here; parental settings keep their own PIN-gated action.
 const BOOL_FIELDS=new Set(['winterSnow','soundEffectsEnabled',
  'dailyRewardNotifications','gameEventNotifications','updateNotifications',
- 'puppyAttentionNotifications','quietHoursEnabled']);
+ 'puppyAttentionNotifications','quietHoursEnabled','helpPopupsEnabled']);
 const STRING_FIELDS:Record<string,(v:string)=>boolean>={
  themeMode:v=>['system','dark','light'].includes(v),
  accentHex:v=>/^#[0-9a-f]{6}$/i.test(v),
