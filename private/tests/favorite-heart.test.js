@@ -22,6 +22,9 @@ test('card heart: outline to filled pink, 44px hit area, pressed state, no selec
  assert.match(card,/event\.preventDefault\(\);event\.stopPropagation\(\)/);
  const css=read('src/styles/collection-card.css');
  assert.match(css,/button\.collection-card-favorite-btn\{[^}]*width:44px;height:44px/);
+ // Compact glyph (Mark: hearts too big) inside the 44px hit area.
+ assert.match(css,/button\.collection-card-favorite-btn\{[^}]*font-size:20px/);
+ assert.match(css,/\.collection-card-favorite\{[^}]*font-size:20px/);
  assert.match(css,/background:transparent/);
  assert.match(css,/#FF5C9D/);
  assert.match(css,/prefers-reduced-motion/);
@@ -33,18 +36,19 @@ test('details heart row on web and native, inventory indicator pink',()=>{
  assert.match(details,/favorite\?'Favorited':'Favorite'/);
  assert.match(details,/Tap to remove/);
  const dialog=read('src/game/src/components/PuppyDetailsDialog.jsx');
- assert.match(dialog,/regular=\{!favorite\} size=\{36\}/);
+ assert.match(dialog,/regular=\{!favorite\} size=\{24\}/);
+ assert.match(read('src/styles/shared/puppy-dialog.css'),/\.meet-detail-favorite i\{font-size:24px/);
  assert.match(dialog,/#FF5C9D/);
  const inventory=read('src/game/src/components/GameInventoryScreen.jsx');
  assert.match(inventory,/favoriteChip/);
  assert.doesNotMatch(inventory,/s\.pillText><GameIcon name="fa-heart"/);
 });
 
-test('roster hearts match: 30px outline to pink, 44px tap area',()=>{
+test('roster hearts match: compact 20px outline to pink, 44px tap area',()=>{
  const app=read('src/game/App.jsx');
  assert.match(app,/rosterHeart:\{width:44,height:44/);
- assert.equal((app.match(/regular=\{!fav\w*\} size=\{30\}/g)||[]).length,1);
- assert.equal((app.match(/regular=\{!selectedFavorite\} size=\{30\}/g)||[]).length,1);
+ assert.equal((app.match(/regular=\{!fav\w*\} size=\{20\}/g)||[]).length,1);
+ assert.equal((app.match(/regular=\{!selectedFavorite\} size=\{20\}/g)||[]).length,1);
 });
 
 test('every HTML entry loads the Font Awesome stylesheet',()=>{

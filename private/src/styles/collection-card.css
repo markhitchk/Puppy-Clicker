@@ -23,34 +23,35 @@ html .meet-puppy-card.collection-card[data-rarity] .meet-puppy-group{
 }
 /* Favorite = just the heart on the art: outline until tapped, then
    solid #FF5C9D pink with a pop. No circle, pill or button chrome;
-   the 44px hit area is invisible. Dark drop-shadow keeps the white
+   the 44px hit area is invisible; glyph is a compact 20px
+   snug in the corner. Dark drop-shadow keeps the white
    outline readable over light art. */
 html .collection-card .collection-card-favorite{
- position:absolute;top:8px;left:9px;z-index:3;color:#FF5C9D;font-size:24px;line-height:1;
- filter:drop-shadow(0 2px 5px rgba(0,0,0,.65));
+ position:absolute;top:7px;left:8px;z-index:3;color:#FF5C9D;font-size:20px;line-height:1;
+ filter:drop-shadow(0 1px 3px rgba(0,0,0,.65));
 }
 html .collection-card button.collection-card-favorite-btn{
  position:absolute;top:0;left:0;z-index:6;width:44px;height:44px;min-height:44px;
- display:grid;place-items:center;margin:0;padding:0;border:0;border-radius:14px;
- background:transparent;cursor:pointer;color:#fff;font-size:30px;line-height:1;
+ display:grid;place-items:start;box-sizing:border-box;margin:0;padding:7px 0 0 8px;border:0;border-radius:14px;
+ background:transparent;cursor:pointer;color:#fff;font-size:20px;line-height:1;
  -webkit-tap-highlight-color:transparent;
 }
 html .collection-card button.collection-card-favorite-btn i{
- filter:drop-shadow(0 2px 5px rgba(0,0,0,.7));pointer-events:none;
+ filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));pointer-events:none;
 }
 html .collection-card button.collection-card-favorite-btn.is-favorite{color:#FF5C9D}
 html .collection-card button.collection-card-favorite-btn.is-favorite i{
- filter:drop-shadow(0 2px 7px rgba(255,92,157,.55)) drop-shadow(0 2px 4px rgba(0,0,0,.55));
+ filter:drop-shadow(0 1px 4px rgba(255,92,157,.5)) drop-shadow(0 1px 3px rgba(0,0,0,.55));
 }
 html .collection-card button.collection-card-favorite-btn:disabled{opacity:.45;cursor:not-allowed}
 html .collection-card button.collection-card-favorite-btn:focus-visible{
  outline:3px solid #a9edff;outline-offset:-3px;
 }
 html .collection-card button.collection-card-favorite-btn.is-popping i{
- animation:pup-favorite-heart-pop .3s ease;
+ animation:pup-favorite-heart-pop .25s ease;
 }
 @keyframes pup-favorite-heart-pop{
- 0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}
+ 0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}
 }
 @media (prefers-reduced-motion:reduce){
  html .collection-card button.collection-card-favorite-btn.is-popping i{animation:none}
