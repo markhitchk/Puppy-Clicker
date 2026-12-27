@@ -47,15 +47,7 @@ html .collection-card button.collection-card-favorite-btn:disabled{opacity:.45;c
 html .collection-card button.collection-card-favorite-btn:focus-visible{
  outline:3px solid #a9edff;outline-offset:-3px;
 }
-html .collection-card button.collection-card-favorite-btn.is-popping i{
- animation:pup-favorite-heart-pop .25s ease;
-}
-@keyframes pup-favorite-heart-pop{
- 0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}
-}
-@media (prefers-reduced-motion:reduce){
- html .collection-card button.collection-card-favorite-btn.is-popping i{animation:none}
-}
+/* Pop/burst/ring animation: styles/favorite-heart.css */
 html .meet-puppy-card.collection-card[data-rarity] .meet-puppy-body{
  flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;
  min-width:0;text-align:left;padding:9px;gap:6px;

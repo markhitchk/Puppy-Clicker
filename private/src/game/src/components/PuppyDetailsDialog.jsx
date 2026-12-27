@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {colors as C,themedStyles} from '../theme.js';
 import NeonButton from './NeonButton.jsx';
 import GameIcon from './GameIcon.jsx';
+import FavoriteHeart from './FavoriteHeart.jsx';
 import {suggestPuppyName} from '../../../lib/nameSuggestions.js';
 
 /**
@@ -14,7 +15,7 @@ import {suggestPuppyName} from '../../../lib/nameSuggestions.js';
  * confirmation; it never mutates progress without the caller's action.
  */
 export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlPortrait,assetId,originalName,
- displayName,unlocked,current,favorite,onToggleFavorite,onRetryArtwork,onViewAsset,onClaimFree,onUse,onRename}){
+ displayName,unlocked,current,favorite,reducedMotion=false,onToggleFavorite,onRetryArtwork,onViewAsset,onClaimFree,onUse,onRename}){
  const insets=useSafeAreaInsets();
  const [mode,setMode]=useState('preview');
  const [name,setName]=useState('');
@@ -74,7 +75,7 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlP
       <Pressable accessibilityRole="button" accessibilityLabel={favorite?'Remove puppy from favorites':'Add puppy to favorites'}
        accessibilityState={{selected:Boolean(favorite)}}
        onPress={onToggleFavorite} style={({pressed})=>[s.favoriteRow,pressed&&{transform:[{scale:.98}]}]}>
-       <GameIcon name="fa-heart" regular={!favorite} size={24} color={favorite?'#FF5C9D':'#FFFFFF'} style={Platform.OS==='web'?{filter:'drop-shadow(0 1px 3px rgba(0,0,0,.65))'}:s.favoriteHeart}/>
+       <FavoriteHeart favorite={favorite} size={24} reducedMotion={reducedMotion}/>
        <Text style={[s.favoriteLabel,favorite&&s.favoriteLabelOn]}>{favorite?'Favorited':'Favorite'}</Text>
        <Text style={s.favoriteHint}>{favorite?'Tap to remove':'Add to favorites'}</Text>
       </Pressable>

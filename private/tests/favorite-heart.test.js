@@ -17,7 +17,7 @@ test('no gray Favorite pill remains anywhere',()=>{
 test('card heart: outline to filled pink, 44px hit area, pressed state, no select trigger',()=>{
  const card=read('src/components/PuppyCollectionCard.jsx');
  assert.match(card,/collection-card-favorite-btn/);
- assert.match(card,/favorite\?'fas':'fa-regular'/);
+ assert.match(card,/<FavoriteHeart favorite=\{favorite\}\/>/);
  assert.match(card,/aria-pressed=\{favorite\}/);
  assert.match(card,/event\.preventDefault\(\);event\.stopPropagation\(\)/);
  const css=read('src/styles/collection-card.css');
@@ -27,7 +27,7 @@ test('card heart: outline to filled pink, 44px hit area, pressed state, no selec
  assert.match(css,/\.collection-card-favorite\{[^}]*font-size:20px/);
  assert.match(css,/background:transparent/);
  assert.match(css,/#FF5C9D/);
- assert.match(css,/prefers-reduced-motion/);
+ assert.match(read('src/styles/favorite-heart.css'),/prefers-reduced-motion/);
 });
 
 test('details heart row on web and native, inventory indicator pink',()=>{
@@ -36,9 +36,9 @@ test('details heart row on web and native, inventory indicator pink',()=>{
  assert.match(details,/favorite\?'Favorited':'Favorite'/);
  assert.match(details,/Tap to remove/);
  const dialog=read('src/game/src/components/PuppyDetailsDialog.jsx');
- assert.match(dialog,/regular=\{!favorite\} size=\{24\}/);
+ assert.match(dialog,/<FavoriteHeart favorite=\{favorite\} size=\{24\}/);
  assert.match(read('src/styles/shared/puppy-dialog.css'),/\.meet-detail-favorite i\{font-size:24px/);
- assert.match(dialog,/#FF5C9D/);
+ assert.match(read('src/game/src/components/FavoriteHeart.jsx'),/#FF5C9D/);
  const inventory=read('src/game/src/components/GameInventoryScreen.jsx');
  assert.match(inventory,/favoriteChip/);
  assert.doesNotMatch(inventory,/s\.pillText><GameIcon name="fa-heart"/);
@@ -47,8 +47,8 @@ test('details heart row on web and native, inventory indicator pink',()=>{
 test('roster hearts match: compact 20px outline to pink, 44px tap area',()=>{
  const app=read('src/game/App.jsx');
  assert.match(app,/rosterHeart:\{width:44,height:44/);
- assert.equal((app.match(/regular=\{!fav\w*\} size=\{20\}/g)||[]).length,1);
- assert.equal((app.match(/regular=\{!selectedFavorite\} size=\{20\}/g)||[]).length,1);
+ assert.equal((app.match(/<FavoriteHeart favorite=\{fav\} size=\{20\}/g)||[]).length,1);
+ assert.equal((app.match(/<FavoriteHeart favorite=\{selectedFavorite\} size=\{20\}/g)||[]).length,1);
 });
 
 test('every HTML entry loads the Font Awesome stylesheet',()=>{
@@ -66,4 +66,44 @@ test('outline heart renders on both platforms',()=>{
  assert.match(icon,/FontAwesome6Free-Regular/);
  const mobile=read('mobile/App.jsx');
  assert.match(mobile,/fa-regular-400\.ttf/);
+});
+
+test('heart animation: pop burst ring on favorite, settle on unfavorite, toggle only',()=>{
+ const web=read('src/components/FavoriteHeart.jsx');
+ // Outline -> filled lives in the shared heart now.
+ assert.match(web,/favorite\?'fas':'fa-regular'/);
+ // No mount/scroll animation: fx only when the prop changes after mount.
+ assert.match(web,/const prev=useRef\(favorite\)/);
+ assert.match(web,/if\(prev\.current===favorite\)return/);
+ // Rapid taps restart cleanly; decorative layers never take taps.
+ assert.match(web,/clearTimeout\(timer\.current\)/);
+ assert.match(web,/pup-fav-particle/);
+ assert.match(web,/pup-fav-ring/);
+ const css=read('src/styles/favorite-heart.css');
+ assert.match(css,/@keyframes pup-fav-pop\{[\s\S]*?scale\(\.6\)[\s\S]*?scale\(1\.35\)/);
+ assert.match(css,/@keyframes pup-fav-settle\{[\s\S]*?scale\(\.8\)/);
+ assert.match(css,/@keyframes pup-fav-burst/);
+ assert.match(css,/@keyframes pup-fav-ring/);
+ assert.match(css,/\.pup-fav-heart\{[^}]*pointer-events:none/);
+ assert.match(css,/:active \.pup-fav-glyph\{transform:scale\(\.85\)\}/);
+ assert.match(css,/@media \(hover:hover\)/);
+ // Reduced motion: OS setting + in-game/browser dataset switches.
+ assert.match(css,/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*?animation:none/);
+ assert.match(css,/data-reduced-motion="true"/);
+ assert.match(css,/data-puppy-reduced-motion="true"/);
+ // Old one-note pop is gone from the host stylesheets.
+ assert.doesNotMatch(read('src/styles/collection-card.css'),/is-popping/);
+ assert.doesNotMatch(read('src/styles/shared/puppy-dialog.css'),/is-popping/);
+});
+
+test('native heart animation: Animated pop burst ring, reduced motion honored',()=>{
+ const rn=read('src/game/src/components/FavoriteHeart.jsx');
+ assert.match(rn,/Animated\.timing\(scale,\{toValue:1\.35/);
+ assert.match(rn,/Animated\.timing\(scale,\{toValue:\.8/);
+ assert.match(rn,/const prev=useRef\(favorite\)/);
+ assert.match(rn,/if\(reducedMotion\)return/);
+ assert.match(rn,/pointerEvents="none"/);
+ const app=read('src/game/App.jsx');
+ assert.match(app,/g\.performancePreset==='battery_saver'/);
+ assert.match(read('src/game/src/components/GameInventoryScreen.jsx'),/<FavoriteHeart/);
 });

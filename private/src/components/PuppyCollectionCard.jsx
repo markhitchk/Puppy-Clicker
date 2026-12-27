@@ -1,7 +1,8 @@
-import React,{useState} from 'react';
+import React from 'react';
 import PuppyArtwork from '../game/web/PuppyArtwork.jsx';
 import {rarityLabels} from '../lib/puppyRarity.js';
 import {collectionCapabilities} from '../lib/puppyCollectionModes.js';
+import FavoriteHeart from './FavoriteHeart.jsx';
 import '../styles/collection-card.css';
 
 // One web collection card for the game roster, inventory and public PupDex.
@@ -16,13 +17,12 @@ export default function PuppyCollectionCard({area='pupdex',puppy,name,image,grou
  const tier=rarity||'common';
  const caps=collectionCapabilities(area);
  const rarityName=rarityLabels[rarity]||'Legacy owned';
- const [popping,setPopping]=useState(false);
  const canToggle=typeof onFavorite==='function';
  const content=<>
   <div className="meet-puppy-art">
    <PuppyArtwork key={puppy.id+':'+artVersion} id={puppy.id} name={name+' puppy artwork'} uri={image} size={215} lazy/>
    <span className="meet-puppy-group">{group}</span>
-   {!canToggle&&caps.showFavorites&&favorite&&<span className="collection-card-favorite" role="img" aria-label="Favorite"><i className="fas fa-heart" aria-hidden="true"/></span>}
+   {!canToggle&&caps.showFavorites&&favorite&&<span className="collection-card-favorite" role="img" aria-label="Favorite"><FavoriteHeart favorite/></span>}
   </div>
   <div className="meet-puppy-body">
    <h3>{name}</h3>
@@ -39,12 +39,11 @@ export default function PuppyCollectionCard({area='pupdex',puppy,name,image,grou
    <div className={cls}>{content}<button type="button" className={'collection-card-select '+buttonClass}
     aria-label={label} aria-haspopup="dialog" onClick={onSelect}/></div>}
   {canToggle&&<button type="button" disabled={favoriteDisabled}
-   className={'collection-card-favorite-btn'+(favorite?' is-favorite':'')+(popping?' is-popping':'')}
+   className={'collection-card-favorite-btn'+(favorite?' is-favorite':'')}
    aria-pressed={favorite}
    aria-label={(favorite?'Remove ':'Add ')+name+(favorite?' from favorites':' to favorites')}
-   onClick={event=>{event.preventDefault();event.stopPropagation();setPopping(true);onFavorite();}}
-   onAnimationEnd={()=>setPopping(false)}>
-   <i className={(favorite?'fas':'fa-regular')+' fa-heart'} aria-hidden="true"/>
+   onClick={event=>{event.preventDefault();event.stopPropagation();onFavorite();}}>
+   <FavoriteHeart favorite={favorite}/>
   </button>}
  </article>;
 }

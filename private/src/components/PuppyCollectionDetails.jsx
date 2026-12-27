@@ -7,6 +7,7 @@ import {creatorTemplateHref} from '../creator/creatorTemplates.js';
 import {puppyDetailsHref} from '../lib/puppyLinks.js';
 import {collectionCapabilities} from '../lib/puppyCollectionModes.js';
 import {suggestPuppyName} from '../lib/nameSuggestions.js';
+import FavoriteHeart from './FavoriteHeart.jsx';
 import '../styles/puppy-details.css';
 
 export default function PuppyCollectionDetails({area='pupdex',puppy,name,originalName=name,assetId,image,group,
@@ -14,8 +15,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
  const ref=useRef(null),titleId=useId(),aboutId=useId();
  const [assetOpen,setAssetOpen]=useState(false),[artVersion,setArtVersion]=useState(0),[artFailed,setArtFailed]=useState(false);
  const [copyStatus,setCopyStatus]=useState(''),[stage,setStage]=useState('preview'),[draft,setDraft]=useState(name||'');
- const [heartPopping,setHeartPopping]=useState(false);
- // Girl version: a variant of this same puppy (same model), not a separate
+  // Girl version: a variant of this same puppy (same model), not a separate
  // roster entry. Device-local Boy/Girl choice persisted per puppy in
  // localStorage under 'pup-girl-version' (a JSON map by puppy id); Boy is
  // the default. The native dialog persists the same key/value shape.
@@ -56,7 +56,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
      <div className="meet-detail-name"><h3>{name}</h3>
       <div className="meet-detail-pills"><span>{group}</span><span className="meet-detail-rarity">{rarity}</span>
        <span>{unlock}</span>{transfer&&<span>{transfer}</span>}{status&&<span className={inventory?'pup-inventory-owned-pill':''}>{status}</span>}
-       {current&&inventory&&<span>Current puppy</span>}{caps.showFavorites&&favorite&&!caps.canFavorite&&<span className="meet-detail-favorite-chip"><i className="fas fa-heart" aria-hidden="true"/> Favorite</span>}
+       {current&&inventory&&<span>Current puppy</span>}{caps.showFavorites&&favorite&&!caps.canFavorite&&<span className="meet-detail-favorite-chip"><FavoriteHeart favorite/> Favorite</span>}
       </div></div>
     </div>
     <div className="meet-detail-aside">
@@ -84,7 +84,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
       {copyStatus&&<p className="meet-detail-copy-status" role="status">{copyStatus}</p>}
       {!caps.gameActions&&<p className="meet-detail-disclaimer">{inventory?'Inventory is read-only. Use the game Roster to switch puppies or update favorites.':'Public roster preview. Ownership and unlock status are checked in your Pup Account when playing.'}</p>}
       <div className="meet-detail-main-actions">
-       {(caps.canFavorite||area==='pupdex')&&typeof onFavorite==='function'&&<button type="button" className={'meet-detail-favorite'+(favorite?' is-favorite':'')+(heartPopping?' is-popping':'')} aria-pressed={favorite} aria-label={favorite?'Remove puppy from favorites':'Add puppy to favorites'} onClick={()=>{setHeartPopping(true);onFavorite();}} onAnimationEnd={()=>setHeartPopping(false)}><i className={(favorite?'fas':'fa-regular')+' fa-heart'} aria-hidden="true"/><span className="meet-detail-favorite-label">{favorite?'Favorited':'Favorite'}</span><span className="meet-detail-favorite-hint">{favorite?'Tap to remove':'Add to favorites'}</span></button>}
+       {(caps.canFavorite||area==='pupdex')&&typeof onFavorite==='function'&&<button type="button" className={'meet-detail-favorite'+(favorite?' is-favorite':'')} aria-pressed={favorite} aria-label={favorite?'Remove puppy from favorites':'Add puppy to favorites'} onClick={()=>onFavorite()}><FavoriteHeart favorite={favorite}/><span className="meet-detail-favorite-label">{favorite?'Favorited':'Favorite'}</span><span className="meet-detail-favorite-hint">{favorite?'Tap to remove':'Add to favorites'}</span></button>}
        {caps.canUse&&typeof onUse==='function'&&<button type="button" className="meet-detail-primary" onClick={()=>setStage('use')}>Use Puppy</button>}
        {caps.canRename&&typeof onRename==='function'&&<button type="button" className="meet-detail-secondary" onClick={()=>{setDraft(name);setStage('rename');}}>Rename Puppy</button>}
        {caps.canClaim&&typeof onClaim==='function'&&<button type="button" className="meet-detail-primary" aria-label={'Claim '+originalName+' for free'} onClick={onClaim}>Claim Free</button>}

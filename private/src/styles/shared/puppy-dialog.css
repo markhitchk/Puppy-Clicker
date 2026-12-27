@@ -91,7 +91,6 @@ body:has(.meet-puppy-dialog[open]){overflow:hidden}
 .meet-detail-favorite-label{flex:0 0 auto}
 .meet-detail-favorite.is-favorite .meet-detail-favorite-label{color:#ffd3e4}
 .meet-detail-favorite-hint{margin-left:auto;color:#a7b9c7;font-size:14px;font-weight:700}
-.meet-detail-favorite.is-popping i{animation:pup-favorite-heart-pop .25s ease}
+/* Pop/burst/ring animation: styles/favorite-heart.css */
 .meet-detail-pills span.meet-detail-favorite-chip{background:transparent;padding:6px 2px;color:#ffd3e4}
 .meet-detail-pills span.meet-detail-favorite-chip i{color:#FF5C9D;font-size:13px}
-@media(prefers-reduced-motion:reduce){.meet-detail-favorite.is-popping i{animation:none}}

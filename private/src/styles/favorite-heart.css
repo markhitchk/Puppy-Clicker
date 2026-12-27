@@ -1,0 +1,61 @@
+/* Favorite heart animation (Mark, 2026-12-27). Compact glyph, ~450ms,
+   transform/opacity only — never blocks taps, no layout shift.
+   Favorite: overshoot pop + pink bloom + mini-heart burst + ring pulse.
+   Unfavorite: shrink-and-settle + faint gray specks.
+   Runs only on toggle (class added on change, never on mount). */
+.pup-fav-heart{position:relative;display:inline-grid;place-items:center;line-height:1;pointer-events:none}
+.pup-fav-heart .pup-fav-glyph{position:relative;z-index:2;pointer-events:none;
+ transition:color .25s ease,transform .15s ease}
+.pup-fav-heart.is-animating-on .pup-fav-glyph{
+ animation:pup-fav-pop .45s cubic-bezier(.34,1.56,.64,1)}
+.pup-fav-heart.is-animating-off .pup-fav-glyph{
+ animation:pup-fav-settle .32s cubic-bezier(.34,1.3,.64,1)}
+@keyframes pup-fav-pop{
+ 0%{transform:scale(.6)}
+ 45%{transform:scale(1.35);filter:drop-shadow(0 0 7px rgba(255,92,157,.85)) drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+ 70%{transform:scale(.92)}
+ 100%{transform:scale(1)}
+}
+@keyframes pup-fav-settle{
+ 0%{transform:scale(1)}
+ 40%{transform:scale(.8)}
+ 100%{transform:scale(1)}
+}
+.pup-fav-ring{position:absolute;inset:-5px;z-index:1;border:2px solid rgba(255,92,157,.85);
+ border-radius:50%;pointer-events:none;animation:pup-fav-ring .45s ease-out forwards}
+@keyframes pup-fav-ring{
+ 0%{transform:scale(.5);opacity:.85}
+ 100%{transform:scale(1.65);opacity:0}
+}
+.pup-fav-heart .pup-fav-particle{position:absolute;left:50%;top:50%;z-index:3;line-height:1;
+ pointer-events:none;opacity:0;animation:pup-fav-burst .45s cubic-bezier(.17,.67,.35,1) forwards}
+@keyframes pup-fav-burst{
+ 0%{transform:translate(-50%,-50%) scale(.4);opacity:0}
+ 25%{opacity:1}
+ 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1);opacity:0}
+}
+.pup-fav-speck{position:absolute;left:50%;top:50%;z-index:3;width:4px;height:4px;border-radius:50%;
+ background:rgba(190,205,220,.8);pointer-events:none;opacity:0;
+ animation:pup-fav-burst .32s ease-out forwards}
+/* Press + hover feedback on the toggle buttons that host the heart. */
+button.collection-card-favorite-btn:active .pup-fav-glyph,
+.meet-detail-favorite:active .pup-fav-glyph{transform:scale(.85)}
+@media (hover:hover){
+ button.collection-card-favorite-btn:hover .pup-fav-glyph,
+ .meet-detail-favorite:hover .pup-fav-glyph{transform:scale(1.12)}
+ button.collection-card-favorite-btn:not(.is-favorite):hover,
+ .meet-detail-favorite:not(.is-favorite):hover .pup-fav-glyph{color:#FFB3CD}
+}
+/* Reduced motion: instant state change, no particles, no ring. */
+@media (prefers-reduced-motion:reduce){
+ .pup-fav-heart .pup-fav-glyph{animation:none;transition:none}
+ .pup-fav-ring,.pup-fav-particle,.pup-fav-speck{display:none}
+}
+html[data-reduced-motion="true"] .pup-fav-heart .pup-fav-glyph,
+html[data-puppy-reduced-motion="true"] .pup-fav-heart .pup-fav-glyph{animation:none;transition:none}
+html[data-reduced-motion="true"] .pup-fav-ring,
+html[data-reduced-motion="true"] .pup-fav-particle,
+html[data-reduced-motion="true"] .pup-fav-speck,
+html[data-puppy-reduced-motion="true"] .pup-fav-ring,
+html[data-puppy-reduced-motion="true"] .pup-fav-particle,
+html[data-puppy-reduced-motion="true"] .pup-fav-speck{display:none}

@@ -6,6 +6,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors as C,themedStyles} from '../theme.js';
 import NeonButton from './NeonButton.jsx';
 import GameIcon,{GameEmojiIcon} from './GameIcon.jsx';
+import FavoriteHeart from './FavoriteHeart.jsx';
 import {UPGRADES,RARITIES} from '../engine/game.js';
 import {LEGACY_V6_PUPPIES} from '../engine/rosterV6.js';
 import {PUPPY_IMAGES} from '../assets/puppies.js';
@@ -103,7 +104,7 @@ function InventoryPuppyDetails({puppy,game,onClose,girlMap,onPickGirl}){
         <View style={s.pill}><Text style={s.pillText}>{puppyGroup(puppy)}</Text></View>
         <View style={s.pill}><Text style={s.pillText}>{rarityLabels[puppy.rarity]||'Rarity unavailable'}</Text></View>
         <View style={s.pill}><Text style={s.pillText}>{current?'Current':'Owned'}</Text></View>
-        {favorite?<View style={s.favoriteChip}><GameIcon name="fa-heart" size={18} color="#FF5C9D"/><Text style={s.favoriteChipText}>Favorite</Text></View>:null}
+        {favorite?<View style={s.favoriteChip}><FavoriteHeart favorite size={18} reducedMotion={Boolean(game.reducedMotion||game.animatedUi===false||game.performancePreset==='battery_saver')}/><Text style={s.favoriteChipText}>Favorite</Text></View>:null}
        </View>
       </View>
      </View>
@@ -201,7 +202,7 @@ export default function GameInventoryScreen({game,registry}){
       <View style={s.badges}>
        <View style={s.pill}><Text style={s.pillText}>Owned</Text></View>
        {current?<View style={s.pill}><Text style={s.pillText}>Current</Text></View>:null}
-       {pup.favorite?<GameIcon name="fa-heart" size={18} color="#FF5C9D"/>:null}
+       <View style={{opacity:pup.favorite?1:0}}><FavoriteHeart favorite={Boolean(pup.favorite)} size={18} reducedMotion={Boolean(game.reducedMotion||game.animatedUi===false||game.performancePreset==='battery_saver')}/></View>
       </View>
      </Pressable>;
     })}

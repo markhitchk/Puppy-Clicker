@@ -41,6 +41,7 @@ import {christmasBannerState} from '../../supabase/functions/_shared/christmas-g
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
 import NotificationInbox from './src/components/NotificationInbox.jsx';
 import PuppyDetailsDialog from './src/components/PuppyDetailsDialog.jsx';
+import FavoriteHeart from './src/components/FavoriteHeart.jsx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import GameIcon,{GameEmojiIcon} from './src/components/GameIcon.jsx';
 import PuppyExchangeScreen from './src/components/PuppyExchangeScreen.jsx';
@@ -838,7 +839,7 @@ function RosterScreen({g,act,registry,onUse}){
    girlPortrait={details?.girlImage?<Portrait key={details.id+':details:girl:'+(retries[details.id]||0)} puppy={details} imageUri={details.girlImage} size={112} unlocked={detailsOwned} accessory={detailsCurrent?g.accessory:'None'}/>:null}
    originalName={details?puppyName(details):''} displayName={details?displayName(details):''}
    assetId={details?nativeId(details):''} unlocked={detailsOwned} current={detailsCurrent}
-   favorite={Boolean(details&&g.favoritePuppies.includes(details.id))}
+   favorite={Boolean(details&&g.favoritePuppies.includes(details.id))} reducedMotion={Boolean(g.reducedMotion||g.animatedUi===false||g.performancePreset==='battery_saver')}
    onToggleFavorite={()=>{if(detailsOwned)act({type:'favorite',id:details.id});}}
    onRetryArtwork={()=>{if(details)retry(details.id);}}
    onUse={id=>onUse?onUse(id):act({type:'switch',id,now:Date.now()})}
@@ -863,7 +864,7 @@ function RosterScreen({g,act,registry,onUse}){
     <View style={{flex:1,gap:2,minWidth:0}}><Txt numberOfLines={1} style={styles.rosterSelectedName}>{displayName(selected)}</Txt><Txt numberOfLines={1} style={styles.rosterMeta}>{nativeId(selected)} · {selected.groupTitle}</Txt>
      {selected.id===g.puppyStyle?<Txt style={styles.rosterCurrent}>Current Puppy</Txt>:selectedOwned?<Pressable accessibilityRole="button" accessibilityLabel={'Use '+puppyName(selected)} onPress={()=>onUse?onUse(selected.id):act({type:'switch',id:selected.id,now:Date.now()})}><Txt style={styles.rosterCurrent}>Use Puppy</Txt></Pressable>:<Txt style={styles.rosterMeta}>Locked</Txt>}
     </View>
-    <Pressable accessibilityRole="button" accessibilityLabel={(selectedFavorite?'Remove ':'Add ')+displayName(selected)+(selectedFavorite?' from favorites':' to favorites')} accessibilityState={{selected:selectedFavorite,disabled:!selectedOwned}} disabled={!selectedOwned} onPress={()=>act({type:'favorite',id:selected.id})} style={({pressed})=>[styles.rosterHeart,pressed&&{transform:[{scale:.92}]},!selectedOwned&&{opacity:.45}]}><GameIcon name="fa-heart" regular={!selectedFavorite} size={20} color={selectedFavorite?'#FF5C9D':'#FFFFFF'} style={heartShadow}/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={(selectedFavorite?'Remove ':'Add ')+displayName(selected)+(selectedFavorite?' from favorites':' to favorites')} accessibilityState={{selected:selectedFavorite,disabled:!selectedOwned}} disabled={!selectedOwned} onPress={()=>act({type:'favorite',id:selected.id})} style={({pressed})=>[styles.rosterHeart,pressed&&{transform:[{scale:.85}]},!selectedOwned&&{opacity:.45}]}><FavoriteHeart favorite={selectedFavorite} size={20} reducedMotion={Boolean(g.reducedMotion||g.animatedUi===false||g.performancePreset==='battery_saver')} style={heartShadow}/></Pressable>
    </View>
    {selected.id===g.puppyStyle?<View style={styles.restoredRosterFilters}>
     <Pressable accessibilityRole="button" accessibilityLabel="Rename current puppy" onPress={()=>setRenameOpen(true)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3}]}><Txt style={styles.rosterActionText}>Rename</Txt></Pressable>
@@ -887,7 +888,7 @@ function RosterScreen({g,act,registry,onUse}){
     <GirlPortrait key={p.id+':'+(retries[p.id]||0)} puppy={p} size={rosterViewport<400?104:116} unlocked={owned} lazy/>
     <Txt numberOfLines={1} style={styles.rosterTileName}>{displayName(p)}</Txt><Txt style={styles.rosterMeta}>{rarityLabels[p.rarity]}</Txt><Txt numberOfLines={1} style={styles.rosterMeta}>{nativeId(p)}</Txt><View style={styles.rosterGroupBadge}><Txt numberOfLines={1} style={styles.rosterMeta}>{p.groupTitle}</Txt></View><Txt style={styles.rosterMeta}>{p.id===g.puppyStyle?'Current':owned?'Unlocked':<><GameIcon name="fa-lock" size={12}/> Locked</>}</Txt>
     </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel={(fav?'Remove ':'Add ')+displayName(p)+(fav?' from favorites':' to favorites')} accessibilityState={{selected:fav,disabled:!owned}} disabled={!owned} onPress={e=>{e.stopPropagation?.();act({type:'favorite',id:p.id});}} style={({pressed})=>[styles.rosterHeart,{position:'absolute',left:0,top:0},pressed&&{transform:[{scale:.92}]},!owned&&{opacity:.45}]}><GameIcon name="fa-heart" regular={!fav} size={20} color={fav?'#FF5C9D':'#FFFFFF'} style={heartShadow}/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={(fav?'Remove ':'Add ')+displayName(p)+(fav?' from favorites':' to favorites')} accessibilityState={{selected:fav,disabled:!owned}} disabled={!owned} onPress={e=>{e.stopPropagation?.();act({type:'favorite',id:p.id});}} style={({pressed})=>[styles.rosterHeart,{position:'absolute',left:0,top:0},pressed&&{transform:[{scale:.85}]},!owned&&{opacity:.45}]}><FavoriteHeart favorite={fav} size={20} reducedMotion={Boolean(g.reducedMotion||g.animatedUi===false||g.performancePreset==='battery_saver')} style={heartShadow}/></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={'Retry artwork for '+puppyName(p)} onPress={e=>{e.stopPropagation?.();retry(p.id);}} style={styles.rosterRetry}><GameIcon name="fa-rotate-right" size={14}/></Pressable>
    </View>;
   })}</View>:<Card title="No puppies match these filters."><Button secondary onPress={reset}>Reset filters</Button></Card>}
