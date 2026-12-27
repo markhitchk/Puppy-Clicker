@@ -111,9 +111,12 @@ html .portal-message,html .cloud-status{background:#00e5ff0a;border-color:var(--
 .account-heading h1{font-size:clamp(35px,4vw,52px);margin:0 0 12px;letter-spacing:-.04em}
 .account-heading>p:last-child{color:#b2cbd9;font-size:15px;line-height:1.6}
 .account-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:12px;align-items:start}
-.portal-card{padding:26px}
-.portal-card h3{font-size:19px;margin:0 0 16px}
-.portal-card p{line-height:1.65;color:#afc7d5;font-size:14px}
+.portal-card{padding:24px}
+.portal-card h2{margin:0 0 12px;line-height:1.25}
+.portal-card h3{font-size:19px;margin:0 0 12px}
+.portal-card p{line-height:1.6;color:#afc7d5;font-size:14px}
+.portal-card>ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.portal-card>ul>li{line-height:1.55}
 .portal-stack{display:flex;flex-direction:column;gap:12px}
 .profile-head{display:flex;align-items:center;gap:15px}
 .profile-head img{width:75px;height:75px;object-fit:contain;background:#214152;border-radius:20px;padding:6px}
@@ -394,19 +397,25 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-join-source select:focus-visible,.account-join-source input:focus-visible,.account-discovery-fallback summary:focus-visible{outline:2px solid #00e5ff;outline-offset:2px}
 .account-discovery-fallback{margin:8px 0;color:#b4cbd7;font-size:13px}
 .account-discovery-fallback summary{cursor:pointer;padding:8px 0}
-.donate-page{padding-top:34px;padding-bottom:56px}
+.donate-page{padding-top:24px;padding-bottom:48px}
 .donate-card{width:min(960px,100%);margin:0 auto;text-align:center}
-.donate-card h1{margin:0 0 12px;font-size:clamp(32px,4vw,48px);letter-spacing:-.04em}
-.donate-card>p{max-width:680px;margin-left:auto;margin-right:auto}
-.donate-frame{display:block;width:100%;height:min(760px,calc(100dvh - 210px));min-height:560px;margin-top:22px;border:1px solid var(--cyber-border,#315466);border-radius:18px;background:#fff}
+.donate-card .eyebrow{margin:0 0 8px}
+.donate-card h1{margin:0 0 12px;font-size:clamp(32px,4vw,48px);line-height:1.1;letter-spacing:-.04em}
+.donate-card>p{max-width:680px;margin:0 auto}
+.donate-card .donate-guidance{margin-top:16px}
+.donate-card .donate-fallback{margin-top:8px}
+.donate-frame-wrap{margin-top:16px}
+.donate-frame{display:block;width:100%;height:min(760px,calc(100dvh - 210px));min-height:560px;border:1px solid var(--cyber-border,#315466);border-radius:18px;background:#fff}
 .donate-fallback a{color:#8ce9ff;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:650px){.donate-frame{min-height:620px;height:calc(100dvh - 170px)}}
-.donate-prefill{max-width:680px;margin:18px auto 0;text-align:left}
-.donate-prefill-toggle{display:flex;align-items:center;gap:9px;font-weight:800;color:#e9faff;cursor:pointer}
-.donate-prefill-toggle input{width:18px;height:18px;accent-color:#00b8f0}
-.donate-prefill-field{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:10px;margin-top:10px;color:#c0d8e5;font-size:13px;font-weight:800}
-.donate-prefill-field input{min-width:0;padding:11px 12px;border:1px solid #47778b;border-radius:11px;background:#092431;color:#fff;font:inherit}
-.donate-prefill-field button{padding:11px 14px;border:1px solid var(--cyber-border,#315466);border-radius:11px;background:#12151f;color:#8ce9ff;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:650px){.donate-page{padding-top:16px;padding-bottom:40px}.donate-card{padding:20px}.donate-frame{min-height:620px;height:calc(100dvh - 170px)}}
+.donate-prefill{max-width:680px;margin:16px auto 0;text-align:left}
+.donate-prefill>p{margin:12px 0 0;line-height:1.55}
+.donate-prefill-toggle{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:800;color:#e9faff;cursor:pointer}
+.donate-prefill-toggle input{width:18px;height:18px;margin:0;accent-color:#00b8f0}
+.donate-prefill-field{display:grid;grid-template-columns:110px 1fr auto;align-items:stretch;gap:8px;margin-top:12px;color:#c0d8e5;font-size:13px;font-weight:800}
+.donate-prefill-field span{align-self:center}
+.donate-prefill-field input{min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #47778b;border-radius:11px;background:#092431;color:#fff;font:inherit}
+.donate-prefill-field button{min-height:44px;padding:10px 16px;border:1px solid var(--cyber-border,#315466);border-radius:11px;background:#12151f;color:#8ce9ff;font:inherit;font-weight:800;cursor:pointer}
 .donate-prefill a{color:#8ce9ff;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:650px){.donate-prefill-field{grid-template-columns:1fr auto}.donate-prefill-field span{grid-column:1/-1}}
 
