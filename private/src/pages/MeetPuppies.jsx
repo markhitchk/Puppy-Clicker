@@ -55,16 +55,17 @@ const girlImageFor=p=>{
 };
 const displayImage=p=>girlImageFor(p)||transparentImage(p);
 
-function PuppyCard({p,onSelect,artVersion=0}){
+function PuppyCard({p,onSelect,artVersion=0,favorite=false,onFavorite}){
  return <PuppyCollectionCard puppy={p} name={p.name} image={displayImage(p)} group={groupLabel(p)} artVersion={artVersion}
-  rarity={p.rarity} unlock={unlockText(p)}
+  rarity={p.rarity} unlock={unlockText(p)} favorite={favorite} onFavorite={onFavorite}
   statuses={p.collectionStatus?[{text:p.collectionStatus,className:'meet-puppy-badge-status'}]:[]}
   href={puppyDetailsHref(p)} label={'View '+p.name+' puppy details'} onSelect={event=>onSelect?.(event,p)}/>;
 }
 
-function PublicPuppyDetails({puppy,onDismiss,onPrevious,onNext}){
+function PublicPuppyDetails({puppy,onDismiss,onPrevious,onNext,favorite,onFavorite}){
  return <PuppyCollectionDetails area="pupdex" puppy={puppy} name={puppy.name} onPrevious={onPrevious} onNext={onNext}
   assetId={puppyAssetId(puppy)} image={transparentImage(puppy)} group={groupLabel(puppy)}
+  favorite={favorite} onFavorite={onFavorite}
   collectionStatus={puppy.collectionStatus} onClose={onDismiss}/>;
 }
 
@@ -180,11 +181,13 @@ export default function MeetPuppies({preview=false}){
   {catalogState.loading&&!publicPuppies.length
    ?<WebLoading key="puppies" screen="puppies" variant="skeleton" count={preview?featuredIds.length:8}/>
    :<div className="meet-puppy-grid">
-   {puppies.map(p=><div key={p.id} className="meet-puppy-wrap"><PuppyCard p={p} artVersion={girlTick} onSelect={selectPuppy}/>{!preview?<button type="button" className="meet-puppy-fav" aria-pressed={favorites.includes(p.id)} aria-label={(favorites.includes(p.id)?'Remove ':'Add ')+p.name+(favorites.includes(p.id)?' from favorites':' to favorites')} onClick={()=>setFavorites(toggleFavorite(p.id))}>{favorites.includes(p.id)?<><i className="fas fa-heart" aria-hidden="true"/> Favorite</>:<><i className="fas fa-heart" aria-hidden="true" style={{opacity:.45}}/> Favorite</>}</button>:null}</div>)}
+   {puppies.map(p=><PuppyCard key={p.id} p={p} artVersion={girlTick} onSelect={selectPuppy}
+    favorite={favorites.includes(p.id)}
+    onFavorite={preview?undefined:()=>setFavorites(toggleFavorite(p.id))}/>)}
   </div>}
   {!puppies.length&&!catalogState.loading?<WebEmptyState title={catalogState.error?"PupDex unavailable":"No puppies match"} message={catalogState.error?"Please try again in a moment.":"Try clearing search and filters."} actionLabel="Clear filters" onAction={()=>{setQuery("");setCategory("all");setTier("all");setOwnedFilter("all");}}/>:null}
   {preview?<div className="meet-more"><a href="/pupdex" className="cta cta-secondary">See the full puppy roster <i className="fas fa-arrow-right" aria-hidden="true"/></a></div>:
    <div className="meet-more"><p>Want to collect these puppies? Your unlocks are managed securely in the game.</p><p><a href="/play" className="cta cta-primary"><i className="fas fa-paw" aria-hidden="true"/> Play Puppy Clicker</a> <a href="/demo" className="cta cta-secondary">Try the demo</a> <button type="button" className="cta cta-secondary" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><i className="fas fa-arrow-up" aria-hidden="true"/> Back to top</button></p></div>}
-  {selectedPuppy?<PublicPuppyDetails key={selectedPuppy.id} puppy={selectedPuppy} onDismiss={dismissPuppy} onPrevious={selectedIndex>0?()=>stepPuppy(-1):null} onNext={selectedIndex>=0&&selectedIndex<puppies.length-1?()=>stepPuppy(1):null}/>:null}
+  {selectedPuppy?<PublicPuppyDetails key={selectedPuppy.id} puppy={selectedPuppy} onDismiss={dismissPuppy} onPrevious={selectedIndex>0?()=>stepPuppy(-1):null} onNext={selectedIndex>=0&&selectedIndex<puppies.length-1?()=>stepPuppy(1):null} favorite={favorites.includes(selectedPuppy.id)} onFavorite={()=>setFavorites(toggleFavorite(selectedPuppy.id))}/>:null}
  </section>;
 }

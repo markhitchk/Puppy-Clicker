@@ -71,9 +71,14 @@ export default function PuppyDetailsDialog({puppy,visible,onClose,portrait,girlP
        <Text style={s.sectionBody}>{puppy.description||'No additional puppy details are available yet.'}</Text>
       </View>
       {displayName!==originalName?<View style={s.section}><Text style={s.sectionHeading}>Original roster name</Text><Text style={s.sectionBody}>{originalName}</Text></View>:null}
+      <Pressable accessibilityRole="button" accessibilityLabel={favorite?'Remove puppy from favorites':'Add puppy to favorites'}
+       accessibilityState={{selected:Boolean(favorite)}}
+       onPress={onToggleFavorite} style={({pressed})=>[s.favoriteRow,pressed&&{transform:[{scale:.98}]}]}>
+       <GameIcon name="fa-heart" regular={!favorite} size={36} color={favorite?'#FF5C9D':'#FFFFFF'} style={Platform.OS==='web'?{filter:'drop-shadow(0 2px 5px rgba(0,0,0,.65))'}:s.favoriteHeart}/>
+       <Text style={[s.favoriteLabel,favorite&&s.favoriteLabelOn]}>{favorite?'Favorited':'Favorite'}</Text>
+       <Text style={s.favoriteHint}>{favorite?'Tap to remove':'Add to favorites'}</Text>
+      </Pressable>
       <View style={s.row}>
-       <Pressable accessibilityRole="button" accessibilityLabel={favorite?'Remove puppy from favorites':'Add puppy to favorites'}
-        onPress={onToggleFavorite} style={s.secondary}><Text style={s.secondaryText}>{favorite?<><GameIcon name="fa-heart" size={14}/> Favorite</>:<><GameIcon name="fa-heart" size={14} color={C.muted}/> Favorite</>}</Text></Pressable>
        {webAssetViewer?<Pressable accessibilityRole="button" accessibilityLabel="View Asset" onPress={onViewAsset}
         style={s.secondary}><Text style={s.secondaryText}>View Asset</Text></Pressable>:
        <Pressable accessibilityRole="button" accessibilityLabel="Retry puppy artwork" onPress={onRetryArtwork}
@@ -136,6 +141,11 @@ const s=themedStyles(()=>({
  sectionHeading:{color:C.muted,fontSize:16,fontWeight:'900'},
  sectionBody:{color:C.text,fontSize:17,lineHeight:25},
  row:{flexDirection:'row',gap:8,alignItems:'stretch'},
+ favoriteRow:{flexDirection:'row',alignItems:'center',gap:12,minHeight:52,paddingHorizontal:4},
+ favoriteHeart:{textShadowColor:'rgba(0,0,0,.65)',textShadowOffset:{width:0,height:2},textShadowRadius:5},
+ favoriteLabel:{color:C.text,fontWeight:'800',fontSize:17},
+ favoriteLabelOn:{color:'#FFD3E4'},
+ favoriteHint:{marginLeft:'auto',color:C.muted,fontWeight:'700',fontSize:14},
  secondary:{flex:1,minHeight:42,borderWidth:1,borderColor:C.accent,borderRadius:24,alignItems:'center',justifyContent:'center',padding:7},
  neonPrimary:{borderRadius:24,minHeight:44,paddingVertical:8,paddingHorizontal:12},
  neonPrimaryText:{fontSize:16,fontWeight:'900'},

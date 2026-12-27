@@ -63,14 +63,17 @@ test("every registered icon exists in @fortawesome/free-solid-svg-icons with a g
 });
 
 test("GameIcon renders the FA font glyph on native and the same <i> as before on web",()=>{
- assert.match(gameIcon,/Platform\.OS==="web"\)return <i className=\{"fas "\+/);
- assert.match(gameIcon,/fontFamily:FA_FONT_FAMILY/);
+ assert.match(gameIcon,/Platform\.OS==="web"\)return <i className=\{\(regular\?"fa-regular ":"fas "\)\+/);
+ assert.match(gameIcon,/fontFamily:regular\?FA_REGULAR_FONT_FAMILY:FA_FONT_FAMILY/);
  assert.match(gameIcon,/export const FA_FONT_FAMILY="FontAwesome6Free-Solid"/);
- // The Expo entry loads the matching font file before mounting the game.
+ assert.match(gameIcon,/export const FA_REGULAR_FONT_FAMILY="FontAwesome6Free-Regular"/);
+ // The Expo entry loads the matching font files before mounting the game.
  const entry=read("mobile/App.jsx");
  assert.match(entry,/useFonts/);
  assert.match(entry,/FontAwesome6Free-Solid/);
  assert.match(entry,/@fortawesome\/fontawesome-free\/webfonts\/fa-solid-900\.ttf/);
+ assert.match(entry,/FontAwesome6Free-Regular/);
+ assert.match(entry,/@fortawesome\/fontawesome-free\/webfonts\/fa-regular-400\.ttf/);
  assert.match(entry,/<NativeApp \/>/);
 });
 

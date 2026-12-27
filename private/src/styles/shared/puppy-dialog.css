@@ -79,3 +79,19 @@ body:has(.meet-puppy-dialog[open]){overflow:hidden}
 .meet-detail-version-option.is-active{background:#00dced;color:#07252d}
 .meet-detail-version-option.is-active:hover{background:#52edfa}
 .meet-detail-actions>*:last-child:nth-child(odd){grid-column:1/-1}
+/* Favorite in details = just the heart + plain text, no pill/circle:
+   outline heart, tap fills it #FF5C9D pink with a pop. */
+.meet-detail-favorite{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 4px;
+ border:0;background:transparent;color:#f6fbff;font:800 17px/1.2 Inter,system-ui,sans-serif;
+ cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.meet-detail-favorite i{font-size:36px;line-height:1;color:#fff;
+ filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.meet-detail-favorite.is-favorite i{color:#FF5C9D;
+ filter:drop-shadow(0 2px 8px rgba(255,92,157,.55)) drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.meet-detail-favorite-label{flex:0 0 auto}
+.meet-detail-favorite.is-favorite .meet-detail-favorite-label{color:#ffd3e4}
+.meet-detail-favorite-hint{margin-left:auto;color:#a7b9c7;font-size:14px;font-weight:700}
+.meet-detail-favorite.is-popping i{animation:pup-favorite-heart-pop .3s ease}
+.meet-detail-pills span.meet-detail-favorite-chip{background:transparent;padding:6px 2px;color:#ffd3e4}
+.meet-detail-pills span.meet-detail-favorite-chip i{color:#FF5C9D}
+@media(prefers-reduced-motion:reduce){.meet-detail-favorite.is-popping i{animation:none}}

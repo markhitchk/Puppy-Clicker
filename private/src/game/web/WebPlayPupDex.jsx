@@ -22,11 +22,13 @@ function transparentArt(puppy){
 }
 const groupFor=puppy=>puppy.groupTitle||'Puppies';
 
-export function WebPlayPupDexCard({puppy,name,owned,current,favorite,onInspect,artVersion=0}){
+export function WebPlayPupDexCard({puppy,name,owned,current,favorite,onInspect,onToggleFavorite,artVersion=0}){
  return <PuppyCollectionCard area="roster" puppy={puppy} name={name} image={transparentArt(puppy)}
   group={groupFor(puppy)} rarity={puppy.rarity} unlock={puppy.rarity?unlockText(puppy):'Owned from an earlier version'}
   statuses={[{text:current?'Current':owned?'Unlocked':<><i className="fas fa-lock" aria-hidden="true"/> Locked</>,className:current?'meet-puppy-badge-status play-pupdex-current':owned?'meet-puppy-badge-status':'play-pupdex-locked'}]}
-  favorite={favorite} artVersion={artVersion} cardClass="play-pupdex-card" contentClass="play-pupdex-card-content"
+  favorite={favorite} favoriteDisabled={!owned}
+  onFavorite={typeof onToggleFavorite==='function'?()=>onToggleFavorite(puppy.id):undefined}
+  artVersion={artVersion} cardClass="play-pupdex-card" contentClass="play-pupdex-card-content"
   data={{'data-pup-card':puppy.id,'data-owned':String(owned),'data-current':String(current)}}
   label={'Inspect '+(puppy.name||name)} onSelect={()=>onInspect(puppy.id)}/>;
 }

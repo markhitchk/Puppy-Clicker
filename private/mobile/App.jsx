@@ -21,6 +21,8 @@ export default function App() {
   React.useEffect(()=>{void initPlayerCacheNative();},[]);
   const [fontsLoaded, fontError] = useFonts({
     "FontAwesome6Free-Solid": require("@fortawesome/fontawesome-free/webfonts/fa-solid-900.ttf"),
+    // Outline face for the favorite heart (regular until tapped, then solid).
+    "FontAwesome6Free-Regular": require("@fortawesome/fontawesome-free/webfonts/fa-regular-400.ttf"),
   });
   if (!fontsLoaded && !fontError) return null;
   return <NativeApp />;

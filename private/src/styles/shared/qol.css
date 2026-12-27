@@ -34,7 +34,6 @@ html[data-puppy-theme="light"] .site-search-trigger:hover{background:#d7f1fa;bor
 :focus-visible{outline:3px solid var(--site-accent,#00e5ff);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 html[data-puppy-reduced-motion="true"] *,html[data-puppy-reduced-motion="true"] *::before,html[data-puppy-reduced-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-.meet-puppy-fav{margin-left:8px;min-height:44px;min-width:44px;border-radius:999px;cursor:pointer}
 .web-error-suggestions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
 html[data-puppy-performance="battery_saver"] *,html[data-puppy-performance="battery_saver"] *::before,html[data-puppy-performance="battery_saver"] *::after{backdrop-filter:none!important;box-shadow:none!important}
 html[data-puppy-performance="battery_saver"] .xmas26-snow-overlay{display:none!important}

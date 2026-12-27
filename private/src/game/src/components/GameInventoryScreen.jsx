@@ -103,7 +103,7 @@ function InventoryPuppyDetails({puppy,game,onClose,girlMap,onPickGirl}){
         <View style={s.pill}><Text style={s.pillText}>{puppyGroup(puppy)}</Text></View>
         <View style={s.pill}><Text style={s.pillText}>{rarityLabels[puppy.rarity]||'Rarity unavailable'}</Text></View>
         <View style={s.pill}><Text style={s.pillText}>{current?'Current':'Owned'}</Text></View>
-        {favorite?<View style={s.pill}><Text style={s.pillText}><GameIcon name="fa-heart" size={12}/> Favorite</Text></View>:null}
+        {favorite?<View style={s.favoriteChip}><GameIcon name="fa-heart" size={18} color="#FF5C9D"/><Text style={s.favoriteChipText}>Favorite</Text></View>:null}
        </View>
       </View>
      </View>
@@ -201,7 +201,7 @@ export default function GameInventoryScreen({game,registry}){
       <View style={s.badges}>
        <View style={s.pill}><Text style={s.pillText}>Owned</Text></View>
        {current?<View style={s.pill}><Text style={s.pillText}>Current</Text></View>:null}
-       {pup.favorite?<GameIcon name="fa-heart" size={14}/>:null}
+       {pup.favorite?<GameIcon name="fa-heart" size={18} color="#FF5C9D"/>:null}
       </View>
      </Pressable>;
     })}
@@ -322,6 +322,8 @@ const s=themedStyles(()=>({
  pill:{borderRadius:22,backgroundColor:C.dark?'#4A4556':'#E6E0EE',paddingHorizontal:10,paddingVertical:5},
  pillSelected:{backgroundColor:C.accentSoft||'#FF5C9D',borderWidth:2,borderColor:C.accent||'#FF5C9D'},
  pillText:{color:C.text,fontSize:12,fontWeight:'800'},
+ favoriteChip:{flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:2,paddingVertical:5},
+ favoriteChipText:{color:'#FFD3E4',fontSize:12,fontWeight:'800'},
  section:{backgroundColor:C.dark?'#172B35':C.accentSoft,borderRadius:18,padding:15,gap:8},
  sectionHeading:{color:C.muted,fontSize:16,fontWeight:'900'},
  sectionBody:{color:C.text,fontSize:15,lineHeight:22},

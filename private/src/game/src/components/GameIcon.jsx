@@ -44,6 +44,7 @@ import {faClover} from "@fortawesome/free-solid-svg-icons/faClover";
 import {faCoins} from "@fortawesome/free-solid-svg-icons/faCoins";
 import {faComments} from "@fortawesome/free-solid-svg-icons/faComments";
 import {faCompactDisc} from "@fortawesome/free-solid-svg-icons/faCompactDisc";
+import {faCompass} from "@fortawesome/free-solid-svg-icons/faCompass";
 import {faComputerMouse} from "@fortawesome/free-solid-svg-icons/faComputerMouse";
 import {faCookie} from "@fortawesome/free-solid-svg-icons/faCookie";
 import {faCopy} from "@fortawesome/free-solid-svg-icons/faCopy";
@@ -147,7 +148,7 @@ export const GAME_ICONS={
  "fa-circle":faCircle,"fa-circle-check":faCircleCheck,"fa-circle-info":faCircleInfo,
  "fa-circle-question":faCircleQuestion,"fa-circle-user":faCircleUser,"fa-clipboard-list":faClipboardList,
  "fa-clock":faClock,"fa-cloud":faCloud,"fa-clover":faClover,
- "fa-coins":faCoins,"fa-comments":faComments,"fa-compact-disc":faCompactDisc,
+ "fa-coins":faCoins,"fa-comments":faComments,"fa-compact-disc":faCompactDisc,"fa-compass":faCompass,
  "fa-computer-mouse":faComputerMouse,"fa-cookie":faCookie,"fa-copy":faCopy,
  "fa-crown":faCrown,"fa-desktop":faDesktop,"fa-diamond":faDiamond,
  "fa-dice":faDice,"fa-dog":faDog,"fa-download":faDownload,
@@ -194,11 +195,15 @@ export const GAME_ICONS={
 // Unknown names fall back to fa-paw, matching the tree's existing
 // "||'fa-paw'" convention.
 export const FA_FONT_FAMILY="FontAwesome6Free-Solid";
-export default function GameIcon({name,size=16,color,style}){
+export const FA_REGULAR_FONT_FAMILY="FontAwesome6Free-Regular";
+// regular=true draws the outline face (fa-regular on web, the
+// fa-regular-400.ttf family the Expo entry loads on native) — used by
+// the favorite heart: outline until tapped, then solid filled.
+export default function GameIcon({name,size=16,color,style,regular=false}){
  const definition=GAME_ICONS[name]||GAME_ICONS["fa-paw"];
- if(Platform.OS==="web")return <i className={"fas "+(GAME_ICONS[name]?name:"fa-paw")} aria-hidden="true" style={{fontSize:size,color}}/>;
+ if(Platform.OS==="web")return <i className={(regular?"fa-regular ":"fas ")+(GAME_ICONS[name]?name:"fa-paw")} aria-hidden="true" style={{fontSize:size,color,...style}}/>;
  const glyph=String.fromCodePoint(parseInt(definition.icon[3],16));
- return <Text style={[{fontFamily:FA_FONT_FAMILY,fontSize:size,color,textAlign:"center"},style]}>{glyph}</Text>;
+ return <Text style={[{fontFamily:regular?FA_REGULAR_FONT_FAMILY:FA_FONT_FAMILY,fontSize:size,color,textAlign:"center"},style]}>{glyph}</Text>;
 }
 // Catalog data (achievements, upgrades, goals, casino symbols) still
 // carries an emoji field for save/cross-platform compatibility; render
