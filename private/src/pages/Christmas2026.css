@@ -52,7 +52,7 @@
 
 /* Canvas snowfall with physics: flakes land on the footer top edge
    and accumulate into a capped, melting pile (see WinterSnow). */
-body>.xmas26-snow-overlay{position:fixed;inset:0;overflow:hidden;z-index:60;pointer-events:none!important;contain:layout paint;isolation:isolate}
+body>.xmas26-snow-overlay{position:fixed;inset:0;overflow:hidden;z-index:45; /* below PupOverlay (80), QoL notices (90) and dialogs: flakes never cross card text */pointer-events:none!important;contain:layout paint;isolation:isolate}
 body>.xmas26-snow-overlay *{pointer-events:none!important}
 .xmas26-snow-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 /* Slim title card: never stack a tall hero image beneath the heading. */
@@ -83,3 +83,6 @@ body>.xmas26-snow-overlay *{pointer-events:none!important}
 .xmas26-gift-pup button{width:100%;min-height:44px}
 .xmas26-gift-pup button:disabled{opacity:.55;cursor:default}
 @media(max-width:380px){.xmas26-gift-pup{padding:9px 6px}.xmas26-gift-pup .puppy-artwork{height:84px!important}}
+
+/* Snow pauses while the guide/hunt/help overlay is open: flakes never cross card text (stacking contexts make z-index alone unreliable). */
+body[data-pup-overlay]>.xmas26-snow-overlay{display:none}

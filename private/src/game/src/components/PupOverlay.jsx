@@ -5,6 +5,7 @@ import {colors as C} from '../theme.js';
 import {claimPopup,releasePopup,subscribePopupQueue} from '../../../lib/popupQueue.js';
 import {
  GUIDE_STEPS,guideStepBody,guideStepTarget,nextChapterStart,
+ clampRingRect,placeOverlayCard,
  PAW_HUNT_COUNT,PAW_HUNT_REWARD_TREATS,huntSpots,huntStateForDay,freshHuntState,
  HELP_TIPS,evaluateHelp,snoozeHelp,markHelpShown,freshHelpState,
  shouldAutoShowGuide,
@@ -40,7 +41,12 @@ function measureTarget(root,targetId){
    if(r.width<4||r.height<4)continue;
    const rect={x:r.left-rootRect.left,y:r.top-rootRect.top,
     width:r.width,height:r.height,node};
-   if(!best||rect.width*rect.height>best.width*best.height)best=rect;
+   // Visible area inside the overlay root wins, so a duplicate target
+   // on a hidden/off-screen panel never beats the one on screen.
+   const vx=Math.max(0,Math.min(rect.x+rect.width,rootRect.width)-Math.max(rect.x,0));
+   const vy=Math.max(0,Math.min(rect.y+rect.height,rootRect.height)-Math.max(rect.y,0));
+   rect.visible=vx*vy;
+   if(!best||rect.visible>best.visible)best=rect;
   }
   return best;
  }catch{return null;}
@@ -61,6 +67,7 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
  const [claimState,setClaimState]=useState(''); // ''|claiming|claimed|pending|already
  const [claimedQueue,setClaimedQueue]=useState(false);
  const [rect,setRect]=useState(null);
+ const [cardHeight,setCardHeight]=useState(210);
  const [pawRect,setPawRect]=useState(null);
  const savedRef=useRef(null);
  if(savedRef.current===null){
@@ -87,6 +94,30 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
   savedRef.current={...savedRef.current,...patch};
   try{persistenceRef.current?.save?.(savedRef.current);}catch{}
  },[]);
+
+ // Snow/decor pauses while any overlay mode is open (body flag read by
+ // Christmas2026.css) so flakes never render over card text.
+ useEffect(()=>{
+  if(!isWeb||!mode||!claimedQueue)return undefined;
+  document.body.dataset.pupOverlay=mode;
+  return()=>{delete document.body.dataset.pupOverlay;};
+ },[mode,claimedQueue]);
+
+ // Demo window is taller than the viewport: keep the card itself in
+ // view after each step/mode change.
+ useEffect(()=>{
+  if(!isWeb||!mode||!claimedQueue)return undefined;
+  const timer=setTimeout(()=>{
+   const card=document.querySelector('[data-testid="pup-overlay-card"]');
+   if(!card)return;
+   const r=card.getBoundingClientRect();
+   if(r.top<8||r.bottom>window.innerHeight-8){
+    try{card.scrollIntoView({block:'center',
+     behavior:reducedMotion?'auto':'smooth'});}catch{}
+   }
+  },420);
+  return()=>clearTimeout(timer);
+ },[mode,claimedQueue,step,tip,reducedMotion]);
 
  // popupQueue: one popup at a time sitewide. Cookie/auth/parental/ban
  // surfaces are handled by the parent via `blocked`; here we only claim
@@ -277,7 +308,7 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
  // --- presentation -------------------------------------------------------
  const guideStep=GUIDE_STEPS[step];
  const ringTargetId=mode==='guide'?guideStepTarget(guideStep,surface)
-  :mode==='help-spotlight'?tip?.target
+  :mode==='help-spotlight'?(surface==='demo'?(tip?.demoTarget||tip?.target):tip?.target)
   :mode==='hunt'&&hint&&currentSpot&&(screen==='all'||screen===currentSpot.screen)?'__paw'
   :null;
  const pawSpot=mode==='hunt'&&currentSpot&&(screen==='all'||screen===currentSpot.screen)
@@ -309,31 +340,41 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
  // and demo panels).
  const scrolledForRef=useRef('');
  useEffect(()=>{
-  if(!isWeb||mode!=='guide'||!rect?.node)return;
-  const key=step+':'+ringTargetId;
+  if(!isWeb||(mode!=='guide'&&mode!=='help-spotlight')||!rect?.node)return;
+  const key=mode+':'+step+':'+ringTargetId;
   if(scrolledForRef.current===key)return;
   const root=rootRef.current;
   if(!root)return;
   const rootRect=root.getBoundingClientRect();
   const r=rect.node.getBoundingClientRect();
-  if(r.bottom<rootRect.top+60||r.top>rootRect.bottom-180){
+  // Visible means fully inside the root clear of the tab bar; anything
+  // clipped by the fold scrolls to center before the ring settles.
+  if(r.top<rootRect.top+8||r.bottom>rootRect.bottom-bottomInset){
    scrolledForRef.current=key;
    try{rect.node.scrollIntoView({block:'center',
     behavior:reducedMotion?'auto':'smooth'});}catch{}
   }
- },[mode,rect,step,ringTargetId,reducedMotion]);
+ },[mode,rect,step,ringTargetId,reducedMotion,bottomInset]);
 
  if(!mode||!claimedQueue)return null;
 
  const width=size.width||360;
  const cardWidth=Math.min(Math.max(260,width-24),560);
  const cardLeft=Math.max(12,(width-cardWidth)/2);
+ const ringRect=rect?clampRingRect(rect,size):null;
+ const cardTop=placeOverlayCard({rootHeight:size.height||640,
+  rect:ringRect,cardHeight,bottomInset});
+ const compact=(size.height||640)<700;
  const pawPos=pawSpot
   ?pawRect
    ?{x:pawRect.x+pawRect.width*pawSpot.anchor[0]-19,
      y:pawRect.y+pawRect.height*pawSpot.anchor[1]-19}
    :{x:width*pawSpot.anchor[0]-19,y:(size.height||600)*0.3}
   :null;
+ if(pawPos){ // paw never under the tab bar or off the root edge
+  pawPos.x=Math.max(4,Math.min(pawPos.x,width-48));
+  pawPos.y=Math.max(4,Math.min(pawPos.y,(size.height||640)-bottomInset-48));
+ }
 
  const btn=(label,onPress,primary=false,muted=false)=>(
   <Pressable key={label} accessibilityRole="button" accessibilityLabel={label}
@@ -420,19 +461,19 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
 
  return <View ref={rootRef} pointerEvents="box-none"
   onLayout={e=>setSize(e.nativeEvent.layout)}
-  style={{position:'absolute',top:0,left:0,right:0,bottom:0,zIndex:60}}
+  style={{position:'absolute',top:0,left:0,right:0,bottom:0,zIndex:80}}
   testID="pup-overlay">
-  {showDim&&!rect?<View pointerEvents="none" style={{position:'absolute',
-   top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(2,8,16,0.55)'}}/>:null}
-  {showDim&&rect?<View pointerEvents="none" testID="pup-overlay-ring" style={{
-   position:'absolute',left:rect.x-6,top:rect.y-6,
-   width:rect.width+12,height:rect.height+12,borderRadius:22,
+  {showDim&&!ringRect?<View pointerEvents="none" style={{position:'absolute',
+   top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(2,8,16,0.42)'}}/>:null}
+  {showDim&&ringRect?<View pointerEvents="none" testID="pup-overlay-ring" style={{
+   position:'absolute',left:ringRect.x-6,top:ringRect.y-6,
+   width:ringRect.width+12,height:ringRect.height+12,borderRadius:22,
    borderWidth:3,borderColor:C.accent,
-   ...(isWeb?{boxShadow:'0 0 0 9999px rgba(2,8,16,0.72), 0 0 24px rgba(0,229,255,0.55)'}:{})}}/>:null}
+   ...(isWeb?{boxShadow:'0 0 0 9999px rgba(2,8,16,0.48), 0 0 24px rgba(0,229,255,0.55)'}:{})}}/>:null}
   {mode==='hunt'&&hint&&pawPos?<View pointerEvents="none" style={{
    position:'absolute',left:pawPos.x-10,top:pawPos.y-10,width:58,height:58,
    borderRadius:20,borderWidth:3,borderColor:C.accent,
-   ...(isWeb?{boxShadow:'0 0 0 9999px rgba(2,8,16,0.72), 0 0 24px rgba(0,229,255,0.55)'}:{})}}/>:null}
+   ...(isWeb?{boxShadow:'0 0 0 9999px rgba(2,8,16,0.48), 0 0 24px rgba(0,229,255,0.55)'}:{})}}/>:null}
   {pawSpot&&pawPos?<Pressable accessibilityRole="button"
    accessibilityLabel="Hidden gold paw" onPress={findPaw}
    testID="paw-hunt-paw"
@@ -442,15 +483,18 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
   </Pressable>:null}
   <View accessibilityRole="dialog" accessibilityLabel={title}
    testID="pup-overlay-card"
+   onLayout={e=>{const h=e.nativeEvent.layout.height;
+    if(h&&Math.abs(h-cardHeight)>2)setCardHeight(h);}}
    style={{position:'absolute',left:cardLeft,width:cardWidth,
-    bottom:bottomInset+12,backgroundColor:C.card,borderColor:C.glassLine,
-    borderWidth:1,borderRadius:18,padding:16,gap:6,
+    top:cardTop,maxHeight:Math.max(180,(size.height||640)-bottomInset-24),
+    backgroundColor:C.card,borderColor:C.glassLine,
+    borderWidth:1,borderRadius:18,padding:compact?12:16,gap:compact?4:6,
     ...(isWeb?{boxShadow:'0 16px 40px rgba(0,0,0,0.5)'}:{elevation:8})}}>
    <View style={{flexDirection:'row',alignItems:'flex-start',gap:10}}>
     <View style={{flex:1,gap:4}}>
      <Text style={{fontSize:11,fontWeight:'900',letterSpacing:1.6,
       color:mode==='hunt'?'#FFD166':C.accentInk}}>{eyebrow}</Text>
-     <Text style={{fontSize:20,fontWeight:'900',color:C.text}}>{title}</Text>
+     <Text style={{fontSize:compact?17:20,fontWeight:'900',color:C.text}}>{title}</Text>
     </View>
     {close?<Pressable accessibilityRole="button" accessibilityLabel="Close"
      onPress={close} style={{width:32,height:32,alignItems:'center',
@@ -458,7 +502,7 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
      <GameIcon name="fa-xmark" size={16} color={C.muted}/>
     </Pressable>:null}
    </View>
-   <Text style={{fontSize:14,lineHeight:20,color:C.muted}}>{body}</Text>
+   <Text style={{fontSize:compact?13:14,lineHeight:compact?18:20,color:C.text}}>{body}</Text>
    {mode==='hunt'&&!huntComplete?<View style={{flexDirection:'row',gap:6}}>
     {spots.map(s=><GameIcon key={s.id} name="fa-paw" size={16}
      color={hunt.found.includes(s.id)?'#FFD166':C.line}/>)}

@@ -5,7 +5,7 @@ import {
  GUIDE_STEPS,guideStepBody,nextChapterStart,
  PAW_HUNT_COUNT,PAW_HUNT_REWARD_TREATS,huntSpots,huntStateForDay,
  evaluateHelp,snoozeHelp,markHelpShown,freshHelpState,inQuietHours,
- shouldAutoShowGuide,HELP_DEFAULTS,
+ shouldAutoShowGuide,HELP_DEFAULTS,clampRingRect,placeOverlayCard,guideStepTarget,
 } from '../src/game/src/engine/overlay.js';
 import {createHomePlayDemo,reduceHomePlayDemo} from '../src/lib/homePlayDemoState.js';
 import {PLAYER_CACHE_BY_ID,ACCOUNT_SYNC_PREFERENCE_FIELDS} from '../src/storage/playerCacheRegistry.js';
@@ -128,4 +128,36 @@ test('persistence, settings toggle and server claim wiring are registered',()=>{
  const app=read('src/game/App.jsx');
  assert.match(app,/PupOverlay/);
  assert.match(app,/showTip\('tired'\)/);
+});
+
+test('ring clamps to root and card flips clear of target + tab bar',()=>{
+ const root={width:390,height:844};
+ // Mark's screenshot: tall hero low on screen ringed card + tab bar.
+ const ring=clampRingRect({x:16,y:560,width:358,height:420},root);
+ assert.ok(ring.y+ring.height<=root.height-4);
+ assert.ok(ring.height<=root.height*0.46+1);
+ const top=placeOverlayCard({rootHeight:844,rect:ring,cardHeight:210,bottomInset:76});
+ assert.ok(top+210<=ring.y,'card above low target, no overlap');
+ // High target: card below it, still clear of the tab bar.
+ const high=clampRingRect({x:16,y:90,width:358,height:70},root);
+ const top2=placeOverlayCard({rootHeight:844,rect:high,cardHeight:210,bottomInset:76});
+ assert.ok(top2>=high.y+high.height);
+ assert.ok(top2+210<=844-76);
+ // Tab target: card sits above the tab bar, never over it.
+ const tab=clampRingRect({x:82,y:770,width:70,height:56},root);
+ const top3=placeOverlayCard({rootHeight:844,rect:tab,cardHeight:210,bottomInset:76});
+ assert.ok(top3+210<=tab.y);
+ // Off-screen target: no ring.
+ assert.equal(clampRingRect({x:0,y:900,width:100,height:80},root),null);
+ // Whole-screen steps ring a tight tab/panel, never the page.
+ const shop=GUIDE_STEPS.find(s=>s.id==='shop');
+ assert.equal(guideStepTarget(shop,'play'),'tab-shop');
+ assert.equal(guideStepTarget(shop,'demo'),'demo-shop');
+ const collection=GUIDE_STEPS.find(s=>s.id==='collection');
+ assert.equal(guideStepTarget(collection,'play'),'tab-puppies');
+ const overlay=read('src/game/src/components/PupOverlay.jsx');
+ assert.match(overlay,/zIndex:80/);
+ assert.match(overlay,/rgba\(2,8,16,0\.48\)/);
+ const snow=readFileSync(new URL('../src/pages/Christmas2026.css',import.meta.url),'utf8');
+ assert.match(snow,/xmas26-snow-overlay\{[^}]*z-index:45/);
 });

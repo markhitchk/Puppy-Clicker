@@ -28,7 +28,7 @@ export const GUIDE_STEPS=Object.freeze([
   title:'Energy and the care bonus',
   body:{play:'Energy drops as you tap — at 10% or below {name} is too tired to earn. A well-cared puppy earns bonus Treats on every tap, and Next Reward tracks today\'s goal.',
         demo:'Care bonus adds Treats to every tap when {name}\'s stats are healthy. Today\'s goals panel shows a sample daily challenge.'}},
- {id:'collection',chapter:'Your puppies',target:'current-puppy-hero',play:{tab:'roster'},demo:{screen:'puppies'},
+ {id:'collection',chapter:'Your puppies',target:'current-puppy-hero',playTarget:'tab-puppies',play:{tab:'roster'},demo:{screen:'puppies'},
   title:'Meet your puppies',
   body:{play:'Your collection lives under Puppies. Check rarity, favorites and details, and pick who is on Play.',
         demo:'Five sample puppies to switch between here, including Biscuit. In the full game your real collection lives under Puppies.'}},
@@ -48,11 +48,11 @@ export const GUIDE_STEPS=Object.freeze([
   title:'Care for your puppy',
   body:{play:'Feed, Play, Clean, Rest and Cuddle keep the stats up. Try one now — Rest and Cuddle are always free.',
         demo:'Feed, Play, Clean, Rest and Cuddle keep {name}\'s stats up. Try one now — he is a sample puppy, so nothing here saves.'}},
- {id:'shop',chapter:'Shop',target:'shop-screen',play:{tab:'shop'},demo:{screen:'shop'},
+ {id:'shop',chapter:'Shop',target:'shop-screen',playTarget:'tab-shop',demoTarget:'demo-shop',play:{tab:'shop'},demo:{screen:'shop'},
   title:'Spend Treats in Shop',
   body:{play:'Upgrades make every tap and idle second worth more. The next one you can afford is marked, so there is always a goal.',
         demo:'Six sample upgrade tiers, from Better Treats to Treat Factory. The full game has the whole skill tree behind this.'}},
- {id:'rewards',chapter:'Rewards',target:'rewards-screen',play:{tab:'rewards'},demo:{screen:'rewards'},
+ {id:'rewards',chapter:'Rewards',target:'rewards-screen',playTarget:'tab-rewards',demoTarget:'demo-goal',play:{tab:'rewards'},demo:{screen:'rewards'},
   title:'Claim Rewards',
   body:{play:'Daily goals, gifts, redeem codes and event rewards land here and in your notification inbox. Claim All grabs everything at once.',
         demo:'Finish the sample tap goal and the walk here. In the full game, daily goals and gifts pay real Treats into Rewards.'}},
@@ -69,7 +69,40 @@ export const GUIDE_STEPS=Object.freeze([
 export const guideStepBody=(step,surface,puppyName='your puppy')=>
  String(step?.body?.[surface]||step?.body?.play||'').replaceAll('{name}',puppyName);
 export const guideStepTarget=(step,surface)=>
- (surface==='demo'&&step?.demo?.target)||step?.target||null;
+ (surface==='demo'?(step?.demoTarget||step?.demo?.target):step?.playTarget)
+ ||step?.target||null;
+// Ring geometry: clamp the measured target to the overlay root so the
+// spotlight never spans the card/tab bar or runs off-screen (Mark's
+// 2026-12-27 screenshot: Step 4 ring enclosed card + tab bar). Tall
+// sections ring only their top portion; the card flips opposite.
+export function clampRingRect(rect,root){
+ if(!rect||!root?.width||!root?.height)return null;
+ const pad=4,maxH=Math.max(56,Math.min(root.height*0.46,340));
+ let {x,y,width,height}=rect;
+ if(y+height<pad||y>root.height-pad||x+width<pad||x>root.width-pad)return null;
+ x=Math.max(pad,Math.min(x,root.width-pad-24));
+ y=Math.max(pad,Math.min(y,root.height-pad-24));
+ width=Math.min(width,root.width-x-pad);
+ height=Math.min(height,maxH,root.height-y-pad);
+ if(width<24||height<24)return null;
+ return {x,y,width,height};
+}
+// Card placement: below the target when that fits clear of the tab bar,
+// otherwise above it; never overlapping target or tab bar when either
+// side fits, clamped inside the root as a last resort.
+export function placeOverlayCard({rootHeight,rect,cardHeight=210,
+ bottomInset=76,topInset=12}={}){
+ const floor=Math.max(topInset,rootHeight-bottomInset-cardHeight);
+ if(!rect)return floor;
+ const below=rect.y+rect.height+14;
+ if(below<=floor)return below;
+ const above=rect.y-cardHeight-14;
+ if(above>=topInset)return above;
+ const spaceBelow=rootHeight-bottomInset-(rect.y+rect.height);
+ const spaceAbove=rect.y-topInset;
+ return Math.max(topInset,Math.min(
+  spaceBelow>=spaceAbove?below:above,floor));
+}
 // First step of the next chapter after `index`, or GUIDE_STEPS.length.
 export function nextChapterStart(index){
  const chapter=GUIDE_STEPS[index]?.chapter;
@@ -154,15 +187,15 @@ export const HELP_TIPS=Object.freeze({
   title:name=>'Bond with '+name,
   body:(name,g)=>'Bond is '+Math.round(g.bond)+'%. Playing together (1 Bone) gives +20 Happiness and +3 Bond — a strong bond unlocks the +2 care bonus.',
   actionLabel:'Play now',showLabel:'Show me'},
- rewards:{need:'rewards',stat:null,kind:null,screen:'rewards',target:'rewards-screen',
+ rewards:{need:'rewards',stat:null,kind:null,screen:'rewards',target:'tab-rewards',demoTarget:'demo-goal',
   title:()=>'Rewards waiting',
   body:()=>'You have rewards waiting to claim. Open Rewards and Claim All grabs everything at once.',
   actionLabel:'Open Rewards',showLabel:'Show me'},
- upgrade:{need:'upgrade',stat:null,kind:null,screen:'shop',target:'shop-screen',
+ upgrade:{need:'upgrade',stat:null,kind:null,screen:'shop',target:'tab-shop',demoTarget:'demo-shop',
   title:()=>'Upgrade ready',
   body:()=>'You can afford your next Shop upgrade. Upgrades make every tap worth more.',
   actionLabel:'Open Shop',showLabel:'Show me'},
- walk:{need:'walk',stat:null,kind:null,screen:'more',target:'more-park',
+ walk:{need:'walk',stat:null,kind:null,screen:'more',target:'more-park',demoTarget:'demo-walk',
   title:name=>name+' is back',
   body:name=>name+' is back from Dog Park Adventure. Collect the Treats from the More menu.',
   actionLabel:'Collect',showLabel:'Show me'},

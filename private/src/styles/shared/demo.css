@@ -4,8 +4,8 @@
 .home-play-demo__intro p:not(.eyebrow){font-size:15px;line-height:1.65;color:#b0c5d9;max-width:760px;margin:0}
 .home-play-demo__badge{white-space:nowrap;align-self:flex-start;border:1px solid #00e5ff77;background:#002e41;color:#88f0ff;border-radius:999px;padding:10px 16px;font-size:12px;font-weight:900;letter-spacing:.05em}
 .home-play-demo__window{border:1px solid #31536b;border-radius:26px;background:#0a0c12;overflow:hidden;box-shadow:0 22px 65px #0006}
-.home-play-demo__toolbar{background:#12151f;border-bottom:1px solid #284657;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;gap:12px}
-.home-play-demo__toolbar-title{display:flex;align-items:center;gap:11px;font-size:16px;color:#f2fcff}
+.home-play-demo__toolbar{background:#12151f;border-bottom:1px solid #284657;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;gap:12px;flex-wrap:wrap}
+.home-play-demo__toolbar-title{display:flex;align-items:center;gap:11px;font-size:16px;color:#f2fcff;min-width:0;flex:1 1 auto}
 .home-play-demo__toolbar-title>span:first-child{font-size:24px}
 .home-play-demo__toolbar-tag{font-size:11px;border-radius:999px;background:#11374b;border:1px solid #25617e;color:#8fe7fa;padding:6px 10px}
 .home-play-demo__open{font-size:13px;color:#8eeeff;font-weight:800;white-space:nowrap;text-underline-offset:4px}
@@ -96,3 +96,10 @@
 /* Dedicated demo screens are mobile-only: desktop keeps the single-page
    layout, so the tab bar and per-screen toolbar label stay hidden here. */
 .home-play-demo__tabbar,.home-play-demo__toolbar-screen{display:none}
+
+@media(max-width:650px){
+ .home-play-demo__toolbar{padding:10px 12px;gap:8px}
+ .home-play-demo__toolbar-tag{display:none}
+ .home-play-demo__toolbar-title{font-size:14px;gap:7px;flex-basis:100%}
+ .home-play-demo__open{font-size:12px}
+}
