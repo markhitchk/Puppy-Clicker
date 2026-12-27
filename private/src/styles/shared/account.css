@@ -117,6 +117,9 @@ html .portal-message,html .cloud-status{background:#00e5ff0a;border-color:var(--
 .portal-card p{line-height:1.6;color:#afc7d5;font-size:14px}
 .portal-card>ul{margin:0;padding-left:20px;display:grid;gap:8px}
 .portal-card>ul>li{line-height:1.55}
+.account-content>.portal-card+.portal-card,.landing>.portal-card+.portal-card{margin-top:16px}
+.portal-card p>.cta{margin:4px 8px 4px 0}
+.portal-card label{font-size:14px;font-weight:800}
 .portal-stack{display:flex;flex-direction:column;gap:12px}
 .profile-head{display:flex;align-items:center;gap:15px}
 .profile-head img{width:75px;height:75px;object-fit:contain;background:#214152;border-radius:20px;padding:6px}

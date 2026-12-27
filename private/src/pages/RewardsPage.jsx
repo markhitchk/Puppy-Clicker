@@ -3,7 +3,7 @@ import {pupRewardsApi} from "../lib/pupWebApi.js";
 import WebEmptyState from "../components/WebEmptyState.jsx";
 import {formatLocalDateTime,normalizeText,timeUntilLabel} from "../qol/qol.js";
 
-const SOURCE_LABELS={advent:"Advent gift",referral:"Invite reward",admin:"System gift",player:"Player gift",redeem:"Puppy Code",christmas:"Christmas gift"};
+const SOURCE_LABELS={advent:"Advent gift",referral:"Invite reward",admin:"System gift",player:"Player gift",redeem:"Puppy Code",christmas:"Christmas gift",paw_hunt:"Paw Hunt"};
 const when=value=>formatLocalDateTime(value);
 const expiry=item=>item.expiresAt?" · "+timeUntilLabel(item.expiresAt)+" ("+when(item.expiresAt)+" your time)":"";
 
@@ -46,7 +46,7 @@ export default function RewardsPage(){
    </section>:
    state.error?<section className="portal-card"><p className="portal-message" role="alert">{state.error}</p><p><button type="button" className="cta" onClick={retry}>Try again</button></p></section>:
    <>
-    <section className="portal-card"><label htmlFor="rewards-filter">Filter rewards & history</label><input id="rewards-filter" type="search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Code, gift, Advent…"/></section>
+    <section className="portal-card"><label htmlFor="rewards-filter">Filter rewards & history</label><input id="rewards-filter" className="help-search-input" type="search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Code, gift, Advent…"/></section>
     <section className="portal-card">
      <h2><i className="fas fa-inbox" aria-hidden="true"/> Waiting to claim ({state.pending.length})</h2>
      {state.pending.length?<ul>

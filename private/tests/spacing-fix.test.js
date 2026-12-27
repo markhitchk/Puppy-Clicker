@@ -46,3 +46,12 @@ test('donate: consistent rhythm, aligned 44px field rows, no frame top gap',()=>
  assert.match(css,/\.donate-frame-wrap\{margin-top:16px\}/);
  assert.doesNotMatch(css,/\.donate-frame\{[^}]*margin-top/);
 });
+
+test('rewards/help/info portal cards: gaps, cta rows, dark filter, paw hunt label',()=>{
+ const account=read('src/styles/shared/account.css');
+ assert.match(account,/\.account-content>\.portal-card\+\.portal-card[^}]*margin-top:16px/);
+ assert.match(account,/\.portal-card p>\.cta\{margin:4px 8px 4px 0\}/);
+ const rewards=read('src/pages/RewardsPage.jsx');
+ assert.match(rewards,/id="rewards-filter" className="help-search-input"/);
+ assert.match(rewards,/paw_hunt:"Paw Hunt"/);
+});
