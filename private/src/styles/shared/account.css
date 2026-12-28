@@ -582,3 +582,24 @@ html[data-puppy-theme="light"] .account-bc .account-detail{border-bottom-color:#
 .account-bc .referral-stats dt{overflow-wrap:anywhere}
 .account-bc .account-profile-actions .cta{font-size:13px;padding:12px 8px}
 @media(max-width:420px){.account-bc .referral-stats dt{font-size:8.5px}}
+/* Parental Controls on /account: compact rows on the 8/12/16 scale. */
+.parental-controls{gap:10px}
+.parental-controls .account-security-note{margin:0}
+.parental-toggle{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 0;border-bottom:1px solid #22394a;cursor:pointer}
+.parental-toggle>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.parental-toggle strong{font-size:14px;color:#f1fbff}
+.parental-toggle small{font-size:12px;line-height:1.45;color:#9cb9c8}
+.parental-toggle input{flex:none;width:22px;height:22px;accent-color:#00e5ff;cursor:pointer}
+.parental-toggle input:disabled{cursor:default;opacity:.5}
+.parental-choices{display:flex;flex-direction:column;gap:8px;padding:8px 0;border-bottom:1px solid #22394a}
+.parental-choices-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c0d8e5}
+.parental-choice-row{display:flex;flex-wrap:wrap;gap:8px}
+.parental-choice{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #47778b;background:#092431;color:#c9f2ff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.parental-choice.selected{border-color:#00e5ff;background:rgba(0,229,255,.14);color:#fff}
+.parental-choice:disabled{cursor:default;opacity:.5}
+.parental-choice:focus-visible,.parental-toggle input:focus-visible{outline:3px solid #8deaff;outline-offset:2px}
+html[data-puppy-theme="light"] .parental-toggle{border-bottom-color:#cfe3ee}
+html[data-puppy-theme="light"] .parental-toggle strong{color:var(--site-text)}
+html[data-puppy-theme="light"] .parental-toggle small{color:var(--site-muted)}
+html[data-puppy-theme="light"] .parental-choices{border-bottom-color:#cfe3ee}
+html[data-puppy-theme="light"] .parental-choice{background:#eaf4fa;color:var(--site-text)}

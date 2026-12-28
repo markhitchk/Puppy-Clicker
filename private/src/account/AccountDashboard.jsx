@@ -8,6 +8,7 @@ import {DISCORD_ICON_URL} from "../lib/discordIcon.js";
 import PupEyeBrand from "../components/PupEyeBrand.jsx";
 import ProfileAvatarEditor from "./ProfileAvatarEditor.jsx";
 import PupGiftRequests from "./PupGiftRequests.jsx";
+import ParentalControls,{parentalSubtitle} from "./ParentalControls.jsx";
 import {avatarForAccount} from "../lib/pupWebApi.js";
 import {suggestUsername,suggestDisplayName,generateStrongPassword} from "../lib/nameSuggestions.js";
 import {ProfileAvatar,PUP_ACCOUNT_CHANGED} from "./SiteAccountMenu.jsx";
@@ -109,7 +110,7 @@ function AccountSessions({client,onSignOut}){
   {message?<p className="portal-message" role="status">{message}</p>:null}
  </>;
 }
-const ACCOUNT_SECTION_IDS=["account-details","profile-settings","cloud-progress","account-inventory","invite-friends","puppy-requests","discord-account","account-security","account-verification","account-sessions"];
+const ACCOUNT_SECTION_IDS=["account-details","profile-settings","cloud-progress","account-inventory","invite-friends","puppy-requests","discord-account","account-security","account-verification","account-sessions","parental"];
 function AccountSection({id,icon,title,subtitle,tag,tagWarn,open,onToggle,headingId,children}){
  const heading=headingId||id+"-heading";
  return <section className="portal-card account-section" id={id} aria-labelledby={heading}>
@@ -327,6 +328,7 @@ function AccountDashboard(){
      {inviteUrl?<a href="#invite-friends" onClick={()=>openSection("invite-friends")}><i className="fas fa-paw" aria-hidden="true"/> Invite &amp; rewards</a>:null}
      <a href="#account-security" onClick={()=>openSection("account-security")}><i className="fas fa-lock" aria-hidden="true"/> Security</a>
      <a href="#account-sessions" onClick={()=>openSection("account-sessions")}><i className="fas fa-mobile-screen-button" aria-hidden="true"/> Sessions</a>
+     <a href="#parental" onClick={()=>openSection("parental")}><i className="fas fa-child-reaching" aria-hidden="true"/> Parental Controls</a>
      <a href="#puppy-requests" onClick={()=>openSection("puppy-requests")}><i className="fas fa-gift" aria-hidden="true"/> Request a puppy</a>
      <a href="/pupeye/status"><i className="fas fa-eye" aria-hidden="true"/> PupEye status</a>
      {isSupport?<a href="/account/support"><i className="fas fa-headset" aria-hidden="true"/> Support Panel</a>:null}
@@ -498,6 +500,13 @@ function AccountDashboard(){
      subtitle="One session per account · this device and stay-signed-in length"
      {...sectionState("account-sessions")}>
      <AccountSessions client={client} onSignOut={async()=>{try{await signOut();}catch{} window.location.assign("/");}}/>
+    </AccountSection>
+    <AccountSection id="parental" icon="fa-child-reaching" title="Parental Controls"
+     subtitle={parentalSubtitle(profile.parentalSettings,profile.parentalPinSet)}
+     tag={profile.parentalPinSet?"PIN set":null} tagWarn={!profile.parentalPinSet}
+     {...sectionState("parental")}>
+     <ParentalControls client={client} settings={profile.parentalSettings} pinSet={profile.parentalPinSet}
+      onChanged={(parentalSettings,parentalPinSet)=>setProfile(old=>({...old,parentalSettings,parentalPinSet}))}/>
     </AccountSection>
     <p className="account-group-label">PupEye &amp; staff</p>
     <nav className="portal-card account-shortcut-card" aria-label="Pup Account shortcuts">

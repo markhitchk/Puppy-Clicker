@@ -112,7 +112,14 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
     {!web&&betaMode?<><Action onPress={()=>onOpen('account-details')}>View Account Details</Action><Action onPress={onConnectAccount}>Manage Pup Account Sign-in</Action></>:null}
     {web?<Action disabled={signOutBusy||gameplayBusy} onPress={()=>{setSignOutError('');setConfirmSignOut(true);}}>Sign Out / Switch Account</Action>:webMode?<Action onPress={onConnectAccount}>Sign Out / Switch Account</Action>:null}
    </>}]:[]),
-  ...((parentalSettings&&onUpdateParentalSettings)?[{group:'ACCOUNT',id:'parental',icon:'fa-child-reaching',title:'Parental Settings',subtitle:'Easy mode and content locks for young players',keywords:'parental kids easy mode family child casino gacha donations pin multiplier discount',body:<>
+  // Parental Controls live on /account (Mark's original ask). Web shows
+  // one link row there; Android has no account page, so the native app
+  // keeps the full PIN form below — preset parents on the app must not
+  // lose access. Enforcement is server-side either way.
+  ...(web&&parentalSettings?[{group:'ACCOUNT',id:'parental',icon:'fa-child-reaching',title:'Parental Controls',subtitle:'Manage in your Pup Account',keywords:'parental kids easy mode family child casino gacha donations pin multiplier discount account',body:<>
+   <T muted>Easy Mode, Treats multiplier, price discount, no waiting, donation-message hiding and the Casino/Gacha locks are managed by a parent in the Pup Account, protected by the Parental PIN.</T>
+   <a className="cyber-button secondary" href="/account#parental">Open Parental Controls in your Pup Account</a>
+  </>}]:!web&&parentalSettings&&onUpdateParentalSettings?[{group:'ACCOUNT',id:'parental',icon:'fa-child-reaching',title:'Parental Settings',subtitle:'Easy mode and content locks for young players',keywords:'parental kids easy mode family child casino gacha donations pin multiplier discount',body:<>
    <T muted>Parental Settings are saved to this Pup Account and follow it on every device. A 4-digit Parental PIN keeps them from being changed without a parent. The PIN is stored safely on the server — never write it here for anyone else to see.</T>
    {!pinIsSet?<>
     <T style={s.bold}>Create a Parental PIN</T>

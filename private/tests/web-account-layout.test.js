@@ -39,11 +39,11 @@ test('account dashboard is the compact B/C layout with every section preserved',
  // Every current section is still rendered (collapsed rows hold the real forms).
  for(const id of ["account-details","profile-settings","cloud-progress","account-inventory",
   "invite-friends","puppy-requests","discord-account","account-security",
-  "account-verification","account-sessions"])
+  "account-verification","account-sessions","parental"])
   assert.match(dashboard,new RegExp('id="'+id+'"'),id);
  for(const text of ["Account details","Profile settings","Cloud game progress","Your inventory",
   "Invite friends","Request a puppy","Discord account","Username & password login",
-  "Security — verification codes","Sessions","Account management","Check my PupEye status",
+  "Security — verification codes","Sessions","Parental Controls","Account management","Check my PupEye status",
   "About PupEye","Puppy rarities","Open Admin Panel","Copy Friend Code","Share invite",
   "Generate username","Generate strong password","Suggest display name",
   "Remove all other sessions","Update session length","Account recovery","Refresh account details"])
@@ -72,5 +72,5 @@ test('account dashboard is the compact B/C layout with every section preserved',
  assert.match(css,/\.account-rail-nav\{display:none\}/);
  // Patch notes announce the redesign at the top.
  const notes=read('src/pages/PatchNotesPage.jsx');
- assert.match(notes,/PATCH_NOTES=\[\n \{id:"2026-12-21"/); assert.match(notes,/id:"2026-12-20"[^}]*Your account page, redesigned/);
+ assert.match(notes,/PATCH_NOTES=\[\n \{id:"2026-12-27"/); assert.match(notes,/id:"2026-12-20"[^}]*Your account page, redesigned/);
 });

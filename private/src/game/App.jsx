@@ -1662,7 +1662,10 @@ export function PuppyApp({betaMode=false}){
  const dismissPinPopup=goSetPin=>{
   setPinPopupDismissed(true);
   if(parentalSettings)void updateParentalSettings({...parentalSettings,pinPromptSeen:true},{}).catch(()=>{});
-  if(goSetPin){setSettingsFocus('parental');setSettingsOrigin('screen');setSecondary('settings');}
+  // Parental Controls live on /account on web; Android keeps the
+  // in-game form (no account page in the app).
+  if(goSetPin){if(Platform.OS==='web')window.location.assign('/account#parental');
+   else{setSettingsFocus('parental');setSettingsOrigin('screen');setSecondary('settings');}}
  };
  const SECONDARY_TITLES={inventory:'Backpack',settings:'Settings',help:'Help',exchange:'Trade Hub','account-details':'Account Details'};
  const activeGroup=tabGroupOf(tab);
