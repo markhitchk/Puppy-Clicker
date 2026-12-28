@@ -9,7 +9,7 @@ import {pagePreviewFor} from "./private/src/lib/pageMetadata.js";
 import {puppyService} from "./private/src/lib/supabaseConfig.js";
 import {isRestrictedPath,restrictedResponse} from "./private/src/lib/restrictedArea.js";
 import {vpnBlockedResponse} from "./private/src/lib/vpnBlockedPage.js";
-import {deployInfo} from "./private/src/lib/deployInfo.js";
+import {deployInfo,deployText} from "./private/src/lib/deployInfo.js";
 import {
  detectVpn,readCookie,signGateCookie,verifyGateCookie,ipPrefix,
  NET_OK_COOKIE,NET_UNKNOWN_COOKIE,STAFF_BYPASS_COOKIE,
@@ -177,8 +177,17 @@ export default async function middleware(request){
  // Public deploy endpoint (Mark, 2026-12-28): which build is live.
  // Exempt from the VPN gate so uptime checks always work; shows
  // deployment id/commit only, nothing secret.
- if(url.pathname==="/deploy"||url.pathname==="/deploy/"){
-  return new Response(JSON.stringify({ok:true,...deployInfo(),time:new Date().toISOString()},null,2),{
+ if(url.pathname==="/deploy"||url.pathname==="/deploy/"
+  ||url.pathname==="/deploy.txt"){
+  const info=deployInfo();
+  const wantText=url.pathname==="/deploy.txt"
+   ||url.searchParams.get("format")==="txt";
+  if(wantText){
+   return new Response(deployText(info),{
+    status:200,headers:{"Content-Type":"text/plain; charset=utf-8",
+     "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  }
+  return new Response(JSON.stringify({ok:true,...info,time:new Date().toISOString()},null,2),{
    status:200,headers:{"Content-Type":"application/json; charset=utf-8",
     "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
  }

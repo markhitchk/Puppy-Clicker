@@ -16,3 +16,31 @@ export function deployInfo(env = process.env) {
     region: env.VERCEL_REGION || null,
   };
 }
+
+// Human-readable /deploy.txt (Mark, 2026-12-28): terminal style,
+// full detail with links. Same public-safe fields as the JSON.
+export function deployText(info, time = new Date()) {
+  const v = (x) => x || "unknown";
+  const checked = time.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  const lines = [
+    "$ puppy-clicker --deploy",
+    "✓ " + v(info.environment) + "  " + v(info.region),
+    "  deploy   " + v(info.deploymentId),
+    "  url      " + v(info.deploymentUrl),
+    "  live     https://puppy-clicker.vercel.app",
+    "",
+    "  commit   " + v(info.gitCommitShort) + " (" + v(info.gitBranch) + ")",
+    "  message  " + v(info.gitCommitMessage),
+    "  sha      " + v(info.gitCommitSha),
+  ];
+  if (info.gitCommitSha) {
+    lines.push("  github   https://github.com/markhitchk/Puppy-Clicker/commit/" + info.gitCommitSha);
+  }
+  lines.push(
+    "",
+    "  checked  " + checked,
+    "  json     https://puppy-clicker.vercel.app/deploy",
+    "",
+  );
+  return lines.join("\n");
+}
