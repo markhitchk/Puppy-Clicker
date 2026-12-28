@@ -557,11 +557,30 @@ async function handleAuthRequest(req,auditContext){
    const keepSid=browserSessionId(req);
    if(body.action==="sessions-list"){
     const {data,error}=await admin.from("pup_web_sessions")
-     .select("id,browser_session_id,ip_address,user_agent,path,started_at,last_seen_at,ended_at,session_public,session_duration_days,session_expires_at")
+     .select("id,browser_session_id,identity_key,ip_address,user_agent,path,started_at,last_seen_at,ended_at,session_public,session_duration_days,session_expires_at")
      .eq("account_uuid",account.id)
-     .order("last_seen_at",{ascending:false}).limit(20);
+     .order("last_seen_at",{ascending:false}).limit(60);
     if(error)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
-    return json(200,{sessions:(data||[]).map(s=>({
+    // Presence heartbeat rows and the pup_account policy row share one
+    // browser_session_id; merge them so a device never appears twice
+    // (Mark, 2026-12-28: duplicate "This device · Current" rows).
+    const byBrowserSession=new Map();
+    for(const s of data||[]){
+     const prev=byBrowserSession.get(s.browser_session_id);
+     if(!prev){byBrowserSession.set(s.browser_session_id,{...s});continue;}
+     const policy=String(s.identity_key||"").startsWith("pup_account:")?s:prev;
+     const merged={...prev,...s};
+     merged.id=policy.id;
+     merged.session_public=prev.session_public||s.session_public;
+     merged.session_duration_days=prev.session_duration_days??s.session_duration_days;
+     merged.session_expires_at=prev.session_expires_at??s.session_expires_at;
+     merged.last_seen_at=[prev.last_seen_at,s.last_seen_at].filter(Boolean).sort().at(-1)||null;
+     merged.ended_at=prev.ended_at&&s.ended_at?[prev.ended_at,s.ended_at].sort().at(-1):null;
+     byBrowserSession.set(s.browser_session_id,merged);
+    }
+    const deduped=[...byBrowserSession.values()].sort((a,b)=>
+     String(b.last_seen_at||"").localeCompare(String(a.last_seen_at||""))).slice(0,20);
+    return json(200,{sessions:deduped.map(s=>({
      id:s.id,ref:String(s.browser_session_id).slice(0,8),
      ip:s.ip_address||null,userAgent:s.user_agent||"",path:s.path,
      startedAt:s.started_at,lastSeenAt:s.last_seen_at,endedAt:s.ended_at,

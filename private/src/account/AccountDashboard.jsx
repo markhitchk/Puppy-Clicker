@@ -20,6 +20,31 @@ import {friendInviteUrl} from "../lib/friendInvite.js";
 import {accountRole} from "../lib/accountRole.js";
 import {SESSION_CHOICES,normalizeSessionChoice,setPublicSessionMode} from "../lib/sessionDuration.js";
 
+// One browser session can have two pup_web_sessions rows (presence
+// heartbeat + pup_account policy row) sharing a browser_session_id, so
+// the raw list showed "This device · Current" twice (Mark, 2026-12-28).
+// Merge by ref: policy fields win, latest last-seen wins, and a session
+// counts as ended only when every row for it has ended.
+function dedupeSessions(list){
+ const byRef=new Map();
+ for(const s of list||[]){
+  const key=s.ref||s.id;
+  const prev=byRef.get(key);
+  if(!prev){byRef.set(key,{...s});continue;}
+  const merged={...prev,...s};
+  merged.current=prev.current||s.current;
+  merged.sessionPublic=prev.sessionPublic||s.sessionPublic;
+  merged.sessionDays=prev.sessionDays??s.sessionDays;
+  merged.sessionExpiresAt=prev.sessionExpiresAt??s.sessionExpiresAt;
+  merged.lastSeenAt=[prev.lastSeenAt,s.lastSeenAt].filter(Boolean).sort().at(-1)||null;
+  merged.endedAt=prev.endedAt&&s.endedAt?[prev.endedAt,s.endedAt].sort().at(-1):null;
+  byRef.set(key,merged);
+ }
+ return [...byRef.values()].sort((a,b)=>
+  (b.current-a.current)||((a.endedAt?1:0)-(b.endedAt?1:0))||
+  String(b.lastSeenAt||"").localeCompare(String(a.lastSeenAt||"")));
+}
+
 function AccountSessions({client,onSignOut}){
  const [sessions,setSessions]=useState(null);
  const [busy,setBusy]=useState("");
@@ -30,7 +55,7 @@ function AccountSessions({client,onSignOut}){
    const token=data?.session?.access_token;
    if(error||!token)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
    const result=await requestPuppyAuth("sessions-list",{},token);
-   setSessions(Array.isArray(result.sessions)?result.sessions:[]);
+   setSessions(dedupeSessions(Array.isArray(result.sessions)?result.sessions:[]));
   }catch{setSessions([]);setMessage("Could not load your sessions right now. Please refresh and try again.");}
  };
  useEffect(()=>{void load();},[]);
@@ -83,14 +108,24 @@ function AccountSessions({client,onSignOut}){
  };
  return <>
   <p className="account-security-note"><strong>One session per account.</strong> Signing in on another device or browser ends your other sessions. If you change your display name, username or password, or link Discord, your other sessions are cleared too and those devices must sign in again. You can remove a session here at any time.</p>
-  {sessions===null?<p role="status">Loading your sessions…</p>:sessions.length===0?<p>No website sessions recorded for your account yet.</p>:
-   <div className="account-sessions-list">{sessions.map(s=>{const device=describeDevice(s.userAgent);const online=sessionIsOnline(s);return <div className="profile-row" key={s.id}>
+  {sessions===null?<p role="status">Loading your sessions…</p>:sessions.length===0?<p>No website sessions recorded for your account yet.</p>:<>
+   <div className="account-sessions-list">{sessions.filter(s=>!s.endedAt).map(s=>{const device=describeDevice(s.userAgent);const online=sessionIsOnline(s);return <div className="profile-row" key={s.id}>
     <span><small>{device.device} · {device.browser}{s.ip?" · "+s.ip:""}</small>
     <strong>{s.current?"This device":online?"Active now":"Session"} · Ref {s.ref}</strong>
-    <small>{s.endedAt?"Ended "+formatTime(s.endedAt):"Last seen "+formatTime(s.lastSeenAt)}</small></span>
-    {s.current?<span className="verified">Current</span>:s.endedAt?<span>Ended</span>:
+    <small>{"Last seen "+formatTime(s.lastSeenAt)}</small></span>
+    {s.current?<span className="verified">Current</span>:
      <button className="small-action" type="button" disabled={!!busy} onClick={()=>void revoke(s)}>{busy===s.id?"Removing…":"Remove"}</button>}
-   </div>;})}</div>}
+   </div>;})}</div>
+   {sessions.some(s=>s.endedAt)?<details className="account-sessions-ended">
+    <summary>Ended sessions ({sessions.filter(s=>s.endedAt).length})</summary>
+    <div className="account-sessions-list">{sessions.filter(s=>s.endedAt).map(s=>{const device=describeDevice(s.userAgent);return <div className="profile-row" key={s.id}>
+     <span><small>{device.device} · {device.browser}{s.ip?" · "+s.ip:""}</small>
+     <strong>Session · Ref {s.ref}</strong>
+     <small>{"Ended "+formatTime(s.endedAt)}</small></span>
+     <span>Ended</span>
+    </div>;})}</div>
+   </details>:null}
+  </>}
   <div className="profile-row"><span>
    <small><i className="fas fa-clock" aria-hidden="true"/> Stay signed in for</small>
    <strong>{current?.sessionPublic?"Public computer / library":current?.sessionDays?current.sessionDays===365?"1 year":current.sessionDays+" day"+(current.sessionDays===1?"":"s"):"No expiry set (older session)"}</strong>

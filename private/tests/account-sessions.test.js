@@ -46,3 +46,14 @@ test("account page shows the sessions card, the note and remove controls",()=>{
  assert.match(ui,/requestPuppyAuth\("sessions-revoke"/);
  assert.match(ui,/<AccountSessions client=\{client\}/);
 });
+
+test("sessions list never shows the same device twice or buries current under ended rows",()=>{
+ const edge=read("supabase/functions/pup-web-auth/index.ts");
+ const ui=read("src/account/AccountDashboard.jsx");
+ // Presence heartbeat rows and the pup_account policy row share one
+ // browser_session_id; the list must merge them into one entry.
+ assert.match(edge,/dedupeSessions|byBrowserSession/);
+ assert.match(ui,/dedupeSessions/);
+ // Ended sessions collapse behind a disclosure instead of a long list.
+ assert.match(ui,/Ended sessions \(/);
+});
