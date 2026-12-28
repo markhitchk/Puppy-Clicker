@@ -176,10 +176,10 @@ export default async function middleware(request){
  // session can be issued its bypass cookie.
  // Public deploy endpoint (Mark, 2026-12-28): which build is live.
  // Exempt from the VPN gate so uptime checks always work; shows
- // deployment id/commit only, nothing secret. JSON only, sent
- // compact so Chrome's Pretty-print checkbox visibly formats it.
+ // deployment id/commit only, nothing secret. JSON only,
+ // pretty-printed with spaces (Mark, 2026-12-28).
  if(url.pathname==="/deploy"||url.pathname==="/deploy/"){
-  return new Response(JSON.stringify({ok:true,...deployInfo(),time:new Date().toISOString()}),{
+  return new Response(JSON.stringify({ok:true,...deployInfo(),time:new Date().toISOString()},null,2),{
    status:200,headers:{"Content-Type":"application/json; charset=utf-8",
     "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
  }

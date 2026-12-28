@@ -13,24 +13,28 @@ const ENV = {
   VERCEL_REGION: "sfo1",
 };
 
-test("deployInfo: normal site URL, never the deployment URL", () => {
+test("deployInfo: site + copyright block, never the deployment URL", () => {
   const info = deployInfo(ENV);
-  assert.equal(info.siteUrl, "https://puppy-clicker.vercel.app");
+  assert.equal(info.site.name, "Puppy Clicker");
+  assert.equal(info.site.url, "https://puppy-clicker.vercel.app");
+  assert.equal(info.site.owner, "Harley's Studios");
+  assert.match(info.site.copyright, /^© \d{4} Harley's Studios\. All rights reserved\.$/);
+  assert.equal(info.site.links.patchNotes,
+    "https://puppy-clicker.vercel.app/patch-notes");
   assert.equal("deploymentUrl" in info, false);
   assert.equal(JSON.stringify(info).includes("m8v2z9b5z"), false);
   assert.equal(info.deploymentId, "dpl_7GiV7E6VWSg3Zxtp3EDud5gQ64sj");
   assert.equal(info.gitCommitShort, "077922e");
 });
 
-test("only /deploy, JSON only", () => {
+test("only /deploy, pretty-printed JSON with spaces", () => {
   const mw = readFileSync(new URL("../../middleware.js", import.meta.url), "utf8");
   assert.doesNotMatch(mw, /deploy\.txt|deployText|text\/plain/);
   assert.match(mw, /url\.pathname==="\/deploy"/);
+  assert.match(mw, /deployInfo\(\),time:[^}]*\},null,2\)/);
   assert.match(mw, /"Content-Type":"application\/json; charset=utf-8"/);
-  // Compact JSON: Chrome Pretty-print checkbox does the formatting.
-  assert.doesNotMatch(mw, /deployInfo\(\),time:[^}]*\},null,2\)/);
   const admin = readFileSync(
     new URL("../src/admin/AdminPortal.jsx", import.meta.url), "utf8");
-  assert.doesNotMatch(admin, /deploymentUrl/);
-  assert.match(admin, /deploy\.siteUrl/);
+  assert.doesNotMatch(admin, /deploymentUrl|deploy\.siteUrl/);
+  assert.match(admin, /deploy\.site\?\.url/);
 });
