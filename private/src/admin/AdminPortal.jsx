@@ -16,7 +16,7 @@ import {EVENT_SETTINGS} from "../../supabase/functions/_shared/event-settings.js
 import {formatTime,describeDevice,presentAuditEvent} from "./adminPresentation.js";
 
 const initialSection=()=> {
- const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review|migrations|api)\/?$/);
+ const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review|migrations|api|deploy)\/?$/);
  return match?.[1] || "users";
 };
 const joinSourceNames={invite_link:"Invite link (automatic)",friend:"Friend or player",discord:"Discord",youtube:"YouTube",tiktok:"TikTok",
@@ -159,14 +159,14 @@ export default function AdminPortal(){
   if(!['users','bans','audit','activity','pupeye-web','events','alt-review','migrations','api'].includes(tab))return;
   if(!silent){setTabLoading(true);setError("");}
   try {
-   const result=await request({action:tab==="events"?"event-settings":tab==="alt-review"?"alt-review-list":tab==="migrations"?"migration-list":tab==="api"?"vpn-usage":tab,filter:activityFilter});
+   const result=await request({action:tab==="events"?"event-settings":tab==="alt-review"?"alt-review-list":tab==="migrations"?"migration-list":tab==="api"||tab==="deploy"?"vpn-usage":tab,filter:activityFilter});
    if(tab==="events"){setEventSettings(result.settings);try{const a=await request({action:"announcement"});setAnnouncement(a.announcement?{title:a.announcement.title||"",body:a.announcement.body||"",url:a.announcement.url||"",enabled:a.announcement.enabled===true,endsAt:a.announcement.ends_at?a.announcement.ends_at.slice(0,16):""}:null);}catch{}}
    if(tab==="users")setUsers(result.users||[]);
    if(tab==="bans"){setBans(result.bans||[]);const ipResult=await request({action:"ip-bans"});setIpBans(ipResult.ipBans||[]);}
    if(tab==="audit")setEvents(result.events||[]);
    if(tab==="alt-review"){setAltReviewCases(result.altReviewCases||[]);setAltReviewScan(result.altReviewScan||null);}
    if(tab==="migrations")setMigrations(result.migrations||[]);
-   if(tab==="api")setVpnUsage(result);
+   if(tab==="api"||tab==="deploy")setVpnUsage(result);
    if(tab==="activity")setActivity(result);
    if(tab==="pupeye-web"){
     setWebPupEyeEvents(result.events||[]);
@@ -376,7 +376,7 @@ export default function AdminPortal(){
    <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} loading={!statsLoaded.activity} onClick={()=>navigate("activity","errors")}/>
   </div>
   <nav className="pup-admin-tabs" aria-label="Administration sections">
-   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>],["api",<><i className="fas fa-gauge-high" aria-hidden="true"/> VPN API</>]].map(([tab,label])=>
+   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>],["api",<><i className="fas fa-gauge-high" aria-hidden="true"/> VPN API</>],["deploy",<><i className="fas fa-rocket" aria-hidden="true"/> Deployment</>]].map(([tab,label])=>
     <button key={tab} type="button" className={section===tab?"is-selected":""}
      aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
    <a className="pup-admin-link pup-link-button" href="/account/support"><i className="fas fa-headset" aria-hidden="true"/> Support Panel</a>
@@ -550,7 +550,9 @@ export default function AdminPortal(){
      </table></div>
      {!(vpnUsage.usage||[]).length?<p className="pup-admin-empty">No checks counted yet — counting starts with the first page load from a new IP.</p>:null}
     </div>;})():<p role="status">Loading VPN API usage…</p>}
-   {vpnUsage?.deploy?<div style={{marginTop:20}}>
+   </section>:null}
+  {section==="deploy"?<section className="pup-admin-panel" aria-label="Current deployment"><h2>Deployment</h2>
+   
      <h3><i className="fas fa-rocket" aria-hidden="true"/> Current deployment</h3>
      <div style={{display:"flex",gap:12,flexWrap:"wrap",margin:"12px 0"}}>
       <Stat label="Deployment ID" value={vpnUsage.deploy.deploymentId||"—"}/>
@@ -561,7 +563,7 @@ export default function AdminPortal(){
      </div>
      {vpnUsage.deploy.gitCommitMessage?<p className="pup-admin-note">{vpnUsage.deploy.gitCommitMessage}</p>:null}
      {vpnUsage.deploy.deploymentUrl?<p className="pup-admin-note">Deployment URL: <a href={vpnUsage.deploy.deploymentUrl} target="_blank" rel="noreferrer">{vpnUsage.deploy.deploymentUrl}</a> · Public endpoint: <a href="/deploy" target="_blank" rel="noreferrer">/deploy</a></p>:null}
-    </div>:null}
+       {vpnUsage&&!vpnUsage.deploy?<p className="pup-admin-note">No deployment info available (local dev).</p>:null}
    </section>:null}
   {section==="rarity"?<RarityAdmin/>:null}
   {section==="gifts"?<AdminPuppyGifts request={request} role={staff.role}/>:null}
