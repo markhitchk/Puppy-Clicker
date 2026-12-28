@@ -12,6 +12,12 @@ import {
 } from "./_lib/adminPolicy.js";
 import {dbClient as privacyDbClient,validateRequest as privacyValidateRequest,PupError as privacyPupError,fail as privacyFail} from './_lib/pupIdentity.js';
 import {normalizePrivacyRequest,publicRequestRows,privacyRequestsAllowed} from './_lib/privacyPolicy.js';
+import {
+  EXPORT_ACTIVITY_MARKER,EXPORT_LIST_CAP,EXPORT_WINDOW_MS,ERASURE_STEPS,
+  RETAINED_CATEGORIES,buildExportDocument,buildSummaryDocument,
+  erasurePreviewCategories,exportFilename,exportRateLimitAllowed,
+  validateErasureConfirmation
+} from './_lib/privacyData.js';
 import {altReviewAction} from "./_lib/altReviewAdmin.js";
 import {accountMigrationAction} from "./_lib/accountMigrationAdmin.js";
 import {supportHandler} from "./_lib/supportApi.js";
@@ -28,22 +34,137 @@ async function getPrivacyIdentity(req,db){
  const {data:link,error:linkError}=await db.from('pup_web_auth_links').select('account_uuid').eq('auth_user_id',uid).maybeSingle();
  if(linkError)throw new privacyPupError(503,'PRIVACY_UNAVAILABLE');
  if(!link?.account_uuid)throw new privacyPupError(403,'PRIVACY_ACCOUNT_REQUIRED');
- const {data:account,error:accountError}=await db.from('pup_accounts').select('id,username,status').eq('id',link.account_uuid).maybeSingle();
+ // Safe columns only: parental_pin and realtime_topic are never selected.
+ const {data:account,error:accountError}=await db.from('pup_accounts')
+  .select('id,player_uuid,username,display_name,status,contact_email,created_at,updated_at,origin_platform,profile_avatar_url,discord_user_id,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at')
+  .eq('id',link.account_uuid).maybeSingle();
  if(accountError)throw new privacyPupError(503,'PRIVACY_UNAVAILABLE');
  if(!account)throw new privacyPupError(403,'PRIVACY_ACCOUNT_REQUIRED');
  return {uid,account};
 }
 function rowResult(result){if(result.error)throw new privacyPupError(503,'PRIVACY_UNAVAILABLE');return result.data;}
+// Count + latest timestamp for one summary category, always scoped by the
+// caller's own account/player filter. Head counts only; no rows leave here.
+async function privacyCountLatest(db,table,filter,dateColumn){
+ const [countResult,latestResult]=await Promise.all([
+  filter(db.from(table).select('*',{count:'exact',head:true})),
+  filter(db.from(table).select(dateColumn)).order(dateColumn,{ascending:false}).limit(1)
+ ]);
+ if(countResult.error||latestResult.error)throw new privacyPupError(503,'PRIVACY_UNAVAILABLE');
+ return {count:countResult.count||0,latestAt:latestResult.data?.[0]?.[dateColumn]||null};
+}
+async function privacySummary(db,account){
+ const byAccount=(q)=>q.eq('account_uuid',account.id);
+ const specs=[
+  ['gameSave','pup_account_saves',byAccount,'updated_at'],
+  ['chatMessages','pup_social_messages',byAccount,'created_at'],
+  ['trades','pup_exchange_offers',(q)=>q.or(`sender.eq.${account.id},recipient.eq.${account.id}`),'created_at'],
+  ['gifts','pup_gift_requests',byAccount,'created_at'],
+  ['sessions','pup_web_sessions',byAccount,'started_at'],
+  ['activity','pup_web_activity_events',byAccount,'created_at'],
+  ['devices','pup_account_devices',byAccount,'last_seen_at'],
+  ['privacyRequests','pup_privacy_requests',byAccount,'submitted_at'],
+  ['notifications','pup_system_notifications',(q)=>q.eq('player_uuid',account.player_uuid),'created_at'],
+  ['creatorSubmissions','pup_creator_submissions',byAccount,'created_at']
+ ];
+ const [leaderboard,...counts]=await Promise.all([
+  db.from('pup_leaderboard_participants').select('opted_in,joined_at,updated_at')
+   .eq('account_uuid',account.id).maybeSingle(),
+  ...specs.map(([,table,filter,dateColumn])=>privacyCountLatest(db,table,filter,dateColumn))
+ ]);
+ if(leaderboard.error)throw new privacyPupError(503,'PRIVACY_UNAVAILABLE');
+ return buildSummaryDocument({
+  generatedAt:new Date().toISOString(),account,leaderboard:leaderboard.data,
+  categories:specs.map(([key],index)=>({key,...counts[index]}))
+ });
+}
+// Fetch cap+1 rows so buildExportDocument can flag truncation honestly.
+async function privacyExportList(db,table,columns,filter,orderColumn){
+ const result=await filter(db.from(table).select(columns))
+  .order(orderColumn,{ascending:false}).limit(EXPORT_LIST_CAP+1);
+ return rowResult(result)||[];
+}
+async function privacyExport(req,db,uid,account){
+ // Rate limit + audit share the marker row (see EXPORT_ACTIVITY_MARKER:
+ // event_code is CHECK-constrained and has no privacy export code).
+ const since=new Date(Date.now()-EXPORT_WINDOW_MS).toISOString();
+ const countResult=await db.from('pup_web_activity_events')
+  .select('id',{count:'exact',head:true}).eq('account_uuid',account.id)
+  .eq('event_code',EXPORT_ACTIVITY_MARKER.event_code)
+  .eq('source',EXPORT_ACTIVITY_MARKER.source)
+  .eq('path',EXPORT_ACTIVITY_MARKER.path).gte('created_at',since);
+ if(countResult.error)throw new privacyPupError(503,'PRIVACY_UNAVAILABLE');
+ if(!exportRateLimitAllowed(countResult.count))
+  throw new privacyPupError(429,'PRIVACY_EXPORT_RATE_LIMITED');
+ const byAccount=(q)=>q.eq('account_uuid',account.id);
+ const [player,gameSave,preferences,leaderboard,chatMessages,trades,
+  giftRequests,privacyRequests,sessions,activity,devices,notifications,
+  creatorSubmissions]=await Promise.all([
+  db.from('pupeye_players')
+   .select('friend_code,discord_user_id,discord_username,discord_global_name')
+   .eq('id',account.player_uuid).maybeSingle(),
+  db.from('pup_account_saves')
+   .select('revision,generation,save_schema,origin_platform,updated_at,save_data')
+   .eq('account_uuid',account.id).maybeSingle(),
+  db.from('pup_player_preferences').select('preferences,updated_at')
+   .eq('account_uuid',account.id).maybeSingle(),
+  db.from('pup_leaderboard_participants')
+   .select('opted_in,excluded,joined_at,updated_at')
+   .eq('account_uuid',account.id).maybeSingle(),
+  privacyExportList(db,'pup_social_messages','body,state,created_at,channel_id',byAccount,'created_at'),
+  privacyExportList(db,'pup_exchange_offers',
+   'sender,recipient,kind,offered,requested,state,created_at,updated_at,expires_at,completed_at',
+   (q)=>q.or(`sender.eq.${account.id},recipient.eq.${account.id}`),'created_at'),
+  privacyExportList(db,'pup_gift_requests',
+   'puppy_id,note,status,created_at,reviewed_at,review_note',byAccount,'created_at'),
+  privacyExportList(db,'pup_privacy_requests',
+   'type,state,request_note,submitted_at,updated_at,deadline_at,closed_at,review_note',
+   byAccount,'submitted_at'),
+  // ip_address is never selected for sessions or activity.
+  privacyExportList(db,'pup_web_sessions',
+   'started_at,last_seen_at,ended_at,user_agent,path',byAccount,'started_at'),
+  privacyExportList(db,'pup_web_activity_events',
+   'event_code,outcome,path,created_at',byAccount,'created_at'),
+  privacyExportList(db,'pup_account_devices','linked_at,last_seen_at',byAccount,'linked_at'),
+  privacyExportList(db,'pup_system_notifications',
+   'kind,title,body,created_at,read_at,dismissed_at',
+   (q)=>q.eq('player_uuid',account.player_uuid),'created_at'),
+  privacyExportList(db,'pup_creator_submissions',
+   'name,description,generation,status,created_at,reviewed_at,review_note,published_puppy_id',
+   byAccount,'created_at')
+ ]);
+ const exportedAt=new Date().toISOString();
+ const document=buildExportDocument({
+  exportedAt,account,player:rowResult(player),gameSave:rowResult(gameSave),
+  preferences:rowResult(preferences),leaderboard:rowResult(leaderboard),
+  chatMessages,trades,giftRequests,privacyRequests,sessions,activity,
+  devices,notifications,creatorSubmissions
+ });
+ // Audit before responding: if the marker cannot be recorded the export
+ // is not handed out, so the rate limit can never be bypassed silently.
+ rowResult(await db.from('pup_web_activity_events').insert({
+  account_uuid:account.id,auth_user_id:uid,...EXPORT_ACTIVITY_MARKER,
+  user_agent:String(req.headers['user-agent']||'privacy-export').slice(0,1024)
+ }));
+ return {filename:exportFilename(new Date(exportedAt)),export:document};
+}
 async function privacyHandler(req,res){
  try{
   privacyValidateRequest(req,res);
   if(!req.body||typeof req.body!=='object'||Array.isArray(req.body))throw new privacyPupError(400,'PRIVACY_INVALID_REQUEST');
   const {action,...args}=req.body;
-  if(!['list','create'].includes(action))throw new privacyPupError(400,'PRIVACY_INVALID_REQUEST');
-  if(action==='list'&&Object.keys(args).length)throw new privacyPupError(400,'PRIVACY_INVALID_REQUEST');
+  if(!['list','create','summary','export'].includes(action))throw new privacyPupError(400,'PRIVACY_INVALID_REQUEST');
+  if(action!=='create'&&Object.keys(args).length)throw new privacyPupError(400,'PRIVACY_INVALID_REQUEST');
   const input=action==='create'?normalizePrivacyRequest(args):null;
   const db=privacyDbClient();
   const {uid,account}=await getPrivacyIdentity(req,db);
+  if(action==='summary')
+   return res.status(200).json({ok:true,summary:await privacySummary(db,account)});
+  if(action==='export'){
+   const result=await privacyExport(req,db,uid,account);
+   res.setHeader('Cache-Control','private, no-store, max-age=0');
+   return res.status(200).json({ok:true,...result});
+  }
   let rows;
   if(action==='create'){
    const since=new Date(Date.now()-24*60*60*1000).toISOString();
@@ -235,6 +356,281 @@ async function playerNames(db,ids){
  const rows=ensure(await db.from("pup_accounts").select("player_uuid,username,display_name").in("player_uuid",selected))||[];
  return new Map(rows.map(a=>[a.player_uuid,a.display_name||('@'+a.username)]));
 }
+// ===== privacy erasure (staff pipeline) =====
+// The only path that completes an 'erase' request: privacy-review keeps
+// rejecting erase->completed. Sequential and fail-closed: the first step
+// error stops the cascade, audits PRIVACY_ERASURE_FAILED with the step,
+// and leaves the request open. There is no transaction across PostgREST
+// calls, so a mid-cascade failure leaves earlier steps deleted; staff
+// re-run execute (every step is idempotent) once the cause is fixed.
+// Tables whose rows die by FK cascade with the account/auth user and
+// which are not reachable as public PostgREST views (code redemptions,
+// reward inbox, paw-hunt/new-year runs, referral rewards) need no step.
+async function resolvePrivacyErasureTarget(db,requestId){
+ const request=ensure(await db.from("pup_privacy_requests")
+  .select("id,account_uuid,auth_user_id,type,state,submitted_at,deadline_at")
+  .eq("id",requestId).maybeSingle());
+ if(!request)throw new AdminError(404,"PRIVACY_REQUEST_NOT_FOUND");
+ if(request.type!=="erase")throw new AdminError(409,"PRIVACY_ERASURE_NOT_ERASE_REQUEST");
+ if(["completed","denied","cancelled"].includes(request.state))
+  throw new AdminError(409,"PRIVACY_REQUEST_CLOSED");
+ let account=null,player=null;
+ const authIds=new Set(request.auth_user_id?[request.auth_user_id]:[]);
+ if(request.account_uuid){
+  account=ensure(await db.from("pup_accounts")
+   .select("id,player_uuid,username,display_name,status,created_at,discord_user_id")
+   .eq("id",request.account_uuid).maybeSingle());
+ }
+ if(account){
+  player=ensure(await db.from("pupeye_players")
+   .select("id,username,friend_code,guild_role,status")
+   .eq("id",account.player_uuid).maybeSingle());
+  const [webLinks,credentialLinks,betaLinks]=await Promise.all([
+   db.from("pup_web_auth_links").select("auth_user_id").eq("account_uuid",account.id),
+   db.from("pup_credential_links").select("auth_user_id").eq("account_uuid",account.id),
+   db.from("pup_beta_account_links").select("credential_auth_user_id").eq("account_uuid",account.id)
+  ]);
+  for(const row of ensure(webLinks)||[])if(row.auth_user_id)authIds.add(row.auth_user_id);
+  for(const row of ensure(credentialLinks)||[])if(row.auth_user_id)authIds.add(row.auth_user_id);
+  for(const row of ensure(betaLinks)||[])if(row.credential_auth_user_id)authIds.add(row.credential_auth_user_id);
+ }
+ // Installations referenced by retained ban targets must survive, or the
+ // ban target would cascade-delete with them.
+ let banInstallationIds=[];
+ if(player){
+  const targets=ensure(await db.from("pupeye_ban_targets")
+   .select("installation_uuid").eq("player_uuid",player.id))||[];
+  banInstallationIds=[...new Set(targets.map(t=>t.installation_uuid).filter(Boolean))];
+ }
+ return {request,account,player,authIds:[...authIds],banInstallationIds};
+}
+// One step = one or more table operations, each strictly scoped to the
+// target account/player/auth ids captured before anything is deleted.
+function privacyErasureStepSpecs(key,ids){
+ const {accountId,playerId,authIds,banInstallationIds}=ids;
+ const byAccount=(q)=>q.eq("account_uuid",accountId);
+ const byPlayer=(q)=>q.eq("player_uuid",playerId);
+ const accountOrAuth=(q)=>authIds.length
+  ? q.or(`account_uuid.eq.${accountId},auth_user_id.in.(${authIds.join(",")})`)
+  : q.eq("account_uuid",accountId);
+ switch(key){
+  case "chatMessages":return[{table:"pup_social_messages",filter:byAccount}];
+  case "chatModerationScrub":return[{table:"pup_social_messages",
+   filter:(q)=>q.eq("moderated_by",accountId),
+   update:{moderated_by:null,moderation_reason:null}}];
+  case "socialModerationActions":return[{table:"pup_social_moderation_actions",
+   filter:(q)=>q.eq("actor_account_uuid",accountId)}];
+  case "socialReports":return[{table:"pup_social_reports",
+   filter:(q)=>q.eq("reporter_account_uuid",accountId)}];
+  case "socialReportResolutions":return[{table:"pup_social_reports",
+   filter:(q)=>q.eq("resolved_by",accountId),
+   update:{resolved_by:null,resolution_reason:null}}];
+  case "socialBlocks":return[{table:"pup_social_blocks",
+   filter:(q)=>q.or(`blocker_account_uuid.eq.${accountId},blocked_account_uuid.eq.${accountId}`)}];
+  case "socialMemberships":return[{table:"pup_social_memberships",filter:byAccount}];
+  case "socialMutes":return[{table:"pup_social_mutes",filter:byAccount}];
+  case "socialMutesIssued":return[{table:"pup_social_mutes",
+   filter:(q)=>q.eq("issued_by",accountId)}];
+  case "socialRules":return[{table:"pup_social_rules",filter:byAccount}];
+  case "exchangeOffers":return[{table:"pup_exchange_offers",
+   filter:(q)=>q.or(`sender.eq.${accountId},recipient.eq.${accountId}`)}];
+  case "exchangeConnections":return[{table:"pup_exchange_connections",
+   filter:(q)=>q.or(`requester.eq.${accountId},recipient.eq.${accountId}`)}];
+  case "giftRequests":return[{table:"pup_gift_requests",filter:byAccount}];
+  case "giftReviewScrub":return[{table:"pup_gift_requests",
+   filter:(q)=>q.eq("reviewed_by_player_uuid",playerId),
+   update:{reviewed_by_player_uuid:null}}];
+  case "notifications":return[{table:"pup_system_notifications",filter:byPlayer}];
+  case "notificationAuthorshipScrub":return[{table:"pup_system_notifications",
+   filter:(q)=>q.eq("created_by_player_uuid",playerId),
+   update:{created_by_player_uuid:null}}];
+  case "creatorSubmissions":return[{table:"pup_creator_submissions",filter:byAccount}];
+  case "registrationSources":return[{table:"pup_registration_sources",filter:byAccount}];
+  case "registrationInvitesScrub":return[{table:"pup_registration_sources",
+   filter:(q)=>q.eq("inviter_account_uuid",accountId),
+   update:{inviter_account_uuid:null}}];
+  case "altReviewCaseAccounts":return[{table:"pup_alt_review_case_accounts",filter:byAccount}];
+  case "preferences":return[{table:"pup_player_preferences",filter:byAccount}];
+  case "leaderboard":return[{table:"pup_leaderboard_participants",filter:byAccount}];
+  case "devices":return[{table:"pup_account_devices",filter:byAccount}];
+  case "webSessions":return[{table:"pup_web_sessions",filter:accountOrAuth}];
+  case "webActivity":return[{table:"pup_web_activity_events",filter:accountOrAuth}];
+  case "networkChecks":return[{table:"pup_web_network_checks",filter:accountOrAuth}];
+  case "accountSaves":return[{table:"pup_account_saves",filter:byAccount}];
+  case "legacyWebSaves":return authIds.length
+   ? [{table:"puppy_web_saves",filter:(q)=>q.in("auth_user_id",authIds)}]:[];
+  case "accountMigrationsScrub":return[
+   {table:"pup_account_migrations",filter:(q)=>q.eq("source_account_uuid",accountId),
+    update:{preview:null,snapshot:null,result:null,source_username:"[erased]",
+     source_friend_code:"[erased]",proof_note:null,error_detail:null}},
+   {table:"pup_account_migrations",filter:(q)=>q.eq("target_account_uuid",accountId),
+    update:{preview:null,snapshot:null,result:null,target_username:"[erased]",
+     target_friend_code:"[erased]",proof_note:null,error_detail:null}},
+   {table:"pup_account_migrations",filter:(q)=>q.eq("created_by_player_uuid",playerId),
+    update:{created_by_player_uuid:null}},
+   {table:"pup_account_migrations",filter:(q)=>q.eq("approved_by_player_uuid",playerId),
+    update:{approved_by_player_uuid:null}}];
+  case "credentialLinks":return[{table:"pup_credential_links",filter:byAccount}];
+  case "webAuthLinks":return[{table:"pup_web_auth_links",filter:byAccount}];
+  case "betaLinks":return[{table:"pup_beta_account_links",filter:byAccount}];
+  case "betaCredentialScrub":return authIds.length
+   ? [{table:"pup_beta_account_links",
+      filter:(q)=>q.in("credential_auth_user_id",authIds),
+      update:{credential_auth_user_id:null}}]:[];
+  case "pupeyeTransactions":return[{table:"pupeye_transactions",filter:byPlayer}];
+  case "pupeyeEvents":return[{table:"pupeye_events",filter:byPlayer}];
+  case "pupeyeSessions":return[{table:"pupeye_sessions",filter:byPlayer}];
+  case "pupeyeIdentityLinks":return[{table:"pupeye_identity_links",filter:byPlayer}];
+  case "pupeyeDeviceMigrations":return[{table:"pupeye_device_migrations",filter:byPlayer}];
+  case "pupeyeSaveAttestations":return[{table:"pupeye_save_attestations",filter:byPlayer}];
+  case "pupeyeSaveHeads":return[{table:"pupeye_save_heads",filter:byPlayer}];
+  case "activeInstallationScrub":return[{table:"pup_accounts",
+   filter:(q)=>q.eq("id",accountId),update:{active_installation_uuid:null}}];
+  case "pupeyeInstallations":return[{table:"pupeye_installations",
+   filter:(q)=>banInstallationIds.length
+    ? q.eq("player_uuid",playerId).not("id","in",`(${banInstallationIds.join(",")})`)
+    : q.eq("player_uuid",playerId)}];
+  case "account":return[{table:"pup_accounts",filter:(q)=>q.eq("id",accountId)}];
+  case "player":return[{table:"pupeye_players",filter:(q)=>q.eq("id",playerId)}];
+  default:return[];
+ }
+}
+function privacyErasureIds(target){
+ return {accountId:target.account.id,playerId:target.account.player_uuid,
+  authIds:target.authIds,banInstallationIds:target.banInstallationIds};
+}
+async function privacyErasureStepCount(db,step,ids){
+ if(step.key==="authUser")return ids.authIds.length;
+ let total=0;
+ for(const spec of privacyErasureStepSpecs(step.key,ids)){
+  const result=await spec.filter(
+   db.from(spec.table).select("*",{count:"exact",head:true}));
+  if(result.error)throw result.error;
+  total+=result.count||0;
+ }
+ return total;
+}
+async function privacyErasurePreview(db,target){
+ const counts={};
+ const unavailable=[];
+ if(target.account){
+  const ids=privacyErasureIds(target);
+  // Bounded parallelism: staff-only, but 40+ head counts at once is rude.
+  for(let index=0;index<ERASURE_STEPS.length;index+=10){
+   await Promise.all(ERASURE_STEPS.slice(index,index+10).map(async(step)=>{
+    try{counts[step.key]=await privacyErasureStepCount(db,step,ids);}
+    catch(error){
+     if(!step.optional)throw new AdminError(503,"ADMIN_DATA_UNAVAILABLE");
+     unavailable.push(step.key);counts[step.key]=0;
+    }
+   }));
+  }
+  const playerId=target.account.player_uuid;
+  const [banTargets,auditActions]=await Promise.all([
+   db.from("pupeye_ban_targets").select("*",{count:"exact",head:true})
+    .eq("player_uuid",playerId),
+   db.from("pup_admin_actions").select("*",{count:"exact",head:true})
+    .or(`actor_player_uuid.eq.${playerId},target_player_uuid.eq.${playerId}`)
+  ]);
+  counts.banAndSafetyRecords=banTargets.error?null:banTargets.count||0;
+  counts.adminAuditActions=auditActions.error?null:auditActions.count||0;
+ }
+ counts.erasureReceipt=1;
+ counts.retiredIdentifiers=target.account?1:0;
+ const categories=erasurePreviewCategories(counts);
+ return {
+  requestId:target.request.id,state:target.request.state,
+  submittedAt:target.request.submitted_at,deadlineAt:target.request.deadline_at,
+  account:target.account?{username:target.account.username,
+   displayName:target.account.display_name,createdAt:target.account.created_at,
+   status:target.account.status}:null,
+  categories,unavailable,
+  totalToDelete:categories
+   .filter(c=>c.action==="delete").reduce((sum,c)=>sum+(c.count||0),0)
+ };
+}
+// Optional steps only skip on missing-table / missing-column / permission
+// errors (their rows die by FK cascade with account/auth deletion). Any
+// other error, and every error on a required step, aborts the erasure.
+function privacyErasureOptionalSkip(error){
+ const code=String(error?.code||"");
+ if(["42501","42P01","42703","PGRST204","PGRST205"].includes(code))return true;
+ return /permission denied|does not exist|could not find/i.test(
+  String(error?.message||""));
+}
+async function runPrivacyErasureStep(db,step,ids){
+ if(step.key==="authUser"){
+  let deleted=0;
+  for(const authId of ids.authIds){
+   const {error}=await db.auth.admin.deleteUser(authId);
+   if(error){
+    if(error.status===404||/not found/i.test(String(error.message||"")))continue;
+    throw error;
+   }
+   deleted++;
+  }
+  return deleted;
+ }
+ let total=0;
+ for(const spec of privacyErasureStepSpecs(step.key,ids)){
+  const query=spec.update
+   ? db.from(spec.table).update(spec.update,{count:"exact"})
+   : db.from(spec.table).delete({count:"exact"});
+  const result=await spec.filter(query);
+  if(result.error)throw result.error;
+  total+=result.count||0;
+ }
+ return total;
+}
+async function privacyErasureExecute(db,actor,target,body){
+ if(!target.account)throw new AdminError(409,"PRIVACY_ERASURE_ACCOUNT_GONE");
+ if(actor.account.id===target.account.id)
+  throw new AdminError(403,"PRIVACY_ERASURE_SELF_FORBIDDEN");
+ if(target.player?.guild_role==="DEVELOPER")
+  throw new AdminError(403,"PRIVACY_ERASURE_DEVELOPER_PROTECTED");
+ let reason;
+ try{({reason}=validateErasureConfirmation(body,target.account.username));}
+ catch(error){throw new AdminError(400,error.message);}
+ const ids=privacyErasureIds(target);
+ const requestId=target.request.id;
+ // Attempt audit first: if it cannot be recorded, nothing is deleted.
+ await audit(db,actor,ids.playerId,"PRIVACY_ERASURE_ATTEMPT",{requestId});
+ const deleted={},skipped=[];
+ const failStep=async(stepKey,status)=>{
+  try{await audit(db,actor,ids.playerId,"PRIVACY_ERASURE_FAILED",
+   {requestId,step:stepKey,deleted,skipped});}catch{/* best effort */}
+  const error=new AdminError(status,"PRIVACY_ERASURE_FAILED");
+  error.step=stepKey;
+  return error;
+ };
+ for(const step of ERASURE_STEPS){
+  try{deleted[step.key]=await runPrivacyErasureStep(db,step,ids);}
+  catch(error){
+   if(step.optional&&privacyErasureOptionalSkip(error)){
+    skipped.push(step.key);deleted[step.key]=0;continue;
+   }
+   throw await failStep(step.key,409);
+  }
+ }
+ // Account deletion FK-set-nulls request.account_uuid; the receipt is
+ // updated by id, anonymized, and only now marked completed.
+ const now=new Date().toISOString();
+ let completed=null;
+ for(let attempt=0;attempt<2&&!completed;attempt++){
+  const result=await db.from("pup_privacy_requests").update({
+   state:"completed",request_note:"",review_note:reason,closed_at:now,
+   updated_at:now,account_uuid:null,auth_user_id:null
+  }).eq("id",requestId).select("id").maybeSingle();
+  if(!result.error)completed=result.data;
+ }
+ if(!completed)throw await failStep("requestCompletion",503);
+ let auditRecorded=true;
+ try{await audit(db,actor,ids.playerId,"PRIVACY_ERASURE_COMPLETED",
+  {requestId,deleted,skipped,retained:RETAINED_CATEGORIES.map(c=>c.key)});}
+ catch{auditRecorded=false;}
+ return {erased:true,requestId,deleted,skipped,
+  retained:RETAINED_CATEGORIES.map(c=>c.key),auditRecorded};
+}
 export async function action(db,actor,body) {
   const type=body?.action;
   if (type==="event-settings"){
@@ -368,6 +764,17 @@ export async function action(db,actor,body) {
     }).eq("id",id).eq("state",row.state).select("id").maybeSingle());
     if(!updated)throw new AdminError(409,"PRIVACY_REQUEST_CONFLICT");
     return {reviewed:true};
+  }
+  if (type==="privacy-erasure-preview"||type==="privacy-erasure-execute") {
+    // authorize() already requires staff (ADMIN/DEVELOPER), same as
+    // privacy-review. Execute is stricter: DEVELOPER only.
+    if(type==="privacy-erasure-execute"&&actor.role!=="DEVELOPER")
+      throw new AdminError(403,"PRIVACY_ERASURE_DEVELOPER_REQUIRED");
+    const requestId=requireId(body.requestId);
+    const target=await resolvePrivacyErasureTarget(db,requestId);
+    if(type==="privacy-erasure-preview")
+      return {preview:await privacyErasurePreview(db,target)};
+    return privacyErasureExecute(db,actor,target,body);
   }
   if (type==="role-update") {
     const id=requireId(body.targetPlayerId);
@@ -542,7 +949,9 @@ async function adminHandler(req,res) {
     const known=e instanceof AdminError||e instanceof WebPupEyeError;
     const status=known?e.status:503;
     if(!known)console.error("Web admin request error; details withheld");
-    return res.status(status).json({error:known?e.code:"ADMIN_UNAVAILABLE"});
+    const payload={error:known?e.code:"ADMIN_UNAVAILABLE"};
+    if(known&&typeof e.step==="string")payload.step=e.step;
+    return res.status(status).json(payload);
   }
 }
 // ===== merged dispatcher: /api/privacy and /api/support rewrite here =====

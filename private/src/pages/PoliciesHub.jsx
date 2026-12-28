@@ -3,7 +3,7 @@ import React from "react";
 export const POLICY_CARDS=[
  {icon:"fa-lock",title:"Privacy Policy",href:"/legal/privacy",action:"Read the Privacy Policy",
   body:"What information Puppy Clicker handles, why it is used, and the choices and rights you have.",
-  date:"Effective December 6, 2026 · Version 2"},
+  date:"Effective December 28, 2026 · Version 3"},
  {icon:"fa-scroll",title:"Terms of Use",href:"/legal/terms",action:"Read the Terms of Use",
   body:"The rules for using the website and a linked Pup Account, including fair play and community chat.",
   date:"Effective December 6, 2026 · Version 2"},

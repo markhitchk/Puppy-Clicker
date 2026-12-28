@@ -3,7 +3,7 @@ import {useLanguage} from "../components/LanguagePicker.jsx";
 import {client} from "../lib/supabase.js";
 import {
  COOKIE_CHOICE_CHANGED,COOKIE_PREFERENCES_OPEN,readCookieChoice,
- saveCookieChoice,openCookiePreferences
+ saveCookieChoice,openCookiePreferences,globalPrivacyControlEnabled
 } from "./cookiePreferences.js";
 import {loadWebPreferences,saveWebPreferences,resetVolatileWebPreferences} from "../game/web/preferences.js";
 import {readWebLanguage as readLanguage,writeWebLanguage as writeLanguage,resetVolatileWebLanguage as resetVolatileLanguage} from "./webLanguagePreference.js";
@@ -11,8 +11,8 @@ import {clearSelectedWebsiteData} from "./clearWebsiteData.js";
 
 const copy={
  en:{
-  title:"Cookies & website storage",intro:"Puppy Clicker uses essential browser storage for your Pup Account, PupEye protection, and safe gameplay syncing. We do not run advertising or optional analytics cookies.",
-  bannerTitle:"Your privacy, your choice",banner:"Essential storage keeps your account and unsynced game actions safe. Optional customization remembers your display settings on this browser. No advertising or analytics trackers are enabled.",
+  title:"Cookies & website storage",intro:"Puppy Clicker uses essential browser storage for your Pup Account, PupEye protection, and safe gameplay syncing. We do not run analytics cookies, and advertising loads only if you open the optional Ads viewer.",
+  bannerTitle:"Your privacy, your choice",banner:"Essential storage keeps your account and unsynced game actions safe. Optional customization remembers your display settings on this browser. No analytics trackers run, and ads load only in the optional Ads viewer.",
   essential:"Essential storage",essentialDetail:"Always on · encrypted browser sign-in session, safety checks, and pending gameplay actions",
   customization:"Remember browser customization",customizationDetail:"Optional · theme, interface, cursor, graphics and language preferences. Turn off to use defaults after reloading; changes can still work in this tab.",
   analytics:"Analytics cookies",advertising:"Advertising cookies",inactive:"Not in use · cannot be enabled",
@@ -25,11 +25,19 @@ const copy={
   reminder:"Android app reminder dismissal",decision:"Saved cookie choice",login:"This browser's Pup Account login",
   clear:"Clear selected data",confirm:"Confirm and clear",cancel:"Cancel",nothing:"Select at least one category.",
   warning:"Sign-out may pause pending gameplay syncing until you sign in again. Do not sign out before the game finishes syncing.",
-  done:"Selected local data cleared. Reload pages if any view does not update immediately.",clearError:"Couldn't clear selected data. Check sign-in and storage permissions."
+  done:"Selected local data cleared. Reload pages if any view does not update immediately.",clearError:"Couldn't clear selected data. Check sign-in and storage permissions.",
+  reviewTitle:"Privacy choices updated",reviewBanner:"Our privacy choices changed. Your current choice stays in effect until you review it — nothing was reset.",
+  review:"Review choices",keep:"Keep my current choice",
+  receipt:"Your saved choice",receiptOn:"Customization on",receiptOff:"Necessary only",
+  receiptMeta:"Saved {date} · consent version {consent} · policy version {policy}",
+  receiptUnknown:"an earlier version",
+  gpc:"Global Privacy Control is on in your browser. We honor it: new browser customization will not be saved while it stays on. Your existing saved choice is kept, not deleted.",
+  gpcShort:"Global Privacy Control: on — customization saving is paused.",
+  keepSaved:"Keep saved choice"
  },
  es:{
-  title:"Cookies y almacenamiento web",intro:"Puppy Clicker usa almacenamiento esencial para tu cuenta, protección PupEye y sincronización del juego. No utiliza cookies publicitarias ni de análisis opcionales.",
-  bannerTitle:"Tu privacidad, tu elección",banner:"El almacenamiento esencial mantiene tu cuenta y las acciones pendientes. La personalización opcional recuerda tus ajustes. No hay rastreadores publicitarios ni de análisis activos.",
+  title:"Cookies y almacenamiento web",intro:"Puppy Clicker usa almacenamiento esencial para tu cuenta, protección PupEye y sincronización del juego. No utiliza cookies de análisis, y la publicidad solo se carga si abres el visor de anuncios opcional.",
+  bannerTitle:"Tu privacidad, tu elección",banner:"El almacenamiento esencial mantiene tu cuenta y las acciones pendientes. La personalización opcional recuerda tus ajustes. No hay rastreadores de análisis, y los anuncios solo se cargan en el visor opcional.",
   essential:"Almacenamiento esencial",essentialDetail:"Siempre activo · sesión cifrada, seguridad y acciones pendientes del juego",
   customization:"Recordar mis ajustes",customizationDetail:"Opcional · tema, interfaz, cursor, gráficos e idioma. Si lo desactivas, tus cambios solo durarán esta pestaña.",
   analytics:"Cookies analíticas",advertising:"Cookies publicitarias",inactive:"No se usan · no se pueden activar",
@@ -42,9 +50,25 @@ const copy={
   reminder:"Preferencias del aviso de Android",decision:"Decisión sobre cookies",login:"Sesión de Pup Account de este navegador",
   clear:"Borrar datos seleccionados",confirm:"Confirmar y borrar",cancel:"Cancelar",nothing:"Selecciona al menos una categoría.",
   warning:"Cerrar sesión puede pausar la sincronización hasta volver a iniciarla. Comprueba que el juego haya terminado de sincronizar.",
-  done:"Datos seleccionados eliminados. Recarga las páginas si alguna vista no se actualiza.",clearError:"No se pudieron borrar los datos. Comprueba el inicio de sesión y los permisos."
+  done:"Datos seleccionados eliminados. Recarga las páginas si alguna vista no se actualiza.",clearError:"No se pudieron borrar los datos. Comprueba el inicio de sesión y los permisos.",
+  reviewTitle:"Opciones de privacidad actualizadas",reviewBanner:"Nuestras opciones de privacidad cambiaron. Tu elección actual sigue vigente hasta que la revises; no se restableció nada.",
+  review:"Revisar opciones",keep:"Mantener mi elección actual",
+  receipt:"Tu elección guardada",receiptOn:"Personalización activada",receiptOff:"Solo lo necesario",
+  receiptMeta:"Guardado el {date} · versión de consentimiento {consent} · versión de política {policy}",
+  receiptUnknown:"una versión anterior",
+  gpc:"Global Privacy Control está activo en tu navegador. Lo respetamos: no se guardará nueva personalización mientras siga activo. Tu elección guardada se conserva, no se borra.",
+  gpcShort:"Global Privacy Control: activo — el guardado de personalización está en pausa.",
+  keepSaved:"Mantener elección guardada"
  }
 };
+function receiptText(tr,choice,language){
+ if(!choice)return tr.stored;
+ const date=choice.savedAt?new Date(choice.savedAt).toLocaleDateString(language==="es"?"es-ES":"en-US"):tr.receiptUnknown;
+ return tr.receipt+": "+(choice.functional?tr.receiptOn:tr.receiptOff)+" · "
+  +tr.receiptMeta.replace("{date}",date)
+   .replace("{consent}",choice.consentVersion??tr.receiptUnknown)
+   .replace("{policy}",choice.policyVersion??tr.receiptUnknown);
+}
 function useCookieChoice(){
  const [choice,setChoice]=useState(()=>readCookieChoice());
  useEffect(()=>{
@@ -58,6 +82,7 @@ function useCookieChoice(){
 export default function CookieConsent(){
  const {language}=useLanguage(),tr=copy[language==="es"?"es":"en"];
  const choice=useCookieChoice();
+ const gpc=globalPrivacyControlEnabled();
  const [open,setOpen]=useState(false);
  const [functional,setFunctional]=useState(()=>readCookieChoice()?.functional??false);
  const [error,setError]=useState("");
@@ -84,16 +109,36 @@ export default function CookieConsent(){
   if(enabled){saveWebPreferences(priorPrefs);writeLanguage(priorLanguage);}
   setError("");setOpen(false);
  };
+ // Re-confirming an older receipt writes a fresh v2 receipt with the same
+ // functional value: nothing is reset and no preference is wiped. Under
+ // Global Privacy Control this also preserves the saved choice as-is —
+ // GPC pauses new persistence, it never deletes what is already saved.
+ const keepCurrent=()=>{
+  const saved=saveCookieChoice(choice?.functional===true);
+  if(!saved){setError(tr.failure);return;}
+  setError("");setOpen(false);
+ };
  // Never obscure Puppy Clicker's compact, full-screen gameplay controls.
  // Consent choices remain available from Browser Settings and the Privacy Center.
  if(globalThis.location?.pathname==="/auth/discord/callback"||globalThis.location?.pathname==="/play")return null;
  return <>
   {!choice&&!open?<aside className="puppy-cookie-banner" aria-label={tr.bannerTitle}>
-   <div><strong><i className="fas fa-cookie" aria-hidden="true"/> {tr.bannerTitle}</strong><p>{tr.banner}</p></div>
+   <div><strong><i className="fas fa-cookie" aria-hidden="true"/> {tr.bannerTitle}</strong><p>{tr.banner}</p>
+   {gpc?<p className="puppy-cookie-gpc"><i className="fas fa-shield-halved" aria-hidden="true"/> {tr.gpc}</p>:null}</div>
    <div className="puppy-cookie-actions">
     <button type="button" className="puppy-cookie-btn secondary" onClick={()=>choose(false)}>{tr.only}</button>
-    <button type="button" className="puppy-cookie-btn" onClick={()=>choose(true)}>{tr.allow}</button>
+    <button type="button" className="puppy-cookie-btn" disabled={gpc} onClick={()=>choose(true)}>{tr.allow}</button>
     <button type="button" className="puppy-cookie-btn secondary" onClick={()=>setOpen(true)}>{tr.manage}</button>
+   </div>
+   {error?<p className="puppy-cookie-error" role="alert">{error}</p>:null}
+  </aside>:null}
+  {choice?.needsReview&&!open?<aside className="puppy-cookie-banner puppy-cookie-review" aria-label={tr.reviewTitle}>
+   <div><strong><i className="fas fa-cookie" aria-hidden="true"/> {tr.reviewTitle}</strong><p>{tr.reviewBanner}</p>
+   <p className="puppy-cookie-receipt">{receiptText(tr,choice,language)}</p>
+   {gpc?<p className="puppy-cookie-gpc"><i className="fas fa-shield-halved" aria-hidden="true"/> {tr.gpcShort}</p>:null}</div>
+   <div className="puppy-cookie-actions">
+    <button type="button" className="puppy-cookie-btn" onClick={()=>setOpen(true)}>{tr.review}</button>
+    <button type="button" className="puppy-cookie-btn secondary" onClick={keepCurrent}>{tr.keep}</button>
    </div>
    {error?<p className="puppy-cookie-error" role="alert">{error}</p>:null}
   </aside>:null}
@@ -102,9 +147,12 @@ export default function CookieConsent(){
     <div className="puppy-cookie-dialog-head"><h2 id="puppy-cookie-title"><i className="fas fa-cookie" aria-hidden="true"/> {tr.title}</h2>
      <button type="button" aria-label={tr.close} className="puppy-cookie-close" onClick={()=>setOpen(false)}><i className="fas fa-xmark" aria-hidden="true"/></button></div>
     <p>{tr.intro}</p>
+    <p className="puppy-cookie-receipt"><i className="fas fa-receipt" aria-hidden="true"/> {receiptText(tr,choice,language)}</p>
+    {choice?.needsReview?<p className="puppy-cookie-note">{tr.reviewBanner}</p>:null}
+    {gpc?<p className="puppy-cookie-gpc"><i className="fas fa-shield-halved" aria-hidden="true"/> {tr.gpc}</p>:null}
     <div className="puppy-cookie-category"><span><strong><i className="fas fa-lock" aria-hidden="true"/> {tr.essential}</strong><small>{tr.essentialDetail}</small></span><strong><i className="fas fa-check" aria-hidden="true"/></strong></div>
     <label className="puppy-cookie-category"><span><strong><i className="fas fa-gear" aria-hidden="true"/> {tr.customization}</strong><small>{tr.customizationDetail}</small></span>
-     <input type="checkbox" role="switch" aria-label={tr.customization} checked={functional} onChange={event=>setFunctional(event.target.checked)}/></label>
+     <input type="checkbox" role="switch" aria-label={tr.customization} checked={gpc?false:functional} disabled={gpc} onChange={event=>setFunctional(event.target.checked)}/></label>
     <div className="puppy-cookie-category"><span><strong><i className="fas fa-chart-column" aria-hidden="true"/> {tr.analytics}</strong><small>{tr.inactive}</small></span><span>—</span></div>
     <div className="puppy-cookie-category"><span><strong><i className="fas fa-bullhorn" aria-hidden="true"/> {tr.advertising}</strong><small>{tr.inactive}</small></span><span>—</span></div>
     <p className="puppy-cookie-note">{tr.security}</p>
@@ -112,7 +160,8 @@ export default function CookieConsent(){
     {error?<p className="puppy-cookie-error" role="alert">{error}</p>:null}
     <div className="puppy-cookie-actions">
      <button type="button" className="puppy-cookie-btn secondary" onClick={()=>choose(false)}>{tr.only}</button>
-     <button type="button" className="puppy-cookie-btn" onClick={()=>choose(functional)}>{tr.save}</button>
+     {gpc?<button type="button" className="puppy-cookie-btn" onClick={keepCurrent}>{tr.keepSaved}</button>
+      :<button type="button" className="puppy-cookie-btn" onClick={()=>choose(functional)}>{tr.save}</button>}
     </div>
    </section>
   </div>:null}
@@ -121,6 +170,7 @@ export default function CookieConsent(){
 export function CookiePrivacySettings(){
  const {language}=useLanguage(),tr=copy[language==="es"?"es":"en"];
  const choice=useCookieChoice();
+ const gpc=globalPrivacyControlEnabled();
  const [selected,setSelected]=useState({});
  const [confirm,setConfirm]=useState(false);
  const [busy,setBusy]=useState(false);
@@ -141,7 +191,9 @@ export function CookiePrivacySettings(){
  return <div className="puppy-cookie-settings" data-testid="cookie-privacy-settings">
   <h3><i className="fas fa-cookie" aria-hidden="true"/> {tr.title}</h3>
   <p className="browser-settings-detail">{tr.intro}</p>
-  <p className="browser-settings-detail">{choice?tr.last+": "+new Date(choice.savedAt).toLocaleDateString(language==="es"?"es-ES":"en-US"):tr.stored}</p>
+  <p className="browser-settings-detail">{receiptText(tr,choice,language)}</p>
+  {choice?.needsReview?<p className="browser-settings-detail">{tr.reviewBanner}</p>:null}
+  {gpc?<p className="browser-settings-detail"><i className="fas fa-shield-halved" aria-hidden="true"/> {tr.gpc}</p>:null}
   <p className="browser-settings-detail"><strong>{tr.essential}:</strong> {tr.essentialDetail}</p>
   <p className="browser-settings-detail"><strong>{tr.customization}:</strong> {choice?.functional?tr.allow:tr.only}</p>
   <p className="browser-settings-detail">{tr.analytics} / {tr.advertising}: {tr.inactive}</p>

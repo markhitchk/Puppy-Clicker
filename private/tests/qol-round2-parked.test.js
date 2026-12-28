@@ -30,10 +30,10 @@ test('terms carry age eligibility, chat rules and donations/virtual currency',()
 });
 
 test('legal docs are versioned with what-changed and consistent dates',()=>{
- for(const file of ['src/legal/privacy-policy.md','src/legal/terms-of-use.md']){
+ for(const [file,date,version] of [['src/legal/privacy-policy.md','December 28, 2026','3'],['src/legal/terms-of-use.md','December 6, 2026','2']]){
   const doc=read(file);
-  assert.match(doc,/\*\*Effective:\*\* December 6, 2026/,file);
-  assert.match(doc,/\*\*Version:\*\* 2/,file);
+  assert.match(doc,new RegExp('\\*\\*Effective:\\*\\* '+date),file);
+  assert.match(doc,new RegExp('\\*\\*Version:\\*\\* '+version),file);
   assert.match(doc,/\*\*What changed in this version:\*\*/,file);
  }
  const reader=read('src/pages/LegalReader.jsx');
@@ -41,7 +41,8 @@ test('legal docs are versioned with what-changed and consistent dates',()=>{
  assert.match(reader,/legal-summary-changed/);
  assert.match(reader,/donations are voluntary/i);
  const hub=read('src/pages/PoliciesHub.jsx');
- assert.equal((hub.match(/Effective December 6, 2026 · Version 2/g)||[]).length,2);
+ assert.equal((hub.match(/Effective December 28, 2026 · Version 3/g)||[]).length,1);
+ assert.equal((hub.match(/Effective December 6, 2026 · Version 2/g)||[]).length,1);
  // Website Activity Notice was not changed, so its date stays.
  assert.match(hub,/Last updated October 31, 2026/);
 });

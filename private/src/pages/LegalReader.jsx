@@ -21,9 +21,9 @@ const SUMMARIES={
   "Donations are voluntary and grant no items, currency or advantages. Treats are virtual, with no cash value and no real-money prizes.",
   "Use the Privacy Center for data requests. Erasure is reviewed and does not instantly delete your account."]
 };
-const EFFECTIVE_DATE="Effective December 6, 2026 · Version 2";
+const EFFECTIVE_DATE={privacy:"Effective December 28, 2026 · Version 3",terms:"Effective December 6, 2026 · Version 2"};
 const WHAT_CHANGED={
- privacy:"What changed in Version 2: added this version and change note. How we handle information did not change.",
+ privacy:"What changed in Version 3: plainly discloses the staff sign-in log, network-check and advertising providers, adds legal bases and retention periods, and documents the new data export, what-we-hold summary and reviewed erasure tools in the Privacy Center.",
  terms:"What changed in Version 2: added age eligibility, expanded the community chat rules, and added donations and virtual currency."};
 
 // No raw HTML injection. Markdown source text is always rendered through React escaping.
@@ -118,7 +118,7 @@ export default function LegalReader({type="privacy"}){
       <RenderBlock block={block} copied={copied} onCopyLink={copySectionLink}/>
       {block.kind==="heading"&&block.level===1?<section className="legal-summary" aria-labelledby="legal-summary-title">
        <h2 id="legal-summary-title">The short version</h2>
-       <p className="legal-summary-date">{EFFECTIVE_DATE}</p>
+       <p className="legal-summary-date">{EFFECTIVE_DATE[kind]}</p>
        <p className="legal-summary-changed">{WHAT_CHANGED[kind]}</p>
        <ul>{SUMMARIES[kind].map(line=><li key={line}>{line}</li>)}</ul>
        <p>This summary is here to help you read the document below; it does not replace it.</p>

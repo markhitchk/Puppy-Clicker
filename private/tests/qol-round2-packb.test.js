@@ -44,7 +44,7 @@ test('legal section numbering is sequential and date wording is consistent',()=>
   const numbers=[...doc.matchAll(/^## (\d+)\. /gm)].map(m=>Number(m[1]));
   assert.ok(numbers.length>=7,file+' has numbered sections');
   assert.deepEqual(numbers,numbers.map((_,i)=>i+1),file+' numbering has no gaps');
-  assert.match(doc,/\*\*Effective:\*\* December 6, 2026/,file);
+  assert.match(doc,file.includes('privacy')?/\*\*Effective:\*\* December 28, 2026/:/\*\*Effective:\*\* December 6, 2026/,file);
  }
 });
 

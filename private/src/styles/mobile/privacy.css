@@ -1,4 +1,19 @@
 @media(max-width:760px){
  .privacy-layout{grid-template-columns:1fr}
  .privacy-card{padding:18px}
- .privacy-center{padding:16px}}
+ .privacy-center{padding:16px}
+ .privacy-consent-row{padding:14px;gap:10px}
+ .privacy-rights-grid{grid-template-columns:1fr}
+ .privacy-hold-list{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){
+ .privacy-center{padding:12px}
+ .privacy-card{padding:14px;border-radius:16px}
+ .privacy-hero{padding:14px 0}
+ .privacy-hold-list{grid-template-columns:1fr}
+ .privacy-consent-row{flex-direction:column}
+ .privacy-switch{align-self:flex-start}
+ .privacy-card .cta,.privacy-contact-mail{width:100%}
+ .privacy-list-head .cta{width:auto}
+ .privacy-requests li{gap:6px 10px}
+}

@@ -1,8 +1,17 @@
 // First-party website storage choices. No optional analytics or ad tracking
 // scripts are shipped: disabled categories are never activated by a choice.
+//
+// Consent receipt: every saved choice records the consent version, the
+// privacy-policy version it was made under, and when it was saved. A choice
+// saved under an older version still loads (its functional value stays
+// applied and nothing is wiped), but it is flagged `needsReview` so the UI
+// can ask the player to review the updated choices. Saving again writes a
+// fresh receipt at the current versions.
 export const COOKIE_CHOICE_KEY="puppy-clicker:cookie-choice:v1";
 export const COOKIE_CHOICE_CHANGED="puppy-clicker:cookie-choice-changed";
 export const COOKIE_PREFERENCES_OPEN="puppy-clicker:cookie-preferences-open";
+export const COOKIE_CONSENT_VERSION=2;
+export const COOKIE_POLICY_VERSION=3;
 const CUSTOMIZATION_KEYS=[
  "puppy-clicker:web-preferences:v1",
  "puppy-clicker:language:v1",
@@ -17,17 +26,34 @@ const notify=()=>{
   window.dispatchEvent(new CustomEvent("puppy-clicker:language-changed"));
  }
 };
+// Global Privacy Control: the browser is telling us not to sell/share data
+// and to limit optional processing. We honor it by never persisting new
+// browser customization while it is on. Existing saved preferences are NOT
+// deleted solely because GPC appeared; they simply stop being written.
+export function globalPrivacyControlEnabled(nav=globalThis.navigator){
+ try{return nav?.globalPrivacyControl===true;}catch{return false;}
+}
 export function readCookieChoice(storage=browserStorage()){
  try{
   const raw=storage?.getItem(COOKIE_CHOICE_KEY);
   if(!raw)return null;
   const value=JSON.parse(raw);
-  if(value?.version!==1||typeof value.functional!=="boolean")return null;
-  return {version:1,essential:true,functional:value.functional,analytics:false,advertising:false,
-   savedAt:Number.isFinite(value.savedAt)?value.savedAt:0};
+  if(!value||typeof value.functional!=="boolean")return null;
+  // v1 receipts predate consent/policy versioning; v2 receipts carry both.
+  // Anything else is not a receipt we wrote, so ignore it.
+  const consentVersion=Number.isFinite(value.consentVersion)?value.consentVersion
+   :value.version===1?1:value.version===COOKIE_CONSENT_VERSION?COOKIE_CONSENT_VERSION:null;
+  if(consentVersion===null)return null;
+  const policyVersion=Number.isFinite(value.policyVersion)?value.policyVersion:null;
+  return {version:consentVersion,consentVersion,policyVersion,
+   essential:true,functional:value.functional,analytics:false,advertising:false,
+   savedAt:Number.isFinite(value.savedAt)?value.savedAt:0,
+   needsReview:consentVersion<COOKIE_CONSENT_VERSION
+    ||policyVersion===null||policyVersion<COOKIE_POLICY_VERSION};
  }catch{return null;}
 }
-export function canPersistCustomization(storage=browserStorage()){
+export function canPersistCustomization(storage=browserStorage(),nav=globalThis.navigator){
+ if(globalPrivacyControlEnabled(nav))return false;
  const choice=readCookieChoice(storage);
  if(choice)return choice.functional;
  // Before first consent, preserve legacy users' explicitly saved preferences.
@@ -36,8 +62,9 @@ export function canPersistCustomization(storage=browserStorage()){
  catch{return false;}
 }
 export function saveCookieChoice(functional,storage=browserStorage()){
- const value={version:1,essential:true,functional:functional===true,analytics:false,
-  advertising:false,savedAt:Date.now()};
+ const value={version:COOKIE_CONSENT_VERSION,consentVersion:COOKIE_CONSENT_VERSION,
+  policyVersion:COOKIE_POLICY_VERSION,essential:true,functional:functional===true,
+  analytics:false,advertising:false,savedAt:Date.now(),needsReview:false};
  try{
   if(!storage)return null;
   storage.setItem(COOKIE_CHOICE_KEY,JSON.stringify(value));

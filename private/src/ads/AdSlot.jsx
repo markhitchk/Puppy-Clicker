@@ -11,8 +11,9 @@ import React, {useEffect, useState} from "react";
 // Activation: the publisher ID is baked in below (it is public — it shows
 // in every page's source). The button appears only once an ad unit slot
 // is configured via VITE_ADSENSE_SLOT_VIEWER (or VITE_ADSENSE_SLOT_FOOTER).
-// Keep Auto Ads OFF in the AdSense dashboard for this setup: the script
-// loads for the viewer unit, and Auto Ads would inject placements into
+// Keep Auto Ads OFF in the AdSense dashboard for this setup. The script
+// loads ONLY after the player taps the Ads button (never on page load,
+// so no Google cookies before that choice); Auto Ads would inject placements into
 // pages, which this design deliberately avoids.
 const clientId = import.meta.env.VITE_ADSENSE_CLIENT || "ca-pub-9235625210787814";
 const slotId = import.meta.env.VITE_ADSENSE_SLOT_VIEWER ||
@@ -33,7 +34,6 @@ function loadAdsense(id) {
 export default function AdViewer() {
   const [open, setOpen] = useState(false);
   const [openCount, setOpenCount] = useState(0);
-  useEffect(() => { if (clientId) loadAdsense(clientId); }, []);
   useEffect(() => {
     if (!open) return;
     try {
@@ -49,7 +49,7 @@ export default function AdViewer() {
   return (
     <>
       <button type="button" className="ad-viewer-button"
-        onClick={() => { setOpenCount((n) => n + 1); setOpen(true); }}
+        onClick={() => { if (clientId && slotId) loadAdsense(clientId); setOpenCount((n) => n + 1); setOpen(true); }}
         style={{position: "fixed", right: 14, bottom: 14, zIndex: 9000,
           padding: "8px 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.25)",
           background: "rgba(16,18,26,0.88)", color: "#fff", fontSize: 13, cursor: "pointer",
