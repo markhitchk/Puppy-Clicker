@@ -10,8 +10,9 @@ import {puppyService} from "./private/src/lib/supabaseConfig.js";
 import {isRestrictedPath,restrictedResponse} from "./private/src/lib/restrictedArea.js";
 import {vpnBlockedResponse} from "./private/src/lib/vpnBlockedPage.js";
 import {
- detectVpn,readCookie,signGateCookie,verifyGateCookie,
- NET_OK_COOKIE,STAFF_BYPASS_COOKIE,NET_OK_TTL_MS,
+ detectVpn,readCookie,signGateCookie,verifyGateCookie,ipPrefix,
+ NET_OK_COOKIE,NET_UNKNOWN_COOKIE,STAFF_BYPASS_COOKIE,
+ NET_OK_TTL_MS,NET_UNKNOWN_TTL_MS,
 } from "./private/src/lib/vpnGate.js";
 
 // Every page + API route runs the VPN gate; static assets pass so the
@@ -55,34 +56,95 @@ const gateSecret=()=>process.env.VPN_GATE_SECRET||process.env.SUPABASE_SECRET_KE
 
 // Returns {blocked} or {blocked:false, setCookie} — fail-open on any
 // doubt: no IP, provider down, quota out, or unknown detection.
-async function vpnGate(request){
+// Shared IP cache in Supabase (quota saver): every edge instance
+// reads/writes one table, so an IP costs at most one ProxyCheck call
+// per 3 days (clean) or 1 hour (detected) across the whole site.
+// Fail-open: any cache error just falls through to the next layer.
+async function sharedCacheGet(ip){
+ const url=process.env.SUPABASE_URL||puppyService.url;
+ const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!key)return null;
+ try{
+  const res=await fetch(url+"/rest/v1/rpc/pup_vpn_cache_get",{
+   method:"POST",
+   headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+   body:JSON.stringify({p_ip:ip}),signal:AbortSignal.timeout(1200)});
+  if(!res.ok)return null;
+  const rows=await res.json();
+  const row=Array.isArray(rows)?rows[0]:rows;
+  return row&&typeof row.detected==="boolean"?row.detected:null;
+ }catch{return null;}
+}
+async function sharedCachePut(ip,detected,ttlSeconds){
+ const url=process.env.SUPABASE_URL||puppyService.url;
+ const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!key)return;
+ try{
+  await fetch(url+"/rest/v1/rpc/pup_vpn_cache_put",{
+   method:"POST",
+   headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+   body:JSON.stringify({p_ip:ip,p_detected:detected,p_ttl_seconds:ttlSeconds}),
+   signal:AbortSignal.timeout(1200)});
+ }catch{/* cache write is best-effort */}
+}
+
+async function gateCookie(secret,kind,subject,ttlMs,name){
+ if(!secret)return null;
+ const value=await signGateCookie(secret,kind,subject,Date.now()+ttlMs);
+ return value?name+"="+encodeURIComponent(value)
+  +"; Path=/; Max-Age="+Math.floor(ttlMs/1000)
+  +"; HttpOnly; Secure; SameSite=Lax":null;
+}
+
+// Quota saver layers, cheapest first: staff cookie, signed clean
+// cookie (3d, IP-prefix bound), signed unknown-backoff cookie (1h),
+// in-memory detected cache, shared Supabase cache, and only then
+// ProxyCheck — and only on page loads, never on API calls.
+async function vpnGate(request,isApi){
  const ip=clientIp(request);
  if(!ip)return {blocked:false};
  const secret=gateSecret();
  const cookie=request.headers.get("cookie");
+ const prefix=ipPrefix(ip);
  if(secret){
   if(await verifyGateCookie(secret,"staff","staff",readCookie(cookie,STAFF_BYPASS_COOKIE)))
    return {blocked:false};
-  if(await verifyGateCookie(secret,"net-ok",ip,readCookie(cookie,NET_OK_COOKIE)))
+  if(await verifyGateCookie(secret,"net-ok",prefix,readCookie(cookie,NET_OK_COOKIE)))
+   return {blocked:false};
+  if(await verifyGateCookie(secret,"net-unknown",prefix,readCookie(cookie,NET_UNKNOWN_COOKIE)))
    return {blocked:false};
  }
  const cached=detectedCache.get(ip);
- if(cached&&cached> Date.now())return {blocked:true};
- const result=await detectVpn(ip,{key:process.env.PROXYCHECK_API_KEY});
- if(result.status==="detected"){
+ if(cached&&cached>Date.now())return {blocked:true};
+ const shared=await sharedCacheGet(ip);
+ if(shared===true){
   if(detectedCache.size>500)detectedCache.clear();
   detectedCache.set(ip,Date.now()+120000);
   return {blocked:true};
  }
- if(result.status==="not_detected"&&secret){
-  const expires=Date.now()+NET_OK_TTL_MS;
-  const value=await signGateCookie(secret,"net-ok",ip,expires);
-  if(value)return {blocked:false,setCookie:
-   NET_OK_COOKIE+"="+encodeURIComponent(value)
-   +"; Path=/; Max-Age="+Math.floor(NET_OK_TTL_MS/1000)
-   +"; HttpOnly; Secure; SameSite=Lax"};
+ if(shared===false){
+  const setCookie=await gateCookie(secret,"net-ok",prefix,NET_OK_TTL_MS,NET_OK_COOKIE);
+  return {blocked:false,setCookie};
  }
- return {blocked:false};
+ // API traffic never spends ProxyCheck quota; the page gate is the
+ // check, API calls only read cookies/caches above.
+ if(isApi)return {blocked:false};
+ const result=await detectVpn(ip,{key:process.env.PROXYCHECK_API_KEY});
+ if(result.status==="detected"){
+  if(detectedCache.size>500)detectedCache.clear();
+  detectedCache.set(ip,Date.now()+120000);
+  await sharedCachePut(ip,true,3600);
+  return {blocked:true};
+ }
+ if(result.status==="not_detected"){
+  await sharedCachePut(ip,false,Math.floor(NET_OK_TTL_MS/1000));
+  const setCookie=await gateCookie(secret,"net-ok",prefix,NET_OK_TTL_MS,NET_OK_COOKIE);
+  return {blocked:false,setCookie};
+ }
+ // Unknown (provider down / quota out): back off for an hour instead
+ // of retrying on every request. Still fail-open.
+ const setCookie=await gateCookie(secret,"net-unknown",prefix,NET_UNKNOWN_TTL_MS,NET_UNKNOWN_COOKIE);
+ return {blocked:false,setCookie};
 }
 
 export default async function middleware(request){
@@ -98,7 +160,7 @@ export default async function middleware(request){
  const isApi=url.pathname.startsWith("/api/");
  const isNetworkCheck=url.pathname==="/api/network-check";
  if(!isNetworkCheck){
-  const gate=await vpnGate(request);
+  const gate=await vpnGate(request,isApi);
   if(gate.blocked){
    if(isApi)return new Response(JSON.stringify({ok:false,error:"VPN_BLOCKED"}),{
     status:403,headers:{"Content-Type":"application/json; charset=utf-8",

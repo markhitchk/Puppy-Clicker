@@ -115,3 +115,16 @@ test("timezone/country mismatch flag is coarse and never blocks alone", () => {
   assert.equal(timezoneCountryMismatch("America/New_York", null), false);
   assert.equal(timezoneCountryMismatch("Asia/Tokyo", "Atlantis"), false);
 });
+
+test("quota saver: prefix subjects, TTLs, API never triggers ProxyCheck", async () => {
+  const { ipPrefix, NET_OK_TTL_MS, NET_UNKNOWN_TTL_MS } = await import("../src/lib/vpnGate.js");
+  assert.equal(ipPrefix("203.0.113.9"), "203.0.113.0/24");
+  assert.equal(ipPrefix("203.0.113.200"), "203.0.113.0/24");
+  assert.equal(ipPrefix("2001:db8:1:2:3:4:5:6"), "2001:db8:1:2::/64");
+  assert.equal(NET_OK_TTL_MS, 3 * 24 * 60 * 60 * 1000);
+  assert.equal(NET_UNKNOWN_TTL_MS, 60 * 60 * 1000);
+  const mw = readFileSync(new URL("../../middleware.js", import.meta.url), "utf8");
+  assert.match(mw, /if\(isApi\)return \{blocked:false\};\s*\n const result=await detectVpn/);
+  assert.match(mw, /pup_vpn_cache_get/);
+  assert.match(mw, /net-unknown/);
+});

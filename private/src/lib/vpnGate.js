@@ -69,8 +69,25 @@ const timingSafeEqual = (a, b) => {
 };
 
 export const NET_OK_COOKIE = "pup_net_ok";
+export const NET_UNKNOWN_COOKIE = "pup_net_unknown";
 export const STAFF_BYPASS_COOKIE = "pup_vpn_staff";
-export const NET_OK_TTL_MS = 24 * 60 * 60 * 1000;
+// Quota saver (Mark, 2026-12-28): clean IPs recheck at most every
+// 3 days; provider outages/quota exhaustion back off for 1 hour
+// instead of retrying ProxyCheck on every request.
+export const NET_OK_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+export const NET_UNKNOWN_TTL_MS = 60 * 60 * 1000;
+
+// Clean-cookie subject: IP prefix, so phone IP hops inside the same
+// carrier block do not force a fresh ProxyCheck call.
+export function ipPrefix(ip) {
+  if (!ip) return null;
+  if (ip.includes(":")) {
+    const parts = ip.toLowerCase().split(":");
+    return parts.slice(0, 4).join(":") + "::/64";
+  }
+  const parts = ip.split(".");
+  return parts.length === 4 ? parts.slice(0, 3).join(".") + ".0/24" : ip;
+}
 export const STAFF_BYPASS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export async function signGateCookie(secret, kind, subject, expiresAt) {
