@@ -2,6 +2,7 @@ import React from "react";
 import WebError from "./WebError.jsx";
 import {client} from "../lib/supabase.js";
 import {reportWebActivity} from "../lib/webActivity.js";
+import {isStaleChunkError,claimStaleChunkReload} from "../lib/staleChunk.js";
 
 // Crash safety net for the website (Mark, 2026-12-28: "something better
 // than a blank screen for a crash"). The game route has its own
@@ -18,8 +19,6 @@ import {reportWebActivity} from "../lib/webActivity.js";
 //    expanded on staff pages, tap-to-expand elsewhere — and the message
 //    is stored with the BROWSER_RUNTIME_ERROR activity row so the admin
 //    log says what actually broke.
-
-const CHUNK_ERROR=/dynamically imported module|Loading chunk|Importing a module script failed/i;
 
 export function crashSupportRef(now=new Date()){
  const pad=n=>String(n).padStart(2,"0");
@@ -89,14 +88,11 @@ export default class CrashBoundary extends React.Component{
   console.error("BROWSER_RUNTIME_ERROR",error?.stack||String(error));
   // C: stale chunk after a deploy — one fresh reload picks up the new
   // index instead of leaving the player on a crash screen.
-  if(typeof window!=="undefined"&&CHUNK_ERROR.test(message)){
-   try{
-    if(!sessionStorage.getItem("puppy-chunk-reload")){
-     sessionStorage.setItem("puppy-chunk-reload","1");
-     window.location.reload();
-     return;
-    }
-   }catch{}
+  if(typeof window!=="undefined"&&isStaleChunkError(message)){
+   if(claimStaleChunkReload()){
+    window.location.reload();
+    return;
+   }
   }
   // C: one silent remount — transient failures (data not loaded yet,
   // a wedged child) recover invisibly. A deterministic crash throws

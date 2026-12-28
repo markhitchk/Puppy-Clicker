@@ -8,8 +8,8 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 // The v2 bump must evict every older cache on activate, not just rename.
 test('service worker cache bump evicts stale shells',()=>{
  const sw=read('../public/sw.js');
- assert.match(sw,/const CACHE="puppy-clicker-shell-v3";/);
- assert.doesNotMatch(sw,/puppy-clicker-shell-v2/);
+ assert.match(sw,/const CACHE="puppy-clicker-shell-v4";/);
+ assert.doesNotMatch(sw,/puppy-clicker-shell-v[23]/);
  // Activate deletes every cache that is not the current version, then
  // takes control of open pages immediately (with skipWaiting on install).
  assert.match(sw,/caches\.keys\(\)\.then\(keys=>Promise\.all\(keys\.filter\(k=>k!==CACHE\)\.map\(k=>caches\.delete\(k\)\)\)\)/);
@@ -17,7 +17,13 @@ test('service worker cache bump evicts stale shells',()=>{
  assert.match(sw,/self\.clients\.claim\(\)/);
  // Navigations stay network-first online; the cached shell is only the
  // offline fallback, so a stale shell cannot pin users to an old build.
- assert.match(sw,/event\.request\.mode==="navigate"\)\{\s*event\.respondWith\(fetch\(event\.request\)\.catch\(\(\)=>caches\.match\("\/"\)\)\);/);
+ // Every successful navigation refreshes the cached shell (Dec 28 blank
+ // /legal: offline fallback held a pre-/legal build).
+ assert.match(sw,/event\.request\.mode==="navigate"\)\{/);
+ assert.match(sw,/cache\.put\("\/",copy\)/);
+ assert.match(sw,/\.catch\(\(\)=>caches\.match\("\/"\)\)/);
+ // Dec 28 admin crash: never cache SPA-fallback HTML under an asset URL.
+ assert.match(sw,/!type\.includes\("text\/html"\)/);
  // API/account data is never cached.
  assert.match(sw,/url\.pathname\.startsWith\("\/api\/"\)\|\|url\.pathname\.startsWith\("\/account"\)/);
  // Registration + no-cache header so browsers actually pick up a changed

@@ -52,13 +52,14 @@ test("verbose diagnostics and error surface exist, simple stays default",()=>{
  assert.match(webLoading,/onRetry/);
 });
 
-test("crash recovery: stale chunks reload once, loader cannot crash on storage",()=>{
+test("crash recovery: stale chunks reload with cooldown, loader cannot crash on storage",()=>{
  const main=read("private/src/main.jsx");
  const boundary=read("private/src/game/src/production/PuppyErrorBoundary.jsx");
  const game=read("private/src/game/App.jsx");
  assert.match(main,/vite:preloadError/);
- assert.match(main,/puppy-chunk-reload/);
- assert.match(boundary,/dynamically imported module/);
+ assert.match(main,/claimStaleChunkReload/);
+ assert.match(boundary,/isStaleChunkError/);
+ assert.match(boundary,/claimStaleChunkReload/);
  assert.match(boundary,/retryIndex>=1/);
  assert.match(webLoading,/const readVerbose/);
  assert.match(game,/Array\.isArray\(g\.unlockedPuppies\)/);

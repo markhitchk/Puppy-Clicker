@@ -5,6 +5,7 @@ import InAppBrowserWall from "./components/InAppBrowserWall.jsx";
 import CrashBoundary from "./components/CrashBoundary.jsx";
 import { currentInAppBrowser } from "./game/web/inAppBrowser.js";
 import { initPlayerCache } from "./storage/playerCacheWeb.js";
+import { claimStaleChunkReload } from "./lib/staleChunk.js";
 
 // Social apps' built-in browsers (Snapchat, Instagram, TikTok, ...) inject
 // scripts that error on every page and restrict storage the game needs, so
@@ -23,10 +24,7 @@ createRoot(document.getElementById("root")).render(
 // fresh index instead of leaving the player on a crash screen.
 if(typeof window!=="undefined"){
  window.addEventListener("vite:preloadError",event=>{
-  try{
-   if(sessionStorage.getItem("puppy-chunk-reload"))return;
-   sessionStorage.setItem("puppy-chunk-reload","1");
-  }catch{}
+  if(!claimStaleChunkReload())return;
   event.preventDefault();
   window.location.reload();
  });

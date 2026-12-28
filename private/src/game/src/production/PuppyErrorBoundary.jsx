@@ -2,6 +2,7 @@ import React from 'react';
 import {NativeModules} from 'react-native';
 import PuppyStartupScreen from './PuppyStartupScreen.jsx';
 import {publicStartupIssue} from './startupErrors.js';
+import {isStaleChunkError,claimStaleChunkReload} from '../../../lib/staleChunk.js';
 
 // React render failures are recoverable only by remounting the UI. This boundary
 // must not touch encrypted saves, reset identities or upload diagnostics.
@@ -14,14 +15,11 @@ export default class PuppyErrorBoundary extends React.Component {
   console.error("PUPPY-CRASH-902",error?.stack||String(error));
   // Stale-chunk failures after a deploy recover with one fresh reload.
   const message=String(error?.message||error||"");
-  if(typeof window!=="undefined"&&/dynamically imported module|Loading chunk|Importing a module script failed/i.test(message)){
-   try{
-    if(!sessionStorage.getItem("puppy-chunk-reload")){
-     sessionStorage.setItem("puppy-chunk-reload","1");
-     window.location.reload();
-     return;
-    }
-   }catch{}
+  if(typeof window!=="undefined"&&isStaleChunkError(message)){
+   if(claimStaleChunkReload()){
+    window.location.reload();
+    return;
+   }
   }
   // A safe local marker, not a stack trace, is best effort; never block UI.
   try{Promise.resolve(NativeModules.PuppyBetaAccount?.recordStartupCrash?.('PUPPY-CRASH-902')).catch(()=>{});}catch{}
