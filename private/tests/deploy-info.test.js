@@ -27,6 +27,8 @@ test("only /deploy, JSON only", () => {
   assert.doesNotMatch(mw, /deploy\.txt|deployText|text\/plain/);
   assert.match(mw, /url\.pathname==="\/deploy"/);
   assert.match(mw, /"Content-Type":"application\/json; charset=utf-8"/);
+  // Compact JSON: Chrome Pretty-print checkbox does the formatting.
+  assert.doesNotMatch(mw, /deployInfo\(\),time:[^}]*\},null,2\)/);
   const admin = readFileSync(
     new URL("../src/admin/AdminPortal.jsx", import.meta.url), "utf8");
   assert.doesNotMatch(admin, /deploymentUrl/);
