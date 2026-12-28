@@ -28,7 +28,7 @@ test("deployText: terminal style, full detail with links", () => {
     "  github   https://github.com/markhitchk/Puppy-Clicker/commit/077922e57e173acc664bd0d6f2bca8bf492e0377",
     "",
     "  checked  2026-12-28 10:53:12 UTC",
-    "  json     https://puppy-clicker.vercel.app/deploy",
+    "  json     https://puppy-clicker.vercel.app/deploy?format=json",
     "",
   ].join("\n"));
 });
@@ -40,9 +40,13 @@ test("deployText: missing env reads unknown, no broken github link", () => {
   assert.doesNotMatch(text, /github\.com/);
 });
 
-test("middleware serves /deploy.txt as text, /deploy stays JSON", () => {
+test("only /deploy: browsers get pretty text, machines get JSON", () => {
   const mw = readFileSync(new URL("../../middleware.js", import.meta.url), "utf8");
-  assert.match(mw, /url\.pathname==="\/deploy\.txt"/);
+  assert.doesNotMatch(mw, /deploy\.txt/);
+  assert.match(mw, /accept\.includes\("text\/html"\)/);
   assert.match(mw, /"Content-Type":"text\/plain; charset=utf-8"/);
   assert.match(mw, /"Content-Type":"application\/json; charset=utf-8"/);
+  const popup = readFileSync(
+    new URL("../src/components/DeployUpdatePopup.jsx", import.meta.url), "utf8");
+  assert.match(popup, /Accept:"application\/json"/);
 });

@@ -17,7 +17,7 @@ export function deployInfo(env = process.env) {
   };
 }
 
-// Human-readable /deploy.txt (Mark, 2026-12-28): terminal style,
+// Human-readable /deploy (Mark, 2026-12-28): terminal style,
 // full detail with links. Same public-safe fields as the JSON.
 export function deployText(info, time = new Date()) {
   const v = (x) => x || "unknown";
@@ -39,7 +39,7 @@ export function deployText(info, time = new Date()) {
   lines.push(
     "",
     "  checked  " + checked,
-    "  json     https://puppy-clicker.vercel.app/deploy",
+    "  json     https://puppy-clicker.vercel.app/deploy?format=json",
     "",
   );
   return lines.join("\n");

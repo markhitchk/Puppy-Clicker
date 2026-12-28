@@ -15,7 +15,7 @@ export default function DeployUpdatePopup(){
   async function check(){
    if(document.visibilityState==="hidden")return;
    try{
-    const res=await fetch("/deploy",{cache:"no-store"});
+    const res=await fetch("/deploy",{cache:"no-store",headers:{Accept:"application/json"}});
     if(!res.ok)return;
     const data=await res.json();
     const id=data?.deploymentId;
