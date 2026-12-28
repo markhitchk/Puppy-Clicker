@@ -562,7 +562,7 @@ export default function AdminPortal(){
       <Stat label="Region" value={vpnUsage.deploy.region||"—"}/>
      </div>
      {vpnUsage.deploy.gitCommitMessage?<p className="pup-admin-note">{vpnUsage.deploy.gitCommitMessage}</p>:null}
-     {vpnUsage.deploy.deploymentUrl?<p className="pup-admin-note">Deployment URL: <a href={vpnUsage.deploy.deploymentUrl} target="_blank" rel="noreferrer">{vpnUsage.deploy.deploymentUrl}</a> · Public endpoint: <a href="/deploy" target="_blank" rel="noreferrer">/deploy</a></p>:null}
+     {vpnUsage.deploy.siteUrl?<p className="pup-admin-note">Site: <a href={vpnUsage.deploy.siteUrl} target="_blank" rel="noreferrer">{vpnUsage.deploy.siteUrl}</a> · Public endpoint: <a href="/deploy" target="_blank" rel="noreferrer">/deploy</a></p>:null}
        {vpnUsage&&!vpnUsage.deploy?<p className="pup-admin-note">No deployment info available (local dev).</p>:null}
    </section>:null}
   {section==="rarity"?<RarityAdmin/>:null}

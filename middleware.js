@@ -9,7 +9,7 @@ import {pagePreviewFor} from "./private/src/lib/pageMetadata.js";
 import {puppyService} from "./private/src/lib/supabaseConfig.js";
 import {isRestrictedPath,restrictedResponse} from "./private/src/lib/restrictedArea.js";
 import {vpnBlockedResponse} from "./private/src/lib/vpnBlockedPage.js";
-import {deployInfo,deployText} from "./private/src/lib/deployInfo.js";
+import {deployInfo} from "./private/src/lib/deployInfo.js";
 import {
  detectVpn,readCookie,signGateCookie,verifyGateCookie,ipPrefix,
  NET_OK_COOKIE,NET_UNKNOWN_COOKIE,STAFF_BYPASS_COOKIE,
@@ -176,21 +176,9 @@ export default async function middleware(request){
  // session can be issued its bypass cookie.
  // Public deploy endpoint (Mark, 2026-12-28): which build is live.
  // Exempt from the VPN gate so uptime checks always work; shows
- // deployment id/commit only, nothing secret. One path only:
- // browsers get the pretty text, machines get JSON (Accept header,
- // ?format=txt|json overrides).
+ // deployment id/commit only, nothing secret. JSON only.
  if(url.pathname==="/deploy"||url.pathname==="/deploy/"){
-  const info=deployInfo();
-  const format=url.searchParams.get("format");
-  const accept=request.headers.get("accept")||"";
-  const wantText=format==="txt"
-   ||(format!=="json"&&accept.includes("text/html"));
-  if(wantText){
-   return new Response(deployText(info),{
-    status:200,headers:{"Content-Type":"text/plain; charset=utf-8",
-     "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
-  }
-  return new Response(JSON.stringify({ok:true,...info,time:new Date().toISOString()},null,2),{
+  return new Response(JSON.stringify({ok:true,...deployInfo(),time:new Date().toISOString()},null,2),{
    status:200,headers:{"Content-Type":"application/json; charset=utf-8",
     "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
  }
