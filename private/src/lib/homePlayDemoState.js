@@ -22,7 +22,7 @@ export const HOME_DEMO_UPGRADE=HOME_DEMO_UPGRADES[0];
 export const HOME_DEMO_GOAL=25;
 // Free accessory try-on in the demo: equipping never spends Pup Coins and
 // never writes ownedAccessories, here or anywhere else.
-export const HOME_DEMO_ACCESSORIES=["None","Bandana","Bow","Crown","Santa Hat"];
+export const HOME_DEMO_ACCESSORIES=["None","Bandana","Bow","Crown","Santa Hat","2027 Party Hat","Star Glasses"];
 // The full game's park trip takes 60s; the demo walk is shortened so a
 // visitor can finish one. Only the demo reducer overrides the ready time.
 export const HOME_DEMO_WALK_MS=15000;
@@ -78,7 +78,7 @@ export function reduceHomePlayDemo(state,action){
    break;
   case "hunt-reward":
    // Practice Paw Hunt pays sample Treats only, in demo memory.
-   next.treats+=100;next.lifetimeTreats+=100;
+   {const amount=Number.isFinite(action.amount)?action.amount:100;next.treats+=amount;next.lifetimeTreats+=amount;}
    break;
   case "accessory":
    if(!HOME_DEMO_ACCESSORIES.includes(action.name))return state;

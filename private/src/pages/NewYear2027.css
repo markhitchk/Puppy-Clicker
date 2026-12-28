@@ -1,0 +1,40 @@
+/* New Year 2027 Paw Drop: gold/navy overrides on the Christmas page
+   layout classes (imported first in NewYear2027.jsx). */
+.ny27-hero{
+  background:radial-gradient(ellipse at 82% 35%,#ffd16640,transparent 60%),
+    linear-gradient(140deg,#1b2a4a,#141c33 75%);
+  border-color:#ffd16688;
+}
+.ny27-kicker{color:#ffe3a1}
+.ny27-primary{background:#ffd166;border-color:#ffe3a1;color:#2e2408}
+.ny27-primary:disabled{opacity:.55;cursor:not-allowed}
+.ny27-tz-pill{
+  display:inline-flex;align-items:center;gap:7px;width:fit-content;
+  border:1px solid #ffd16688;background:#2e2408;color:#ffe3a1;
+  border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;
+}
+.ny27-stats strong{color:#ffe3a1}
+.ny27-drop{border-color:#ffd16688}
+.ny27-countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ny27-countdown div{
+  display:grid;gap:2px;text-align:center;padding:12px 6px;
+  border:1px solid #ffd16655;border-radius:14px;background:#10182e;
+}
+.ny27-countdown strong{font-size:clamp(22px,4vw,34px);color:#fff;line-height:1}
+.ny27-countdown span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#ffe3a1;font-weight:900}
+.ny27-hero-scene{position:relative}
+.ny27-burst{position:absolute;width:84px;height:84px;pointer-events:none;z-index:1}
+.ny27-burst-left{left:2%;top:6%}
+.ny27-burst-right{right:2%;top:16%;width:64px;height:64px}
+.ny27-hero-hat{
+  position:absolute;z-index:3;width:34%;left:33%;top:-4%;
+  transform:rotate(-6deg);pointer-events:none;
+}
+.ny27-accessory-scene{position:relative;display:grid;place-items:center}
+.ny27-accessory-art{position:absolute;pointer-events:none}
+.ny27-hunt-paws{display:flex;gap:8px;color:#5b6b82;font-size:16px;margin:0}
+.ny27-hunt .xmas26-primary{width:fit-content}
+@media(max-width:760px){
+  .ny27-burst{width:56px;height:56px}
+  .ny27-burst-right{width:44px;height:44px}
+}

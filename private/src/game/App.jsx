@@ -38,6 +38,7 @@ import useEventSettings from '../hooks/useEventSettings.js';
 import useAnnouncement from '../hooks/useAnnouncement.js';
 import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.js';
 import {christmasBannerState} from '../../supabase/functions/_shared/christmas-gift.js';
+import {huntOpen as goldenHuntOpen,localTimeZone} from '../../supabase/functions/_shared/new-year.js';
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
 import NotificationInbox from './src/components/NotificationInbox.jsx';
 import PuppyDetailsDialog from './src/components/PuppyDetailsDialog.jsx';
@@ -813,7 +814,7 @@ function RosterScreen({g,act,registry,onUse}){
   </View>:null}
   <Txt style={styles.sectionTitle}>Accessories</Txt>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:7}}>
-   {['None','Bandana','Bow','Crown'].map(name=><Pressable key={name}
+   {['None',...Object.keys(accessoryPrices)].map(name=><Pressable key={name}
     accessibilityRole="button"
     accessibilityState={{disabled:!g.ownedAccessories.includes(name),selected:g.accessory===name}}
     disabled={!g.ownedAccessories.includes(name)}
@@ -870,7 +871,7 @@ function RosterScreen({g,act,registry,onUse}){
     <Pressable accessibilityRole="button" accessibilityLabel="Rename current puppy" onPress={()=>setRenameOpen(true)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3}]}><Txt style={styles.rosterActionText}>Rename</Txt></Pressable>
     <Pressable testID="accessory-picker" accessibilityRole="button" accessibilityLabel="Choose accessory" accessibilityState={{expanded:accessoriesOpen}} onPress={()=>setAccessoriesOpen(!accessoriesOpen)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3,flex:1}]}><Txt style={styles.rosterActionText}>Accessory: {g.accessory}</Txt></Pressable>
    </View>:null}
-   {accessoriesOpen&&selected.id===g.puppyStyle?<View style={styles.rosterOptions}>{['None','Bandana','Bow','Crown'].map(name=><Pressable accessibilityRole="button" accessibilityLabel={'Equip '+name} accessibilityState={{disabled:!g.ownedAccessories.includes(name),selected:g.accessory===name}} disabled={!g.ownedAccessories.includes(name)} key={name} onPress={()=>{act({type:'equip',name});setAccessoriesOpen(false);}} style={styles.rosterOption}><Txt>{name}{g.ownedAccessories.includes(name)?g.accessory===name?<> <GameIcon name="fa-check" size={12}/></>:'':<> <GameIcon name="fa-lock" size={12}/></>}</Txt></Pressable>)}</View>:null}
+   {accessoriesOpen&&selected.id===g.puppyStyle?<View style={styles.rosterOptions}>{['None',...Object.keys(accessoryPrices)].map(name=><Pressable accessibilityRole="button" accessibilityLabel={'Equip '+name} accessibilityState={{disabled:!g.ownedAccessories.includes(name),selected:g.accessory===name}} disabled={!g.ownedAccessories.includes(name)} key={name} onPress={()=>{act({type:'equip',name});setAccessoriesOpen(false);}} style={styles.rosterOption}><Txt>{name}{g.ownedAccessories.includes(name)?g.accessory===name?<> <GameIcon name="fa-check" size={12}/></>:'':<> <GameIcon name="fa-lock" size={12}/></>}</Txt></Pressable>)}</View>:null}
    {renameOpen&&selected.id===g.puppyStyle?<View style={styles.rosterRename}><TextInput value={editing} onChangeText={setEditing} maxLength={18} accessibilityLabel="Rename puppy" placeholder="Puppy name" placeholderTextColor={C.muted} style={styles.input}/><View style={styles.actions}><Pressable accessibilityRole="button" accessibilityLabel="Save puppy name" disabled={!editing.trim()} onPress={()=>{act({type:'rename',name:editing});setRenameOpen(false);}} style={styles.rosterOutline}><Txt style={styles.rosterActionText}>Save</Txt></Pressable><Pressable accessibilityRole="button" onPress={()=>{setEditing(g.puppyName);setRenameOpen(false);}} style={styles.rosterOutline}><Txt style={styles.rosterActionText}>Cancel</Txt></Pressable></View></View>:null}
   </View>
   {matches.length?<View testID="puppy-roster-grid" style={styles.restoredRosterGrid}>{matches.map(p=>{
@@ -1867,8 +1868,13 @@ export function PuppyApp({betaMode=false}){
     load:()=>getPlayerCacheSync('pupOverlay',{fallback:null}),
     save:value=>setPlayerCacheSync('pupOverlay',value),
    }:null}
-   huntStart={()=>pupRewardsApi({action:'paw-hunt-start'})}
-   huntClaim={()=>pupRewardsApi({action:'paw-hunt-claim'})}
+   huntKind={goldenHuntOpen(Date.now(),localTimeZone())?'golden':'daily'}
+   huntStart={()=>goldenHuntOpen(Date.now(),localTimeZone())
+    ?pupRewardsApi({action:'golden-paw-hunt-start',timeZone:localTimeZone()})
+    :pupRewardsApi({action:'paw-hunt-start'})}
+   huntClaim={()=>goldenHuntOpen(Date.now(),localTimeZone())
+    ?pupRewardsApi({action:'golden-paw-hunt-claim',timeZone:localTimeZone()})
+    :pupRewardsApi({action:'paw-hunt-claim'})}
    onGuideFinished={()=>{if(Platform.OS==='web')writeQolJson(QOL_KEYS.onboarding,{done:['play','pupdex','rewards','settings'],dismissed:true});}}
    bottomInset={desktop?24:76}
    reducedMotion={!motion.decorative}

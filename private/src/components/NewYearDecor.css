@@ -1,0 +1,77 @@
+/* New Year 2027 fireworks decor. Gold/navy sibling of ChristmasDecor:
+   same geometry and gates, star garland instead of bulbs, bursts
+   instead of trees. No logo decor (Mark, 2026-12-28): the top-left
+   site logo stays plain. Everything pointer-events none; twinkle
+   stops under the site's Reduced motion switch. */
+
+.pup-ny-garland{
+  position:absolute;left:0;right:0;bottom:-17px;height:20px;
+  pointer-events:none;z-index:0;overflow:visible;
+}
+.pup-ny-garland-swag{
+  position:absolute;left:0;right:0;top:-7px;height:26px;
+  border-top:5px dashed #8a7a4a;border-radius:50%;opacity:.9;
+}
+.pup-ny-garland-stars{
+  position:absolute;left:8px;right:8px;top:0;height:18px;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  border-top:2px solid #8a7a4a;border-radius:40%;
+}
+.pup-ny-garland-stars i{
+  width:12px;height:12px;margin-top:1px;flex:0 0 auto;
+  background:currentColor;
+  clip-path:polygon(50% 0,62% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,38% 35%);
+  filter:drop-shadow(0 0 5px currentColor);
+  animation:pup-ny-twinkle 1.9s ease-in-out infinite alternate;
+}
+.pup-ny-garland-stars i:nth-child(even){transform:translateY(4px)}
+@keyframes pup-ny-twinkle{from{opacity:.55}to{opacity:1}}
+@media(max-width:760px){
+  .pup-ny-garland-stars i:nth-child(2n){display:none}
+}
+
+.pup-ny-footer-decor{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  margin:0 0 10px;pointer-events:none;
+}
+.pup-ny-footer-burst{width:54px;height:54px;flex:0 0 auto}
+.pup-ny-confetti{
+  flex:1 1 auto;height:10px;margin-bottom:8px;border-radius:999px;
+  background:
+    radial-gradient(circle at 6% 50%,#ffd166 0 3px,transparent 4px),
+    radial-gradient(circle at 22% 50%,#ff9ab0 0 3px,transparent 4px),
+    radial-gradient(circle at 41% 50%,#9be8ff 0 3px,transparent 4px),
+    radial-gradient(circle at 63% 50%,#a8edc6 0 3px,transparent 4px),
+    radial-gradient(circle at 82% 50%,#ffd166 0 3px,transparent 4px),
+    radial-gradient(circle at 96% 50%,#ff9ab0 0 3px,transparent 4px),
+    linear-gradient(90deg,transparent,#8a7a4a55,transparent);
+}
+@media(max-width:760px){.pup-ny-footer-burst{width:44px;height:44px}}
+
+.pup-ny-arc{pointer-events:none;overflow:visible}
+.pup-ny-hero-arc{
+  position:absolute;left:50%;top:-6px;width:min(380px,92%);
+  transform:translateX(-50%);z-index:2;
+}
+.pup-ny-demo-arc{
+  position:absolute;left:50%;top:-14px;width:min(340px,94%);
+  transform:translateX(-50%);z-index:1;
+}
+.pup-ny-arc-star{animation:pup-ny-twinkle 1.9s ease-in-out infinite alternate}
+.pup-ny-burst{pointer-events:none}
+
+.pup-ny-chip-row{display:flex;justify-content:flex-end;margin:12px 0 0}
+.pup-ny-event-chip{
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  border:1px solid #ffd16688;background:#2e2408;color:#ffe3a1;
+  border-radius:999px;padding:9px 15px;font-size:12px;font-weight:900;
+  letter-spacing:.04em;text-decoration:none;
+}
+.pup-ny-event-chip:hover{border-color:#ffd166;color:#fff3d6}
+.pup-ny-event-chip:focus-visible{outline:2px solid #ffd166;outline-offset:3px}
+.pup-ny-event-chip .fas{color:#ffd166}
+
+html[data-puppy-reduced-motion="true"] .pup-ny-garland-stars i,
+html[data-puppy-reduced-motion="true"] .pup-ny-arc-star{
+  animation:none!important;
+}

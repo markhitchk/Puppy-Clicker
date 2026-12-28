@@ -1,5 +1,7 @@
 import React,{Suspense,lazy,useEffect,useState} from "react";
 import Christmas2026,{WinterSnow} from "./pages/Christmas2026.jsx";
+import NewYear2027 from "./pages/NewYear2027.jsx";
+import {decorOn as newYearDecorWindow,localTimeZone} from "../supabase/functions/_shared/new-year.js";
 import AdaptiveGraphics from "./components/AdaptiveGraphics.jsx";
 import BrowserSettings from "./pages/BrowserSettings.jsx";
 import CookieConsent from "./privacy/CookieConsent.jsx";
@@ -51,7 +53,7 @@ const AdminChat=lazy(()=>import("./admin/AdminChat.jsx"));
 const SupportPortal=lazy(()=>import("./admin/SupportPortal.jsx"));
 
 
-const LOADING_SCREENS={home:"home",play:"play",demo:"play",pupdex:"puppies",donate:"donate",xmas26:"christmas",redeem:"redeem",rewards:"rewards",chat:"chat","browser-settings":"settings",account:"account","account-inventory":"account",callback:"callback"};
+const LOADING_SCREENS={home:"home",play:"play",demo:"play",pupdex:"puppies",donate:"donate",xmas26:"christmas",newyear:"christmas",redeem:"redeem",rewards:"rewards",chat:"chat","browser-settings":"settings",account:"account","account-inventory":"account",callback:"callback"};
 function loadingScreenFor(page){return page.startsWith("admin")||page==="support-panel"?"admin":LOADING_SCREENS[page]||"page";}
 function AdminPage(){return <WebAccountGate loadingStage="admin"><AdminPortal/></WebAccountGate>;}
 function SupportPanelPage(){return <WebAccountGate loadingStage="admin"><SupportPortal/></WebAccountGate>;}
@@ -84,6 +86,7 @@ const ROUTES=[
  ["/account/admin/creator","admin-creator"],
  [/^\/creator(?:\/v[12])?\/?$/,"creator"],
  [/^\/26xmas\/?$/,"xmas26"],
+ [/^\/newyear\/?$/,"newyear"],
  ["/","home"],
  [p=>p==="/pupeye"||p==="/pupeye/","pupeye"],
  [/^\/pupeye\/status\/?$/,"pupeye-status"],
@@ -305,18 +308,23 @@ export default function App(){
  const showHeader=page!=="play"||mobileShell;
  // Christmas decorations share the snow gate exactly: admin winter
  // effects on, user Winter theme on, creator routes excluded.
- const christmasDecorOn=!/^\/creator(?:\/|$)/.test(path)&&winterEnabled(eventSettings)&&winterSnow;
+ const winterGate=!/^\/creator(?:\/|$)/.test(path)&&winterEnabled(eventSettings)&&winterSnow;
+ // New Year fireworks swap in for Christmas decor Dec 31–Jan 2 in the
+ // viewer's timezone (rolling release); snow keeps its own gate.
+ const newYearDecorOn=winterGate&&newYearDecorWindow(Date.now(),localTimeZone());
+ const christmasDecorOn=winterGate&&!newYearDecorOn;
  useEffect(()=>{
   document.documentElement.dataset.puppyChristmasDecor=christmasDecorOn?"true":"false";
   return()=>{delete document.documentElement.dataset.puppyChristmasDecor;};
  },[christmasDecorOn]);
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
-  {showHeader&&<Header christmasDecor={christmasDecorOn} eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
+  {showHeader&&<Header christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn} eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
    <Suspense fallback={<WebLoading key={loadingScreenFor(page)} screen={loadingScreenFor(page)}/>}>
    {({
-    "home":()=><Home christmasDecor={christmasDecorOn}/>,
+    "home":()=><Home christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn}/>,
+    "newyear":()=><NewYear2027/>,
     "press":()=><div className="landing"><PressKit/></div>,
     "support":()=><SupportPage/>,
     "transparency":()=><TransparencyPage/>,
@@ -324,7 +332,7 @@ export default function App(){
     "pupeye":()=><PupEyeOverview/>,
     "pupeye-status":()=><WebAccountGate><PupEyeAccountStatus/></WebAccountGate>,
     "xmas26":()=>christmasEnabled(eventSettings)?<Christmas2026 winterEffects={winterEnabled(eventSettings)}/>:<div className="landing"><section className="portal-card" role="status"><h1>Christmas 2026</h1><p><EventAvailabilityMessage settings={eventSettings}/></p></section></div>,
-    "demo":()=><DemoPage christmasDecor={christmasDecorOn}/>,
+    "demo":()=><DemoPage christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn}/>,
     "pupdex":()=><div className="landing"><MeetPuppies/></div>,
     "creator-submissions":()=><CreatorSubmissions/>,
     "admin-creator":()=><WebAccountGate loadingStage="admin"><CreatorSubmissions admin/></WebAccountGate>,
@@ -353,11 +361,11 @@ export default function App(){
    }[page]||(()=><NativeApp/>))()}
    </Suspense>
   </main>
-  {page!=="play"&&page!=="error"&&<BrandFooter christmasDecor={christmasDecorOn}/>}
+  {page!=="play"&&page!=="error"&&<BrandFooter christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn}/>}
   {!gameRoute&&<OfflineBanner/>}
   {!gameRoute&&<QolNotices/>}
   {page==="play"?<AdaptiveGraphics/>:null}
-  {christmasDecorOn&&<WinterSnow/>}
+  {winterGate&&<WinterSnow/>}
   {!gameRoute&&<>
   <NetworkCheckReporter/>
   <AndroidAppBanner/>

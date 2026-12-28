@@ -98,9 +98,12 @@ test("middleware wires the gate and gen-roster keeps catalogs private", () => {
   // ([BUILD_FAILED] Unhandled type: "SpreadElement"), so every restricted
   // entry must be inlined as a literal in middleware.js.
   assert.doesNotMatch(middleware, /matcher:\[\.\.\./);
-  for (const entry of RESTRICTED_MATCHER) {
+  // Sitewide VPN gate (2026-12-28): one catch-all matcher covers every
+  // page/API/restricted path except static assets, so only the
+  // restricted files under /assets/ stay listed literally.
+  assert.ok(middleware.includes("((?!assets/"), "catch-all matcher");
+  for (const entry of RESTRICTED_MATCHER.filter(e => e.startsWith("/assets/")))
     assert.ok(middleware.includes(JSON.stringify(entry)), entry);
-  }
 
   const genRoster = readFileSync(
     new URL("../scripts/gen-roster.mjs", import.meta.url),

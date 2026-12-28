@@ -4,9 +4,11 @@ import SiteAccountMenu from "../account/SiteAccountMenu.jsx";
 import {christmasEnabled} from "../../supabase/functions/_shared/event-settings.js";
 import SiteSearch from "./SiteSearch.jsx";
 import {ChristmasGarland,ChristmasWreath} from "./ChristmasDecor.jsx";
+import {NewYearGarland} from "./NewYearDecor.jsx";
+import {localTimeZone,navVisible} from "../../supabase/functions/_shared/new-year.js";
 
 const logo="/assets/logos/puppy_clicker.png";
-export default function Header({page,eventSettings,christmasDecor=false}){
+export default function Header({page,eventSettings,christmasDecor=false,newYearDecor=false}){
  const {t:tr}=useLanguage();
  const [menuOpen,setMenuOpen]=useState(false);
  const navId=useId(),navRef=useRef(null),menuButton=useRef(null),moreRef=useRef(null);
@@ -62,6 +64,7 @@ export default function Header({page,eventSettings,christmasDecor=false}){
   ["/pupdex","fa-dog",tr("puppies"),page==="pupdex"],
   ["/creator","fa-palette","Pup Creator",page==="creator"],
   ...(christmasEnabled(eventSettings)?[["/26xmas","fa-gift","Christmas 2026",page==="xmas26"]]:[]),
+  ...(navVisible(Date.now(),localTimeZone())?[["/newyear","fa-star","New Year 2027",page==="newyear"]]:[]),
   ["/donate","fa-heart","Donate",page==="donate"],
  ];
  const menuGroups=[
@@ -125,7 +128,7 @@ export default function Header({page,eventSettings,christmasDecor=false}){
    <SiteAccountMenu active={page==="account"||page==="pupeye-status"}/>
   </div>
   <SiteSearch/>
-  {christmasDecor&&<ChristmasGarland/>}
+  {newYearDecor?<NewYearGarland/>:christmasDecor&&<ChristmasGarland/>}
  </header>;
 }
 // Event settings stay null while loading and when the lookup fails, so show a

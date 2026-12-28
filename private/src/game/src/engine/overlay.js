@@ -139,6 +139,36 @@ const DEMO_SPOTS=[
   {screen:'more',target:'demo-walk',anchor:[0.92,0.12],clue:'It wants to go for a walk…'},
   {screen:'play',target:'demo-accessories',anchor:[0.08,0.10],clue:'It is trying on accessories…'}],
 ];
+// Golden Paw Hunt (New Year 2027): 7 gold paws, Dec 31–Jan 1 in the
+// player's local timezone, one hunt per account, 270 Treats. Same
+// engine/spots system as the daily hunt, wider route.
+export const GOLDEN_PAW_HUNT_COUNT=7;
+export const GOLDEN_PAW_HUNT_REWARD_TREATS=270;
+const GOLDEN_PLAY_SPOTS=[
+ {screen:'play',target:'play-stage',anchor:[0.86,0.10],clue:'It is keeping watch by the Current Puppy badge…'},
+ {screen:'play',target:'resource-strip',anchor:[0.05,0.85],clue:'It is sniffing around your wallet…'},
+ {screen:'roster',target:'current-puppy-hero',anchor:[0.93,0.12],clue:'One of your puppies is hiding something gold…'},
+ {screen:'shop',target:'shop-screen',anchor:[0.92,0.06],clue:'Window shopping, up high in the Shop…'},
+ {screen:'care',target:'care-stats',anchor:[0.93,0.06],clue:'Check how your puppy feels — something gold is hiding by the meters…'},
+ {screen:'care',target:'care-actions',anchor:[0.50,0.04],clue:'It wants some care too — check the care actions…'},
+ {screen:'rewards',target:'rewards-screen',anchor:[0.08,0.05],clue:'Rewards are not the only thing waiting to be claimed…'},
+];
+const GOLDEN_DEMO_SPOTS=[
+ {screen:'play',target:'demo-scene',anchor:[0.88,0.10],clue:'It is keeping watch by the Current Puppy badge…'},
+ {screen:'play',target:'demo-wallet',anchor:[0.06,0.85],clue:'It is sniffing around the sample wallet…'},
+ {screen:'puppies',target:'demo-roster',anchor:[0.93,0.15],clue:'One of the sample puppies is hiding something gold…'},
+ {screen:'shop',target:'demo-shop',anchor:[0.08,0.05],clue:'Window shopping in the Upgrade shop…'},
+ {screen:'more',target:'demo-care',anchor:[0.93,0.05],clue:'Check Pup Care — something gold is hiding by the meters…'},
+ {screen:'more',target:'demo-walk',anchor:[0.92,0.12],clue:'It wants to go for a walk…'},
+ {screen:'rewards',target:'demo-goal',anchor:[0.92,0.10],clue:"It is sitting on Today's goals…"},
+];
+export function goldenHuntSpots(surface){
+ const sets=surface==='demo'?GOLDEN_DEMO_SPOTS:GOLDEN_PLAY_SPOTS;
+ return sets.map((spot,i)=>({id:'gold-'+i,...spot}));
+}
+export const freshGoldenHuntState=()=>
+ ({day:'golden-2027',found:[],claimed:false,pendingClaim:false,startedAt:0});
+
 export const huntDayKey=(now=Date.now())=>new Date(now).toISOString().slice(0,10);
 export function huntSpots(surface,now=Date.now()){
  const sets=surface==='demo'?DEMO_SPOTS:PLAY_SPOTS;

@@ -8,12 +8,13 @@ test('christmas decorations share the snow gate exactly',()=>{
  // One gate expression drives snow, header/footer/home/demo decor and
  // the card-bow dataset: admin winter effects + user Winter theme,
  // creator routes excluded.
- assert.match(app,/const christmasDecorOn=!\/\^\\\/creator\(\?:\\\/\|\$\)\/\.test\(path\)&&winterEnabled\(eventSettings\)&&winterSnow;/);
- assert.match(app,/\{christmasDecorOn&&<WinterSnow\/>\}/);
- assert.match(app,/<Header christmasDecor=\{christmasDecorOn\}/);
- assert.match(app,/<BrandFooter christmasDecor=\{christmasDecorOn\}\/>/);
- assert.match(app,/"home":\(\)=><Home christmasDecor=\{christmasDecorOn\}\/>/);
- assert.match(app,/"demo":\(\)=><DemoPage christmasDecor=\{christmasDecorOn\}\/>/);
+ assert.match(app,/const winterGate=!\/\^\\\/creator\(\?:\\\/\|\$\)\/\.test\(path\)&&winterEnabled\(eventSettings\)&&winterSnow;/);
+ assert.match(app,/const christmasDecorOn=winterGate&&!newYearDecorOn;/);
+ assert.match(app,/\{winterGate&&<WinterSnow\/>\}/);
+ assert.match(app,/<Header christmasDecor=\{christmasDecorOn\} newYearDecor=\{newYearDecorOn\}/);
+ assert.match(app,/<BrandFooter christmasDecor=\{christmasDecorOn\} newYearDecor=\{newYearDecorOn\}\/>/);
+ assert.match(app,/"home":\(\)=><Home christmasDecor=\{christmasDecorOn\} newYearDecor=\{newYearDecorOn\}\/>/);
+ assert.match(app,/"demo":\(\)=><DemoPage christmasDecor=\{christmasDecorOn\} newYearDecor=\{newYearDecorOn\}\/>/);
  assert.match(app,/dataset\.puppyChristmasDecor=christmasDecorOn\?"true":"false"/);
 });
 
@@ -41,15 +42,15 @@ test('event chip links the christmas page with a font awesome tree',()=>{
  assert.match(decor,/<a className="pup-xmas-event-chip" href="\/26xmas" data-testid="christmas-event-chip">/);
  assert.match(decor,/fas fa-tree/);
  assert.doesNotMatch(decor,/🎄|🎅/);
- assert.match(home,/\{christmasDecor&&<p className="pup-xmas-chip-row"><ChristmasEventChip\/><\/p>\}/);
- assert.match(home,/\{christmasDecor&&<ChristmasLightsArc className="pup-xmas-hero-arc"\/>\}/);
- assert.match(home,/\{christmasDecor&&<ChristmasTreeDecor className="pup-xmas-hero-tree"\/>\}/);
+ assert.match(home,/newYearDecor\?<p className="pup-ny-chip-row"><NewYearEventChip\/><\/p>:christmasDecor&&<p className="pup-xmas-chip-row"><ChristmasEventChip\/><\/p>/);
+ assert.match(home,/newYearDecor\?<NewYearLightsArc className="pup-ny-hero-arc"\/>:christmasDecor&&<ChristmasLightsArc className="pup-xmas-hero-arc"\/>/);
+ assert.match(home,/\{!newYearDecor&&christmasDecor&&<ChristmasTreeDecor className="pup-xmas-hero-tree"\/>\}/);
 });
 
 test('demo gets arc and tree only, no hat on the puppy',()=>{
  const demo=read('src/pages/HomePlayDemo.jsx');
- assert.match(demo,/\{christmasDecor&&<ChristmasTreeDecor className="pup-xmas-demo-tree"\/>\}/);
- assert.match(demo,/\{christmasDecor&&<ChristmasLightsArc className="pup-xmas-demo-arc"\/>\}/);
+ assert.match(demo,/\{!newYearDecor&&christmasDecor&&<ChristmasTreeDecor className="pup-xmas-demo-tree"\/>\}/);
+ assert.match(demo,/newYearDecor\?<NewYearLightsArc className="pup-ny-demo-arc"\/>:christmasDecor&&<ChristmasLightsArc className="pup-xmas-demo-arc"\/>/);
  assert.doesNotMatch(demo,/ChristmasEventChip/);
 });
 

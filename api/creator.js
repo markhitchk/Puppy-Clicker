@@ -6,6 +6,7 @@ import {dbClient,ensure,validateRequest,getPupIdentity,PupError,fail} from "./_l
 import {MAX_BODY,validateCreatorPackage,sanitizeCreatorPackage} from "./_lib/creatorPackage.js";
 import {createClient} from "@supabase/supabase-js";
 import {detectNetworkRisk,getClientIp} from "./_lib/networkRisk.js";
+import {signGateCookie,STAFF_BYPASS_COOKIE,STAFF_BYPASS_TTL_MS} from "../private/src/lib/vpnGate.js";
 
 // ===== creator-art (merged) =====
 const idPattern=/^v[12]_creator_[a-f0-9]{24}$/;
@@ -76,6 +77,30 @@ async function networkCheckHandler(req, res) {
       }
     }
 
+    // Staff bypass for the sitewide VPN gate: a signed-in ADMIN or
+    // DEVELOPER session gets a signed 30-day cookie middleware trusts.
+    // Issued only here, after server-side identity + role checks.
+    if (accountUuid) {
+      try {
+        const account = await db.from("pup_accounts").select("player_uuid")
+          .eq("id", accountUuid).maybeSingle();
+        const player = account.data?.player_uuid
+          ? await db.from("pupeye_players").select("guild_role")
+              .eq("id", account.data.player_uuid).maybeSingle()
+          : null;
+        if (["ADMIN","DEVELOPER"].includes(player?.data?.guild_role)) {
+          const secret = process.env.VPN_GATE_SECRET
+            || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+          const expires = Date.now() + STAFF_BYPASS_TTL_MS;
+          const value = await signGateCookie(secret, "staff", "staff", expires);
+          if (value) res.setHeader("Set-Cookie",
+            STAFF_BYPASS_COOKIE + "=" + encodeURIComponent(value)
+            + "; Path=/; Max-Age=" + Math.floor(STAFF_BYPASS_TTL_MS/1000)
+            + "; HttpOnly; Secure; SameSite=Lax");
+        }
+      } catch { /* bypass issuance is best-effort, never blocks the check */ }
+    }
+
     const {error} = await db.from("pup_web_network_checks").insert({
       ip_address:ip, user_agent:userAgent, auth_user_id:authUserId,
       account_uuid:accountUuid, detection_status:result.status,
@@ -89,7 +114,8 @@ async function networkCheckHandler(req, res) {
   }
 
   // Do not send the IP, risk findings, or account details to the browser.
-  // Detection is informational; it must not auto-ban, block auth, or interfere with gameplay.
+  // The record itself never auto-bans; the sitewide VPN gate in
+  // middleware is the separate, Mark-approved block.
   return respond(res, 200, {ok:true, recorded});
 }
 

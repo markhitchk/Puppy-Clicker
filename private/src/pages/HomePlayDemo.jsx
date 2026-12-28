@@ -10,13 +10,15 @@ import {
  HOME_DEMO_UPGRADES,HOME_DEMO_GOAL,HOME_DEMO_ACCESSORIES,HOME_DEMO_WALK_MS,
 } from "../lib/homePlayDemoState.js";
 import {ChristmasLightsArc,ChristmasTreeDecor} from "../components/ChristmasDecor.jsx";
+import {NewYearLightsArc} from "../components/NewYearDecor.jsx";
+import {huntOpen,localTimeZone} from "../lib/newYear.js";
 
 const UPGRADE_ICONS={
  better_treats:"fa-bone",chew_toy:"fa-baseball",golden_bowl:"fa-bowl-food",
  playmate:"fa-dog",dog_park_crew:"fa-tree",treat_factory:"fa-industry",
 };
 const ACCESSORY_ICONS={
- None:"fa-ban",Bandana:"fa-shirt",Bow:"fa-ribbon",Crown:"fa-crown","Santa Hat":"fa-hat-wizard",
+ None:"fa-ban",Bandana:"fa-shirt",Bow:"fa-ribbon",Crown:"fa-crown","Santa Hat":"fa-hat-wizard","2027 Party Hat":"fa-champagne-glasses","Star Glasses":"fa-glasses",
 };
 // Disabled rules mirror care() in the engine exactly.
 const CARE_ACTIONS=[
@@ -47,7 +49,8 @@ const DEMO_SCREENS=[
 
 // A self-contained playable preview of /play. Do not mount NativeApp or the
 // authenticated game here: the demo must never read/write a real player's save.
-export default function HomePlayDemo({standalone=false,christmasDecor=false}){
+export default function HomePlayDemo({standalone=false,christmasDecor=false,newYearDecor=false}){
+ const goldenHunt=huntOpen(Date.now(),localTimeZone());
  const [game,dispatch]=useReducer(reduceHomePlayDemo,undefined,createHomePlayDemo);
  const [now,setNow]=useState(()=>Date.now());
  const [screen,setScreen]=useState("play");
@@ -99,12 +102,12 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
    </div>
    <div className="home-play-demo__layout">
     <div className="home-play-demo__scene" data-overlay-target="demo-scene">
-     {christmasDecor&&<ChristmasTreeDecor className="pup-xmas-demo-tree"/>}
+     {!newYearDecor&&christmasDecor&&<ChristmasTreeDecor className="pup-xmas-demo-tree"/>}
      <div className="home-play-demo__scene-heading"><div><h3>Play</h3><p>Tap your puppy and earn Treats.</p></div>
       <span className="home-play-demo__current">Current Puppy</span>
      </div>
      <div className="home-play-demo__portrait-wrap">
-      {christmasDecor&&<ChristmasLightsArc className="pup-xmas-demo-arc"/>}
+      {newYearDecor?<NewYearLightsArc className="pup-ny-demo-arc"/>:christmasDecor&&<ChristmasLightsArc className="pup-xmas-demo-arc"/>}
       <button type="button" className="home-play-demo__portrait" data-overlay-target="puppy-tap-target" onClick={demoTap} aria-label={`Tap ${game.puppyName} to earn ${tapGain} demo Treats`}>
        <img className="home-play-demo__puppy-art" {...portraitSources(puppy.id,puppy.image.replace("/assets/","/assets/transparent/"))} sizes="320px" alt={puppy.name} decoding="async" loading="eager" fetchPriority="high"/>
        {accArt&&accPlace?<img className="home-play-demo__accessory-art" src={accArt.uri} alt="" aria-hidden="true" decoding="async"
@@ -232,7 +235,8 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false}){
      affordableUpgrade:HOME_DEMO_UPGRADES.some(u=>game.treats>=cost(game,u)&&game.bones>=boneCost(u))}}
     helpEnabled quiet={false} blocked={false}
     persistence={null}
-    demoReward={()=>dispatch({type:"hunt-reward"})}
+    huntKind={goldenHunt?"golden":"daily"}
+    demoReward={()=>dispatch({type:"hunt-reward",amount:goldenHunt?270:100})}
     onFinishCta={()=>{window.location.assign("/play");}}
     bottomInset={narrow?76:16} autoGuide/>
   </div>

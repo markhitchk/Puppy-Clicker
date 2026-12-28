@@ -5,6 +5,9 @@ import {createClient} from "@supabase/supabase-js";
 import {normalizeAvatarUrl} from "../private/src/lib/avatarUrl.js";
 import {LEADERBOARD_METRICS,scoreFromVerifiedSave,publicLeaderboard,publicUnifiedLeaderboard,isLeaderboardExcludedByParental} from "./_lib/leaderboardCore.js";
 import {isLeaderboardActionAllowed,leaderboardParticipation,isRankedAccountEligible} from "./_lib/leaderboardAccess.js";
+import {isValidTimeZone,claimOpen,huntOpen} from "../private/supabase/functions/_shared/new-year.js";
+import {getClientIp,lookupIpLocation} from "./_lib/networkRisk.js";
+import {timezoneCountryMismatch} from "./_lib/newYearClaim.js";
 
 // ===== avatar (merged) =====
 const BUCKET="pup-profile-avatars";
@@ -315,6 +318,33 @@ async function giftsHandler(req,res){
    if(data?.status==="too-fast")throw new PupError(409,"PAW_HUNT_TOO_FAST");
    result={status:data?.status||"started",day:data?.day||null,
     rewardTreats:data?.rewardTreats||null};
+  }else if(action==="new-year-claim"||action==="golden-paw-hunt-start"||action==="golden-paw-hunt-claim"){
+   // Rolling local-midnight release (migration 20261228120000, not
+   // applied until ship): server computes the submitted zone's window
+   // in SQL and enforces once per account. JS window check first so a
+   // closed claim fails with catalog wording, not an RPC error.
+   const timeZone=req.body?.timeZone;
+   if(!isValidTimeZone(timeZone))throw new PupError(400,"NEW_YEAR_TIMEZONE_INVALID");
+   const isClaim=action==="new-year-claim";
+   if(isClaim&&!claimOpen(Date.now(),timeZone))throw new PupError(409,"NEW_YEAR_CLAIM_CLOSED");
+   if(!isClaim&&action==="golden-paw-hunt-start"&&!huntOpen(Date.now(),timeZone))
+    throw new PupError(409,"NEW_YEAR_CLAIM_CLOSED");
+   let mismatch=false;
+   if(isClaim){
+    const ip=getClientIp(req.headers,process.env.VERCEL==="1");
+    const location=ip?await lookupIpLocation(ip,{key:process.env.PROXYCHECK_API_KEY}):null;
+    mismatch=timezoneCountryMismatch(timeZone,location?.country);
+   }
+   const rpc=isClaim?"pup_new_year_claim"
+    :action==="golden-paw-hunt-start"?"pup_golden_paw_hunt_start":"pup_golden_paw_hunt_claim";
+   const args=isClaim?{p_account:actor.account.id,p_timezone:timeZone,p_tz_mismatch:mismatch}
+    :{p_account:actor.account.id,p_timezone:timeZone};
+   const {data,error}=await db.rpc(rpc,args);
+   if(error)throw new PupError(503,isClaim?"NEW_YEAR_UNAVAILABLE":"GOLDEN_PAW_HUNT_UNAVAILABLE");
+   if(data?.status==="bad-timezone")throw new PupError(400,"NEW_YEAR_TIMEZONE_INVALID");
+   if(data?.status==="closed")throw new PupError(409,"NEW_YEAR_CLAIM_CLOSED");
+   if(data?.status==="too-fast")throw new PupError(409,"GOLDEN_PAW_HUNT_TOO_FAST");
+   result={status:data?.status||"started",rewardTreats:data?.rewardTreats||null,timeZone};
   }else if(action==="rewards-overview"){
    const data=ensure(await db.rpc("pup_rewards_overview",{p_account:actor.account.id}));
    result={pending:data?.pending||[],claimed:data?.claimed||[],redemptions:data?.redemptions||[]};

@@ -2053,5 +2053,41 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "account",
   "support": "Web cloud save revision conflict (RPC). Same handling as CLOUD_SAVE_CONFLICT.",
   "user": "Your cloud progress changed on another device. Reload before playing so nothing is overwritten."
+ },
+ "GOLDEN_PAW_HUNT_TOO_FAST": {
+  "category": "user",
+  "plain": "Golden Paw Hunt claimed too fast",
+  "support": "Golden Paw Hunt claim arrived before the minimum hunt time from the server-recorded start.",
+  "user": "That was too fast \u2014 find the gold paws first, then claim."
+ },
+ "GOLDEN_PAW_HUNT_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Golden Paw Hunt unavailable",
+  "support": "Golden Paw Hunt RPC failed or migration not applied yet. Check pup_golden_paw_hunt functions.",
+  "user": "The Golden Paw Hunt is temporarily unavailable. Try again shortly."
+ },
+ "NEW_YEAR_CLAIM_CLOSED": {
+  "category": "user",
+  "plain": "New Year claim window closed",
+  "support": "Midnight Paw Drop claim outside Jan 1 12:00 AM\u2013Jan 2 11:59 PM in the submitted timezone.",
+  "user": "The Midnight Paw Drop is not open in your timezone right now."
+ },
+ "NEW_YEAR_TIMEZONE_INVALID": {
+  "category": "user",
+  "plain": "Invalid timezone",
+  "support": "Client sent a timezone name the server could not resolve.",
+  "user": "We could not read your timezone. Refresh and try again."
+ },
+ "NEW_YEAR_UNAVAILABLE": {
+  "category": "server",
+  "plain": "New Year claim unavailable",
+  "support": "Midnight Paw Drop RPC failed or migration not applied yet. Check pup_new_year_claim.",
+  "user": "The Midnight Paw Drop is temporarily unavailable. Try again shortly."
+ },
+ "VPN_BLOCKED": {
+  "category": "account",
+  "plain": "VPN detected",
+  "support": "ProxyCheck flagged the connection as VPN, proxy or Tor; sitewide gate served the VPN error screen. Not a ban \u2014 no account action taken.",
+  "user": "Puppy Clicker can't verify your timezone or region while a VPN, proxy or Tor connection is on. Turn it off, wait about a minute, then check again. Your puppies and progress are safe \u2014 this is not a ban."
  }
 };

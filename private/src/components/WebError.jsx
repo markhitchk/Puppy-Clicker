@@ -9,11 +9,14 @@ import React,{useEffect} from "react";
 // Web DOM only: the native startup screen is untouched.
 
 export const WEB_ERROR_VARIANTS=Object.freeze([
- "403","404","crash","offline","banned","auth","http","503"
+ "403","404","crash","offline","banned","auth","http","503","vpn"
 ]);
 
 // Mark, 2026-12-19: exactly ONE button on every error screen — site Home.
 // No Try Again / Pup Account / recovery / copy buttons anywhere.
+// One exception (Mark, 2026-12-28): the sitewide VPN screen is its own
+// error (giant "VPN", never 403) and its one button is Check again,
+// because Home is blocked too and Back to Home would loop.
 
 export default function WebError({
  variant="http",code,eyebrow="PUPPY CLICKER · ERROR",title,message,recovery,
@@ -29,7 +32,8 @@ export default function WebError({
  },[]);
  // Only catalog-shaped codes are ever displayed — never raw exceptions.
  const safeCode=code&&/^[A-Za-z0-9_-]{1,64}$/.test(String(code))?String(code):undefined;
- const giant=safeCode==="403"||safeCode==="404";
+ const giant=safeCode==="403"||safeCode==="404"||variant==="vpn";
+ const giantLabel=variant==="vpn"?"VPN":safeCode;
  const panel=<section className="web-loading-panel web-error-panel" role={modal?"alertdialog":"alert"}
    aria-modal={modal||undefined} aria-labelledby="web-error-title">
   <div className="web-loading-particles" aria-hidden="true">
@@ -41,13 +45,13 @@ export default function WebError({
    <i className="fas fa-star web-loading-spark"/>
   </div>
   <p className="web-loading-eyebrow web-error-eyebrow"><i className="fas fa-paw" aria-hidden="true"/> {eyebrow}</p>
-  {giant?<p className="web-error-code" aria-label={"Error "+safeCode}>{safeCode}</p>:null}
+  {giant?<p className="web-error-code" aria-label={"Error "+giantLabel}>{giantLabel}</p>:null}
   {image}
   <h1 id="web-error-title" className="web-loading-title">{title}</h1>
   {message?<p className="web-error-subtitle">{message}</p>:null}
   {recovery?<p className="web-error-help">{recovery}</p>:null}
   {children}
-  {!giant&&safeCode?<div className="web-loading-error-box">
+  {(!giant||variant==="vpn")&&safeCode?<div className="web-loading-error-box">
    <p className="web-loading-error-code">{safeCode}</p>
    {supportRef?<p className="web-loading-error-ref">Support ref: {supportRef} — quote this if you contact support.</p>:null}
   </div>:supportRef?<p className="web-loading-error-ref">Support ref: {supportRef} — quote this if you contact support.</p>:null}
@@ -59,7 +63,9 @@ export default function WebError({
    </ul>
   </div>:null}
   <div className="web-error-actions">
-   <a href="/" className="cta cta-primary web-error-home"><i className="fas fa-house" aria-hidden="true"/> Back to Home</a>
+   {variant==="vpn"
+    ?<button type="button" className="cta cta-primary web-error-home" onClick={()=>window.location.reload()}><i className="fas fa-rotate-right" aria-hidden="true"/> Check again</button>
+    :<a href="/" className="cta cta-primary web-error-home"><i className="fas fa-house" aria-hidden="true"/> Back to Home</a>}
   </div>
   {footnote?<p className="web-error-footnote">{footnote}</p>:null}
  </section>;

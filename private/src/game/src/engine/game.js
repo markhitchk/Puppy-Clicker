@@ -153,7 +153,7 @@ export function sanitizeGame(input){
   b.ticketShopPurchases=Object.fromEntries(RARITIES.map(r=>[r,cap(b.ticketShopPurchases?.[r])]));
   b.prestigeSkills=Object.fromEntries(PRESTIGE_SKILLS.map(s=>[s,cap(b.prestigeSkills?.[s],0,5)]));
   b.skillTree=Object.fromEntries(PRESTIGE_TREE_NODES.filter(n=>n.store==='tree').map(n=>[n.id,cap(b.skillTree?.[n.id],0,n.maxRank)]));
-  b.ownedAccessories=[...new Set(['None',...(Array.isArray(b.ownedAccessories)?b.ownedAccessories:[]).filter(s=>['Bandana','Bow','Crown','Santa Hat'].includes(s))])];
+  b.ownedAccessories=[...new Set(['None',...(Array.isArray(b.ownedAccessories)?b.ownedAccessories:[]).filter(s=>['Bandana','Bow','Crown','Santa Hat','2027 Party Hat','Star Glasses'].includes(s))])];
   if(!b.ownedAccessories.includes(b.accessory))b.accessory='None';
   b.careProfiles=Object.fromEntries(Object.entries(b.careProfiles&&typeof b.careProfiles==='object'?b.careProfiles:{}).filter(([id])=>ids.has(id)).map(([id,p])=>[id,Object.fromEntries(careFields.map(k=>[k,cap(p?.[k],0,100)]))]));
   b.achievementRewardedIds=Array.isArray(b.achievementRewardedIds)?[...new Set(b.achievementRewardedIds.filter(id=>typeof id==='string'&&id.length<60))].slice(0,50):[];
@@ -340,7 +340,7 @@ export function buyUpgradeTicket(g,rarity){
 }
 // Santa Hat is the free Christmas accessory: 0 Pup Coins, owned forever
 // once claimed from the Shop.
-export const accessoryPrices={Bandana:150,Bow:250,Crown:1000,'Santa Hat':0};
+export const accessoryPrices={Bandana:150,Bow:250,Crown:1000,'Santa Hat':0,'2027 Party Hat':0,'Star Glasses':0};
 export function buyAccessory(g,name){
   if(name==='None')return true;
   if(!(name in accessoryPrices))return false;

@@ -1,23 +1,121 @@
-// Vercel middleware renders puppy-specific metadata into the initial HTML.
-// Social preview scrapers (Discord, Google Messages/RCS, etc.) do not execute JS.
-// Return the normal Vite document with its scripts intact for human visitors.
+// Vercel middleware: (1) sitewide VPN gate, (2) restricted-area gate,
+// (3) puppy-specific metadata into the initial HTML for social preview
+// scrapers (Discord, Google Messages/RCS, etc. do not execute JS).
+// Return the normal Vite document with its scripts intact for humans.
 import {applyPuppySharePreview,getPuppySharePreview} from "./private/src/lib/puppySharePreview.js";
 
 import {invitePreview,lookupInviteUsername} from "./private/src/lib/friendInvitePreview.js";
 import {pagePreviewFor} from "./private/src/lib/pageMetadata.js";
 import {puppyService} from "./private/src/lib/supabaseConfig.js";
 import {isRestrictedPath,restrictedResponse} from "./private/src/lib/restrictedArea.js";
+import {vpnBlockedResponse} from "./private/src/lib/vpnBlockedPage.js";
+import {
+ detectVpn,readCookie,signGateCookie,verifyGateCookie,
+ NET_OK_COOKIE,STAFF_BYPASS_COOKIE,NET_OK_TTL_MS,
+} from "./private/src/lib/vpnGate.js";
 
-// Restricted-area entries first (mirrors RESTRICTED_MATCHER in
-// private/src/lib/restrictedArea.js; inlined because Vercel statically
-// parses config.matcher and rejects spread elements).
-export const config={matcher:["/private","/private/:path*","/src","/src/:path*","/supabase","/supabase/:path*","/scripts","/scripts/:path*","/tests","/tests/:path*","/e2e","/e2e/:path*","/docs","/docs/:path*","/mobile","/mobile/:path*","/node_modules","/node_modules/:path*","/.git","/.git/:path*","/.github","/.github/:path*","/.vite","/.vite/:path*","/.vercel","/.vercel/:path*","/.env","/.env.local","/.env.example","/.env.production","/package.json","/package-lock.json","/vercel.json","/vite.config.js","/middleware.js","/playwright.config.js","/playwright.safari.config.js","/.gitignore","/readme.md","/redeem-codes.json","/README.md","/api/gifts.js","/api/admin.js","/api/chat.js","/api/creator.js","/api/_lib/:path*","/assets/redeem-codes.json","/assets/v1/asset_ids.txt","/assets/v2/asset_ids.txt","/assets/discord_rewards/asset_ids.txt","/assets/cursors/README.md","/assets/rewards/README.md","/assets/logos/logos.readme","/pupdex","/puppies","/account","/register","/play","/26xmas","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/admin/migrations","/account/support","/account/support/users","/account/support/bans","/account/support/signin","/account/bansys/user"]};
+// Every page + API route runs the VPN gate; static assets pass so the
+// blocked screen itself can render (logo, CSS, JS are not gated).
+export const config={matcher:["/assets/redeem-codes.json","/assets/v1/asset_ids.txt","/assets/v2/asset_ids.txt","/assets/discord_rewards/asset_ids.txt","/assets/cursors/README.md","/assets/rewards/README.md","/assets/logos/logos.readme","/((?!assets/|favicon.ico|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|_vercel/).*)"]};
+
+// Paths that get share-preview metadata injected (the old matcher list).
+const METADATA_PATHS=new Set(["/","/pupdex","/puppies","/account","/register","/play","/26xmas","/newyear","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/admin/migrations","/account/support","/account/support/users","/account/support/bans","/account/support/signin","/account/bansys/user"]);
+
+function clientIp(request){
+ const raw=request.headers.get("x-vercel-forwarded-for")
+  ||request.headers.get("x-forwarded-for")||request.headers.get("x-real-ip")||"";
+ const ip=String(raw).split(",")[0].trim();
+ if(!ip||ip.length>45)return null;
+ // Public addresses only; private/reserved ranges are never checked
+ // (local dev, health checks) and never blocked.
+ if(ip.includes(":")){
+  const lower=ip.toLowerCase();
+  if(lower==="::1"||lower.startsWith("fe8")||lower.startsWith("fe9")
+   ||lower.startsWith("fea")||lower.startsWith("feb")
+   ||lower.startsWith("fc")||lower.startsWith("fd")||lower.startsWith("ff"))return null;
+  return ip;
+ }
+ const parts=ip.split(".").map(Number);
+ if(parts.length!==4||parts.some(n=>!Number.isInteger(n)||n<0||n>255))return null;
+ const [a,b]=parts;
+ if(a===0||a===10||a===127||a>=224)return null;
+ if(a===169&&b===254)return null;
+ if(a===172&&b>=16&&b<=31)return null;
+ if(a===192&&b===168)return null;
+ if(a===100&&b>=64&&b<=127)return null;
+ return ip;
+}
+
+// Detected results cache ~2 minutes per edge instance so a blocked
+// player mashing Check again cannot burn ProxyCheck quota; clean IPs
+// get a signed 24h cookie bound to the IP instead.
+const detectedCache=new Map();
+const gateSecret=()=>process.env.VPN_GATE_SECRET||process.env.SUPABASE_SECRET_KEY
+ ||process.env.SUPABASE_SERVICE_ROLE_KEY||null;
+
+// Returns {blocked} or {blocked:false, setCookie} — fail-open on any
+// doubt: no IP, provider down, quota out, or unknown detection.
+async function vpnGate(request){
+ const ip=clientIp(request);
+ if(!ip)return {blocked:false};
+ const secret=gateSecret();
+ const cookie=request.headers.get("cookie");
+ if(secret){
+  if(await verifyGateCookie(secret,"staff","staff",readCookie(cookie,STAFF_BYPASS_COOKIE)))
+   return {blocked:false};
+  if(await verifyGateCookie(secret,"net-ok",ip,readCookie(cookie,NET_OK_COOKIE)))
+   return {blocked:false};
+ }
+ const cached=detectedCache.get(ip);
+ if(cached&&cached> Date.now())return {blocked:true};
+ const result=await detectVpn(ip,{key:process.env.PROXYCHECK_API_KEY});
+ if(result.status==="detected"){
+  if(detectedCache.size>500)detectedCache.clear();
+  detectedCache.set(ip,Date.now()+120000);
+  return {blocked:true};
+ }
+ if(result.status==="not_detected"&&secret){
+  const expires=Date.now()+NET_OK_TTL_MS;
+  const value=await signGateCookie(secret,"net-ok",ip,expires);
+  if(value)return {blocked:false,setCookie:
+   NET_OK_COOKIE+"="+encodeURIComponent(value)
+   +"; Path=/; Max-Age="+Math.floor(NET_OK_TTL_MS/1000)
+   +"; HttpOnly; Secure; SameSite=Lax"};
+ }
+ return {blocked:false};
+}
 
 export default async function middleware(request){
  const url=new URL(request.url);
  // Restricted trees/files (private/, config, env, code catalogs, ...) get a
  // real 403 error page, never the SPA shell or the file itself.
  if(isRestrictedPath(url.pathname))return restrictedResponse(request.method);
+ // Sitewide VPN gate (Mark, 2026-12-28): own giant-VPN error screen,
+ // never 403 wording. API calls from a blocked IP get the catalog
+ // error as JSON so the game cannot be used around the page block.
+ // The network-check endpoint stays reachable so a signed-in staff
+ // session can be issued its bypass cookie.
+ const isApi=url.pathname.startsWith("/api/");
+ const isNetworkCheck=url.pathname==="/api/network-check";
+ if(!isNetworkCheck){
+  const gate=await vpnGate(request);
+  if(gate.blocked){
+   if(isApi)return new Response(JSON.stringify({ok:false,error:"VPN_BLOCKED"}),{
+    status:403,headers:{"Content-Type":"application/json; charset=utf-8",
+     "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+   const ref=Math.random().toString(36).slice(2,10);
+   return vpnBlockedResponse(request.method,ref);
+  }
+  if(isApi||!METADATA_PATHS.has(url.pathname)){
+   if(gate.setCookie)return new Response(null,{headers:{
+    "x-middleware-next":"1","Set-Cookie":gate.setCookie}});
+   return undefined;
+  }
+  // Metadata page: fall through, attaching the clean-IP cookie below.
+  request.__pupNetOkCookie=gate.setCookie||null;
+ }else if(isApi){
+  return undefined;
+ }
  if(url.pathname==="/puppies"||url.pathname==="/puppies/"){
   url.pathname="/pupdex";
   return Response.redirect(url,308);
@@ -52,6 +150,7 @@ export default async function middleware(request){
   "Cache-Control":"private, no-store",
   "X-Content-Type-Options":"nosniff"
  });
+ if(request.__pupNetOkCookie)resultHeaders.set("Set-Cookie",request.__pupNetOkCookie);
  if((isAccount&&preview)||pagePreview?.noindex)resultHeaders.set("X-Robots-Tag","noindex, follow");
  for(const key of ["content-security-policy","referrer-policy","x-frame-options"]){
   const value=response.headers.get(key);

@@ -7,6 +7,7 @@ import {
  GUIDE_STEPS,guideStepBody,guideStepTarget,nextChapterStart,
  clampRingRect,placeOverlayCard,
  PAW_HUNT_COUNT,PAW_HUNT_REWARD_TREATS,huntSpots,huntStateForDay,freshHuntState,
+ GOLDEN_PAW_HUNT_COUNT,GOLDEN_PAW_HUNT_REWARD_TREATS,goldenHuntSpots,freshGoldenHuntState,
  HELP_TIPS,evaluateHelp,snoozeHelp,markHelpShown,freshHelpState,
  shouldAutoShowGuide,
 } from '../engine/overlay.js';
@@ -55,7 +56,7 @@ function measureTarget(root,targetId){
 const PupOverlay=forwardRef(function PupOverlay(props,ref){
  const {surface='play',game,puppyName='your puppy',screen,navigateTo,
   performCare,flags={},helpEnabled=true,quiet=false,blocked=false,
-  parentalNoWaiting=false,locks={},persistence=null,huntStart,huntClaim,
+  parentalNoWaiting=false,locks={},persistence=null,huntStart,huntClaim,huntKind='daily',
   demoReward,onGuideFinished,onFinishCta,bottomInset=76,reducedMotion=false,
   careSerial=0,autoGuide=false,thumbUri=null}=props;
  const rootRef=useRef(null);
@@ -75,13 +76,16 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
   try{loaded=persistence?.load?.()||null;}catch{loaded=null;}
   savedRef.current={
    guide:loaded?.guide||{status:'',step:0},
-   hunt:surface==='demo'
-    ?(loaded?.hunt||{day:'demo',found:[],claimed:false,pendingClaim:false,startedAt:0})
-    :huntStateForDay(loaded?.hunt),
+   hunt:huntKind==='golden'
+    ?(loaded?.goldenHunt?.day==='golden-2027'?loaded.goldenHunt:freshGoldenHuntState())
+    :surface==='demo'
+     ?(loaded?.hunt||{day:'demo',found:[],claimed:false,pendingClaim:false,startedAt:0})
+     :huntStateForDay(loaded?.hunt),
    help:loaded?.help||freshHelpState(),
   };
  }
  const [hunt,setHunt]=useState(savedRef.current.hunt);
+ const huntKey=huntKind==='golden'?'goldenHunt':'hunt';
  const helpRef=useRef(savedRef.current.help);
  const modeRef=useRef(null);modeRef.current=mode;
  const returnedRef=useRef(true);
@@ -94,6 +98,7 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
   savedRef.current={...savedRef.current,...patch};
   try{persistenceRef.current?.save?.(savedRef.current);}catch{}
  },[]);
+ const saveHunt=useCallback(value=>save({[huntKey]:value}),[save,huntKey]);
 
  // Snow/decor pauses while any overlay mode is open (body flag read by
  // Christmas2026.css) so flakes never render over card text.
@@ -153,12 +158,12 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
   setMode('hunt');
   if(surface!=='demo'&&!hunt.claimed){
    const started={...hunt,startedAt:hunt.startedAt||Date.now()};
-   setHunt(started);save({hunt:started});
+   setHunt(started);saveHunt(started);
    // Server records the start so the claim can enforce a minimum hunt
    // time; failure here never blocks play, the claim path reports it.
    Promise.resolve(huntStart?.()).catch(()=>{});
   }
- },[hunt,surface,save,huntStart]);
+ },[hunt,surface,saveHunt,huntStart]);
 
  const showTip=useCallback((need,force=false)=>{
   const def=HELP_TIPS[need];
@@ -236,14 +241,17 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
   return()=>{clearInterval(timer);clearTimeout(first);};
  },[surface,helpEnabled,save]);
 
- const spots=huntSpots(surface);
+ const golden=huntKind==='golden';
+ const huntCount=golden?GOLDEN_PAW_HUNT_COUNT:PAW_HUNT_COUNT;
+ const huntReward=golden?GOLDEN_PAW_HUNT_REWARD_TREATS:PAW_HUNT_REWARD_TREATS;
+ const spots=golden?goldenHuntSpots(surface):huntSpots(surface);
  const currentSpot=spots.find(s=>!hunt.found.includes(s.id))||null;
- const huntComplete=hunt.found.length>=PAW_HUNT_COUNT;
+ const huntComplete=hunt.found.length>=huntCount;
 
  const claimHuntReward=useCallback(async nextHunt=>{
   if(surface==='demo'){
    const done={...nextHunt,claimed:true};
-   setHunt(done);save({hunt:done});setClaimState('claimed');
+   setHunt(done);saveHunt(done);setClaimState('claimed');
    demoReward?.();
    return;
   }
@@ -252,25 +260,25 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
    const result=await huntClaim?.();
    if(result?.status==='already'){
     const done={...nextHunt,claimed:true,pendingClaim:false};
-    setHunt(done);save({hunt:done});setClaimState('already');
+    setHunt(done);saveHunt(done);setClaimState('already');
    }else{
     const done={...nextHunt,claimed:true,pendingClaim:false};
-    setHunt(done);save({hunt:done});setClaimState('claimed');
+    setHunt(done);saveHunt(done);setClaimState('claimed');
    }
   }catch{
    // Server path unavailable (e.g. migration not applied yet): keep the
    // completed hunt as a pending claim to retry, never grant locally.
    const pending={...nextHunt,pendingClaim:true};
-   setHunt(pending);save({hunt:pending});setClaimState('pending');
+   setHunt(pending);saveHunt(pending);setClaimState('pending');
   }
- },[surface,save,huntClaim,demoReward]);
+ },[surface,saveHunt,huntClaim,demoReward]);
 
  const findPaw=useCallback(()=>{
   if(!currentSpot||hunt.found.includes(currentSpot.id))return;
   const next={...hunt,found:[...hunt.found,currentSpot.id]};
-  setHunt(next);save({hunt:next});setHint(false);
-  if(next.found.length>=PAW_HUNT_COUNT)void claimHuntReward(next);
- },[currentSpot,hunt,save,claimHuntReward]);
+  setHunt(next);saveHunt(next);setHint(false);
+  if(next.found.length>=huntCount)void claimHuntReward(next);
+ },[currentSpot,hunt,saveHunt,claimHuntReward]);
 
  // Retry a pending claim when the overlay mounts with one stored.
  const pendingTriedRef=useRef(false);
@@ -415,24 +423,24 @@ const PupOverlay=forwardRef(function PupOverlay(props,ref){
   ];
   close=()=>finishGuide('skipped');
  }else if(mode==='hunt'){
-  eyebrow='PAW HUNT';
+  eyebrow=golden?'GOLDEN PAW HUNT · YOUR TIME':'PAW HUNT';
   if(huntComplete){
    title='Hunt complete!';
    body=surface==='demo'
-    ?'You found all 3 hidden paws. +100 sample Treats — in the full game the daily hunt pays real Treats into Rewards HQ.'
+    ?'You found all '+huntCount+' hidden paws. +'+huntReward+' sample Treats — in the full game the '+(golden?'Golden Paw Hunt':'daily hunt')+' pays real Treats into Rewards HQ.'
     :claimState==='claimed'
-     ?'You found all 3 hidden paws. 100 Treats are on their way to your reward inbox — claim them in Rewards.'
+     ?'You found all '+huntCount+' hidden paws. '+huntReward+' Treats are on their way to your reward inbox — claim them in Rewards.'
      :claimState==='already'
-      ?'You found all 3 hidden paws. Today\'s 100 Treats were already claimed — a new hunt starts tomorrow (UTC).'
+      ?'You found all '+huntCount+' hidden paws. The '+huntReward+' Treats were already claimed'+(golden?' — Happy New Year!':' — a new hunt starts tomorrow (UTC).')
       :claimState==='pending'
-       ?'You found all 3 hidden paws. The reward claim could not reach the server yet — it is saved and will retry, nothing is lost.'
-       :'You found all 3 hidden paws. Claiming your 100 Treats…';
+       ?'You found all '+huntCount+' hidden paws. The reward claim could not reach the server yet — it is saved and will retry, nothing is lost.'
+       :'You found all '+huntCount+' hidden paws. Claiming your '+huntReward+' Treats…';
    buttons=[btn(surface==='demo'?'Open full game':'Done',()=>{
      setMode(null);
      if(surface==='demo')onFinishCta?.();
     },true)];
   }else{
-   title=hunt.found.length+'/'+PAW_HUNT_COUNT+' found';
+   title=hunt.found.length+'/'+huntCount+' found';
    body='A gold paw is hiding somewhere on this screen. Clue: '+currentSpot.clue
     +(screen!=='all'&&screen!==currentSpot.screen?' (Head to the '+currentSpot.screen+' screen.)':'');
    buttons=[
