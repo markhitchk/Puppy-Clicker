@@ -55,3 +55,34 @@ test('rewards/help/info portal cards: gaps, cta rows, dark filter, paw hunt labe
  assert.match(rewards,/id="rewards-filter" className="help-search-input"/);
  assert.match(rewards,/paw_hunt:"Paw Hunt"/);
 });
+
+// Mark's signed-in /account screenshot (2026-12-27): Recovery email had no
+// card, every section card carried 16px of dead padding (Parental showed it
+// as an inner rectangle), and the COMING SOON badge squeezed the
+// verification-codes title into three lines.
+test('account cards: no dead padding, recovery row keeps its card, badges wrap under titles',()=>{
+ const css=read('src/styles/shared/account.css');
+ // Specificity beats mobile .account-content .portal-card{padding:16px},
+ // which is imported later at equal specificity.
+ for(const rule of [
+  /\.account-content\.account-bc \.account-section\{padding:0/,
+  /\.account-content\.account-bc \.account-shortcut-card\{padding:6px 0/,
+  /\.account-content\.account-bc \.account-management-card\{padding:14px\}/,
+  /\.account-content\.account-bc \.account-profile-card\{[^}]*padding:16px 14px\}/,
+  /\.account-content\.account-bc \.account-rail-nav\{display:grid;gap:2px;padding:12px\}/,
+ ]) assert.match(css,rule);
+ // Transparent flat treatment is scoped to rows inside the shortcut card;
+ // the standalone Recovery email row keeps border/background/radius.
+ assert.match(css,/\.account-bc a\.account-link-row-flat\{border:0;box-shadow:none;background:transparent\}/);
+ assert.doesNotMatch(css,/\.account-bc a\.account-link-row\{border:0/);
+ assert.match(css,/a\.account-link-row:not\(\.account-link-row-flat\)\{border:1px solid var\(--cyber-border\);border-radius:18px;background:linear-gradient/);
+ // Narrow rows: badge on its own line under the text, chevron stays put.
+ assert.match(css,/@media\(max-width:560px\)\{[^}]*\.account-section-toggle,[^{]*\{display:grid;grid-template-columns:38px minmax\(0,1fr\) auto/);
+ assert.match(css,/\.account-section-toggle \.pup-session-tag,[^{]*\{grid-column:2;grid-row:2;justify-self:start\}/);
+ assert.match(css,/\.account-section-toggle \.pup-session-tag,[^{]*\{flex:none;white-space:nowrap\}/);
+ // Verification method rows and the session-length field match the rest.
+ assert.match(css,/\.pup-security-method>div\{flex:1 1 160px/);
+ assert.match(css,/\.account-bc #account-session-choice\{display:block;width:100%/);
+ // Patch notes announce the account tidy-up in the Dec 27 entry.
+ assert.match(read('src/pages/PatchNotesPage.jsx'),/Account page tidy-up: section cards are compact again/);
+});

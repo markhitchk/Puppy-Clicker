@@ -471,7 +471,8 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .pup-auth-popup-secondary{display:block;padding:12px;border-radius:13px;border:1px solid #426173;color:#bcd1df;font-weight:800;font-size:13.5px;background:transparent;text-decoration:none;cursor:pointer;font:inherit}
 .pup-security-methods{display:grid;gap:10px;margin-top:12px}
 .pup-security-method{display:flex;gap:12px;align-items:center;padding:14px;border-radius:15px;border:1px solid #2c4252;background:#0d1e29}
-.pup-security-method>div{flex:1;min-width:0}
+.pup-security-method{flex-wrap:wrap}
+.pup-security-method>div{flex:1 1 160px;min-width:0}
 .pup-security-method strong{color:#fff;font-size:14.5px;display:block}
 .pup-security-method p{margin:2px 0 0;color:#93a9ba;font-size:12px;line-height:1.45}
 .pup-security-method .pup-session-tag{margin-left:auto}
@@ -484,7 +485,7 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .account-rail{display:grid;gap:10px;min-width:0}
 .account-main{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;min-width:0}
-.account-bc .account-profile-card{text-align:center;padding:16px 14px}
+.account-content.account-bc .account-profile-card{text-align:center;padding:16px 14px}
 .account-bc .account-profile-avatar{width:84px;height:84px;font-size:40px;margin:0 auto 10px}
 .account-bc .account-profile-card h2{margin:0;font-size:24px;overflow-wrap:anywhere}
 .account-profile-handle{margin:4px 0 0;color:#9cb9c8;font-size:13px;overflow-wrap:anywhere}
@@ -495,7 +496,7 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-rail-nav{display:none}
 .account-group-label{margin:10px 2px 0;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#7fa6ba}
 .account-group-label:first-child{margin-top:0}
-.account-bc .account-section{padding:0;overflow:hidden}
+.account-content.account-bc .account-section{padding:0;overflow:hidden}
 .account-bc .account-section-heading{margin:0;font-size:inherit}
 .account-section-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;box-sizing:border-box;padding:10px 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .account-section-toggle:hover{background:rgba(0,229,255,.05)}
@@ -505,6 +506,7 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-section-text strong{font-size:15px;color:#f1fbff;overflow-wrap:anywhere}
 .account-section-text small{font-size:12px;line-height:1.4;color:#9cb9c8;overflow-wrap:anywhere}
 .account-section-chevron{flex:none;color:#67e8f9;transition:transform .15s}
+.account-section-toggle .pup-session-tag,.account-bc a.account-link-row .pup-session-tag{flex:none;white-space:nowrap}
 .account-section-toggle[aria-expanded="true"] .account-section-chevron{transform:rotate(180deg)}
 .account-section-body{padding:2px 14px 14px;min-width:0}
 .account-section-body[hidden]{display:none}
@@ -518,15 +520,27 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .account-copy-code{flex:none;min-width:42px;min-height:42px;padding:8px}
 .account-bc .pup-admin-note{font-size:12px;line-height:1.55;color:#92b8cb}
 .account-bc a.account-link-row{display:flex;align-items:center;gap:12px;min-height:54px;box-sizing:border-box;padding:10px 14px;text-decoration:none;color:inherit}
-.account-bc a.account-link-row:hover{background:rgba(0,229,255,.05)}
+.account-bc a.account-link-row-flat:hover{background:rgba(0,229,255,.05)}
+.account-content.account-bc a.account-link-row:not(.account-link-row-flat){border:1px solid var(--cyber-border);border-radius:18px;background:linear-gradient(145deg,#1a1e2bcc,var(--bg-secondary))}
+html[data-puppy-theme="light"] .account-content.account-bc a.account-link-row:not(.account-link-row-flat){background:var(--site-panel);border-color:var(--site-border)}
+.account-content.account-bc a.account-link-row:not(.account-link-row-flat):hover{filter:brightness(1.18)}
 .account-bc a.account-link-row:focus-visible{outline:3px solid #8deaff;outline-offset:-3px}
 .account-row-chevron{flex:none;color:#67e8f9}
-.account-bc .account-shortcut-card{padding:6px 0;overflow:hidden}
+.account-content.account-bc .account-shortcut-card{padding:6px 0;overflow:hidden}
 .account-bc a.account-link-row-flat{min-height:58px;border-bottom:1px solid #22394a}
 .account-bc a.account-link-row-flat:last-child{border-bottom:0}
-.account-bc .account-management-card{padding:14px}
+.account-content.account-bc .account-management-card{padding:14px}
 .account-bc .account-signout-button{color:#ffb4ad;border-color:rgba(255,120,110,.45)}
+.account-bc label[for="account-session-choice"]{display:block;margin-top:12px}
+.account-bc #account-session-choice{display:block;width:100%;margin-top:8px}
 .account-bc .referral-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))}
+@media(max-width:560px){
+ .account-section-toggle,.account-content.account-bc a.account-link-row:not(.account-link-row-flat){display:grid;grid-template-columns:38px minmax(0,1fr) auto;column-gap:12px;row-gap:8px;align-items:center}
+ .account-section-toggle .account-section-icon,.account-content.account-bc a.account-link-row:not(.account-link-row-flat) .account-section-icon{grid-column:1;grid-row:1}
+ .account-section-toggle .account-section-text,.account-content.account-bc a.account-link-row:not(.account-link-row-flat) .account-section-text{grid-column:2;grid-row:1}
+ .account-section-toggle .account-section-chevron,.account-content.account-bc a.account-link-row:not(.account-link-row-flat) .account-row-chevron{grid-column:3;grid-row:1}
+ .account-section-toggle .pup-session-tag,.account-content.account-bc a.account-link-row:not(.account-link-row-flat) .pup-session-tag{grid-column:2;grid-row:2;justify-self:start}
+}
 @media(max-width:420px){
  .account-profile-actions{grid-template-columns:minmax(0,1fr)}
  .account-bc .account-detail{grid-template-columns:minmax(0,1fr);gap:3px}
@@ -536,7 +550,7 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 @media(min-width:1051px){
  .account-layout{grid-template-columns:300px minmax(0,1fr);gap:12px}
  .account-rail{position:sticky;top:92px}
- .account-rail-nav{display:grid;gap:2px;padding:12px}
+ .account-content.account-bc .account-rail-nav{display:grid;gap:2px;padding:12px}
  .account-rail-nav a,.account-rail-signout{display:flex;align-items:center;gap:11px;min-height:44px;box-sizing:border-box;padding:10px 12px;border:0;border-radius:12px;background:transparent;color:#c9f2ff;font:inherit;font-size:14px;font-weight:800;text-align:left;text-decoration:none;cursor:pointer}
  .account-rail-nav a:hover,.account-rail-signout:hover{background:rgba(0,229,255,.08)}
  .account-rail-nav a:focus-visible,.account-rail-signout:focus-visible{outline:3px solid #8deaff;outline-offset:-3px}
@@ -555,7 +569,7 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
  .account-bc .account-section-body>*{max-width:100%;box-sizing:border-box}
  .account-bc .account-details{grid-template-columns:repeat(2,minmax(0,1fr))}
  .account-bc .account-detail{border-bottom:1px solid #22394a}
- .account-bc .account-shortcut-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));padding:6px}
+ .account-content.account-bc .account-shortcut-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));padding:6px}
  .account-bc a.account-link-row-flat{border-bottom:0;border-radius:12px}
  .account-bc .account-management-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -567,7 +581,7 @@ html[data-puppy-theme="light"] .account-bc .account-detail{border-bottom-color:#
 .account-content.account-bc{text-align:left}
 .account-bc .account-section-text,.account-bc .account-rail-nav a,.account-bc .account-rail-signout{text-align:left}
 .account-bc .account-rail-nav a,.account-bc .account-rail-signout{border:0;background:transparent;box-shadow:none}
-.account-bc a.account-link-row{border:0;box-shadow:none;background:transparent}
+.account-bc a.account-link-row-flat{border:0;box-shadow:none;background:transparent}
 .account-bc .account-shortcut-card a.account-link-row-flat{border-bottom:1px solid #22394a}
 .account-bc .account-shortcut-card a.account-link-row-flat:last-child{border-bottom:0}
 .account-bc .account-invite-styles{grid-template-columns:repeat(2,minmax(0,1fr))}
