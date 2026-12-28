@@ -488,7 +488,7 @@ async function activity(db,filter){
  const day=new Date(Date.now()-86400000).toISOString();
  const online=new Date(Date.now()-90000).toISOString();
  let eventsQuery=db.from("pup_web_activity_events").select(
-  "id,account_uuid,event_code,source,outcome,provider,error_code,login_hint,path,ip_address,user_agent,created_at"
+  "id,account_uuid,event_code,source,outcome,provider,error_code,error_message,login_hint,path,ip_address,user_agent,created_at"
  ).gte("created_at",day).order("created_at",{ascending:false}).limit(200);
  if(filter==="errors")eventsQuery=eventsQuery.eq("outcome","failure");
  if(filter==="auth")eventsQuery=eventsQuery.in("event_code",["login_success","login_failed","register_success","register_failed","discord_authorized","discord_registration_required","auth_error"]);

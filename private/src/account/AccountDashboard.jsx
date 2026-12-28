@@ -14,6 +14,7 @@ import {suggestUsername,suggestDisplayName,generateStrongPassword} from "../lib/
 import {ProfileAvatar,PUP_ACCOUNT_CHANGED} from "./SiteAccountMenu.jsx";
 import {client} from "../lib/supabase.js";
 import PasswordField from "./PasswordField.jsx";
+import CrashBoundary from "../components/CrashBoundary.jsx";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {friendInviteUrl} from "../lib/friendInvite.js";
 import {accountRole} from "../lib/accountRole.js";
@@ -128,7 +129,7 @@ function AccountSection({id,icon,title,subtitle,tag,tagWarn,open,onToggle,headin
       collapsed body out of tab order and assistive tech. The collapse
       wrapper animates height (grid rows) in account.css. */}
   <div className="account-section-collapse" id={id+"-body"} aria-hidden={!open} inert={!open}>
-   <div className="account-section-body">{children}</div>
+   <div className="account-section-body"><CrashBoundary variant="section" label={title+" card"}>{children}</CrashBoundary></div>
   </div>
  </section>;
 }

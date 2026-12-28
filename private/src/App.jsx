@@ -10,6 +10,7 @@ import MeetPuppies from "./pages/MeetPuppies.jsx";
 import RedeemPage from "./pages/RedeemPage.jsx";
 import RewardsPage from "./pages/RewardsPage.jsx";
 import WebLoading from "./components/WebLoading.jsx";
+import CrashBoundary from "./components/CrashBoundary.jsx";
 import WebErrorPage from "./pages/WebErrorPage.jsx";
 import WebAccountGate from "./game/web/AccountGate.jsx";
 import {loadWebPreferences,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey,pointerSizeLimit,isAndroidPointerEnvironment,usesNativePointer,WEB_PREFERENCES_CHANGED} from "./game/web/preferences.js";
@@ -324,6 +325,7 @@ export default function App(){
   {showHeader&&<Header christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn} eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
    <Suspense fallback={<WebLoading key={loadingScreenFor(page)} screen={loadingScreenFor(page)}/>}>
+   <CrashBoundary variant="section" label={page+" page"} resetKey={path}>
    {({
     "home":()=><Home christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn}/>,
     "newyear":()=><NewYear2027/>,
@@ -361,6 +363,7 @@ export default function App(){
     "callback":()=><DiscordCallbackPage/>,
     "error":()=><WebErrorPage code={errorRoute?Number(errorRoute[1]):404}/>,
    }[page]||(()=><NativeApp/>))()}
+   </CrashBoundary>
    </Suspense>
   </main>
   {page!=="play"&&page!=="error"&&<BrandFooter christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn}/>}

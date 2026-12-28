@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import InAppBrowserWall from "./components/InAppBrowserWall.jsx";
+import CrashBoundary from "./components/CrashBoundary.jsx";
 import { currentInAppBrowser } from "./game/web/inAppBrowser.js";
 import { initPlayerCache } from "./storage/playerCacheWeb.js";
 
@@ -13,7 +14,7 @@ const inAppBrowser = currentInAppBrowser();
 if(!inAppBrowser)void initPlayerCache();
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {inAppBrowser ? <InAppBrowserWall app={inAppBrowser} /> : <App />}
+    <CrashBoundary>{inAppBrowser ? <InAppBrowserWall app={inAppBrowser} /> : <App />}</CrashBoundary>
   </React.StrictMode>,
 );
 

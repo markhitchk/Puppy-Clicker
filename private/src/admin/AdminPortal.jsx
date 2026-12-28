@@ -7,6 +7,7 @@ import {banTargetFromLocation,banAccountUrl} from "../lib/banRoute.js";
 import AdminActivity from "./AdminActivity.jsx";
 import PupEyeBrand from "../components/PupEyeBrand.jsx";
 import WebLoading from "../components/WebLoading.jsx";
+import CrashBoundary from "../components/CrashBoundary.jsx";
 import AdminRestrictionDialog from "./AdminRestrictionDialog.jsx";
 import AdminEnforcementNotice from "./AdminEnforcementNotice.jsx";
 import AdminAltReview from "./AdminAltReview.jsx";
@@ -389,6 +390,7 @@ export default function AdminPortal(){
   {message?<p className="pup-admin-success" role="status">{message}</p>:null}
   {emailNotice?<AdminEnforcementNotice key={emailNotice.banId||emailNotice.username} notice={emailNotice} onClose={()=>setEmailNotice(null)}/>:null}
   {tabLoading?<WebLoading screen="admin" variant="inline" title={"Loading "+section+"…"}/>:null}
+  <CrashBoundary variant="section" label={section+" panel"} resetKey={section}>
   {section==="users"?<section className="pup-admin-panel" aria-label="Player management">
    <div className="pup-admin-section-heading"><h2>Registered Pup Accounts</h2>
     <input aria-label="Search users" placeholder="Search username, player ID or friend code…"
@@ -621,6 +623,7 @@ export default function AdminPortal(){
     </tr>;})}</tbody></table></div>
    {!events.length?<p className="pup-admin-empty">No audit records found.</p>:null}
   </section>:null}
+  </CrashBoundary>
   {showRestriction?<AdminRestrictionDialog key={showRestriction.user.id+showRestriction.type}
    user={showRestriction.user} type={showRestriction.type} busy={busy}
    onClose={()=>setShowRestriction(null)} onSubmit={restrictUser}/>:null}

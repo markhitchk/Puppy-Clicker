@@ -196,6 +196,21 @@ body:has(.web-error-page,.web-error-modal,.pup-banned-wrap) .site-footer{display
 .web-error-actions{display:flex;justify-content:center;align-items:center;margin:14px 0 10px}
 .web-error-actions .cta{min-width:170px}
 .web-error-footnote{color:#93b5c5;font-size:11px;margin:0}
+/* Crash boundary (2026-12-28): section fallback + diagnostics box.
+   Matches the WebError red/glass treatment at panel scale. */
+.pup-section-error{border:1px solid rgb(255 92 92 / .55);background:linear-gradient(160deg,rgb(255 60 60 / .14),rgb(25 28 43 / .5));border-radius:18px;padding:22px 18px;text-align:center;color:#f4f7ff;min-width:0;box-sizing:border-box}
+.pup-section-error>.fa-triangle-exclamation{font-size:30px;color:#ff7b7b}
+.pup-section-error h3{margin:12px 0 6px;font-size:19px}
+.pup-section-error p{margin:0 auto;color:#c9d8e4;font-size:14px;line-height:1.5;max-width:480px}
+.pup-section-error-code{margin-top:12px!important;font-size:12px;letter-spacing:.06em;color:#ffb3b3!important;font-weight:800;overflow-wrap:anywhere}
+.pup-section-error>button{margin-top:16px;border:0;border-radius:12px;padding:12px 22px;font-weight:900;font-size:15px;background:#00d0ef;color:#08202d;cursor:pointer;min-height:44px}
+.pup-crash-diag{text-align:left;background:rgb(0 0 0 / .35);border:1px solid rgb(255 92 92 / .45);border-radius:14px;padding:14px 16px;margin:14px auto;max-width:480px;font-size:13px;line-height:1.55;color:#ffd9d9;overflow-wrap:anywhere;box-sizing:border-box}
+.pup-crash-diag p{margin:0 0 4px;color:#ffd9d9;font-size:13px;text-align:left}
+.pup-crash-diag strong{color:#fff}
+.pup-crash-diag code{color:#ffb3b3;font-size:12px}
+.pup-crash-copy{width:100%;margin-top:10px;border:1px solid #35596c;background:#152736;color:#e7f6ff;border-radius:12px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;min-height:44px}
+.pup-crash-details{margin:12px auto 4px;max-width:480px;text-align:center}
+.pup-crash-details summary{cursor:pointer;color:#ffb3b3;font-size:13px;font-weight:800;padding:8px}
 .web-error-modal{position:fixed;top:var(--site-header-height,68px);right:0;bottom:0;left:0;z-index:99999;background:rgba(3,8,18,.78);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow:hidden}
 .web-error-modal .web-error-panel{max-width:475px;max-height:calc(100dvh - var(--site-header-height,68px) - 24px)}
 .pup-banned-wrap{display:flex;flex:1}

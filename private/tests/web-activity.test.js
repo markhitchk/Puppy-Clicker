@@ -11,7 +11,7 @@ test('browser event ingestion rejects forged successful authentication events',(
 test('browser event ingestion discards secrets, identities and query strings',()=>{
  assert.equal(typeof activity.normalizeBrowserEvent,'function');
  const value=activity.normalizeBrowserEvent({event:'client_error',sessionId,path:'/account?token=secret#password',errorCode:'PUP_WEB_AUTH_UNAVAILABLE',accountUuid:'spoofed',ip:'1.2.3.4',message:'password=secret',password:'secret'});
- assert.deepEqual(value,{sessionId,event:'client_error',path:'/account',errorCode:'PUP_WEB_AUTH_UNAVAILABLE',provider:null});
+ assert.deepEqual(value,{sessionId,event:'client_error',path:'/account',errorCode:'PUP_WEB_AUTH_UNAVAILABLE',provider:null,errorMessage:null});
  assert.throws(()=>activity.normalizeBrowserEvent({event:'heartbeat',sessionId:'bad'}),{code:'INVALID_ACTIVITY_SESSION'});
  assert.equal(activity.normalizeBrowserEvent({event:'heartbeat',sessionId,path:'/private/token-secret',errorCode:'secret token'}).path,'/other');
  assert.equal(activity.normalizeBrowserEvent({event:'heartbeat',sessionId,errorCode:'secret token'}).errorCode,null);

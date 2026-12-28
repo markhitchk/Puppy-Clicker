@@ -128,7 +128,7 @@ async function activityHandler(req,res){
    p_event_code:event.event,p_source:'browser',p_outcome:event.errorCode?'failure':'info',
    p_path:event.path,p_ip:getClientIp(req.headers,process.env.VERCEL==='1'),
    p_user_agent:String(req.headers['user-agent']||'').slice(0,1024),
-   p_error_code:event.errorCode,p_provider:event.provider,p_login_hint:null
+   p_error_code:event.errorCode,p_provider:event.provider,p_login_hint:null,p_error_message:event.errorMessage
   }));
   return res.status(200).json({ok:true,recorded:recorded===true});
  }catch(error){return fail(res,error);}
