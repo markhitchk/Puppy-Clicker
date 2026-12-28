@@ -50,3 +50,13 @@ test("Admin Deployment tab loads its data and never dereferences null", () => {
   assert.doesNotMatch(admin, /vpnUsage\.deploy\./);
   assert.match(admin, /Loading deployment…/);
 });
+
+test("Admin stat cards wrap long values instead of overflowing the panel", () => {
+  const css = readFileSync(
+    new URL("../src/styles/shared/admin.css", import.meta.url), "utf8");
+  // Deployment IDs are one long unbroken token in a flex row: without
+  // min-width:0/max-width the card grows past the phone viewport, and
+  // without overflow-wrap the ID itself cannot break onto a second line.
+  assert.match(css, /\.pup-admin-stat\{[^}]*min-width:0[^}]*max-width:100%/);
+  assert.match(css, /\.pup-admin-stat strong\{[^}]*overflow-wrap:anywhere/);
+});

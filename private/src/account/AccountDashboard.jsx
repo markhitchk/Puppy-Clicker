@@ -155,11 +155,12 @@ function AccountDashboard(){
  // Every card starts closed (phone and desktop). The one exception is a
  // deliberate section deep link such as /account#parental, which opens
  // only that card — seeded here so it is open on first paint, with no
- // load-time animation.
+ // load-time animation. Username & password login never auto-opens from
+ // the hash: it starts closed like the others and opens on tap.
  const [openSections,setOpenSections]=useState(()=>{
   if(typeof window==="undefined")return [];
   const id=window.location.hash.slice(1);
-  return ACCOUNT_SECTION_IDS.includes(id)?[id]:[];
+  return id!=="account-security"&&ACCOUNT_SECTION_IDS.includes(id)?[id]:[];
  });
  useEffect(()=>{
   const url=new URL(globalThis.location.href);
@@ -172,7 +173,7 @@ function AccountDashboard(){
   const openFromHash=()=>{
    const id=window.location.hash.slice(1);
    if(![...ACCOUNT_SECTION_IDS,"account-management"].includes(id))return;
-   if(ACCOUNT_SECTION_IDS.includes(id))
+   if(ACCOUNT_SECTION_IDS.includes(id)&&id!=="account-security")
     setOpenSections(old=>old.includes(id)?old:[...old,id]);
    requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:"start"}));
   };

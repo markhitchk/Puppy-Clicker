@@ -7,9 +7,9 @@
 .pup-admin-identity span{color:#00e5ff;font-size:12px;font-weight:900;text-transform:uppercase}
 .pup-admin-identity a,.pup-admin-link{color:#9deeff;text-decoration:underline}
 .pup-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
-.pup-admin-stat{background:#15212e;border:1px solid #2c5364;border-radius:18px;padding:18px}
+.pup-admin-stat{background:#15212e;border:1px solid #2c5364;border-radius:18px;padding:18px;min-width:0;max-width:100%;box-sizing:border-box}
 .pup-admin-stat span{display:block;font-size:12px;color:#a0c2d2}
-.pup-admin-stat strong{display:block;font-size:28px;margin-top:8px}
+.pup-admin-stat strong{display:block;font-size:28px;margin-top:8px;overflow-wrap:anywhere}
 .pup-admin-stat-loading strong{color:#79dcef;opacity:.65}
 @media(prefers-reduced-motion:no-preference){.pup-admin-stat-loading strong{animation:pup-admin-stat-pulse 1.2s ease-in-out infinite}}
 @keyframes pup-admin-stat-pulse{50%{opacity:.25}}

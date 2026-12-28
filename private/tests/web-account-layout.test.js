@@ -36,9 +36,12 @@ test('account dashboard is the compact B/C layout with every section preserved',
  assert.match(dashboard,/className="account-section-collapse" id=\{id\+"-body"\} aria-hidden=\{!open\} inert=\{!open\}/);
  assert.doesNotMatch(dashboard,/\shidden=\{!open\}/);
  // Every card starts closed on phone and desktop; only a section hash
- // deep link (e.g. /account#parental) seeds one card open.
+ // deep link (e.g. /account#parental) seeds one card open. The username
+ // & password card is the exception: it never auto-opens from the hash
+ // (Mark, 2026-12-28) — it starts closed like the others, tap to open.
  assert.match(dashboard,/const \[openSections,setOpenSections\]=useState\(\(\)=>\{/);
- assert.match(dashboard,/return ACCOUNT_SECTION_IDS\.includes\(id\)\?\[id\]:\[\];/);
+ assert.match(dashboard,/return id!=="account-security"&&ACCOUNT_SECTION_IDS\.includes\(id\)\?\[id\]:\[\];/);
+ assert.match(dashboard,/if\(ACCOUNT_SECTION_IDS\.includes\(id\)&&id!=="account-security"\)/);
  assert.doesNotMatch(dashboard,/\["invite-friends","account-sessions"\]/);
  assert.doesNotMatch(dashboard,/\[\.\.\.ACCOUNT_SECTION_IDS\]/);
  assert.doesNotMatch(dashboard,/matchMedia\("\(min-width:1051px\)"\)/);
@@ -90,5 +93,5 @@ test('account dashboard is the compact B/C layout with every section preserved',
  assert.match(css,/\.account-rail-nav\{display:none\}/);
  // Patch notes announce the redesign at the top.
  const notes=read('src/pages/PatchNotesPage.jsx');
- assert.match(notes,/PATCH_NOTES=\[\n \{id:"2026-12-27"/); assert.match(notes,/id:"2026-12-20"[^}]*Your account page, redesigned/);
+ assert.match(notes,/PATCH_NOTES=\[\n \{id:"2026-12-28"/); assert.match(notes,/id:"2026-12-20"[^}]*Your account page, redesigned/);
 });
