@@ -9,6 +9,7 @@ import {pagePreviewFor} from "./private/src/lib/pageMetadata.js";
 import {puppyService} from "./private/src/lib/supabaseConfig.js";
 import {isRestrictedPath,restrictedResponse} from "./private/src/lib/restrictedArea.js";
 import {vpnBlockedResponse} from "./private/src/lib/vpnBlockedPage.js";
+import {deployInfo} from "./private/src/lib/deployInfo.js";
 import {
  detectVpn,readCookie,signGateCookie,verifyGateCookie,ipPrefix,
  NET_OK_COOKIE,NET_UNKNOWN_COOKIE,STAFF_BYPASS_COOKIE,
@@ -173,6 +174,14 @@ export default async function middleware(request){
  // error as JSON so the game cannot be used around the page block.
  // The network-check endpoint stays reachable so a signed-in staff
  // session can be issued its bypass cookie.
+ // Public deploy endpoint (Mark, 2026-12-28): which build is live.
+ // Exempt from the VPN gate so uptime checks always work; shows
+ // deployment id/commit only, nothing secret.
+ if(url.pathname==="/deploy"||url.pathname==="/deploy/"){
+  return new Response(JSON.stringify({ok:true,...deployInfo(),time:new Date().toISOString()},null,2),{
+   status:200,headers:{"Content-Type":"application/json; charset=utf-8",
+    "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+ }
  const isApi=url.pathname.startsWith("/api/");
  const isNetworkCheck=url.pathname==="/api/network-check";
  if(!isNetworkCheck){

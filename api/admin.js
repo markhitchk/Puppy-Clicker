@@ -1,6 +1,7 @@
 import {resolveRegistrationMethod} from "./_lib/registrationMethod.js";
 import {publicAvatarUrl} from "./_lib/publicAvatar.js";
 import {lookupIpLocation} from "./_lib/networkRisk.js";
+import {deployInfo} from "../private/src/lib/deployInfo.js";
 import {isEventSetting,normalizeEventSettings} from "../private/supabase/functions/_shared/event-settings.js";
 import {validatePrivacyReview} from "./_lib/privacyReview.js";
 import {checkWebPupEye,WebPupEyeError} from './_lib/webPupEye.js';
@@ -276,7 +277,7 @@ export async function action(db,actor,body) {
     if(!isStaff(actor.role))throw new AdminError(403,"STAFF_ACCESS_REQUIRED");
     const usage=ensure(await db.rpc("pup_vpn_usage_get",{p_days:14}))||[];
     const keyConfigured=Boolean(process.env.PROXYCHECK_API_KEY);
-    return {usage,keyConfigured,dailyLimit:keyConfigured?1000:100};
+    return {usage,keyConfigured,dailyLimit:keyConfigured?1000:100,deploy:deployInfo()};
   }
   if (type==="staff-info") return {role:actor.role,username:actor.player.username,playerUuid:actor.player.id};
   if (type==="users") {

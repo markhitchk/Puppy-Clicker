@@ -550,6 +550,18 @@ export default function AdminPortal(){
      </table></div>
      {!(vpnUsage.usage||[]).length?<p className="pup-admin-empty">No checks counted yet — counting starts with the first page load from a new IP.</p>:null}
     </div>;})():<p role="status">Loading VPN API usage…</p>}
+   {vpnUsage?.deploy?<div style={{marginTop:20}}>
+     <h3><i className="fas fa-rocket" aria-hidden="true"/> Current deployment</h3>
+     <div style={{display:"flex",gap:12,flexWrap:"wrap",margin:"12px 0"}}>
+      <Stat label="Deployment ID" value={vpnUsage.deploy.deploymentId||"—"}/>
+      <Stat label="Commit" value={vpnUsage.deploy.gitCommitShort||"—"}/>
+      <Stat label="Branch" value={vpnUsage.deploy.gitBranch||"—"}/>
+      <Stat label="Environment" value={vpnUsage.deploy.environment||"—"}/>
+      <Stat label="Region" value={vpnUsage.deploy.region||"—"}/>
+     </div>
+     {vpnUsage.deploy.gitCommitMessage?<p className="pup-admin-note">{vpnUsage.deploy.gitCommitMessage}</p>:null}
+     {vpnUsage.deploy.deploymentUrl?<p className="pup-admin-note">Deployment URL: <a href={vpnUsage.deploy.deploymentUrl} target="_blank" rel="noreferrer">{vpnUsage.deploy.deploymentUrl}</a> · Public endpoint: <a href="/deploy" target="_blank" rel="noreferrer">/deploy</a></p>:null}
+    </div>:null}
    </section>:null}
   {section==="rarity"?<RarityAdmin/>:null}
   {section==="gifts"?<AdminPuppyGifts request={request} role={staff.role}/>:null}

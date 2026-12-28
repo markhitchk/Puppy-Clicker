@@ -128,3 +128,17 @@ test("quota saver: prefix subjects, TTLs, API never triggers ProxyCheck", async 
   assert.match(mw, /pup_vpn_cache_get/);
   assert.match(mw, /net-unknown/);
 });
+
+test("deploy endpoint + admin deploy card", async () => {
+  const { deployInfo } = await import("../src/lib/deployInfo.js");
+  const info = deployInfo({ VERCEL_DEPLOYMENT_ID: "dpl_123", VERCEL_URL: "x.vercel.app",
+    VERCEL_ENV: "production", VERCEL_GIT_COMMIT_SHA: "abcdef1234567",
+    VERCEL_GIT_COMMIT_REF: "main", VERCEL_REGION: "sfo1" });
+  assert.equal(info.deploymentId, "dpl_123");
+  assert.equal(info.gitCommitShort, "abcdef1");
+  assert.equal(info.deploymentUrl, "https://x.vercel.app");
+  const mw = readFileSync(new URL("../../middleware.js", import.meta.url), "utf8");
+  assert.match(mw, /url\.pathname==="\/deploy"/);
+  const portal = readFileSync(new URL("../src/admin/AdminPortal.jsx", import.meta.url), "utf8");
+  assert.match(portal, /Current deployment/);
+});
