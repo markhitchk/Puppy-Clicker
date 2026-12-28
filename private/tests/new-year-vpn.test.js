@@ -136,7 +136,7 @@ test("deploy endpoint + admin deploy card", async () => {
     VERCEL_GIT_COMMIT_REF: "main", VERCEL_REGION: "sfo1" });
   assert.equal(info.deploymentId, "dpl_123");
   assert.equal(info.gitCommitShort, "abcdef1");
-  assert.equal(info.deploymentUrl, "https://x.vercel.app");
+  assert.equal("deploymentUrl" in info, false);
   const mw = readFileSync(new URL("../../middleware.js", import.meta.url), "utf8");
   assert.match(mw, /url\.pathname==="\/deploy"/);
   const portal = readFileSync(new URL("../src/admin/AdminPortal.jsx", import.meta.url), "utf8");

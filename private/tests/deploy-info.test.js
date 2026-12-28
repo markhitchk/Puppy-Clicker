@@ -38,3 +38,15 @@ test("only /deploy, pretty-printed JSON with spaces", () => {
   assert.doesNotMatch(admin, /deploymentUrl|deploy\.siteUrl/);
   assert.match(admin, /deploy\.site\?\.url/);
 });
+
+test("Admin Deployment tab loads its data and never dereferences null", () => {
+  const admin = readFileSync(
+    new URL("../src/admin/AdminPortal.jsx", import.meta.url), "utf8");
+  // refresh() must not early-return for the deploy tab, or vpnUsage
+  // stays null forever on a direct visit to /account/admin/deploy.
+  assert.match(admin, /'migrations','api','deploy'\]\.includes\(tab\)/);
+  // The deploy panel renders before the fetch lands (vpnUsage === null);
+  // an unguarded vpnUsage.deploy.* throws and blanks the whole page.
+  assert.doesNotMatch(admin, /vpnUsage\.deploy\./);
+  assert.match(admin, /Loading deployment…/);
+});

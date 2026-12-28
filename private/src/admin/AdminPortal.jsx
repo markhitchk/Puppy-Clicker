@@ -156,7 +156,7 @@ export default function AdminPortal(){
  }
  const ipBanStatus=(row)=>row.revoked_at?"Revoked":(row.expires_at&&Date.parse(row.expires_at)<=Date.now()?"Expired":"Active");
  const refresh=useCallback(async(tab,silent=false)=>{
-  if(!['users','bans','audit','activity','pupeye-web','events','alt-review','migrations','api'].includes(tab))return;
+  if(!['users','bans','audit','activity','pupeye-web','events','alt-review','migrations','api','deploy'].includes(tab))return;
   if(!silent){setTabLoading(true);setError("");}
   try {
    const result=await request({action:tab==="events"?"event-settings":tab==="alt-review"?"alt-review-list":tab==="migrations"?"migration-list":tab==="api"||tab==="deploy"?"vpn-usage":tab,filter:activityFilter});
@@ -552,18 +552,22 @@ export default function AdminPortal(){
     </div>;})():<p role="status">Loading VPN API usage…</p>}
    </section>:null}
   {section==="deploy"?<section className="pup-admin-panel" aria-label="Current deployment"><h2>Deployment</h2>
-   
+   {vpnUsage?.deploy?(()=>{
+     const deploy=vpnUsage.deploy;
+     return <>
      <h3><i className="fas fa-rocket" aria-hidden="true"/> Current deployment</h3>
      <div style={{display:"flex",gap:12,flexWrap:"wrap",margin:"12px 0"}}>
-      <Stat label="Deployment ID" value={vpnUsage.deploy.deploymentId||"—"}/>
-      <Stat label="Commit" value={vpnUsage.deploy.gitCommitShort||"—"}/>
-      <Stat label="Branch" value={vpnUsage.deploy.gitBranch||"—"}/>
-      <Stat label="Environment" value={vpnUsage.deploy.environment||"—"}/>
-      <Stat label="Region" value={vpnUsage.deploy.region||"—"}/>
+      <Stat label="Deployment ID" value={deploy.deploymentId||"—"}/>
+      <Stat label="Commit" value={deploy.gitCommitShort||"—"}/>
+      <Stat label="Branch" value={deploy.gitBranch||"—"}/>
+      <Stat label="Environment" value={deploy.environment||"—"}/>
+      <Stat label="Region" value={deploy.region||"—"}/>
      </div>
-     {vpnUsage.deploy.gitCommitMessage?<p className="pup-admin-note">{vpnUsage.deploy.gitCommitMessage}</p>:null}
-     {vpnUsage.deploy.site?.url?<p className="pup-admin-note">Site: <a href={vpnUsage.deploy.site.url} target="_blank" rel="noreferrer">{vpnUsage.deploy.site.url}</a> · Public endpoint: <a href="/deploy" target="_blank" rel="noreferrer">/deploy</a></p>:null}
-       {vpnUsage&&!vpnUsage.deploy?<p className="pup-admin-note">No deployment info available (local dev).</p>:null}
+     {deploy.gitCommitMessage?<p className="pup-admin-note">{deploy.gitCommitMessage}</p>:null}
+     {deploy.site?.url?<p className="pup-admin-note">Site: <a href={deploy.site.url} target="_blank" rel="noreferrer">{deploy.site.url}</a> · Public endpoint: <a href="/deploy" target="_blank" rel="noreferrer">/deploy</a></p>:null}
+     </>;
+    })():vpnUsage?<p className="pup-admin-note">No deployment info available (local dev).</p>
+    :<p role="status">Loading deployment…</p>}
    </section>:null}
   {section==="rarity"?<RarityAdmin/>:null}
   {section==="gifts"?<AdminPuppyGifts request={request} role={staff.role}/>:null}
