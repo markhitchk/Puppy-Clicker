@@ -391,8 +391,8 @@ export default [
     group: "v2",
     redeemOnly: true,
     image: "/assets/v2/v2_countdown.png",
-    personality: "Dressed up and ready to celebrate.",
-    funFact: "His gold tag reads NewYear2027 and his pocket watch is always almost midnight",
+    personality: "Midnight-navy, star-speckled, and first to the party.",
+    funFact: "His gold tag reads NewYear2027 and his fur sparkles like fireworks at midnight",
     favorite: "Fireworks and new beginnings",
   },
   {

@@ -78,7 +78,7 @@ export default function NewYear2027() {
   const claimLabel = claimState === "busy" ? "Claiming…"
     : claimState === "claimed" ? "Claimed — check Rewards"
     : claimState === "already" ? "Already claimed"
-    : canClaim ? "Claim " + NEW_YEAR_TREATS.toLocaleString() + " Treats"
+    : canClaim ? "Claim Treats + Countdown"
     : phase === "ended" ? "Claim window closed"
     : "Claim opens at your midnight";
 
@@ -88,7 +88,7 @@ export default function NewYear2027() {
         <div className="xmas26-hero-copy">
           <span className="xmas26-kicker ny27-kicker">PUPPY CLICKER · SEASONAL EVENT</span>
           <h1>New Year 2027 Paw Drop</h1>
-          <p>December 31 – January 2 · your time · Midnight gifts &amp; gold paws</p>
+          <p>December 31 – January 2 · your time · Countdown puppy, Treats &amp; gold paws</p>
           <p className="ny27-tz-pill"><i className="fas fa-star" aria-hidden="true" /> Your midnight · {timeZone}</p>
           <div className="xmas26-actions">
             <button className="xmas26-primary ny27-primary" type="button"
@@ -105,18 +105,15 @@ export default function NewYear2027() {
             <FireworksBurst className="ny27-burst ny27-burst-left" color="#ffd166" />
             <FireworksBurst className="ny27-burst ny27-burst-right" color="#9be8ff" />
           </>}
-          <PuppyArtwork id="classic" name="Classic" uri="/assets/transparent/v1/v1_classic.png" size={160} />
-          {ACCESSORY_ART["2027 Party Hat"] ? (
-            <img className="ny27-hero-hat" src={ACCESSORY_ART["2027 Party Hat"].uri} alt="" aria-hidden="true" decoding="async" />
-          ) : null}
+          <PuppyArtwork id="v2_countdown" name="Countdown" uri="/assets/transparent/v2/v2_countdown.png" size={160} />
         </div>
       </header>
 
       <section className="xmas26-stats ny27-stats" aria-label="Event rewards">
         <div><strong>{NEW_YEAR_TREATS.toLocaleString()}</strong><span>Treats at your midnight</span></div>
+        <div><strong>Countdown</strong><span>New Year puppy to keep</span></div>
         <div><strong>2</strong><span>Free accessories to keep</span></div>
         <div><strong>7</strong><span>Gold paws to find</span></div>
-        <div><strong>Jan 1–2</strong><span>Claim window (your time)</span></div>
       </section>
 
       <div className="xmas26-layout">
@@ -130,7 +127,16 @@ export default function NewYear2027() {
                 <div key={label}><strong>{String(value).padStart(2, "0")}</strong><span>{label}</span></div>
               ))}
             </div>
-            <p>Counting down to <strong>your</strong> midnight. When it hits zero, claim <strong>{NEW_YEAR_TREATS.toLocaleString()} Treats</strong> — once per account. Your gift goes to game notifications / Rewards HQ to claim.</p>
+            <p>Counting down to <strong>your</strong> midnight. When it hits zero, claim <strong>{NEW_YEAR_TREATS.toLocaleString()} Treats</strong> and the <strong>Countdown</strong> puppy — once per account. Your gifts go to game notifications / Rewards HQ to claim.</p>
+            <div className="xmas26-gift-pups">
+              <article className="xmas26-gift-pup ny27-countdown-card">
+                <PuppyArtwork id="v2_countdown" name="Countdown" uri="/assets/transparent/v2/v2_countdown.png" size={120} lazy />
+                <h3>Countdown</h3>
+                <p>Midnight-navy, star-speckled, and first to the party. Revamped for 2027 — his gold tag reads NewYear2027.</p>
+                <button className="xmas26-secondary" type="button"
+                  onClick={() => window.location.assign("/pupdex?pup=v2_countdown")}>View in PupDex</button>
+              </article>
+            </div>
             <div className="xmas26-actions">
               <button className="xmas26-primary ny27-primary" type="button"
                 disabled={!canClaim || claimState === "busy" || claimState === "claimed" || claimState === "already"}
@@ -140,7 +146,7 @@ export default function NewYear2027() {
               <button className="xmas26-secondary" type="button"
                 onClick={() => window.location.assign("/rewards")}>Rewards HQ</button>
             </div>
-            {claimState === "claimed" && <p role="status">Happy New Year! Your {NEW_YEAR_TREATS.toLocaleString()} Treats are in your reward inbox.</p>}
+            {claimState === "claimed" && <p role="status">Happy New Year! Your {NEW_YEAR_TREATS.toLocaleString()} Treats and Countdown are in your reward inbox.</p>}
             {claimState === "already" && <p role="status">You already claimed this year's Paw Drop. Happy New Year!</p>}
             {claimState === "error" && <p role="status">{claimError}</p>}
             <p>Claim through January 2 at 11:59 PM your time. Midnight comes to you — the drop opens when your timezone reaches January 1.</p>
@@ -177,7 +183,7 @@ export default function NewYear2027() {
             <h2>Event rules</h2>
             <ul className="xmas26-rules-list">
               <li>Rolling release: the countdown ends at <strong>your</strong> midnight — January 1, 2027 at 12:00 AM in your timezone ({timeZone} here).</li>
-              <li>{NEW_YEAR_TREATS.toLocaleString()} Treats once per account. Claim through January 2 at 11:59 PM your time from game notifications or Rewards HQ.</li>
+              <li>{NEW_YEAR_TREATS.toLocaleString()} Treats and the Countdown puppy once per account. Claim through January 2 at 11:59 PM your time from game notifications or Rewards HQ. Already own Countdown? You receive 1,000 Treats instead.</li>
               <li>Party Hat and Star Glasses are free to claim December 31 – January 2 your time, and yours to keep.</li>
               <li>Golden Paw Hunt runs December 31 – January 1 your time, one hunt per account.</li>
               <li>Puppy Clicker doesn't work over a VPN, proxy or Tor — turn it off to play and claim.</li>

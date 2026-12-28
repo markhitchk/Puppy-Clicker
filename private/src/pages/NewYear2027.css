@@ -26,10 +26,8 @@
 .ny27-burst{position:absolute;width:84px;height:84px;pointer-events:none;z-index:1}
 .ny27-burst-left{left:2%;top:6%}
 .ny27-burst-right{right:2%;top:16%;width:64px;height:64px}
-.ny27-hero-hat{
-  position:absolute;z-index:3;width:34%;left:33%;top:-4%;
-  transform:rotate(-6deg);pointer-events:none;
-}
+.ny27-countdown-card{grid-column:1/-1}
+.ny27-countdown-card .puppy-artwork{max-width:170px;height:150px!important}
 .ny27-accessory-scene{position:relative;display:grid;place-items:center}
 .ny27-accessory-art{position:absolute;pointer-events:none}
 .ny27-hunt-paws{display:flex;gap:8px;color:#5b6b82;font-size:16px;margin:0}

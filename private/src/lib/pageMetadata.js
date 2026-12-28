@@ -9,7 +9,7 @@ const LOGO=SITE_URL+"/assets/logos/puppy_clicker.png";
 const PAGES={
  "/play":{title:"Play Puppy Clicker 🐾 | Puppy Clicker",description:"Tap for Treats, earn Pup Coins, collect and care for V1 and V2 puppies, and grow your collection in the free Puppy Clicker web game."},
  "/pupdex":{title:"PupDex 🐾 | Puppy Clicker",description:"Browse the PupDex — the complete Puppy Clicker roster of V1 and V2 puppies. Check rarities and stats, track which puppies you own, and find the next pup to collect and care for."},
- "/newyear":{title:"New Year 2027 Paw Drop | Puppy Clicker",description:"Midnight comes to you: claim 2,027 Treats at your local midnight, free 2027 Party Hat and Star Glasses, and the 7-paw Golden Paw Hunt."},
+ "/newyear":{title:"New Year 2027 Paw Drop | Puppy Clicker",description:"Midnight comes to you: claim 2,027 Treats and the Countdown puppy at your local midnight, free 2027 Party Hat and Star Glasses, and the 7-paw Golden Paw Hunt."},
  "/26xmas":{title:"Christmas 2026 🎄 | Puppy Clicker",description:"Celebrate Christmas 2026 in Puppy Clicker with the Santa Paws Advent Calendar: 25 festive gifts and a special Christmas Day jackpot."},
  "/pupeye":{title:"PupEye Anticheat | Puppy Clicker",description:"PupEye keeps Puppy Clicker fair. Learn how the anticheat protects the game, what it checks, and what it means for your account."},
  "/pupeye/status":{title:"My PupEye Status | Puppy Clicker",description:"Check your PupEye standing, restrictions, and account status in Puppy Clicker.",noindex:true},

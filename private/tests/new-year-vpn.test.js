@@ -142,3 +142,23 @@ test("deploy endpoint + admin deploy card", async () => {
   const portal = readFileSync(new URL("../src/admin/AdminPortal.jsx", import.meta.url), "utf8");
   assert.match(portal, /Current deployment/);
 });
+
+test("Countdown joins the Paw Drop: migration queues puppy row + backfill, page copy matches", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261228180000_pup_new_year_countdown.sql", import.meta.url), "utf8");
+  // Both rows queued in the same claim, idempotent for the already path.
+  assert.match(sql, /'midnight_paw_drop_2027','treats',2027/);
+  assert.match(sql, /'midnight_countdown_2027','puppy',1,\s*\n?\s*'v2_countdown','Puppy: Countdown · New Year 2027'/);
+  assert.equal((sql.match(/on conflict\(account_uuid,source,source_key\) do nothing/g) || []).length, 2);
+  assert.match(sql, /'status','already','puppy','v2_countdown'/);
+  assert.match(sql, /when 'new_year' then '🎆 New Year 2027 gift'/);
+  // Applied migration stays untouched: no puppy row in the original.
+  const original = readFileSync(new URL("../supabase/migrations/20261228120000_pup_new_year_2027.sql", import.meta.url), "utf8");
+  assert.equal(original.includes("midnight_countdown_2027"), false);
+  const page = readFileSync(new URL("../src/pages/NewYear2027.jsx", import.meta.url), "utf8");
+  assert.match(page, /id="v2_countdown" name="Countdown"/);
+  assert.match(page, /\/pupdex\?pup=v2_countdown/);
+  assert.match(page, /Already own Countdown\? You receive 1,000 Treats instead/);
+  const manifest = readFileSync(new URL("../../assets/v2/manifest.json", import.meta.url), "utf8");
+  assert.match(manifest, /Midnight-navy, star-speckled, and first to the party/);
+  assert.equal(manifest.includes("pocket watch is always almost midnight"), false);
+});
