@@ -188,6 +188,11 @@
   ],
   "redirects": [
     {
+      "source": "/policies",
+      "destination": "/legal",
+      "permanent": true
+    },
+    {
       "source": "/puppies",
       "destination": "/pupdex",
       "permanent": true

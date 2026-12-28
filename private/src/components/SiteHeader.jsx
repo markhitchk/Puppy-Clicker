@@ -80,7 +80,7 @@ export default function Header({page,eventSettings,christmasDecor=false,newYearD
    ["/press","fa-newspaper","Press Kit",page==="press"]]},
   {label:"Help & settings",links:[
    ["/help","fa-circle-question","Help & Support",page==="help"],
-   ["/policies","fa-file-contract",tr("policies"),page==="policies"||page==="legal"],
+   ["/legal","fa-file-contract",tr("legal"),page==="legal-hub"||page==="legal"],
    ["/settings","fa-gear","Browser Settings",page==="browser-settings"]]},
  ];
  const renderMenuGroups=()=>menuGroups.map(group=><div className="site-nav-group" key={group.label}><p className="site-nav-group-label">{group.label}</p>{group.links.map(navLink)}</div>);

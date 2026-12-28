@@ -32,8 +32,10 @@ repo cannot vouch for itself; only the owner can.
    same commit. `private/tests/ai-security-flag.test.js` enforces this
    in CI.
 
-Last audit: **2026-12-28**, main commit `2b5b819`, read-only static
-audit of every install/build/test script.
+Last audit: **2026-12-28**, main commit `ab36b50`, read-only static
+audit of every install/build/test script. Re-audited same day for the
+`vercel.json` `/policies` → `/legal` permanent redirect (redirect only;
+no functions, rewrites or scripts changed).
 
 ## Audited behavior (summary)
 

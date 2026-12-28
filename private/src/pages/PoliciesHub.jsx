@@ -19,9 +19,9 @@ export const POLICY_CARDS=[
 ];
 export default function PoliciesHub(){
  return <div className="account-content">
-  <div className="account-heading"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · POLICIES</p>
-   <h1>Policies</h1>
-   <p>Every Puppy Clicker policy and privacy page in one place, in plain language. Pick the one that matches what you are looking for.</p>
+  <div className="account-heading"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · LEGAL</p>
+   <h1>Legal</h1>
+   <p>Every Puppy Clicker legal and privacy page in one place, in plain language. Pick the one that matches what you are looking for.</p>
   </div>
   <div className="policies-hub-grid">
    {POLICY_CARDS.map(card=><section className="portal-card policies-hub-card" key={card.href}>

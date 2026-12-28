@@ -82,7 +82,7 @@ export const SITE_PAGES=Object.freeze([
  ['Patch Notes & Updates','/patch-notes','Page','patch notes updates whats new changelog release notes'],
  ['Account Recovery','/recovery','Help','forgot password sign in locked'],
  ['PupEye','/pupeye','Help','fair play ban appeal status safety'],
- ['Policies','/policies','Help','policy privacy terms rules'],['Privacy','/legal/privacy','Help','policy data'],['Terms','/legal/terms','Help','policy rules'],
+ ['Legal','/legal','Help','legal policies policy privacy terms rules'],['Privacy','/legal/privacy','Help','policy data'],['Terms','/legal/terms','Help','policy rules'],
  ['Press Kit','/press','Page','studio media'],
 ].map(([title,href,kind,keywords])=>({title,href,kind,keywords,subtitle:href})));
 export function puppySearchEntries(roster=[]){

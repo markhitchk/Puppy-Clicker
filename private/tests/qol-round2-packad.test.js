@@ -36,14 +36,19 @@ test('support is a hub and donate explains Ko-fi name',()=>{
  assert.match(app,/donate-frame-wrap/);
  assert.ok(app.indexOf('Checkout not loading below?')<app.indexOf('donate-frame"'));
 });
-test('policies hub is routed, in nav, metadata, sitemap and search',()=>{
+test('legal hub is routed, in nav, metadata, sitemap and search',()=>{
  const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
- assert.match(app,/\["\/policies","fa-file-contract"/);
- assert.match(app,/"policies":\(\)=><PoliciesHub\/>/);
- assert.match(read('src/lib/pageMetadata.js'),/"\/policies":\{title:"Policies \| Puppy Clicker"/);
- assert.match(read('../middleware.js'),/"\/policies"/);
- assert.match(read('../public/sitemap.xml'),/puppy-clicker\.vercel\.app\/policies/);
- assert.match(read('src/qol/qol.js'),/\['Policies','\/policies'/);
+ assert.match(app,/\["\/legal","fa-file-contract"/);
+ assert.match(app,/legal\|policies/);
+ assert.match(app,/"legal-hub":\(\)=><PoliciesHub\/>/);
+ assert.match(read('src/lib/pageMetadata.js'),/"\/legal":\{title:"Legal \| Puppy Clicker"/);
+ assert.match(read('../middleware.js'),/"\/legal"/);
+ assert.match(read('../public/sitemap.xml'),/puppy-clicker\.vercel\.app\/legal</);
+ assert.doesNotMatch(read('../public/sitemap.xml'),/puppy-clicker\.vercel\.app\/policies/);
+ assert.match(read('src/qol/qol.js'),/\['Legal','\/legal'/);
+ const vercel=JSON.parse(read('../vercel.json'));
+ assert.deepEqual(vercel.redirects.find(r=>r.source==='/policies'),
+  {source:'/policies',destination:'/legal',permanent:true});
 });
 test('honest states: notifications, storage, help, overlays, xmas',()=>{
  const settings=read('src/pages/BrowserSettings.jsx');

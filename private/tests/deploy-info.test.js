@@ -21,6 +21,12 @@ test("deployInfo: site + copyright block, never the deployment URL", () => {
   assert.match(info.site.copyright, /^© \d{4} Harley's Studios\. All rights reserved\.$/);
   assert.equal(info.site.links.patchNotes,
     "https://puppy-clicker.vercel.app/patch-notes");
+  assert.equal(info.site.links.legal,
+    "https://puppy-clicker.vercel.app/legal");
+  assert.equal(info.site.links.privacy,
+    "https://puppy-clicker.vercel.app/legal/privacy");
+  assert.equal(info.site.links.terms,
+    "https://puppy-clicker.vercel.app/legal/terms");
   assert.equal("deploymentUrl" in info, false);
   assert.equal(JSON.stringify(info).includes("m8v2z9b5z"), false);
   assert.equal(info.deploymentId, "dpl_7GiV7E6VWSg3Zxtp3EDud5gQ64sj");
