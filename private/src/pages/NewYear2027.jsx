@@ -105,7 +105,7 @@ export default function NewYear2027() {
             <FireworksBurst className="ny27-burst ny27-burst-left" color="#ffd166" />
             <FireworksBurst className="ny27-burst ny27-burst-right" color="#9be8ff" />
           </>}
-          <PuppyArtwork id="v2_countdown" name="Countdown" uri="/assets/transparent/v2/v2_countdown.png" size={160} />
+          <PuppyArtwork id="v2_countdown" name="Countdown" uri="/assets/transparent/v2/v2_countdown.png" size={240} />
         </div>
       </header>
 
@@ -158,7 +158,7 @@ export default function NewYear2027() {
             <h2>2027 party accessories</h2>
             <div className="xmas26-gift-pups">
               <AccessoryCard name="2027 Party Hat" open={accessoriesAreOpen}
-                description="Midnight-navy party hat with a gold 2027 and pompom. Wear it on any puppy." />
+                description="Gold party hat with a pink pompom. Wear it on any puppy." />
               <AccessoryCard name="Star Glasses" open={accessoriesAreOpen}
                 description="Gold star frames for midnight. Wear them on any puppy." />
             </div>

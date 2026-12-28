@@ -22,10 +22,16 @@
 }
 .ny27-countdown strong{font-size:clamp(22px,4vw,34px);color:#fff;line-height:1}
 .ny27-countdown span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#ffe3a1;font-weight:900}
+/* Countdown is the hero: bigger scene than the slim Christmas hero
+   (132px column / 82px art cap) so he fills the navy space. Scoped to
+   .ny27-hero only — the Christmas page keeps its slim hero. */
+.xmas26-page .ny27-hero{grid-template-columns:minmax(0,1fr) 248px}
+.xmas26-page .ny27-hero-scene{height:196px;max-height:196px}
+.xmas26-page .ny27-hero-scene .puppy-artwork{width:92%!important;max-width:228px;max-height:188px!important}
 .ny27-hero-scene{position:relative}
-.ny27-burst{position:absolute;width:84px;height:84px;pointer-events:none;z-index:1}
-.ny27-burst-left{left:2%;top:6%}
-.ny27-burst-right{right:2%;top:16%;width:64px;height:64px}
+.ny27-burst{position:absolute;width:92px;height:92px;pointer-events:none;z-index:1}
+.ny27-burst-left{left:0;top:2%}
+.ny27-burst-right{right:0;top:10%;width:70px;height:70px}
 .ny27-countdown-card{grid-column:1/-1}
 .ny27-countdown-card .puppy-artwork{max-width:170px;height:150px!important}
 .ny27-accessory-scene{position:relative;display:grid;place-items:center}
@@ -33,6 +39,14 @@
 .ny27-hunt-paws{display:flex;gap:8px;color:#5b6b82;font-size:16px;margin:0}
 .ny27-hunt .xmas26-primary{width:fit-content}
 @media(max-width:760px){
+  .xmas26-page .ny27-hero{grid-template-columns:minmax(0,1fr) 132px}
+  .xmas26-page .ny27-hero-scene{height:132px;max-height:132px}
+  .xmas26-page .ny27-hero-scene .puppy-artwork{width:96%!important;max-height:126px!important}
   .ny27-burst{width:56px;height:56px}
   .ny27-burst-right{width:44px;height:44px}
+}
+@media(max-width:380px){
+  .xmas26-page .ny27-hero{grid-template-columns:minmax(0,1fr) 112px}
+  .xmas26-page .ny27-hero-scene{height:116px;max-height:116px}
+  .xmas26-page .ny27-hero-scene .puppy-artwork{max-height:110px!important}
 }
