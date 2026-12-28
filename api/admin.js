@@ -272,6 +272,12 @@ export async function action(db,actor,body) {
     await audit(db,actor,actor.player.id,"WEB_ANNOUNCEMENT_CHANGED",{enabled:row.enabled,title:row.title});
     return {announcement:row};
   }
+  if(type==="vpn-usage"){
+    if(!isStaff(actor.role))throw new AdminError(403,"STAFF_ACCESS_REQUIRED");
+    const usage=ensure(await db.rpc("pup_vpn_usage_get",{p_days:14}))||[];
+    const keyConfigured=Boolean(process.env.PROXYCHECK_API_KEY);
+    return {usage,keyConfigured,dailyLimit:keyConfigured?1000:100};
+  }
   if (type==="staff-info") return {role:actor.role,username:actor.player.username,playerUuid:actor.player.id};
   if (type==="users") {
     const listed=await users(db,body.search);

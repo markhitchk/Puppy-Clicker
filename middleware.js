@@ -20,7 +20,7 @@ import {
 export const config={matcher:["/assets/redeem-codes.json","/assets/v1/asset_ids.txt","/assets/v2/asset_ids.txt","/assets/discord_rewards/asset_ids.txt","/assets/cursors/README.md","/assets/rewards/README.md","/assets/logos/logos.readme","/((?!assets/|favicon.ico|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|_vercel/).*)"]};
 
 // Paths that get share-preview metadata injected (the old matcher list).
-const METADATA_PATHS=new Set(["/","/pupdex","/puppies","/account","/register","/play","/26xmas","/newyear","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/admin/migrations","/account/support","/account/support/users","/account/support/bans","/account/support/signin","/account/bansys/user"]);
+const METADATA_PATHS=new Set(["/","/pupdex","/puppies","/account","/register","/play","/26xmas","/newyear","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/admin/migrations","/account/admin/api","/account/support","/account/support/users","/account/support/bans","/account/support/signin","/account/bansys/user"]);
 
 function clientIp(request){
  const raw=request.headers.get("x-vercel-forwarded-for")
@@ -88,6 +88,21 @@ async function sharedCachePut(ip,detected,ttlSeconds){
  }catch{/* cache write is best-effort */}
 }
 
+// Usage counter for the Admin VPN API tab: one bump per real
+// ProxyCheck call (clean/detected/unknown). Cache hits count inside
+// pup_vpn_cache_get; cookie hits are not counted (no DB call).
+async function usageBump(kind){
+ const url=process.env.SUPABASE_URL||puppyService.url;
+ const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!key)return;
+ try{
+  await fetch(url+"/rest/v1/rpc/pup_vpn_usage_bump",{
+   method:"POST",
+   headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+   body:JSON.stringify({p_kind:kind}),signal:AbortSignal.timeout(1200)});
+ }catch{/* counting is best-effort */}
+}
+
 async function gateCookie(secret,kind,subject,ttlMs,name){
  if(!secret)return null;
  const value=await signGateCookie(secret,kind,subject,Date.now()+ttlMs);
@@ -133,14 +148,15 @@ async function vpnGate(request,isApi){
  if(result.status==="detected"){
   if(detectedCache.size>500)detectedCache.clear();
   detectedCache.set(ip,Date.now()+120000);
-  await sharedCachePut(ip,true,3600);
+  await Promise.all([sharedCachePut(ip,true,3600),usageBump("detected")]);
   return {blocked:true};
  }
  if(result.status==="not_detected"){
-  await sharedCachePut(ip,false,Math.floor(NET_OK_TTL_MS/1000));
+  await Promise.all([sharedCachePut(ip,false,Math.floor(NET_OK_TTL_MS/1000)),usageBump("clean")]);
   const setCookie=await gateCookie(secret,"net-ok",prefix,NET_OK_TTL_MS,NET_OK_COOKIE);
   return {blocked:false,setCookie};
  }
+ await usageBump("unknown");
  // Unknown (provider down / quota out): back off for an hour instead
  // of retrying on every request. Still fail-open.
  const setCookie=await gateCookie(secret,"net-unknown",prefix,NET_UNKNOWN_TTL_MS,NET_UNKNOWN_COOKIE);

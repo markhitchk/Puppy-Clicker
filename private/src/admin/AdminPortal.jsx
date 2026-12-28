@@ -16,7 +16,7 @@ import {EVENT_SETTINGS} from "../../supabase/functions/_shared/event-settings.js
 import {formatTime,describeDevice,presentAuditEvent} from "./adminPresentation.js";
 
 const initialSection=()=> {
- const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review|migrations)\/?$/);
+ const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review|migrations|api)\/?$/);
  return match?.[1] || "users";
 };
 const joinSourceNames={invite_link:"Invite link (automatic)",friend:"Friend or player",discord:"Discord",youtube:"YouTube",tiktok:"TikTok",
@@ -92,6 +92,7 @@ export default function AdminPortal(){
  const [altReviewCases,setAltReviewCases]=useState([]);
  const [altReviewScan,setAltReviewScan]=useState(null);
  const [migrations,setMigrations]=useState([]);
+ const [vpnUsage,setVpnUsage]=useState(null);
  const [strictPlayers,setStrictPlayers]=useState([]);
  const [caseReview,setCaseReview]=useState({});
  const [query,setQuery] = useState("");
@@ -155,16 +156,17 @@ export default function AdminPortal(){
  }
  const ipBanStatus=(row)=>row.revoked_at?"Revoked":(row.expires_at&&Date.parse(row.expires_at)<=Date.now()?"Expired":"Active");
  const refresh=useCallback(async(tab,silent=false)=>{
-  if(!['users','bans','audit','activity','pupeye-web','events','alt-review','migrations'].includes(tab))return;
+  if(!['users','bans','audit','activity','pupeye-web','events','alt-review','migrations','api'].includes(tab))return;
   if(!silent){setTabLoading(true);setError("");}
   try {
-   const result=await request({action:tab==="events"?"event-settings":tab==="alt-review"?"alt-review-list":tab==="migrations"?"migration-list":tab,filter:activityFilter});
+   const result=await request({action:tab==="events"?"event-settings":tab==="alt-review"?"alt-review-list":tab==="migrations"?"migration-list":tab==="api"?"vpn-usage":tab,filter:activityFilter});
    if(tab==="events"){setEventSettings(result.settings);try{const a=await request({action:"announcement"});setAnnouncement(a.announcement?{title:a.announcement.title||"",body:a.announcement.body||"",url:a.announcement.url||"",enabled:a.announcement.enabled===true,endsAt:a.announcement.ends_at?a.announcement.ends_at.slice(0,16):""}:null);}catch{}}
    if(tab==="users")setUsers(result.users||[]);
    if(tab==="bans"){setBans(result.bans||[]);const ipResult=await request({action:"ip-bans"});setIpBans(ipResult.ipBans||[]);}
    if(tab==="audit")setEvents(result.events||[]);
    if(tab==="alt-review"){setAltReviewCases(result.altReviewCases||[]);setAltReviewScan(result.altReviewScan||null);}
    if(tab==="migrations")setMigrations(result.migrations||[]);
+   if(tab==="api")setVpnUsage(result);
    if(tab==="activity")setActivity(result);
    if(tab==="pupeye-web"){
     setWebPupEyeEvents(result.events||[]);
@@ -374,7 +376,7 @@ export default function AdminPortal(){
    <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} loading={!statsLoaded.activity} onClick={()=>navigate("activity","errors")}/>
   </div>
   <nav className="pup-admin-tabs" aria-label="Administration sections">
-   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>]].map(([tab,label])=>
+   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>],["api",<><i className="fas fa-gauge-high" aria-hidden="true"/> VPN API</>]].map(([tab,label])=>
     <button key={tab} type="button" className={section===tab?"is-selected":""}
      aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
    <a className="pup-admin-link pup-link-button" href="/account/support"><i className="fas fa-headset" aria-hidden="true"/> Support Panel</a>
@@ -525,7 +527,31 @@ export default function AdminPortal(){
      <button type="button" disabled={busy} onClick={()=>void saveAnnouncement()}>Save announcement</button>
     </div>:<p role="status">Announcement unavailable or loading.</p>}
    </section>:null}
-   {section==="rarity"?<RarityAdmin/>:null}
+   {section==="api"?<section className="pup-admin-panel" aria-label="VPN API usage"><h2>VPN API usage</h2>
+   <p className="pup-admin-note">ProxyCheck calls the VPN gate actually spends. Repeat players cost nothing: signed clean cookies (3 days), the shared IP cache, and the 1-hour unknown backoff all skip the API. API/game traffic never triggers a check — only page loads from new IPs do.</p>
+   {vpnUsage?(()=>{const today=vpnUsage.usage?.[0]?.day===new Date().toISOString().slice(0,10)?vpnUsage.usage[0]:{checks:0,detected:0,unknown:0,cache_hits:0};
+    const limit=vpnUsage.dailyLimit||100;const left=Math.max(0,limit-(today.checks||0));const pct=Math.min(100,Math.round((today.checks||0)/limit*100));
+    return <div>
+     <div style={{display:"flex",gap:12,flexWrap:"wrap",margin:"12px 0"}}>
+      <Stat label="Checks today (UTC)" value={today.checks||0}/>
+      <Stat label="Daily limit" value={limit}/>
+      <Stat label="Left today" value={left}/>
+      <Stat label="VPN blocked today" value={today.detected||0}/>
+      <Stat label="Unknown / quota out" value={today.unknown||0}/>
+      <Stat label="Saved by cache today" value={today.cache_hits||0}/>
+     </div>
+     <div aria-label={"ProxyCheck quota used today: "+pct+"%"} style={{height:14,borderRadius:999,background:"#ffffff1f",overflow:"hidden",maxWidth:640}}>
+      <div style={{height:"100%",width:pct+"%",borderRadius:999,background:pct>=90?"#ff5c7a":pct>=60?"#ffd166":"#51efff",transition:"width .4s"}}/>
+     </div>
+     <p className="pup-admin-note">{pct}% of today's {vpnUsage.keyConfigured?"free-key (1,000/day)":"keyless (100/day — add PROXYCHECK_API_KEY in Vercel for 1,000/day)"} quota used. When it runs out the gate fails open and backs off for an hour; nobody is blocked by quota.</p>
+     <div className="pup-admin-table-wrap"><table className="pup-admin-table">
+      <thead><tr><th>Day (UTC)</th><th>Checks</th><th>Blocked</th><th>Unknown</th><th>Cache saves</th></tr></thead>
+      <tbody>{(vpnUsage.usage||[]).map(row=><tr key={row.day}><td>{row.day}</td><td>{row.checks}</td><td>{row.detected}</td><td>{row.unknown}</td><td>{row.cache_hits}</td></tr>)}</tbody>
+     </table></div>
+     {!(vpnUsage.usage||[]).length?<p className="pup-admin-empty">No checks counted yet — counting starts with the first page load from a new IP.</p>:null}
+    </div>;})():<p role="status">Loading VPN API usage…</p>}
+   </section>:null}
+  {section==="rarity"?<RarityAdmin/>:null}
   {section==="gifts"?<AdminPuppyGifts request={request} role={staff.role}/>:null}
   {section==="bans"?<section className="pup-admin-panel">
    <h2>Suspension & ban history</h2><p className="pup-admin-note">Restrictions apply to Android and the website. Timed restrictions stop applying at their end time. Bans issued outside this panel must be managed by their original system.</p>
