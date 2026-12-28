@@ -32,10 +32,28 @@ test('account dashboard is the compact B/C layout with every section preserved',
  assert.match(dashboard,/className="portal-card account-rail-nav" aria-label="Account sections"/);
  assert.match(dashboard,/aria-expanded=\{open\}/);
  assert.match(dashboard,/aria-controls=\{id\+"-body"\}/);
- assert.match(dashboard,/hidden=\{!open\}/);
- // Phone defaults: invite + sessions open; desktop: all open.
- assert.match(dashboard,/\["invite-friends","account-sessions"\]/);
- assert.match(dashboard,/matchMedia\("\(min-width:1051px\)"\)/);
+ // Closed bodies stay mounted (form/PIN state survives) but inert.
+ assert.match(dashboard,/className="account-section-collapse" id=\{id\+"-body"\} aria-hidden=\{!open\} inert=\{!open\}/);
+ assert.doesNotMatch(dashboard,/\shidden=\{!open\}/);
+ // Every card starts closed on phone and desktop; only a section hash
+ // deep link (e.g. /account#parental) seeds one card open.
+ assert.match(dashboard,/const \[openSections,setOpenSections\]=useState\(\(\)=>\{/);
+ assert.match(dashboard,/return ACCOUNT_SECTION_IDS\.includes\(id\)\?\[id\]:\[\];/);
+ assert.doesNotMatch(dashboard,/\["invite-friends","account-sessions"\]/);
+ assert.doesNotMatch(dashboard,/\[\.\.\.ACCOUNT_SECTION_IDS\]/);
+ assert.doesNotMatch(dashboard,/matchMedia\("\(min-width:1051px\)"\)/);
+ assert.match(dashboard,/addEventListener\("hashchange",openFromHash\)/);
+ // Animated open/close: grid-rows height tween + fade/slide + chevron,
+ // instant under reduced motion / battery saver.
+ assert.match(css,/\.account-section-collapse\{display:grid;grid-template-rows:0fr;transition:grid-template-rows \.36s/);
+ assert.match(css,/\.account-section\.is-open \.account-section-collapse\{grid-template-rows:1fr\}/);
+ assert.match(css,/\.account-section-body\{padding:0 14px;[^}]*opacity:0;transform:translateY\(-8px\);visibility:hidden/);
+ assert.match(css,/\.account-section\.is-open \.account-section-body\{padding:2px 14px 14px;opacity:1;transform:none;visibility:visible/);
+ assert.match(css,/\.account-section-chevron\{[^}]*transition:transform \.34s/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{[^}]*\.account-section-collapse[^}]*transition:none!important/);
+ assert.match(css,/html\[data-puppy-performance="battery_saver"\] \.account-bc \.account-section-collapse/);
+ assert.match(css,/html\[data-puppy-reduced-motion="true"\] \.account-bc \.account-section-collapse/);
+ assert.match(read('src/pages/PatchNotesPage.jsx'),/Account cards now start closed/);
  // Every current section is still rendered (collapsed rows hold the real forms).
  for(const id of ["account-details","profile-settings","cloud-progress","account-inventory",
   "invite-friends","puppy-requests","discord-account","account-security",

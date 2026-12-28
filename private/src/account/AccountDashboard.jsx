@@ -113,7 +113,7 @@ function AccountSessions({client,onSignOut}){
 const ACCOUNT_SECTION_IDS=["account-details","profile-settings","cloud-progress","account-inventory","invite-friends","puppy-requests","discord-account","account-security","account-verification","account-sessions","parental"];
 function AccountSection({id,icon,title,subtitle,tag,tagWarn,open,onToggle,headingId,children}){
  const heading=headingId||id+"-heading";
- return <section className="portal-card account-section" id={id} aria-labelledby={heading}>
+ return <section className={"portal-card account-section"+(open?" is-open":"")} id={id} aria-labelledby={heading}>
   <h3 className="account-section-heading" id={heading}>
    <button type="button" className="account-section-toggle" aria-expanded={open}
     aria-controls={id+"-body"} onClick={onToggle}>
@@ -123,7 +123,13 @@ function AccountSection({id,icon,title,subtitle,tag,tagWarn,open,onToggle,headin
     <i className="fas fa-chevron-down account-section-chevron" aria-hidden="true"/>
    </button>
   </h3>
-  <div className="account-section-body" id={id+"-body"} hidden={!open}>{children}</div>
+  {/* Children stay mounted while closed so form input and the Parental
+      PIN unlock survive close/reopen; inert + aria-hidden keep the
+      collapsed body out of tab order and assistive tech. The collapse
+      wrapper animates height (grid rows) in account.css. */}
+  <div className="account-section-collapse" id={id+"-body"} aria-hidden={!open} inert={!open}>
+   <div className="account-section-body">{children}</div>
+  </div>
  </section>;
 }
 function AccountDashboard(){
@@ -146,7 +152,15 @@ function AccountDashboard(){
  const [credentialMessage,setCredentialMessage]=useState("");
  const [discordLinkBusy,setDiscordLinkBusy]=useState(false);
  const [discordLinkMessage,setDiscordLinkMessage]=useState("");
- const [openSections,setOpenSections]=useState(()=>typeof window!=="undefined"&&window.matchMedia("(min-width:1051px)").matches?[...ACCOUNT_SECTION_IDS]:["invite-friends","account-sessions"]);
+ // Every card starts closed (phone and desktop). The one exception is a
+ // deliberate section deep link such as /account#parental, which opens
+ // only that card — seeded here so it is open on first paint, with no
+ // load-time animation.
+ const [openSections,setOpenSections]=useState(()=>{
+  if(typeof window==="undefined")return [];
+  const id=window.location.hash.slice(1);
+  return ACCOUNT_SECTION_IDS.includes(id)?[id]:[];
+ });
  useEffect(()=>{
   const url=new URL(globalThis.location.href);
   if(url.searchParams.get("discord")!=="linked")return;
@@ -155,11 +169,16 @@ function AccountDashboard(){
   globalThis.history.replaceState(globalThis.history.state,"",url.pathname+url.search+url.hash);
  },[]);
  useEffect(()=>{
-  const id=window.location.hash.slice(1);
-  if(![...ACCOUNT_SECTION_IDS,"account-management"].includes(id))return;
-  setOpenSections(old=>old.includes(id)?old:[...old,id]);
-  const frame=requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:"start"}));
-  return ()=>cancelAnimationFrame(frame);
+  const openFromHash=()=>{
+   const id=window.location.hash.slice(1);
+   if(![...ACCOUNT_SECTION_IDS,"account-management"].includes(id))return;
+   if(ACCOUNT_SECTION_IDS.includes(id))
+    setOpenSections(old=>old.includes(id)?old:[...old,id]);
+   requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:"start"}));
+  };
+  openFromHash();
+  window.addEventListener("hashchange",openFromHash);
+  return ()=>window.removeEventListener("hashchange",openFromHash);
  },[]);
  const refresh=async()=>{
   setRefreshing(true);setStatus("");
