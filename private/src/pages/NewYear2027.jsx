@@ -158,7 +158,7 @@ export default function NewYear2027() {
             <h2>2027 party accessories</h2>
             <div className="xmas26-gift-pups">
               <AccessoryCard name="2027 Party Hat" open={accessoriesAreOpen}
-                description="Gold party hat with a pink pompom. Wear it on any puppy." />
+                description="Midnight-navy party hat with a gold 2027 and pompom. Wear it on any puppy." />
               <AccessoryCard name="Star Glasses" open={accessoriesAreOpen}
                 description="Gold star frames for midnight. Wear them on any puppy." />
             </div>
