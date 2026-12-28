@@ -24,6 +24,7 @@ import PoliciesHub from "./pages/PoliciesHub.jsx";
 import {AccountInventoryPage} from "./pages/InventoryScreen.jsx";
 import Header from "./components/SiteHeader.jsx";
 import BrandFooter from "./components/SiteFooter.jsx";
+import DeployUpdatePopup from "./components/DeployUpdatePopup.jsx";
 import Home,{DemoPage} from "./pages/Home.jsx";
 import {SupportPage,TransparencyPage,DonatePage,EventAvailabilityMessage} from "./pages/InfoPages.jsx";
 import AccountPortal from "./account/AccountDashboard.jsx";
@@ -318,6 +319,7 @@ export default function App(){
   return()=>{delete document.documentElement.dataset.puppyChristmasDecor;};
  },[christmasDecorOn]);
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
+  <DeployUpdatePopup/>
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
   {showHeader&&<Header christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn} eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
