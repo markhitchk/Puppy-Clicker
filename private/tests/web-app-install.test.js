@@ -149,6 +149,10 @@ test("popup is the only install offer and has no Play Store path",()=>{
   const manifest=JSON.parse(read("../public/manifest.webmanifest"));
   assert.equal(manifest.name,"Puppy Clicker [Web App]");
   assert.equal(manifest.short_name,"Puppy Clicker [Web App]");
+  // Opens on the homepage, not straight into /play (Mark, Dec 29).
+  assert.equal(manifest.start_url,"/");
+  assert.equal(manifest.scope,"/");
+  assert.equal(manifest.display,"standalone");
   assert.match(read("../index.html"),
     /apple-mobile-web-app-title" content="Puppy Clicker \[Web App\]"/);
 });

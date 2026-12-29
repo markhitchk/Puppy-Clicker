@@ -62,7 +62,7 @@ test('help, PWA, metadata and discovery files',()=>{
  assert.match(read('src/pages/HelpPage.jsx'),/Parental Controls \(for parents\)/);
  assert.match(read('src/pages/HelpPage.jsx'),/Android App/);
  const manifest=JSON.parse(read('../public/manifest.webmanifest'));
- assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/play');
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/');
  const sw=read('../public/sw.js');
  assert.match(sw,/startsWith\("\/api\/"\)/);assert.match(sw,/mode==="navigate"/);
  assert.match(read('../index.html'),/manifest\.webmanifest/);
