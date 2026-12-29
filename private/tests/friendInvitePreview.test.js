@@ -38,6 +38,18 @@ test("server lookup requests only active inviter and public username; invalid/un
  assert.equal(await lookupInviteUsername(search,{...options,fetcher:async()=>Response.json([])}),null);
  assert.equal(await lookupInviteUsername(search,{...options,fetcher:async()=>{throw Error("offline")}}),null);
 });
+test("server lookup resolves the System vanity code to the system account",async()=>{
+ let calls=[];
+ const fetcher=async(url,options)=>{
+  calls.push({url:new URL(url),options});
+  return Response.json(calls.length===1?[{id:"8dca2010-ed39-40e0-8f02-063d8be318bf"}]:[{username:"system"}]);
+ };
+ const options={url:"https://example.supabase.co",key:"sb_secret_test",fetcher};
+ assert.equal(await lookupInviteUsername("?mode=register&invite=PUP-SYSTEM",options),"system");
+ assert.equal(calls[0].url.searchParams.get("friend_code"),"eq.PUP-SYSTEM");
+ assert.equal(calls[0].url.searchParams.get("status"),"eq.active");
+ assert.equal(invitePreview("?mode=register&invite=PUP-SYSTEM","system").title,"🐾 @system’s Invite to Puppy Clicker");
+});
 test("middleware returns personalized invite HTML and preserves signup application",async()=>{
  const original=globalThis.fetch,oldKey=process.env.SUPABASE_SECRET_KEY;
  process.env.SUPABASE_SECRET_KEY="sb_secret_test";

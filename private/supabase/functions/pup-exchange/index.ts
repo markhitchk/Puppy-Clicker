@@ -10,8 +10,9 @@ import {clientIp} from "../_shared/auth-discord-webhook.ts";
 // is trusted. A linked beta resolves to the original account's player UUID.
 const allowed=new Set(["profile","lookup","request","respond","remove",
   "offer","counter","confirm","decline","cancel"]);
-// Fixed-width legacy player codes, plus the single reserved developer vanity code.
-const codePattern=/^(?:PUP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|PUP-HARLEYTG-DEV)$/;
+// Fixed-width legacy player codes, plus the reserved official vanity codes
+// (developer + System account).
+const codePattern=/^(?:PUP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|PUP-HARLEYTG-DEV|PUP-SYSTEM)$/;
 const idPattern=/^[a-z0-9_]{1,64}$/;
 const consent=(a:any)=>Number(a.terms_version)>=1&&Number(a.privacy_version)>=1&&
   Boolean(a.terms_accepted_at)&&Boolean(a.privacy_accepted_at);

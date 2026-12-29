@@ -13,5 +13,8 @@ test('username (v2) invite links round-trip alongside friend-code (v1) links',()
  const url=new URL(friendInviteUrl('max_puppy4'));assert.equal(url.searchParams.get('invite'),'max_puppy4');assert.equal(readInviteCode(url.search),'max_puppy4');
  assert.equal(readInviteCode('?invite=Unspoken-55666'),'Unspoken-55666');
  assert.equal(readInviteCode('?invite=PUP-HARLEYTG-DEV'),'PUP-HARLEYTG-DEV');
+ assert.equal(readInviteCode('?invite=PUP-SYSTEM'),'PUP-SYSTEM');
+ assert.equal(readInviteCode('?invite=system'),'system');
+ assert.equal(new URL(friendInviteUrl('pup-system')).searchParams.get('invite'),'PUP-SYSTEM');
  assert.equal(friendInviteUrl('ab'),'');assert.equal(friendInviteUrl('a'.repeat(21)),'');
 });

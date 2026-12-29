@@ -34,10 +34,16 @@ test("web Exchange cannot invent arbitrary server operations",async()=>{
 
 test("Friend Code validation accepts issued codes containing 0 and 1",()=>{
  assert.equal(normalizePupFriendCode(" pup-a0b1-c234-d567 "),"PUP-A0B1-C234-D567");
- for(const code of ["PUP-A0B1-C234-D567","PUP-Z999-A000-1B2C","PUP-HARLEYTG-DEV"]){
+ for(const code of ["PUP-A0B1-C234-D567","PUP-Z999-A000-1B2C","PUP-HARLEYTG-DEV","PUP-SYSTEM"," pup-system "]){
   assert.equal(isValidPupFriendCode(code),true,code);
  }
- for(const code of ["PUP-AAA-BBBB-CCCC","PUP-AAAA-BBBB-CCCC-extra","PUP-AAAA_BBBB_CCCC",null]){
+ for(const code of ["PUP-AAA-BBBB-CCCC","PUP-AAAA-BBBB-CCCC-extra","PUP-AAAA_BBBB_CCCC","PUP-SYSTEMX","PUP-SYSTEM-DEV","PUP-FOO","PUP-HARLEYTG",null]){
   assert.equal(isValidPupFriendCode(code),false,String(code));
  }
+});
+
+test("Exchange server accepts only issued codes plus official vanity codes",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const edge=readFileSync(new URL("../supabase/functions/pup-exchange/index.ts",import.meta.url),"utf8");
+ assert.match(edge,/PUP-\[A-Z0-9\]\{4\}-\[A-Z0-9\]\{4\}-\[A-Z0-9\]\{4\}\|PUP-HARLEYTG-DEV\|PUP-SYSTEM/);
 });

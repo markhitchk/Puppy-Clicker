@@ -22,7 +22,7 @@ export async function recordJoinSource(admin:any,authUserId:string,answer:{sourc
   let inviterAccountId:string|null=null;
   const rawCode=typeof inviteCode==="string"?inviteCode.trim():"";
   const code=rawCode.toUpperCase();
-  if(/^(?:PUP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|PUP-HARLEYTG-DEV)$/.test(code)){
+  if(/^(?:PUP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|PUP-HARLEYTG-DEV|PUP-SYSTEM)$/.test(code)){
    // v1 invite link: the inviter's friend code.
    const {data:inviterPlayer}=await admin.from("pupeye_players").select("id").eq("friend_code",code).eq("status","active").maybeSingle();
    if(inviterPlayer?.id){

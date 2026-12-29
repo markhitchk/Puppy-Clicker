@@ -63,6 +63,35 @@ test("verified invite takes priority over manual discovery for both providers",a
   }
  }
 });
+test("verified System vanity-code invite credits the system account",async()=>{
+ for(const method of ["password","discord"]){
+  let inserted;
+  const rows={pup_web_auth_links:{account_uuid:"new-account"},pupeye_players:{id:"system-player"},pup_accounts:{id:"system-account"}};
+  const admin={from(table){
+   if(table==="pup_registration_sources")return {async insert(row){inserted=row;return {error:null}}};
+   assert.ok(table in rows);
+   return {select(){return this},eq(key,value){
+    if(key==="status")assert.equal(value,"active");
+    if(key==="friend_code")assert.equal(value,"PUP-SYSTEM");
+    return this;
+   },async maybeSingle(){return {data:rows[table]}}};
+  }};
+  await recordJoinSource(admin,"new-auth-user",{source:"tiktok",details:"manual"},method,"pup-system");
+  assert.deepEqual(inserted,{account_uuid:"new-account",source:"friend",details:null,registration_method:method,inviter_account_uuid:"system-account"});
+ }
+});
+test("near-miss vanity codes do not credit a referral",async()=>{
+ for(const code of ["PUP-SYSTEMX","PUP-SYSTEM-DEV","PUP-FOO"]){
+  let inserted;
+  const rows={pup_web_auth_links:{account_uuid:"new-account"},pupeye_players:null,pup_accounts:null};
+  const admin={from(table){
+   if(table==="pup_registration_sources")return {async insert(row){inserted=row;return {error:null}}};
+   return {select(){return this},eq(){return this},ilike(){return this},async maybeSingle(){return {data:rows[table]}}};
+  }};
+  await recordJoinSource(admin,"new-auth-user",{source:"tiktok",details:"manual"},"password",code);
+  assert.deepEqual(inserted,{account_uuid:"new-account",source:"tiktok",details:"manual",registration_method:"password",inviter_account_uuid:null},code);
+ }
+});
 test("verified username (v2) invite takes priority over manual discovery",async()=>{
  let inserted,liked;
  const rows={pup_web_auth_links:{account_uuid:"new-account"},pup_accounts:{id:"inviter-account"}};
