@@ -10,6 +10,7 @@ import {
   verifyEnvelope,
 } from "../_shared/pupeye.ts";
 import { assertGlobalEnforcementAllowed } from "../_shared/global-enforcement.ts";
+import { isReservedName, isReservedNameChange } from "../_shared/reserved-names.js";
 
 const GUILD_ID = Deno.env.get("PUPPY_DISCORD_GUILD_ID") ?? "1547285473397837985";
 const ROLE_DEVELOPER_ID = Deno.env.get("PUPPY_DISCORD_ROLE_DEVELOPER_ID") ?? "1547298673006747678";
@@ -188,12 +189,24 @@ Deno.serve(async (req: Request) => {
       }
 
       const existingAccount = accountByPlayer ?? accountByDiscord;
+      if (existingAccount?.is_protected === true) {
+        throw new HttpError(403, "SYSTEM_ACCOUNT_PROTECTED",
+          "This is an official Puppy Clicker account and it is protected.");
+      }
+      if (!accountByPlayer && isReservedNameChange(username, existingAccount?.username)) {
+        throw new HttpError(409, "PUP_USERNAME_TAKEN", "That username is taken.");
+      }
       const accountValues = {
         player_uuid: session.player.id,
         discord_user_id: discordId,
         // Preserve the game username on a pre-existing native Pup Account.
         username: accountByPlayer?.username ?? username,
-        display_name: typeof profile.global_name === "string" ? profile.global_name : null,
+        // A reserved Discord global name ("System") must not become the
+        // display name; keep the existing one or fall back to username.
+        display_name: typeof profile.global_name === "string" &&
+            !isReservedNameChange(profile.global_name, existingAccount?.display_name)
+          ? profile.global_name
+          : (existingAccount?.display_name ?? username),
         avatar_hash: typeof profile.avatar === "string" ? profile.avatar : null,
         active_installation_uuid: session.installation.id,
         stage: "t0",

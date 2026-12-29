@@ -65,8 +65,46 @@ async function revokeSessionsForTargets(admin: AdminClient, targets: Array<Recor
   }
 }
 
+// Tier C: protected official accounts (@system) can never be ban targets,
+// whatever identifier type the caller supplies. Resolve every target to
+// player UUIDs first, mirroring revokeSessionsForTargets.
+async function rejectProtectedTargets(admin: AdminClient, targets: Array<Record<string, unknown>>) {
+  const playerIds = new Set<string>();
+  for (const target of targets) {
+    const type = String(target.type ?? "");
+    if (type === "PLAYER" && target.playerUuid) playerIds.add(String(target.playerUuid));
+    if (type === "DISCORD" && target.discordUserId) {
+      const { data, error } = await admin.from("pupeye_players")
+        .select("id").eq("discord_user_id", String(target.discordUserId));
+      if (error) throw error;
+      for (const row of data ?? []) playerIds.add(row.id);
+    }
+    if (type === "INSTALLATION" && target.installationUuid) {
+      const { data, error } = await admin.from("pupeye_installations")
+        .select("player_uuid").eq("id", String(target.installationUuid));
+      if (error) throw error;
+      for (const row of data ?? []) playerIds.add(row.player_uuid);
+    }
+    if (type === "DEVICE_REPUTATION" && target.deviceReputationUuid) {
+      const { data, error } = await admin.from("pupeye_installations")
+        .select("player_uuid").eq("device_reputation_uuid", String(target.deviceReputationUuid));
+      if (error) throw error;
+      for (const row of data ?? []) playerIds.add(row.player_uuid);
+    }
+  }
+  if (!playerIds.size) return;
+  const { data, error } = await admin.from("pup_accounts")
+    .select("id").in("player_uuid", [...playerIds]).eq("is_protected", true).limit(1);
+  if (error) throw error;
+  if (data?.length) {
+    throw new HttpError(403, "SYSTEM_ACCOUNT_PROTECTED",
+      "This is an official Puppy Clicker account and it is protected.");
+  }
+}
+
 async function issueBan(admin: AdminClient, body: Record<string, unknown>) {
   const input = validateIssueBanRequest(body);
+  await rejectProtectedTargets(admin, input.targets as Array<Record<string, unknown>>);
   const { data, error } = await admin.rpc("pupeye_create_global_ban", {
     p_kind: input.kind,
     p_reason_code: input.reasonCode,
@@ -114,6 +152,19 @@ async function updateBan(admin: AdminClient, body: Record<string, unknown>, acti
     expiresAt = new Date(epoch).toISOString();
   }
 
+  const { data: existingTargets, error: targetsError } = await admin
+    .from("pupeye_ban_targets")
+    .select("player_uuid,discord_user_id,device_reputation_uuid,installation_uuid")
+    .eq("ban_uuid", banUuid);
+  if (targetsError) throw targetsError;
+  await rejectProtectedTargets(admin, (existingTargets ?? []).map((t: any) => ({
+    type: t.player_uuid ? "PLAYER" : t.discord_user_id ? "DISCORD"
+      : t.installation_uuid ? "INSTALLATION" : "DEVICE_REPUTATION",
+    playerUuid: t.player_uuid, discordUserId: t.discord_user_id,
+    installationUuid: t.installation_uuid,
+    deviceReputationUuid: t.device_reputation_uuid,
+  })));
+
   const { data, error } = await admin.rpc("pupeye_update_global_ban", {
     p_ban_uuid: banUuid,
     p_kind: kind,
@@ -139,6 +190,7 @@ async function attachTarget(admin: AdminClient, body: Record<string, unknown>) {
   const banUuid = requiredUuid(body.banUuid, "banUuid");
   const actor = requiredText(body.actor, "actor", 80);
   const [target] = validateTargets([body.target]);
+  await rejectProtectedTargets(admin, [target as Record<string, unknown>]);
   const { data, error } = await admin.rpc("pupeye_attach_ban_target", {
     p_ban_uuid: banUuid,
     p_target_type: target.type,

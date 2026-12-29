@@ -19,6 +19,7 @@ const STAFF_ROLES = new Set(["SUPPORT", "ADMIN", "DEVELOPER"]);
 export function isAltReviewExcluded(account) {
   if (!account || !account.id) return true;
   if (account.status && account.status !== "active") return true;
+  if (account.isProtected === true || account.is_protected === true) return true;
   if (STAFF_ROLES.has(String(account.role || "").toUpperCase())) return true;
   if (TEST_USERNAME.test(String(account.username || ""))) return true;
   return false;

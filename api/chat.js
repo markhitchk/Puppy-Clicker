@@ -160,7 +160,7 @@ async function authenticate(db,req){
   .eq("auth_user_id",user.data.user.id).maybeSingle());
  if(!link?.account_uuid)throw new ChatError(403,"PUP_ACCOUNT_REQUIRED");
  const account=need(await db.from("pup_accounts")
-  .select("id,player_uuid,discord_user_id,username,display_name,status")
+  .select("id,player_uuid,discord_user_id,username,display_name,status,is_protected")
   .eq("id",link.account_uuid).maybeSingle());
  if(!account)throw new ChatError(403,"ACCOUNT_NOT_ACTIVE");
  if(account.status==="blocked")throw new ChatError(403,"PUP_ACCOUNT_BLOCKED");
@@ -319,7 +319,11 @@ async function resolveReport(db,actor,body){
  if(response.error)throw new ChatError(409,"CHAT_REPORT_UNAVAILABLE");
  return {resolved:true};
 }
+function rejectProtectedChat(account){
+ if(account.is_protected===true)throw new ChatError(403,"SYSTEM_ACCOUNT_PROTECTED");
+}
 async function acceptRules(db,account){
+ rejectProtectedChat(account);
  const relation=db.from("pup_social_rules");
  const old=need(await relation.select("version").eq("account_uuid",account.id).maybeSingle());
  if(old){need(await relation.update({version:1,accepted_at:new Date().toISOString()})
@@ -328,6 +332,7 @@ async function acceptRules(db,account){
  return {accepted:true,version:1};
 }
 async function joinServer(db,account,id){
+ rejectProtectedChat(account);
  if(!isId(id))throw new ChatError(400,"INVALID_SERVER");
  const server=need(await db.from("pup_social_servers").select("id,active").eq("id",id).maybeSingle());
  if(!server?.active)throw new ChatError(404,"SERVER_UNAVAILABLE");
@@ -375,6 +380,7 @@ async function resolvedMentions(db,channel,text){
  return handles;
 }
 async function submit(db,account,body){
+ rejectProtectedChat(account);
  if(!isId(body.channelId)||!isId(body.clientKey))throw new ChatError(400,"CHAT_INVALID_INPUT");
  const room=await channelById(db,body.channelId);
  await requireMember(db,account,room.server_id);

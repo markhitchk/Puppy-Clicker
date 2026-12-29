@@ -29,8 +29,8 @@ export function isSupportRole(role) { return SUPPORT_ROLES.has(role); }
 // (SUPPORT/ADMIN/DEVELOPER) and never themselves. Admin/Developer actors
 // using the support panel follow the same rule here; stronger session
 // actions belong to the admin panel, not this API.
-export function canForceSignOut(actorRole, targetRole, actorId, targetId) {
-  return isSupportRole(actorRole) && actorId !== targetId &&
+export function canForceSignOut(actorRole, targetRole, actorId, targetId, targetProtected=false) {
+  return !targetProtected && isSupportRole(actorRole) && actorId !== targetId &&
     !SUPPORT_ROLES.has(targetRole);
 }
 
@@ -269,7 +269,7 @@ async function supportBans(db) {
 
 async function requireTarget(db, playerId) {
   const account = ensure(await db.from("pup_accounts")
-    .select("id,player_uuid,username,display_name,status")
+    .select("id,player_uuid,username,display_name,status,is_protected")
     .eq("player_uuid", playerId).maybeSingle());
   if (!account) throw new AdminError(404, "TARGET_NOT_FOUND");
   const player = ensure(await db.from("pupeye_players")
@@ -317,6 +317,8 @@ export async function supportAction(db, actor, body) {
       if (input.targetPlayerId === actor.player.id)
         throw new AdminError(400, "CANNOT_NOTIFY_SELF");
       const {account} = await requireTarget(db, input.targetPlayerId);
+      if (account.is_protected === true)
+        throw new AdminError(403, "SYSTEM_ACCOUNT_PROTECTED");
       ensure(await db.from("pup_system_notifications").insert({
         player_uuid: input.targetPlayerId,
         created_by_player_uuid: actor.player.id,
@@ -343,8 +345,10 @@ export async function supportAction(db, actor, body) {
     }
     case "force-signout": {
       const {account, player} = await requireTarget(db, input.targetPlayerId);
+      if (account.is_protected === true)
+        throw new AdminError(403, "SYSTEM_ACCOUNT_PROTECTED");
       if (!canForceSignOut(actor.role, player.guild_role,
-          actor.player.id, input.targetPlayerId))
+          actor.player.id, input.targetPlayerId, account.is_protected === true))
         throw new AdminError(403, "CANNOT_FORCE_SIGN_OUT_STAFF");
       // The RPC deletes the target's Supabase Auth sessions, ends web
       // presence rows, revokes PupEye sessions, and re-checks the staff
@@ -354,7 +358,7 @@ export async function supportAction(db, actor, body) {
         p_target_player_uuid: input.targetPlayerId
       });
       if (rpc.error) {
-        const known = {SUPPORT_ACCESS_REQUIRED: 403,
+        const known = {SUPPORT_ACCESS_REQUIRED: 403, SYSTEM_ACCOUNT_PROTECTED: 403,
           CANNOT_FORCE_SIGN_OUT_STAFF: 403, TARGET_NOT_FOUND: 404};
         const code = Object.keys(known)
           .find(c => String(rpc.error.message || "").includes(c));

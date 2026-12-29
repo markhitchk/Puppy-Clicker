@@ -28,7 +28,7 @@ export default function SystemInvitePage(){
     <div className="portal-card"><strong>1 save</strong><span>web + Android</span></div>
     <div className="portal-card"><strong>No</strong><span>download needed</span></div>
    </div>
-   <p className="system-invite-small">@system can see your public username, signup date and referral reward status. No friend request is sent automatically.</p>
+   <p className="system-invite-small">This official invite earns @system no referral rewards, and @system cannot see your account. No friend request is sent automatically.</p>
   </section>
  </div>;
 }

@@ -7,6 +7,7 @@ import {sanitizeDiscordIdentity} from "./discordSignup.ts";
 import {auditAuthResponse} from "../_shared/web-activity.ts";
 import {clientIp,notifyAuthResponse} from "../_shared/auth-discord-webhook.ts";
 import {parseJoinSource,recordJoinSource} from "./joinSource.ts";
+import {isReservedName,isReservedNameChange} from "../_shared/reserved-names.js";
 import {normalizeParentalSettings} from "../_shared/parental-settings.ts";
 import {parseSessionChoice,persistSessionPolicy,markPublicSessionClosing,
  PUBLIC_CLOSE_GRACE_MS,SessionPolicyUnavailableError}
@@ -52,6 +53,12 @@ const auth=createClient(url,publicKey,{auth:{persistSession:false,autoRefreshTok
 // Banned users may authenticate to view a restricted standing notice;
 // all gameplay and account mutations still fail closed on the server.
 async function accountAllowed(account,allowSanctioned=false){
+ // Protected official accounts (@system) can never sign in or act.
+ // Sign-in/status callers get the indistinguishable invalid-sign-in
+ // error; signed-in mutation paths get the explicit protected code.
+ if(account?.is_protected===true)
+  throw new PublicError(allowSanctioned?401:403,
+   allowSanctioned?"PUP_SIGNIN_INVALID":"SYSTEM_ACCOUNT_PROTECTED");
  if(!account || !["active","blocked","review"].includes(account.status))
   throw new PublicError(403,"PUP_ACCOUNT_NOT_AVAILABLE");
  if(Number(account.terms_version)<1||Number(account.privacy_version)<1
@@ -104,7 +111,7 @@ async function accountAllowed(account,allowSanctioned=false){
 }
 async function accountForDiscord(discordId){
  const {data,error}=await admin.from("pup_accounts").select(
-   "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,updated_at"
+   "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,updated_at,is_protected"
  ).eq("discord_user_id",discordId).maybeSingle();
  if(error)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!data)throw new PublicError(403,"PUP_ACCOUNT_LINK_REQUIRED");
@@ -113,7 +120,7 @@ async function accountForDiscord(discordId){
 }
 async function accountForCredentials(login,detail){
  const {data,error}=await admin.from("pup_accounts").select(
-  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,updated_at"
+  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,updated_at,is_protected"
  ).ilike("username",login).maybeSingle();
  if(error)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!data){if(detail)detail.signinDetail="no_such_account";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
@@ -187,7 +194,7 @@ async function currentSession(req,allowSanctioned=false){
  if(le)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!link)throw new PublicError(403,"PUP_ACCOUNT_SESSION_REQUIRED");
  const {data:account,error:ae}=await admin.from("pup_accounts").select(
-  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,contact_email,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,origin_platform,updated_at,parental_settings,parental_pin"
+  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,contact_email,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,origin_platform,updated_at,parental_settings,parental_pin,is_protected"
  ).eq("id",link.account_uuid).maybeSingle();
  if(ae)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  const sanction=await accountAllowed(account,allowSanctioned);
@@ -313,6 +320,7 @@ async function clearSessionsOnChange(req,account,token){
 async function registerWebAccount(req,body,origin){
  await assertIpAllowed(req);
  const username=required(body.username,/^[A-Za-z0-9_-]{3,20}$/,"PUP_USERNAME_INVALID");
+ if(isReservedName(username))throw new PublicError(409,"PUP_USERNAME_TAKEN");
  const password=required(body.password,/^[\s\S]{8,128}$/,"PUP_PASSWORD_INVALID");
  if(body.termsAccepted!==true||body.privacyAccepted!==true)
   throw new PublicError(400,"PUP_LEGAL_ACCEPTANCE_REQUIRED");
@@ -630,6 +638,9 @@ async function handleAuthRequest(req,auditContext){
    const {account,user,token}=await currentSession(req);
    await enforceWebPupEye(account,'profile');
    const username=required(body.username,/^[A-Za-z0-9_-]{3,20}$/,"PUP_USERNAME_INVALID");
+   if(isReservedNameChange(username,account.username))
+    throw new PublicError(409,"PUP_USERNAME_TAKEN");
+ if(isReservedName(username))throw new PublicError(409,"PUP_USERNAME_TAKEN");
    const [{data:taken,error:te},{data:pending,error:pe},
     {data:credential,error:ce},{data:identityLink,error:ie}]=await Promise.all([
     admin.from("pup_accounts").select("id").ilike("username",username).maybeSingle(),

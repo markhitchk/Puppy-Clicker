@@ -26,14 +26,15 @@ export async function recordJoinSource(admin:any,authUserId:string,answer:{sourc
    // v1 invite link: the inviter's friend code.
    const {data:inviterPlayer}=await admin.from("pupeye_players").select("id").eq("friend_code",code).eq("status","active").maybeSingle();
    if(inviterPlayer?.id){
-    const {data:inviter}=await admin.from("pup_accounts").select("id").eq("player_uuid",inviterPlayer.id).eq("status","active").maybeSingle();
-    if(inviter?.id&&inviter.id!==link.account_uuid)inviterAccountId=inviter.id;
+    const {data:inviter}=await admin.from("pup_accounts").select("id,is_protected").eq("player_uuid",inviterPlayer.id).eq("status","active").maybeSingle();
+    // Protected official inviters (@system QR) earn no referral credit.
+    if(inviter?.id&&inviter.is_protected!==true&&inviter.id!==link.account_uuid)inviterAccountId=inviter.id;
    }
   }else if(/^[A-Za-z0-9_-]{3,20}$/.test(rawCode)){
    // v2 invite link: the inviter's public username (verified against an active account).
    const escaped=rawCode.replace(/[%_\\]/g,"\\$&");
-   const {data:inviter}=await admin.from("pup_accounts").select("id").ilike("username",escaped).eq("status","active").maybeSingle();
-   if(inviter?.id&&inviter.id!==link.account_uuid)inviterAccountId=inviter.id;
+   const {data:inviter}=await admin.from("pup_accounts").select("id,is_protected").ilike("username",escaped).eq("status","active").maybeSingle();
+   if(inviter?.id&&inviter.is_protected!==true&&inviter.id!==link.account_uuid)inviterAccountId=inviter.id;
   }
   // Only a server-verified, active, non-self inviter overrides the manual answer.
   const base={account_uuid:link.account_uuid,source:inviterAccountId?"friend":answer.source,details:inviterAccountId?null:answer.details};

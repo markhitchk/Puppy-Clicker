@@ -28,6 +28,7 @@ async function avatarHandler(req,res){
     avatarUrl:accountAvatar(db,actor.account)});
   }
   if(action==="update"){
+   if(actor.account.is_protected===true)throw new PupError(403,"SYSTEM_ACCOUNT_PROTECTED");
    // New web clients store a public HTTPS URL in the dedicated account field.
    if(Object.prototype.hasOwnProperty.call(req.body||{},"avatarUrl")){
     const submitted=req.body.avatarUrl;
@@ -194,7 +195,8 @@ async function callRarity(db,name,args){
  if(!error)return data;
  const codes={OWNER_REQUIRED:403,STAFF_REQUIRED:403,VERSION_CONFLICT:409,OPERATION_REUSED:409,
   INVALID_CHANGE:400,INVALID_GIFT:400,PUPPY_ALREADY_OWNED:409,REQUEST_NOT_PENDING:409,
-  TARGET_ACCOUNT_NOT_ACTIVE:409,TARGET_CLOUD_SAVE_REQUIRED:409,PUPPY_NOT_REQUESTABLE:403};
+  TARGET_ACCOUNT_NOT_ACTIVE:409,TARGET_CLOUD_SAVE_REQUIRED:409,PUPPY_NOT_REQUESTABLE:403,
+  SYSTEM_ACCOUNT_PROTECTED:403};
  if(Object.hasOwn(codes,error.message))throw new PupError(codes[error.message],error.message);
  if(["23514","23502","22P02","P0002"].includes(error.code))throw new PupError(400,"INVALID_CATALOG_ENTRY");
  throw new PupError(503,"PUP_DATA_UNAVAILABLE");
@@ -202,6 +204,11 @@ async function callRarity(db,name,args){
 async function grant(db,actor,body){
  staffRequired(actor);
  if(!validId(body.targetPlayerId))throw new PupError(400,"INVALID_GIFT");
+ // Protected official accounts receive no gifts/grants, staff included.
+ // Owner path: lift is_protected via dashboard SQL first (migration notes).
+ const target=ensure(await db.from("pup_accounts").select("id,is_protected")
+  .eq("player_uuid",body.targetPlayerId).maybeSingle());
+ if(target?.is_protected===true)throw new PupError(403,"SYSTEM_ACCOUNT_PROTECTED");
  if(body.rewardKey&&body.rewardKey!=="puppy"){
   if(body.requestId||!validId(body.operationId)||!Number.isSafeInteger(body.amount)||typeof body.rewardKey!=="string"||body.rewardKey.length>40)
    throw new PupError(400,"INVALID_GIFT");

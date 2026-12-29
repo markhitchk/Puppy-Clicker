@@ -343,7 +343,7 @@ async function moderate(db,params){
  const result=await db.rpc('moderate_registered_pup_account',params);
  if(result.error){
   const code=result.error.message;
-  const known={STAFF_ACCESS_REQUIRED:403,ACCOUNT_BANNED:403,CANNOT_SANCTION_STAFF:403,
+  const known={STAFF_ACCESS_REQUIRED:403,ACCOUNT_BANNED:403,CANNOT_SANCTION_STAFF:403,SYSTEM_ACCOUNT_PROTECTED:403,
    REGISTERED_PUP_ACCOUNT_REQUIRED:409,MANAGE_FROM_ORIGINAL_SYSTEM:403,BAN_NOT_FOUND:404,
    INVALID_BAN_REASON:400,INVALID_BAN_EXPIRY:400,SUSPENSION_EXPIRY_REQUIRED:400};
   throw new AdminError(known[code]||503,known[code]?code:'ADMIN_DATA_UNAVAILABLE');
@@ -378,7 +378,7 @@ async function resolvePrivacyErasureTarget(db,requestId){
  const authIds=new Set(request.auth_user_id?[request.auth_user_id]:[]);
  if(request.account_uuid){
   account=ensure(await db.from("pup_accounts")
-   .select("id,player_uuid,username,display_name,status,created_at,discord_user_id")
+   .select("id,player_uuid,username,display_name,status,created_at,discord_user_id,is_protected")
    .eq("id",request.account_uuid).maybeSingle());
  }
  if(account){
@@ -588,6 +588,8 @@ async function privacyErasureExecute(db,actor,target,body){
   throw new AdminError(403,"PRIVACY_ERASURE_SELF_FORBIDDEN");
  if(target.player?.guild_role==="DEVELOPER")
   throw new AdminError(403,"PRIVACY_ERASURE_DEVELOPER_PROTECTED");
+ if(target.account.is_protected===true)
+  throw new AdminError(403,"SYSTEM_ACCOUNT_PROTECTED");
  let reason;
  try{({reason}=validateErasureConfirmation(body,target.account.username));}
  catch(error){throw new AdminError(400,error.message);}
@@ -786,8 +788,10 @@ export async function action(db,actor,body) {
     if (!target || target.status !== "active") throw new AdminError(409,"TARGET_NOT_ACTIVE");
     // Staff roles belong to verified Pup Accounts, not orphaned local player rows.
     const linked=ensure(await db.from("pup_accounts")
-      .select("id").eq("player_uuid",id).maybeSingle());
+      .select("id,is_protected").eq("player_uuid",id).maybeSingle());
     if (!linked) throw new AdminError(409,"REGISTERED_PUP_ACCOUNT_REQUIRED");
+    if (!canModifyRole(actor.role,role,actor.player.id,id,linked.is_protected===true))
+      throw new AdminError(403,"SYSTEM_ACCOUNT_PROTECTED");
     if (target.guild_role === role) return {updated:true,unchanged:true};
     // Developer demotion requires a dedicated privileged, transactional
     // owner workflow. Never risk demoting the final developer via web requests.
@@ -808,9 +812,11 @@ export async function action(db,actor,body) {
     const target=ensure(await db.from("pupeye_players").select("id,guild_role,status,friend_code,player_id").eq("id",id).maybeSingle());
     if (!target) throw new AdminError(404,"TARGET_NOT_FOUND");
     const registered=ensure(await db.from("pup_accounts")
-      .select("id,username,display_name,contact_email").eq("player_uuid",id).maybeSingle());
+      .select("id,username,display_name,contact_email,is_protected").eq("player_uuid",id).maybeSingle());
     if (!registered) throw new AdminError(409,"REGISTERED_PUP_ACCOUNT_REQUIRED");
-    if (!canSanction(actor.role,target.guild_role,actor.player.id,id))
+    if (registered.is_protected===true)
+      throw new AdminError(403,"SYSTEM_ACCOUNT_PROTECTED");
+    if (!canSanction(actor.role,target.guild_role,actor.player.id,id,registered.is_protected===true))
       throw new AdminError(403,"CANNOT_SANCTION_STAFF");
     // Global ban records are used by PupEye / Android and pup-web-auth.
     const saved=await moderate(db,{p_actor_player_uuid:actor.player.id,p_target_player_uuid:id,p_action:type,

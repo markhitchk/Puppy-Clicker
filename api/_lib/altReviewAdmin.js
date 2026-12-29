@@ -34,7 +34,7 @@ export function validateAltReviewAction(body){
 
 async function loadNormalizedAccounts(db){
   const accounts=ensure(await db.from("pup_accounts")
-    .select("id,player_uuid,username,display_name,status,contact_email,discord_user_id,created_at")
+    .select("id,player_uuid,username,display_name,status,contact_email,discord_user_id,created_at,is_protected")
     .eq("status","active").order("created_at",{ascending:true}).limit(500))||[];
   if(!accounts.length)return [];
   const accountIds=accounts.map(a=>a.id);
@@ -56,7 +56,8 @@ async function loadNormalizedAccounts(db){
   const byId=new Map(accounts.map(a=>[a.id,{
     id:a.id,playerUuid:a.player_uuid,username:a.username,
     displayName:a.display_name||a.username,status:a.status,
-    role:roles.get(a.player_uuid)||null,contactEmail:a.contact_email||null,
+    role:roles.get(a.player_uuid)||null,isProtected:a.is_protected===true,
+    contactEmail:a.contact_email||null,
     discordUserId:a.discord_user_id||null,createdAt:a.created_at,
     registrationIps:[],ips:[],browserSessionIds:[],installationIds:[],
     userAgents:[],activeWindows:[],
@@ -99,7 +100,7 @@ async function loadCases(db){
     .select("case_id,account_uuid,player_uuid,username").in("case_id",cases.map(c=>c.id)))||[];
   const accountIds=[...new Set(members.map(m=>m.account_uuid))];
   const accounts=accountIds.length?ensure(await db.from("pup_accounts")
-    .select("id,username,display_name,contact_email,created_at,status").in("id",accountIds))||[]:[];
+    .select("id,username,display_name,contact_email,created_at,status,is_protected").in("id",accountIds))||[]:[];
   const byAccount=new Map(accounts.map(a=>[a.id,a]));
   return cases.map(c=>({
     id:c.id,status:c.status,severity:c.severity,score:c.score,evidence:c.evidence,
@@ -111,7 +112,7 @@ async function loadCases(db){
       return {id:m.account_uuid,playerUuid:m.player_uuid,
         username:a?.username||m.username,displayName:a?.display_name||m.username,
         createdAt:a?.created_at||null,status:a?.status||null,
-        contactEmail:a?.contact_email||null};
+        contactEmail:a?.contact_email||null,isProtected:a?.is_protected===true};
     }).sort((x,y)=>String(x.createdAt).localeCompare(String(y.createdAt))),
   }));
 }
@@ -202,7 +203,7 @@ export async function altReviewAction(db,actor,body,audit){
         .filter(n=>n.detail?.source==="pupeye_alt_review"&&n.detail?.caseId===caseRow.id)
         .map(n=>n.player_uuid));
       const rows=caseRow.accounts
-        .filter(a=>a.playerUuid&&!already.has(a.playerUuid))
+        .filter(a=>a.playerUuid&&a.isProtected!==true&&!already.has(a.playerUuid))
         .map(a=>({
           player_uuid:a.playerUuid,created_by_player_uuid:actor.player.id,
           kind:"developer",title:"Alt accounts are not accepted",

@@ -8,6 +8,7 @@ import {applyBetaEconomy} from "../_shared/beta-economy.ts";
 import {applyBetaBlackjack} from "../_shared/beta-blackjack.ts";
 import {normalizeParentalSettings,isParentalPinFormat,hashParentalPin,verifyParentalPin} from "../_shared/parental-settings.ts";
 import {sanitizePlayerPreferences} from "../_shared/player-preferences.ts";
+import {isReservedNameChange} from "../_shared/reserved-names.js";
 
 // Web and native players share ONE authoritative pup_account_saves row.
 // No browser-generated Kotlin saves, arbitrary balances, or client RNG.
@@ -134,6 +135,8 @@ export async function crossPlay(admin:any,account:Dict,body:Dict,sessionPolicy:D
   const name=body.displayName;
   if(typeof name!=="string"||name.trim().length<2||name.trim().length>24||
    !/^[\p{L}\p{N} ._'’-]+$/u.test(name.trim()))reject(400,"PUP_DISPLAY_NAME_INVALID");
+  if(isReservedNameChange(name.trim(),account.display_name))
+   reject(400,"PUP_DISPLAY_NAME_INVALID");
   const {data,error}=await admin.from("pup_accounts")
    .update({display_name:name.trim(),updated_at:new Date().toISOString()})
    .eq("id",account.id).eq("status","active").select("display_name").single();

@@ -12,6 +12,7 @@ import {
 } from "../_shared/pupeye.ts";
 import { assertGlobalEnforcementAllowed } from "../_shared/global-enforcement.ts";
 import { sendBanEventBestEffort } from "../_shared/discord-ban-notify.ts";
+import { isReservedNameChange } from "../_shared/reserved-names.js";
 
 Deno.serve(async (req: Request) => {
   try {
@@ -154,6 +155,29 @@ Deno.serve(async (req: Request) => {
         "PLAYER_IDENTITY_CONFLICT",
         "This player identity conflicts with an existing Puppy Clicker account.",
       );
+    }
+
+    // Tier C: protected official accounts cannot re-register/rename, and
+    // reserved official names cannot be claimed or renamed into. An
+    // unchanged existing username (harleytg) stays exempt by identity.
+    if (player) {
+      const { data: linkedAccount, error: linkedError } = await admin
+        .from("pup_accounts").select("id,is_protected")
+        .eq("player_uuid", player.id).maybeSingle();
+      if (linkedError) throw linkedError;
+      if (linkedAccount?.is_protected === true) {
+        throw new HttpError(403, "SYSTEM_ACCOUNT_PROTECTED",
+          "This is an official Puppy Clicker account and it is protected.");
+      }
+    }
+    if (!player || player.username !== username) {
+      if (!/^[A-Za-z0-9_-]{3,20}$/.test(username)) {
+        throw new HttpError(400, "PUP_USERNAME_INVALID",
+          "Username must be 3-20 letters, numbers, underscores or hyphens.");
+      }
+      if (isReservedNameChange(username, player?.username)) {
+        throw new HttpError(409, "PUP_USERNAME_TAKEN", "That username is taken.");
+      }
     }
 
     if (!player) {

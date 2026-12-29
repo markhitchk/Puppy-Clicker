@@ -42,6 +42,8 @@ async function identity(admin:any,session:any){
  }
  if(!account||account.status!=="active"||!consent(account))
    throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Pup Account verification is required.");
+ if(account.is_protected===true)
+   throw new HttpError(403,"SYSTEM_ACCOUNT_PROTECTED","This is an official Puppy Clicker account and it is protected.");
  const player=await admin.from("pupeye_players").select("*")
    .eq("id",account.player_uuid).single();
  requireOk(player.error);
@@ -113,12 +115,20 @@ async function peerByCode(admin:any,code:string){
    .eq("friend_code",code).maybeSingle();requireOk(p.error);
  if(!p.data||p.data.status!=="active")
    throw new HttpError(404,"EXCHANGE_FRIEND_NOT_FOUND","Friend Code not found.");
- const a=await admin.from("pup_accounts").select("id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at")
+ const a=await admin.from("pup_accounts").select("id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,is_protected")
    .eq("player_uuid",p.data.id).maybeSingle();requireOk(a.error);
- if(!a.data||a.data.status!=="active"||!consent(a.data))
+ // Protected official accounts are indistinguishable from not-found here:
+ // no lookup, friend request, gift or trade can target @system.
+ if(!a.data||a.data.is_protected===true||a.data.status!=="active"||!consent(a.data))
    throw new HttpError(404,"EXCHANGE_FRIEND_NOT_FOUND","Friend Code not found.");
  return {id:a.data.id,code:p.data.friend_code,
   name:a.data.display_name||a.data.username};
+}
+async function rejectProtectedPeer(admin:any,accountId:string){
+ const q=await admin.from("pup_accounts").select("is_protected")
+   .eq("id",accountId).maybeSingle();requireOk(q.error);
+ if(q.data?.is_protected===true)
+   throw new HttpError(404,"EXCHANGE_FRIEND_NOT_FOUND","Friend Code not found.");
 }
 async function pair(admin:any,me:string,them:string){
  const q=await admin.from("pup_exchange_connections").select("*")
@@ -332,6 +342,10 @@ async function exchangeRequest(req:Request):Promise<Response>{
     requireOk(removed.error);return json(200,{ok:true});
    }
    const answer=s(params.answer,12);
+   // Accepting a pre-existing request from a protected account is blocked;
+   // decline/block/remove stay available as cleanup.
+   if(answer==="accept")
+     await rejectProtectedPeer(admin,c.requester===me?c.recipient:c.requester);
    if(!["accept","decline","block"].includes(answer))
     throw new HttpError(400,"EXCHANGE_RESPONSE_INVALID","Invalid response.");
    if(answer!=="block"&&(c.recipient!==me||c.state!=="pending"))
@@ -372,6 +386,8 @@ async function exchangeRequest(req:Request):Promise<Response>{
      .eq("id",offer.id).in("state",["pending","countered"]);requireOk(q.error);
     return json(200,{ok:true});
    }
+   if(action==="counter"||action==="confirm")
+     await rejectProtectedPeer(admin,offer.sender===me?offer.recipient:offer.sender);
    if(action==="counter"){
     if(offer.kind!=="trade"||offer.recipient!==me||offer.state!=="pending")
      throw new HttpError(409,"EXCHANGE_NOT_PENDING","Cannot counter this trade.");

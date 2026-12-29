@@ -25,12 +25,19 @@ export function filterRegisteredAccountDirectory(accounts, players, query, limit
 export function classifyPlayerProfile(playerId, linkedAccountByPlayer) {
   return linkedAccountByPlayer.has(playerId) ? "registered" : "local";
 }
-export function canModifyRole(actorRole, nextRole, actorId, targetId) {
-  return actorRole === "DEVELOPER" &&
+// Protected official accounts (@system, Tier C 2026-12-29): absolute
+// block, checked before staff rules — even a DEVELOPER cannot sanction
+// or re-role them through the web admin. Owner unlock is dashboard SQL
+// only (see protection migration ship notes).
+export function isProtectedAccount(row) {
+  return row?.is_protected === true;
+}
+export function canModifyRole(actorRole, nextRole, actorId, targetId, targetProtected=false) {
+  return !targetProtected && actorRole === "DEVELOPER" &&
     actorId !== targetId && ROLES.has(nextRole);
 }
-export function canSanction(actorRole, targetRole, actorId, targetId) {
-  return isStaff(actorRole) && actorId !== targetId &&
+export function canSanction(actorRole, targetRole, actorId, targetId, targetProtected=false) {
+  return !targetProtected && isStaff(actorRole) && actorId !== targetId &&
     (actorRole === "DEVELOPER" || !isStaff(targetRole));
 }
 export function validateBanInput(value) {

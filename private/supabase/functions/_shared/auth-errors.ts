@@ -766,6 +766,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "AFK history failed validation on the server.",
   "user": "Away earnings could not be calculated. Reopen the app to resync."
  },
+ "INVALID_ANNOUNCEMENT": {
+  "category": "user",
+  "plain": "Announcement invalid",
+  "support": "Announcement title/text length or link failed admin validation.",
+  "user": "That announcement is not valid. Check the title, text and link."
+ },
  "INVALID_AVATAR_ACTION": {
   "category": "user",
   "plain": "Unknown avatar action",
@@ -1996,6 +2002,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Unknown action sent to pupeye-support-migrate (staff tooling bug or tampering).",
   "user": "That PupEye support action is not valid."
  },
+ "SUPPORT_ACTION_NOT_ALLOWED": {
+  "category": "account",
+  "plain": "Support action not allowed",
+  "support": "The requested action is outside the Support panel allowlist.",
+  "user": "That support action is not allowed."
+ },
  "SUPPORT_QUEUE_UNAVAILABLE": {
   "category": "server",
   "support": "The support queue could not be written on the server. Check the pup-recovery logs.",
@@ -2011,6 +2023,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "plain": "Suspension end required",
   "support": "Temporary restrictions require an end time.",
   "user": "Choose when this suspension should end."
+ },
+ "SYSTEM_ACCOUNT_PROTECTED": {
+  "category": "account",
+  "plain": "Official account protected",
+  "support": "The target is a protected official account (is_protected). Bans, role changes, erasure, migration, sign-in, identity changes, gifts, trades and referral earning are blocked; only the owner unlock workflow in the protection migration can lift it.",
+  "user": "This is an official Puppy Clicker account and it is protected, so that action is not allowed."
  },
  "TARGET_NOT_ACTIVE": {
   "category": "user",
@@ -2083,6 +2101,90 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "plain": "New Year claim unavailable",
   "support": "Midnight Paw Drop RPC failed or migration not applied yet. Check pup_new_year_claim.",
   "user": "The Midnight Paw Drop is temporarily unavailable. Try again shortly."
+ },
+ "ANNOUNCEMENT_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Announcement unavailable",
+  "support": "Announcement row lookup failed in admin API.",
+  "user": "That announcement is temporarily unavailable. Try again shortly."
+ },
+ "CANNOT_FORCE_SIGN_OUT_STAFF": {
+  "category": "account",
+  "plain": "Cannot force sign out staff",
+  "support": "Support force-sign-out target is staff or the actor themselves.",
+  "user": "Staff accounts cannot be force-signed-out from the Support panel."
+ },
+ "CANNOT_NOTIFY_SELF": {
+  "category": "user",
+  "plain": "Cannot notify yourself",
+  "support": "Support notify target equals the actor.",
+  "user": "You cannot send a support notification to yourself."
+ },
+ "PAW_HUNT_TOO_FAST": {
+  "category": "user",
+  "plain": "Paw Hunt too fast",
+  "support": "Paw Hunt claim arrived faster than the server allows.",
+  "user": "That was too fast. Wait a moment and try again."
+ },
+ "PAW_HUNT_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Paw Hunt unavailable",
+  "support": "Paw Hunt RPC failed or migration not applied yet.",
+  "user": "The Paw Hunt is temporarily unavailable. Try again shortly."
+ },
+ "PRIVACY_ERASURE_ACCOUNT_GONE": {
+  "category": "account",
+  "plain": "Erasure account gone",
+  "support": "Privacy erasure target account no longer exists.",
+  "user": "That account no longer exists, so there is nothing to erase."
+ },
+ "PRIVACY_ERASURE_DEVELOPER_PROTECTED": {
+  "category": "account",
+  "plain": "Developer erasure protected",
+  "support": "Privacy erasure execute blocked for a Developer target.",
+  "user": "Developer accounts cannot be erased through this workflow."
+ },
+ "PRIVACY_ERASURE_DEVELOPER_REQUIRED": {
+  "category": "account",
+  "plain": "Developer required for erasure",
+  "support": "Privacy erasure execute requires the DEVELOPER role.",
+  "user": "Only a Developer can complete an account erasure."
+ },
+ "PRIVACY_ERASURE_NOT_ERASE_REQUEST": {
+  "category": "user",
+  "plain": "Not an erasure request",
+  "support": "Privacy request type is not erase.",
+  "user": "That request is not an account erasure request."
+ },
+ "PRIVACY_ERASURE_SELF_FORBIDDEN": {
+  "category": "account",
+  "plain": "Cannot erase yourself",
+  "support": "Privacy erasure actor equals the target account.",
+  "user": "You cannot erase your own account through this workflow."
+ },
+ "PRIVACY_EXPORT_RATE_LIMITED": {
+  "category": "user",
+  "plain": "Privacy export rate limited",
+  "support": "Privacy data export daily limit reached.",
+  "user": "You have reached today's privacy export limit. Try again tomorrow."
+ },
+ "SUPPORT_ACCESS_REQUIRED": {
+  "category": "account",
+  "plain": "Support access required",
+  "support": "Support panel action requires SUPPORT, ADMIN or DEVELOPER role.",
+  "user": "Support access is required for that action."
+ },
+ "SUPPORT_BACKEND_NOT_CONFIGURED": {
+  "category": "server",
+  "plain": "Support backend not configured",
+  "support": "Support API Supabase configuration is missing.",
+  "user": "Support tools are temporarily unavailable. Try again shortly."
+ },
+ "SUPPORT_DATA_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Support data unavailable",
+  "support": "Support API database or RPC call failed.",
+  "user": "Support data is temporarily unavailable. Try again shortly."
  },
  "VPN_BLOCKED": {
   "category": "account",

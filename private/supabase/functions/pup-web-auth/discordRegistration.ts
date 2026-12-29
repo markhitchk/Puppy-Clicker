@@ -1,14 +1,16 @@
 import {createHash} from "node:crypto";
 import {sanitizeDiscordIdentity,makeDiscordSignupTicket,verifyDiscordSignupTicket} from "./discordSignup.ts";
 import {parseJoinSource,recordJoinSource} from "./joinSource.ts";
+import {isReservedName} from "../_shared/reserved-names.js";
 
 export async function offerDiscordRegistration({profile,origin,admin,json,PublicError,key}:any){
  let identity;
  try{identity=sanitizeDiscordIdentity(profile);}
  catch{throw new PublicError(401,"PUP_DISCORD_PROFILE_FAILED");}
  const {data:account,error:accountError}=await admin.from("pup_accounts")
-  .select("id,player_uuid").eq("discord_user_id",identity.id).maybeSingle();
+  .select("id,player_uuid,is_protected").eq("discord_user_id",identity.id).maybeSingle();
  if(accountError)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
+ if(account?.is_protected===true)throw new PublicError(401,"PUP_SIGNIN_INVALID");
  if(account){
   // Authenticated Discord identity may refresh only its matching player record.
   const patch={
@@ -38,6 +40,7 @@ export async function registerDiscordWebAccount({req,body,origin,admin,json,Publ
  await assertIpAllowed(req);
  if(typeof body.username!=="string"||!/^[A-Za-z0-9_-]{3,20}$/.test(body.username))
   throw new PublicError(400,"PUP_USERNAME_INVALID");
+ if(isReservedName(body.username))throw new PublicError(409,"PUP_USERNAME_TAKEN");
  if(body.termsAccepted!==true||body.privacyAccepted!==true)
   throw new PublicError(400,"PUP_LEGAL_ACCEPTANCE_REQUIRED");
  const joinSource=parseJoinSource(body,PublicError);
@@ -67,7 +70,9 @@ export async function registerDiscordWebAccount({req,body,origin,admin,json,Publ
  const {error:registrationError}=await admin.rpc("register_pup_web_discord_account",{
   p_auth_user_id:created.user.id,p_username:body.username,p_email:internalEmail,
   p_discord_user_id:profile.id,p_discord_username:profile.username,
-  p_discord_global_name:profile.globalName,p_discord_avatar_hash:profile.avatarHash,
+  // A reserved Discord global name ("System") must not become the display name.
+  p_discord_global_name:isReservedName(profile.globalName)?body.username:profile.globalName,
+  p_discord_avatar_hash:profile.avatarHash,
   p_discord_email:profile.email,p_contact_email:contactEmail,p_save_data:save,p_payload_hash:hash
  });
  if(registrationError){
