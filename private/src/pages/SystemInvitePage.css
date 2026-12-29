@@ -8,7 +8,7 @@
 .system-invite h1{margin:8px 0 10px;font-size:clamp(34px,9vw,44px);line-height:1.05;letter-spacing:-.03em;font-weight:900}
 .system-invite-lede{margin:0 auto;max-width:480px;color:#c3d9e0;font-size:16.5px;line-height:1.45}
 .system-invite-card{display:flex;align-items:center;gap:13px;text-align:left;padding:14px 16px;margin:18px 0 14px;border-radius:20px}
-.system-invite-avatar{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#7b5cff,#00c8f5);display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;color:#fff;flex:none}
+.system-invite-avatar{width:54px;height:54px;border-radius:16px;object-fit:cover;display:block;flex:none}
 .system-invite-who{margin:0;font-size:18px;font-weight:900;color:#effbff}
 .system-invite-official{display:inline-flex;align-items:center;gap:4px;background:rgb(24 160 90 / .22);color:#4be38d;font-size:11px;font-weight:900;padding:4px 8px;border-radius:999px;vertical-align:2px}
 .system-invite-meta{margin:2px 0 0;color:#a9cbd6;font-size:13px;line-height:1.35}

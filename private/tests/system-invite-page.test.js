@@ -14,6 +14,8 @@ test('/invite/system is the official @system QR landing page',()=>{
  assert.match(page,/YOU'RE INVITED/);
  assert.match(page,/<h1>Join Puppy Clicker<\/h1>/);
  assert.match(page,/Invited by <strong>@system<\/strong>/);
+ assert.ok(page.includes('<img className="system-invite-avatar" src="/assets/logos/puppy_clicker.png" alt="System profile picture"'));
+ assert.doesNotMatch(page,/system-invite-avatar" aria-hidden="true">S</);
  assert.ok(page.includes('href="/account?mode=register&invite=system"'));
  assert.ok(page.includes('href="/demo"'));
  assert.ok(page.includes('href="/account"'));

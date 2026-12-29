@@ -12,7 +12,7 @@ export default function SystemInvitePage(){
    <h1>Join Puppy Clicker</h1>
    <p className="system-invite-lede">Tap for Treats, collect puppies and care for them — free in your browser, same Pup Account everywhere.</p>
    <div className="portal-card system-invite-card">
-    <div className="system-invite-avatar" aria-hidden="true">S</div>
+    <img className="system-invite-avatar" src="/assets/logos/puppy_clicker.png" alt="System profile picture" width="54" height="54"/>
     <div>
      <p className="system-invite-who">System <span className="system-invite-official"><i className="fas fa-check" aria-hidden="true"/> Official</span></p>
      <p className="system-invite-meta">Invited by <strong>@system</strong> · invite applied automatically when you register</p>
