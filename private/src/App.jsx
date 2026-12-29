@@ -35,6 +35,7 @@ import "./styles/index.css";
 import OfflineBanner from "./components/OfflineBanner.jsx";
 import QolNotices from "./components/QolNotices.jsx";
 import HelpPage from "./pages/HelpPage.jsx";
+import SystemInvitePage from "./pages/SystemInvitePage.jsx";
 import PatchNotesPage from "./pages/PatchNotesPage.jsx";
 import {routeAlias,rememberViewState,recallViewState} from "./qol/qol.js";
 import {installWebsiteSoundEffects} from "./game/web/soundEffects.js";
@@ -115,6 +116,7 @@ const ROUTES=[
  ["/rewards","rewards"],
  ["/help","help"],
  [/^\/patch-notes\/?$/,"patch-notes"],
+ [/^\/invite\/system\/?$/,"system-invite"],
  [p=>p==="/settings"||p==="/browser/settings","browser-settings"],
  [(p,{callback})=>callback,"callback"],
  [(p,{demo})=>demo,"demo"],
@@ -350,6 +352,7 @@ export default function App(){
     "legal":()=><LegalReader type={path.includes("/terms")?"terms":"privacy"}/>,
     "help":()=><HelpPage/>,
     "patch-notes":()=><PatchNotesPage/>,
+    "system-invite":()=><SystemInvitePage/>,
     "redeem":()=><RedeemPage/>,
     "rewards":()=><RewardsPage/>,
     "leaderboard":()=><Leaderboard/>,
