@@ -41,6 +41,9 @@ const PAGES={
 };
 const ADMIN_META={title:"Admin Portal | Puppy Clicker",description:"Puppy Clicker staff administration.",noindex:true};
 const SUPPORT_META={title:"Support Panel | Puppy Clicker",description:"Puppy Clicker staff support console.",noindex:true};
+// /play?notifications and /play?notifications=1 deep-link straight into
+// the notifications panel, so they carry their own share metadata.
+const NOTIFICATIONS_META={title:"Notifications 🔔 | Puppy Clicker",description:"Open your Puppy Clicker notifications to claim gifts, puppies and rewards waiting for you, and catch up on system messages."};
 
 export function pageMetadataFor(pathname){
  const path=String(pathname??"").replace(/\/+$/,"")||"/";
@@ -52,16 +55,17 @@ export function pageMetadataFor(pathname){
 
 // Returns a puppySharePreview-shaped object, or null for the home page and
 // unknown routes (they keep the site-wide default metadata).
-export function pagePreviewFor(pathname){
- const meta=pageMetadataFor(pathname);
- if(!meta)return null;
+export function pagePreviewFor(pathname,search=""){
  const path=String(pathname??"").replace(/\/+$/,"")||"/";
+ const notifications=path==="/play"?new URLSearchParams(String(search??"")).get("notifications"):null;
+ const meta=notifications===""||notifications==="1"?NOTIFICATIONS_META:pageMetadataFor(pathname);
+ if(!meta)return null;
  return {
   title:meta.title,
   description:meta.description,
   image:LOGO,
   imageAlt:"Puppy Clicker game logo",
-  url:SITE_URL+path,
+  url:SITE_URL+path+(meta===NOTIFICATIONS_META?"?notifications":""),
   card:"summary",
   imageWidth:null,
   imageHeight:null,

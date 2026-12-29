@@ -231,7 +231,7 @@ export default async function middleware(request){
  const response=await fetch(documentUrl,{headers,redirect:"follow"});
  if(!response.ok)return response;
  const html=await response.text();
- const pagePreview=preview?null:pagePreviewFor(url.pathname);
+ const pagePreview=preview?null:pagePreviewFor(url.pathname,url.search);
  const output=applyPuppySharePreview(html,preview||pagePreview);
  const resultHeaders=new Headers({
   "Content-Type":"text/html; charset=utf-8",

@@ -1627,11 +1627,12 @@ export function PuppyApp({betaMode=false}){
  },[appearance.bg,appearance.surface,appearance.card,appearance.dark,appearance.accent,appearance.accentInk,appearance.onAccent,appearance.text,appearance.muted,appearance.line,motion.decorative,motion.buttons]);
  const g={...saved,animationsEnabled:motion.casino,tapAnimationsEnabled:motion.tap,idleAnimationsEnabled:motion.decorative&&saved.animationsEnabled,buttonMotionEnabled:motion.buttons};
  const inboxGame={...saved,notificationInbox};
- const [inboxOpen,setInboxOpen]=useState(()=>Platform.OS==='web'&&new URLSearchParams(globalThis.location?.search||'').get('notifications')==='1');
+ const [inboxOpen,setInboxOpen]=useState(()=>{const v=new URLSearchParams(globalThis.location?.search||'').get('notifications');return Platform.OS==='web'&&(v===''||v==='1');});
  useEffect(()=>{
   if(Platform.OS!=='web'||!inboxOpen)return;
   const url=new URL(window.location.href);
-  if(url.searchParams.get('notifications')==='1'){
+  const v=url.searchParams.get('notifications');
+  if(v===''||v==='1'){
    url.searchParams.delete('notifications');
    window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
   }

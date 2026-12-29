@@ -38,6 +38,28 @@ test('admin and personal pages are noindex; trailing slashes normalize',()=>{
  assert.equal(pageMetadataFor('/account/admin/gifts').title,'Admin Portal | Puppy Clicker');
 });
 
+test('notifications deep links carry notifications metadata, plain /play unchanged',async()=>{
+ for(const search of ['?notifications','?notifications=1']){
+  const preview=pagePreviewFor('/play',search);
+  assert.equal(preview.title,'Notifications 🔔 | Puppy Clicker',search);
+  assert.match(preview.description,/claim gifts, puppies and rewards/,search);
+  assert.equal(preview.url,'https://puppy-clicker.vercel.app/play?notifications',search);
+  assert.equal(preview.noindex,false,search);
+ }
+ for(const search of ['','?notifications=0','?notifications=false','?tab=shop','?demo=1']){
+  assert.equal(pagePreviewFor('/play',search).title,'Play Puppy Clicker 🐾 | Puppy Clicker',search);
+  assert.equal(pagePreviewFor('/play',search).url,'https://puppy-clicker.vercel.app/play',search);
+ }
+ // The game opens the panel for the same two forms and only those.
+ const {readFileSync}=await import('node:fs');
+ const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
+ assert.ok(app.includes("get('notifications');return Platform.OS==='web'&&(v===''||v==='1')"));
+ assert.ok(app.includes("if(v===''||v==='1')"));
+ assert.doesNotMatch(app,/get\('notifications'\)==='1'/);
+ const middleware=readFileSync(new URL('../../middleware.js',import.meta.url),'utf8');
+ assert.match(middleware,/pagePreviewFor\(url\.pathname,url\.search\)/);
+});
+
 test('patch notes page is routed, in nav, search, sitemap and middleware',async()=>{
  const {readFileSync}=await import('node:fs');
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
