@@ -22,7 +22,7 @@ const copy={
   policy:"Read Privacy Policy",close:"Close cookie preferences",failure:"Your browser blocked saving this choice. Check website storage permissions.",
   dataTitle:"Clear selected website data",dataIntro:"Choose exactly what to remove. This never deletes your Pup Account, cloud progress, purchases, or pending IndexedDB gameplay actions.",
   customizationClear:"Saved appearance & language settings",notifications:"Notification read / hidden display state",
-  reminder:"Android app reminder dismissal",decision:"Saved cookie choice",login:"This browser's Pup Account login",
+  reminder:"Web App install reminder dismissal",decision:"Saved cookie choice",login:"This browser's Pup Account login",
   clear:"Clear selected data",confirm:"Confirm and clear",cancel:"Cancel",nothing:"Select at least one category.",
   warning:"Sign-out may pause pending gameplay syncing until you sign in again. Do not sign out before the game finishes syncing.",
   done:"Selected local data cleared. Reload pages if any view does not update immediately.",clearError:"Couldn't clear selected data. Check sign-in and storage permissions.",

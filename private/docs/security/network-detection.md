@@ -22,7 +22,7 @@ This feature applies to **the Vercel website only** and does not edit the Androi
 5. Verify `/api/network-check` is correctly routed to the Vercel Function (not the Vite SPA fallback). Check database inserts for a VPN, known normal network, and unavailable provider. Confirm a user from a different Supabase-linked app is not associated with Pup Account.
 6. Add edge/WAF rate limits to `/api/network-check` to protect API quota, and monitor vendor errors. The best-effort in-memory lookup cache is per serverless instance, not a distributed limiter.
 7. When the role-protected admin pages are implemented, expose results through a *separate* staff-only endpoint, with paginated queries, audited access, and no direct browser Data API permissions.
-8. Review the Google Play install banner separately; it defaults to https://play.google.com/store/apps/details?id=com.harleytg.puppyclicker.
+8. The Install Web App popup needs no configuration; it replays the browser's beforeinstallprompt event with manual Add to Home screen steps as the fallback.
 
 ## Troubleshooting
 - `recorded:false` means Vercel did not persist a record (e.g. missing Supabase secrets/schema or no trusted public client IP).

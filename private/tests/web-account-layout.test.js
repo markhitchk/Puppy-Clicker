@@ -93,5 +93,5 @@ test('account dashboard is the compact B/C layout with every section preserved',
  assert.match(css,/\.account-rail-nav\{display:none\}/);
  // Patch notes announce the redesign at the top.
  const notes=read('src/pages/PatchNotesPage.jsx');
- assert.match(notes,/PATCH_NOTES=\[\n \{id:"2026-12-28"/); assert.match(notes,/id:"2026-12-20"[^}]*Your account page, redesigned/);
+ assert.match(notes,/PATCH_NOTES=\[\n \{id:"2026-12-29"/); assert.match(notes,/id:"2026-12-28"[^}]*New Year 2027/); assert.match(notes,/id:"2026-12-20"[^}]*Your account page, redesigned/);
 });

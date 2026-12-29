@@ -86,7 +86,7 @@ html button.meet-detail-close,
 html button.meet-asset-close,
 html button.pup-advent-close,
 html button.puppy-cookie-close,
-html button.puppy-android-banner-close{
+html button.puppy-webapp-banner-close{
  display:inline-grid;place-items:center;flex:0 0 auto;
  width:44px;height:44px;min-width:44px;min-height:44px;
  padding:0;box-sizing:border-box;

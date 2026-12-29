@@ -9,7 +9,7 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 // Regression (2026-12-21): Player Cache v2 migration moved dismissal
 // state into IndexedDB and deleted the legacy localStorage keys
 // ("a cookie that isn't there anymore"). Sync reads taken before
-// hydration missed the dismissal, so Getting started + the Android
+// hydration missed the dismissal, so Getting started + the app
 // banner both resurfaced and overlapped on /account.
 test("dismissed popups stay dismissed across v1->v2 migration",async()=>{
  const legacy=memoryKv({
@@ -28,8 +28,10 @@ test("dismissed popups stay dismissed across v1->v2 migration",async()=>{
  // ...and the dismissal itself survives in v2.
  assert.deepEqual(cache.getSync("qolOnboarding"),{done:["play"],dismissed:true});
  assert.equal(cache.getSync("androidBannerDismissed"),1); // legacy "1" JSON-parsed by migration
- const {shouldShowAndroidBanner,ANDROID_BANNER_PERMANENTLY_DISMISSED}=await import("../src/lib/androidBannerPolicy.js");
- assert.equal(shouldShowAndroidBanner({getItem:k=>k===ANDROID_BANNER_PERMANENTLY_DISMISSED?cache.getSync("androidBannerDismissed"):null}),false);
+ // The migrated Android dismissal stays in v2, but the Web App offer
+ // has its own keys: dismissing the old Android popup must not hide it.
+ const {shouldShowWebAppInstall,WEB_APP_INSTALL_PERMANENTLY_DISMISSED}=await import("../src/lib/pwaInstall.js");
+ assert.equal(shouldShowWebAppInstall({getItem:k=>k===WEB_APP_INSTALL_PERMANENTLY_DISMISSED?cache.getSync("webAppInstallDismissed"):null}),true);
  // Bootstrap mirror carries dismissals for first-paint sync reads.
  const snap=cache.syncMirrorSnapshot();
  assert.deepEqual(snap.qolOnboarding.value,{done:["play"],dismissed:true});
@@ -38,7 +40,8 @@ test("dismissed popups stay dismissed across v1->v2 migration",async()=>{
 
 test("dismissal entries are syncCritical and consent never purges them",()=>{
  for(const id of ["qolOnboarding","qolWhatsNewSeen","qolInstallDismissed",
-  "qolPerfDismissed","androidBannerDismissed","androidBannerLastSeen"]){
+  "qolPerfDismissed","androidBannerDismissed","androidBannerLastSeen",
+  "webAppInstallDismissed","webAppInstallLastSeen"]){
   assert.equal(PLAYER_CACHE_BY_ID[id].syncCritical,true,id);
   assert.equal(PLAYER_CACHE_BY_ID[id].consent,null,id);
  }
@@ -49,24 +52,24 @@ test("both popups wait for cache init before deciding to show",()=>{
  assert.match(qol,/initPlayerCache\(\)\.then/);
  assert.match(qol,/setOnboarding\(onboardingState\(\)\);setCacheReady\(true\)/);
  assert.match(qol,/const activeNotice=!cacheReady\|\|!cookieChoiceMade\?null:/);
- const banner=read("src/components/AndroidAppBanner.jsx");
+ const banner=read("src/components/WebAppInstallBanner.jsx");
  assert.match(banner,/initPlayerCache\(\)\.then\(\(\) => \{ if \(alive\) decide\(\); \}\)/);
- assert.ok(banner.indexOf("initPlayerCache()")<banner.indexOf("shouldShowAndroidBanner(bannerStorage)")||banner.includes("const decide"));
+ assert.ok(banner.indexOf("initPlayerCache()")<banner.indexOf("shouldShowWebAppInstall(bannerStorage)")||banner.includes("const decide"));
 });
 
 test("only one bottom popup at a time",()=>{
  resetPopupQueueForTests();
  assert.equal(claimPopup("qol-notices"),true);
- assert.equal(claimPopup("android-banner"),false);
+ assert.equal(claimPopup("web-app-install"),false);
  assert.equal(activePopupOwner(),"qol-notices");
- assert.equal(releasePopup("android-banner"),false);
+ assert.equal(releasePopup("web-app-install"),false);
  assert.equal(releasePopup("qol-notices"),true);
- assert.equal(claimPopup("android-banner"),true);
+ assert.equal(claimPopup("web-app-install"),true);
  resetPopupQueueForTests();
  const qol=read("src/components/QolNotices.jsx");
- const banner=read("src/components/AndroidAppBanner.jsx");
+ const banner=read("src/components/WebAppInstallBanner.jsx");
  assert.match(qol,/claimPopup\("qol-notices"\)/);
- assert.match(banner,/claimPopup\("android-banner"\)/);
+ assert.match(banner,/claimPopup\("web-app-install"\)/);
 });
 
 test("popups respect safe areas and never exceed the viewport",()=>{

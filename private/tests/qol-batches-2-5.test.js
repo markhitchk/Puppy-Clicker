@@ -76,13 +76,17 @@ test('comfort presets, notification categories, whats new',()=>{
  assert.match(settings,/QOL_PRESETS/);assert.match(settings,/NOTIFICATION_CATEGORIES/);
  assert.deepEqual(filterNotifications([{category:'reward'},{category:'pup'}],{reward:false,pup:true}).length,1);
  assert.equal(shouldShowWhatsNew(mem()),true);
- assert.match(read('src/components/QolNotices.jsx'),/beforeinstallprompt/);
+ // One install offer sitewide: capture lives in pwaInstall/main, the
+ // popup in WebAppInstallBanner; QolNotices has no install branch.
+ assert.match(read('src/lib/pwaInstall.js'),/beforeinstallprompt/);
+ assert.match(read('src/main.jsx'),/initPwaInstallCapture/);
+ assert.doesNotMatch(read('src/components/QolNotices.jsx'),/beforeinstallprompt/);
  assert.match(read('src/components/QolNotices.jsx'),/Getting started/);
  // Notice actions use the site button styling, never browser-default gray:
- // primary actions (Got it / Install / Use Performance Mode) are cyan,
+ // primary actions (Got it / Use Performance Mode) are cyan,
  // secondary actions (Dismiss / Not now / Keep) are dark with a cyan border.
  const notices=read('src/components/QolNotices.jsx');
- assert.equal((notices.match(/qol-notice-primary/g)||[]).length,3);
+ assert.equal((notices.match(/qol-notice-primary/g)||[]).length,2);
  assert.match(notices,/className="qol-notice-primary" onClick=\{\(\)=>\{markWhatsNewSeen\(\)/);
  assert.doesNotMatch(notices,/className="qol-notice-primary" onClick=\{\(\)=>\{writeJson/);
  assert.doesNotMatch(notices,/className="qol-notice-primary" onClick=\{\(\)=>saveOnboarding/);

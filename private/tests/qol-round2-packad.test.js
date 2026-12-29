@@ -60,7 +60,7 @@ test('honest states: notifications, storage, help, overlays, xmas',()=>{
  assert.doesNotMatch(help,/Meet the puppies/);
  const notices=read('src/components/QolNotices.jsx');
  assert.match(notices,/activeNotice/);assert.match(notices,/cookieChoiceMade/);
- assert.match(read('src/components/AndroidAppBanner.jsx'),/readCookieChoice/);
+ assert.match(read('src/components/WebAppInstallBanner.jsx'),/readCookieChoice/);
  const cal=read('src/game/web/WebAdventCalendar.jsx');
  assert.match(cal,/ready to open after sign-in/);
  assert.match(cal,/midnight UTC/);

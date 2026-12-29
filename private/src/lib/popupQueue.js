@@ -1,7 +1,7 @@
 // One bottom popup at a time, sitewide. Cookie consent already gates
-// both notice systems; this queue stops the QoL notice and the Android
-// app banner from stacking on top of each other (Mark's /account
-// screenshot, 2026-12-21: Getting started + You're on Android overlapped).
+// both notice systems; this queue stops the QoL notice and the Web App
+// install banner from stacking on top of each other (Mark's /account
+// screenshot, 2026-12-21: Getting started + the app banner overlapped).
 let activeOwner=null;
 const listeners=new Set();
 const notify=()=>{for(const fn of [...listeners])try{fn(activeOwner);}catch{}};

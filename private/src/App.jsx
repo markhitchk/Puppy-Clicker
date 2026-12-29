@@ -14,7 +14,7 @@ import CrashBoundary from "./components/CrashBoundary.jsx";
 import WebErrorPage from "./pages/WebErrorPage.jsx";
 import WebAccountGate from "./game/web/AccountGate.jsx";
 import {loadWebPreferences,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey,pointerSizeLimit,isAndroidPointerEnvironment,usesNativePointer,WEB_PREFERENCES_CHANGED} from "./game/web/preferences.js";
-import AndroidAppBanner from "./components/AndroidAppBanner.jsx";
+import WebAppInstallBanner from "./components/WebAppInstallBanner.jsx";
 import AdViewer from "./ads/AdSlot.jsx";
 import {isPlayDemoRoute} from "./lib/playDemoRoute.js";
 import NetworkCheckReporter from "./components/NetworkCheckReporter.jsx";
@@ -373,7 +373,7 @@ export default function App(){
   {winterGate&&<WinterSnow/>}
   {!gameRoute&&<>
   <NetworkCheckReporter/>
-  <AndroidAppBanner/>
+  <WebAppInstallBanner/>
   <AdViewer/>
   <CookieConsent/>
   </>}

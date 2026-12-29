@@ -1,4 +1,4 @@
-import {ANDROID_BANNER_LAST_SEEN,ANDROID_BANNER_PERMANENTLY_DISMISSED} from "../lib/androidBannerPolicy.js";
+import {LEGACY_ANDROID_BANNER_LAST_SEEN,LEGACY_ANDROID_BANNER_PERMANENTLY_DISMISSED,WEB_APP_INSTALL_LAST_SEEN,WEB_APP_INSTALL_PERMANENTLY_DISMISSED} from "../lib/pwaInstall.js";
 import {COOKIE_CHOICE_KEY,clearCookieChoice} from "./cookiePreferences.js";
 import {WEB_PREFERENCES_KEY,WEB_PREFERENCES_CHANGED,resetVolatileWebPreferences} from "../game/web/preferences.js";
 import {LANGUAGE_KEY,LANGUAGE_CHANGED} from "../lib/communityI18n.js";
@@ -68,8 +68,13 @@ export async function clearSelectedWebsiteData(selection,{
   storage.removeItem("pc:v2:notificationPanel");
  }
  if(categories.includes("appReminder")){
-  storage.removeItem(ANDROID_BANNER_LAST_SEEN);
-  storage.removeItem(ANDROID_BANNER_PERMANENTLY_DISMISSED);
+  storage.removeItem(WEB_APP_INSTALL_LAST_SEEN);
+  storage.removeItem(WEB_APP_INSTALL_PERMANENTLY_DISMISSED);
+  storage.removeItem("pc:v2:webAppInstallLastSeen");
+  storage.removeItem("pc:v2:webAppInstallDismissed");
+  // Legacy Android-app offer keys clear too.
+  storage.removeItem(LEGACY_ANDROID_BANNER_LAST_SEEN);
+  storage.removeItem(LEGACY_ANDROID_BANNER_PERMANENTLY_DISMISSED);
   storage.removeItem("pc:v2:androidBannerLastSeen");
   storage.removeItem("pc:v2:androidBannerDismissed");
  }

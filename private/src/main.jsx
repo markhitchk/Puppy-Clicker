@@ -6,13 +6,16 @@ import CrashBoundary from "./components/CrashBoundary.jsx";
 import { currentInAppBrowser } from "./game/web/inAppBrowser.js";
 import { initPlayerCache } from "./storage/playerCacheWeb.js";
 import { claimStaleChunkReload } from "./lib/staleChunk.js";
+import { initPwaInstallCapture } from "./lib/pwaInstall.js";
 
 // Social apps' built-in browsers (Snapchat, Instagram, TikTok, ...) inject
 // scripts that error on every page and restrict storage the game needs, so
 // they get a wall asking the player to open the site in a real browser.
 // The game (and its activity reporter) never mounts for them.
 const inAppBrowser = currentInAppBrowser();
-if(!inAppBrowser)void initPlayerCache();
+// Capture beforeinstallprompt at entry: the browser fires it once,
+// early, and the Install Web App popup replays it from its button.
+if(!inAppBrowser){initPwaInstallCapture();void initPlayerCache();}
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <CrashBoundary>{inAppBrowser ? <InAppBrowserWall app={inAppBrowser} /> : <App />}</CrashBoundary>

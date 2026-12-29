@@ -6,12 +6,12 @@ import {initPlayerCache} from "../storage/playerCacheWeb.js";
 import {claimPopup,releasePopup,subscribePopupQueue} from "../lib/popupQueue.js";
 
 // Dismissible, non-blocking website notices: What's New, getting-started
-// checklist, install prompt (only when the browser offers it and the player
-// has not dismissed it), and a Performance Mode offer on weak devices.
+// checklist, and a Performance Mode offer on weak devices. Installing
+// the Web App has its own popup (WebAppInstallBanner) — one install
+// offer sitewide, captured early in main.jsx.
 export default function QolNotices(){
  const [whatsNew,setWhatsNew]=useState(false);
  const [onboarding,setOnboarding]=useState(()=>onboardingState());
- const [installEvent,setInstallEvent]=useState(null);
  const [perfOffer,setPerfOffer]=useState(false);
  const [cookieChoiceMade,setCookieChoiceMade]=useState(()=>Boolean(readCookieChoice()));
  // Dismissals live in Player Cache v2 (legacy localStorage keys are
@@ -35,11 +35,6 @@ export default function QolNotices(){
   if(!cacheReady)return;
   // Delay so notices never compete with first paint or gameplay entry.
   const timer=setTimeout(()=>setWhatsNew(shouldShowWhatsNew()),2500);
-  const onInstall=event=>{
-   if(readJson(QOL_KEYS.installDismissed,false))return;
-   event.preventDefault();setInstallEvent(event);
-  };
-  window.addEventListener("beforeinstallprompt",onInstall);
   try{
    const prefs=loadWebPreferences();
    if(!readJson(QOL_KEYS.perfDismissed,false)&&prefs.performancePreset!=="battery_saver"&&shouldOfferPerformanceMode({
@@ -47,14 +42,14 @@ export default function QolNotices(){
     saveData:navigator.connection?.saveData,effectiveType:navigator.connection?.effectiveType}))
     setPerfOffer(true);
   }catch{}
-  return()=>{clearTimeout(timer);window.removeEventListener("beforeinstallprompt",onInstall);};
+  return()=>{clearTimeout(timer);};
  },[cacheReady]);
  const saveOnboarding=next=>{setOnboarding(next);writeJson(QOL_KEYS.onboarding,next);};
  const remaining=ONBOARDING_STEPS.filter(([id])=>!onboarding.done.includes(id));
  // Overlay queue: cookie choice first, then one notice at a time,
- // and never stacked with the Android app banner (popupQueue).
+ // and never stacked with the Web App install banner (popupQueue).
  const activeNotice=!cacheReady||!cookieChoiceMade?null:
-  whatsNew?"whats-new":(!onboarding.dismissed&&remaining.length)?"getting-started":installEvent?"install":perfOffer?"performance":null;
+  whatsNew?"whats-new":(!onboarding.dismissed&&remaining.length)?"getting-started":perfOffer?"performance":null;
  useEffect(()=>{
   if(!activeNotice){releasePopup("qol-notices");setClaimed(false);return;}
   const tryClaim=()=>setClaimed(claimPopup("qol-notices"));
@@ -76,11 +71,6 @@ export default function QolNotices(){
      onChange={event=>saveOnboarding({...onboarding,done:event.target.checked?[...onboarding.done,id]:onboarding.done.filter(x=>x!==id)})}/>
     <a href={href}>{label}</a></label></li>)}</ul>
    <button type="button" onClick={()=>saveOnboarding({...onboarding,dismissed:true})}>Dismiss checklist</button>
-  </section>:null}
-  {activeNotice==="install"?<section className="qol-notice" aria-label="Install Puppy Clicker">
-   <strong>Install Puppy Clicker</strong><p>Add it to your home screen for faster launching.</p>
-   <button type="button" className="qol-notice-primary" onClick={async()=>{try{await installEvent.prompt();}catch{}setInstallEvent(null);}}>Install</button>
-   <button type="button" onClick={()=>{writeJson(QOL_KEYS.installDismissed,true);setInstallEvent(null);}}>Not now</button>
   </section>:null}
   {activeNotice==="performance"?<section className="qol-notice" aria-label="Performance Mode">
    <strong>Performance Mode available</strong>

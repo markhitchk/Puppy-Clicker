@@ -55,9 +55,16 @@ export const PLAYER_CACHE_REGISTRY=Object.freeze([
   {maxBytes:512,ttlMs:90*DAY}),
  entry('announcementDismissed','qol',['pup-announcement-dismissed'],
   {maxBytes:512,ttlMs:90*DAY}),
+ // Legacy Android-app offer: registered only so migration and Privacy
+ // Center clearing still cover it. The Web App offer below has its own
+ // keys, so dismissing the old Android popup never hides the new one.
  entry('androidBannerLastSeen','appReminder',['puppy_android_install_last_seen_v1'],
   {syncCritical:true,maxBytes:512}),
  entry('androidBannerDismissed','appReminder',['puppy_android_install_no_thanks_v1'],
+  {syncCritical:true,maxBytes:512}),
+ entry('webAppInstallLastSeen','appReminder',['puppy_webapp_install_last_seen_v1'],
+  {syncCritical:true,maxBytes:512}),
+ entry('webAppInstallDismissed','appReminder',['puppy_webapp_install_no_thanks_v1'],
   {syncCritical:true,maxBytes:512}),
  entry('roster','contentCache',['puppy-clicker:roster:read-only:v2'],
   {ttlMs:DAY,maxBytes:2*1024*1024}),

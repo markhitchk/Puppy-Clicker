@@ -25,7 +25,7 @@ import {
 // (Player Cache in /play, null = in-memory demo), hunt reward claim, and
 // the current screen id. One mode at a time; help tips queue behind a
 // running guide/hunt, and the whole overlay claims popupQueue so it never
-// stacks with QoL notices / the Android banner.
+// stacks with QoL notices / the Web App install banner.
 
 const OWNER='pup-overlay';
 const isWeb=Platform.OS==='web';
