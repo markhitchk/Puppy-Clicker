@@ -45,6 +45,7 @@ const normalizeError=(code)=>{
   INVALID_BAN_EXPIRY:"Choose an end time in the future, within five years.",
   INVALID_BAN_REASON:"Enter a public reason between 3 and 300 characters.",
   CANNOT_UNBAN_STAFF:"Only a Developer can lift restrictions on staff.",
+  SYSTEM_ACCOUNT_PROTECTED:"This is a protected official account. It cannot be suspended, banned, re-roled, migrated or erased.",
   DEVELOPER_ROLE_REQUIRED:"Only Developers can change staff roles.",
   REGISTERED_PUP_ACCOUNT_REQUIRED:"This player does not have a registered Pup Account.",
   MANAGE_FROM_ORIGINAL_SYSTEM:"This ban must be managed in the original PupEye support system.",
@@ -333,7 +334,7 @@ export default function AdminPortal(){
  // The ban editor has its own staff-only page, not a login dialog.
  if(banTarget!==null){
   const target=users.find(u=>u.username?.toLowerCase()===banTarget.toLowerCase());
-  const restricted=target&&(target.id===staff.playerUuid||target.role==="DEVELOPER"||
+  const restricted=target&&(target.isProtected||target.id===staff.playerUuid||target.role==="DEVELOPER"||
    staff.role==="ADMIN"&&target.role==="ADMIN");
   return <div className="pup-admin-container pup-admin-ban-page">
    <a className="pup-admin-link pup-link-button" href="/account/admin/users"><i className="fas fa-arrow-left" aria-hidden="true"/> Registered Pup Accounts</a>
@@ -345,7 +346,7 @@ export default function AdminPortal(){
       <p role="alert">{error||"Choose a valid registered Pup Account from the user directory."}</p></>:
      <><h1>Ban @{target.username}</h1>
       <p>This is a registered Pup Account. The player ban is enforced on web and Android.</p>
-      {restricted?<p role="alert" className="pup-admin-error">This staff account cannot be banned by your role.</p>:null}
+      {restricted?<p role="alert" className="pup-admin-error">{target.isProtected?<><i className="fas fa-shield-halved" aria-hidden="true"/> Protected official account — it cannot be suspended or banned.</>:"This staff account cannot be banned by your role."}</p>:null}
       <form onSubmit={event=>void banUser(event,target)}>
        <label>Reason
         <textarea required minLength={3} maxLength={300} value={reason}
@@ -414,7 +415,7 @@ export default function AdminPortal(){
     <tbody>{visibleUsers.map(user=>
      <tr key={user.id}>
       <td><div className="pup-admin-player"><UserAvatar src={user.avatarUrl} name={user.displayName||user.username} className="pup-admin-avatar"/>
-        <div><strong>{user.displayName||user.username}</strong><small>@{user.username}</small><small>{user.friendCode||"—"}</small>{user.contactEmail?<small>Support email: {user.contactEmail}</small>:null}</div></div></td>
+        <div><strong>{user.displayName||user.username}</strong><small>@{user.username}</small><small>{user.friendCode||"—"}</small>{user.isProtected?<small><span className="pup-admin-status neutral"><i className="fas fa-shield-halved" aria-hidden="true"/> Protected</span></small>:null}{user.contactEmail?<small>Support email: {user.contactEmail}</small>:null}</div></div></td>
       <td><strong>{authMethodLabel(user.registrationMethod)||detectedAuthLabel(user)||"Method not recorded"}</strong>
         {!user.registrationMethod&&detectedAuthLabel(user)&&<small>Detected from account · original signup not recorded</small>}
         {user.registrationMethod&&detectedAuthLabel(user)&&<small>Linked authentication: {detectedAuthLabel(user)}</small>}
@@ -423,7 +424,7 @@ export default function AdminPortal(){
        {user.joinDetails?<small>{user.joinDetails}</small>:null}</td>
       <td><span className={'pup-admin-status '+(user.status==='active'?'':'danger')}>{user.status||'unknown'}</span>
        {user.restriction?<><small>{user.restriction.reason}</small><small>{user.restriction.expiresAt?'Until '+formatTime(user.restriction.expiresAt):'Permanent'}</small></>:null}</td>
-      <td>{staff.role==="DEVELOPER" && user.role!=="DEVELOPER"?
+      <td>{user.isProtected?<>{user.role}<small>Protected — role locked</small></>:staff.role==="DEVELOPER" && user.role!=="DEVELOPER"?
        <div className="pup-admin-role"><select aria-label={"Role for "+user.username}
        value={selectedRole[user.id]||user.role} onChange={e=>setSelectedRole(prev=>({...prev,[user.id]:e.target.value}))}>
        <option value="GUEST">Guest</option><option value="PUP_MEMBER">Pup Member</option>
@@ -440,10 +441,11 @@ export default function AdminPortal(){
        })()}</td>
       <td><details className="pup-admin-agent-details"><summary aria-label={"Show user agent for "+user.username}>Browser details</summary><code className="pup-admin-user-agent" data-testid="user-agent">{lastUserAgent(user)||'Not recorded'}</code></details></td>
       <td><div className="pup-admin-row-actions">
+       {user.isProtected?<span className="pup-admin-status neutral" title="Protected official account — cannot be suspended or banned"><i className="fas fa-shield-halved" aria-hidden="true"/> Protected</span>:<>
        <button type="button" disabled={busy||user.id===staff.playerUuid||staff.role==='ADMIN'&&['ADMIN','DEVELOPER'].includes(user.role)}
         onClick={()=>setShowRestriction({user,type:'suspension'})}>Suspend</button>
        <button type="button" className="pup-admin-danger-button" disabled={busy||user.id===staff.playerUuid||staff.role==='ADMIN'&&['ADMIN','DEVELOPER'].includes(user.role)}
-        onClick={()=>globalThis.location?.assign?.(banAccountUrl(user.username))}>Ban account</button>
+        onClick={()=>globalThis.location?.assign?.(banAccountUrl(user.username))}>Ban account</button></>}
        {user.restriction?.managedHere?<button type="button" disabled={busy||user.id===staff.playerUuid||staff.role==='ADMIN'&&['ADMIN','DEVELOPER'].includes(user.role)}
         onClick={()=>liftRestriction(user)}>Lift restriction</button>:null}
       </div></td>

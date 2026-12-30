@@ -8,7 +8,8 @@ const friendlyError=code=>({
  GIFT_SAVE_CONFLICT:"Their save changed during gifting. Refresh and retry.",
  REQUEST_NOT_PENDING:"The request was already reviewed.",
  OWNER_REQUIRED:"Only HarleyTG can grant restricted puppies.",
- ACCOUNT_BANNED:"This account is banned."
+ ACCOUNT_BANNED:"This account is banned.",
+ SYSTEM_ACCOUNT_PROTECTED:"This is a protected official account and cannot receive staff gifts."
 })[code]||("Action failed: "+code);
 export default function AdminPuppyGifts({request:adminRequest,role}){
  const [users,setUsers]=useState([]);
@@ -28,7 +29,7 @@ export default function AdminPuppyGifts({request:adminRequest,role}){
    const [directory,catalog,pending]=await Promise.all([
     adminRequest({action:"users"}),pupWebApi({action:"catalog"}),pupWebApi({action:"staff-requests"})
    ]);
-   const eligible=(directory.users||[]).filter(u=>u.status==="active");
+   const eligible=(directory.users||[]).filter(u=>u.status==="active"&&!u.isProtected);
    const permitted=catalog.puppies||[];
    setUsers(eligible);setPuppies(permitted);setRequests(pending.requests||[]);
    setPlayerId(old=>eligible.some(x=>x.id===old)?old:eligible[0]?.id||"");

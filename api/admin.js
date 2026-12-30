@@ -253,7 +253,7 @@ async function users(db,query) {
   // Pup Account membership, not Pupeye installation registration or username,
   // defines what belongs in the Web Account administration directory.
   const accounts=ensure(await db.from("pup_accounts")
-    .select("id,player_uuid,discord_user_id,username,display_name,status,contact_email,created_at,updated_at,profile_avatar_url,profile_avatar_path")
+    .select("id,player_uuid,discord_user_id,username,display_name,status,contact_email,created_at,updated_at,profile_avatar_url,profile_avatar_path,is_protected")
     .order("updated_at",{ascending:false}).limit(200)) || [];
   const ids=accounts.map(a=>a.player_uuid).filter(Boolean);
   if (!ids.length) return [];
@@ -315,6 +315,7 @@ async function users(db,query) {
       avatarUrl:publicAvatarUrl(db,a),
       profileType:"registered",
       playerId:p.player_id,friendCode:p.friend_code,role:p.guild_role || "GUEST",
+      isProtected:a.is_protected===true,
       status:standing.status!=="active"?standing.status:a.status!=="active"?a.status:p.status,
       restriction:restriction?{id:restriction.id,reason:restriction.public_reason,
         expiresAt:restriction.expires_at,managedHere:String(restriction.issued_by||"").startsWith("web_admin:")||restriction.issued_by==="pupeye_web:v2",strict:restriction.issued_by==="pupeye_web:v2"}:null,
@@ -557,7 +558,7 @@ async function privacyErasurePreview(db,target){
   submittedAt:target.request.submitted_at,deadlineAt:target.request.deadline_at,
   account:target.account?{username:target.account.username,
    displayName:target.account.display_name,createdAt:target.account.created_at,
-   status:target.account.status}:null,
+   status:target.account.status,isProtected:target.account.is_protected===true}:null,
   categories,unavailable,
   totalToDelete:categories
    .filter(c=>c.action==="delete").reduce((sum,c)=>sum+(c.count||0),0)
@@ -765,9 +766,11 @@ export async function action(db,actor,body) {
       .select("id,account_uuid,type,state,request_note,review_note,submitted_at,deadline_at,updated_at")
       .order("submitted_at",{ascending:false}).limit(100)) || [];
     const accounts=rows.length?ensure(await db.from("pup_accounts")
-      .select("id,username,display_name").in("id",[...new Set(rows.map(r=>r.account_uuid).filter(Boolean))]))||[]:[];
+      .select("id,username,display_name,is_protected").in("id",[...new Set(rows.map(r=>r.account_uuid).filter(Boolean))]))||[]:[];
     const names=new Map(accounts.map(a=>[a.id,a.display_name||('@'+a.username)]));
+    const protectedIds=new Set(accounts.filter(a=>a.is_protected===true).map(a=>a.id));
     return {requests:rows.map(r=>({id:r.id,accountName:names.get(r.account_uuid)||"Deleted account",
+      isProtected:protectedIds.has(r.account_uuid),
       type:r.type,state:r.state,note:r.request_note,reviewNote:r.review_note,
       submittedAt:r.submitted_at,deadlineAt:r.deadline_at,updatedAt:r.updated_at}))};
   }

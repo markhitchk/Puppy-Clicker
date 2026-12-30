@@ -35,7 +35,8 @@ const normalizeError=(code)=>{
   INVALID_SUPPORT_ESCALATION:"Enter an escalation reason of at least 5 characters.",
   INVALID_SUPPORT_REASON:"Enter a reason between 3 and 300 characters, or leave it blank.",
   CANNOT_NOTIFY_SELF:"You cannot send a support notification to yourself.",
-  CANNOT_FORCE_SIGN_OUT_STAFF:"Staff accounts cannot be force signed out from the support panel."
+  CANNOT_FORCE_SIGN_OUT_STAFF:"Staff accounts cannot be force signed out from the support panel.",
+  SYSTEM_ACCOUNT_PROTECTED:"This is a protected official account. It cannot be notified or force signed out."
  };
  return errors[code]||(code?"Request failed: "+code:"The support service is temporarily unavailable.");
 };
@@ -227,7 +228,7 @@ export default function SupportPortal(){
     <tbody>{visibleUsers.map(user=>
      <tr key={user.id}>
       <td><div className="pup-admin-player"><UserAvatar src={user.avatarUrl} name={user.displayName||user.username} className="pup-admin-avatar"/>
-       <div><strong>{user.displayName||user.username}</strong><small>@{user.username}</small><small>{user.friendCode||"—"}</small></div></div></td>
+       <div><strong>{user.displayName||user.username}</strong><small>@{user.username}</small><small>{user.friendCode||"—"}</small>{user.isProtected?<small><span className="pup-admin-status neutral"><i className="fas fa-shield-halved" aria-hidden="true"/> Protected</span></small>:null}</div></div></td>
       <td><span className={"pup-admin-status "+(user.status==="active"?"":"danger")}>{user.status||"unknown"}</span>
        {user.restriction?<><small>{user.restriction.reason}</small>
         <small>{user.restriction.expiresAt?"Until "+formatTime(user.restriction.expiresAt):"Permanent"}</small></>:null}</td>
@@ -239,13 +240,15 @@ export default function SupportPortal(){
       <td>{user.lastActiveAt?formatTime(user.lastActiveAt):"Not recorded"}</td>
       <td><div className="pup-admin-row-actions">
        <button type="button" disabled={busy} onClick={()=>void openSignin(user)}>Sign-in help</button>
-       <button type="button" disabled={busy||user.id===staff.playerUuid}
+       <button type="button" disabled={busy||user.id===staff.playerUuid||user.isProtected}
+        title={user.isProtected?"Protected official account":""}
         onClick={()=>{setActionFor({user,type:"notify"});setActionText("");}}>Notify</button>
        <button type="button" disabled={busy}
         onClick={()=>{setActionFor({user,type:"note"});setActionText("");}}>Add note</button>
        <button type="button" disabled={busy}
         onClick={()=>{setActionFor({user,type:"escalate"});setActionText("");}}>Escalate</button>
-       <button type="button" disabled={busy||user.id===staff.playerUuid||STAFF_TARGET_ROLES.includes(user.role)}
+       <button type="button" disabled={busy||user.id===staff.playerUuid||user.isProtected||STAFF_TARGET_ROLES.includes(user.role)}
+        title={user.isProtected?"Protected official account":""}
         onClick={()=>{setActionFor({user,type:"force-signout"});setActionText("");}}>Force sign out</button>
       </div></td>
      </tr>)}

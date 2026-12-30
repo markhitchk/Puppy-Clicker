@@ -87,6 +87,7 @@ export function supportUserRow({account, player, standing, auth, lastActiveAt, a
     avatarUrl: avatarUrl || null,
     friendCode: player.friend_code || null,
     role: player.guild_role || "GUEST",
+    isProtected: account.is_protected === true,
     status: standing && standing.status !== "active" ? standing.status
       : account.status !== "active" ? account.status : player.status,
     restriction: restriction ? {
@@ -187,7 +188,7 @@ async function auditSupport(db, actor, target, action, detail = {}) {
 
 async function supportUsers(db, query) {
   const accounts = ensure(await db.from("pup_accounts")
-    .select("id,player_uuid,discord_user_id,username,display_name,status,contact_email,created_at,profile_avatar_url,profile_avatar_path")
+    .select("id,player_uuid,discord_user_id,username,display_name,status,contact_email,created_at,profile_avatar_url,profile_avatar_path,is_protected")
     .order("updated_at", {ascending: false}).limit(200)) || [];
   const ids = accounts.map(a => a.player_uuid).filter(Boolean);
   if (!ids.length) return [];

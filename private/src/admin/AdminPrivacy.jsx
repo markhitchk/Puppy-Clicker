@@ -95,7 +95,7 @@ export default function AdminPrivacy(){
     <h4>Retained</h4>
     <ul className="privacy-admin-list">{preview.retained.map((c,i)=><li key={(c.key||"retained")+"-"+i}>
      <strong>{c.key}</strong>{c.reason?<small>{c.reason}</small>:null}</li>)}</ul></>:null}
-   {open&&result?.erased!==true?<div className="privacy-admin-danger">
+   {r.isProtected||preview.account?.isProtected?<p role="alert" className="pup-admin-error"><i className="fas fa-shield-halved" aria-hidden="true"/> Protected official account — it cannot be erased.</p>:open&&result?.erased!==true?<div className="privacy-admin-danger">
     <p><i className="fas fa-triangle-exclamation" aria-hidden="true"/> <strong>Danger:</strong> erasure is permanent and cannot be undone. Paid Ko-fi bound items are deleted with the account and are not refunded; anonymized transaction records are retained.</p>
     <label>Type the exact username ({preview.username||"—"}) to confirm
      <input type="text" autoComplete="off" value={confirmations[r.id]||""}

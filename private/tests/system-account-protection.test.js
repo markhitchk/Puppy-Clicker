@@ -137,3 +137,38 @@ test('invite copy no longer promises referral earning or visibility',()=>{
  assert.match(register,/earns no referral rewards/);
  assert.match(register,/inviterName\.toLowerCase\(\)==="system"/);
 });
+
+test('admin/support directories expose isProtected for the UI',()=>{
+ const admin=read('../../api/admin.js');
+ assert.match(admin,/isProtected:a\.is_protected===true/);
+ assert.match(admin,/profile_avatar_path,is_protected/);
+ assert.match(admin,/isProtected:protectedIds\.has\(r\.account_uuid\)/);
+ const support=read('../../api/_lib/supportApi.js');
+ assert.match(support,/isProtected: account\.is_protected === true/);
+ assert.match(support,/profile_avatar_path,is_protected/);
+});
+
+test('protected row shows Protected, not Suspend/Ban/role Save',()=>{
+ const portal=read('../src/admin/AdminPortal.jsx');
+ // Actions cell: protected branch renders badge instead of the buttons.
+ assert.match(portal,/user\.isProtected\?<span className="pup-admin-status neutral"[^>]*>.*Protected<\/span>:<>/);
+ assert.match(portal,/>Suspend<\/button>/);
+ assert.match(portal,/>Ban account<\/button>/);
+ // Role editor is not offered for protected accounts.
+ assert.match(portal,/user\.isProtected\?<>\{user\.role\}<small>Protected — role locked<\/small>/);
+ // Direct ban-page URL is blocked too, with protected wording.
+ assert.match(portal,/target\.isProtected\|\|target\.id===staff\.playerUuid/);
+ assert.match(portal,/Protected official account — it cannot be suspended or banned/);
+ assert.match(portal,/SYSTEM_ACCOUNT_PROTECTED:"This is a protected official account/);
+});
+
+test('support/gifts/privacy screens respect protected accounts',()=>{
+ const support=read('../src/admin/SupportPortal.jsx');
+ assert.match(support,/disabled=\{busy\|\|user\.id===staff\.playerUuid\|\|user\.isProtected\}/);
+ assert.match(support,/user\.isProtected\|\|STAFF_TARGET_ROLES\.includes\(user\.role\)/);
+ const gifts=read('../src/admin/AdminPuppyGifts.jsx');
+ assert.match(gifts,/filter\(u=>u\.status==="active"&&!u\.isProtected\)/);
+ const privacy=read('../src/admin/AdminPrivacy.jsx');
+ assert.match(privacy,/r\.isProtected\|\|preview\.account\?\.isProtected/);
+ assert.match(privacy,/Protected official account — it cannot be erased/);
+});
