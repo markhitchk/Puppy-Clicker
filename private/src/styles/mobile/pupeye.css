@@ -19,3 +19,15 @@
  .pupeye-explainer,.pupeye-status-hero,.pupeye-next-steps{padding:22px}
  .pupeye-final-cta{flex-direction:column;align-items:stretch;padding:22px}
  .pupeye-sanction dl{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .pupeye-status-hero--v2{padding:22px 16px 20px}
+ .pupeye-status-hero__logo{width:84px;height:84px}
+ .pupeye-status-account{padding:13px}
+ .pupeye-status-account__avatar{width:48px;height:48px}
+ .pupeye-status-tile{padding:13px}
+ .pupeye-status-tile h3{font-size:15.5px}}
+@media(max-width:360px){
+ .pupeye-status-tiles{gap:8px}
+ .pupeye-status-tile{padding:11px}
+ .pupeye-status-tile__label{font-size:9.5px}
+ .pupeye-status-chip{padding:5px 9px;font-size:11px}}

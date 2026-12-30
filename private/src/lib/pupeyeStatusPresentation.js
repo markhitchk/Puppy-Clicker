@@ -31,3 +31,27 @@ export function androidConnectionPresentation(account){
  if(account?.linkedFromPlay===false)return {title:"Android link unavailable",detail:"The linked Android ownership or cloud save could not be confirmed for website gameplay."};
  return {title:"Not required / unknown",detail:"PupEye Web verifies the browser account, not the physical Android device."};
 }
+
+// Hero pill + account chip for the status page v2. "All clear" is only
+// ever shown for a verified account with a server-confirmed clear result.
+export function statusHeroPresentation({account,fairplay,loading=false,problem=false}={}){
+ if(account?.status==="BANNED")return {tone:"danger",label:"Account restriction in effect"};
+ if(account?.status==="REVIEW")return {tone:"warning",label:"Account under review"};
+ if(problem)return {tone:"neutral",label:"Status unavailable — please retry"};
+ if(loading&&!fairplay)return {tone:"neutral",label:"Checking PupEye…"};
+ switch(fairplay?.status){
+  case "clear":
+   return account?.status==="VERIFIED"
+    ?{tone:"good",label:"All clear — no active warning"}
+    :{tone:"neutral",label:accountStandingPresentation(account).title};
+  case "warning":return {tone:"warning",label:"Fair-play warning — not a ban"};
+  case "restricted":return {tone:"hold",label:"Temporary tap hold in effect"};
+  default:return {tone:"neutral",label:"Status unavailable"};
+ }
+}
+export function accountChipPresentation(account){
+ if(account?.status==="BANNED")return {tone:"danger",label:"Restricted"};
+ if(account?.status==="REVIEW")return {tone:"warning",label:"Under review"};
+ if(account?.status==="VERIFIED")return {tone:"good",label:"✓ Verified"};
+ return {tone:"neutral",label:"Not verified"};
+}

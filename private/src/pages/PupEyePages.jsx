@@ -1,8 +1,9 @@
 import React,{useCallback,useEffect,useState} from "react";
 import PupEyeBrand from "../components/PupEyeBrand.jsx";
 import {useWebAccount} from "../game/web/AccountGate.jsx";
-import {accountStandingPresentation,androidConnectionPresentation,
- fairplayPresentation,gameplayPresentation} from "../lib/pupeyeStatusPresentation.js";
+import {accountChipPresentation,accountStandingPresentation,androidConnectionPresentation,
+ fairplayPresentation,gameplayPresentation,statusHeroPresentation} from "../lib/pupeyeStatusPresentation.js";
+import {ProfileAvatar} from "../account/SiteAccountMenu.jsx";
 
 const displayTime=value=>{
  if(!value)return null;
@@ -32,9 +33,12 @@ function PageCrumbs({current}){
   {current==="PupEye"?<span aria-current="page">PupEye</span>:<><a className="pup-link-button" href="/pupeye">PupEye</a><span aria-hidden="true">/</span><span aria-current="page">Account status</span></>}
  </nav>;
 }
-function StatusCard({label,title,detail,tone="neutral",children}){
- return <article className={"pupeye-status-card pupeye-tone-"+tone}>
-  <span className="pupeye-status-card__label">{label}</span>
+const TONE_ICON={good:"fa-check",warning:"fa-triangle-exclamation",hold:"fa-hourglass-half",
+ danger:"fa-ban",neutral:"fa-circle-question"};
+function StatusTile({label,title,detail,tone="neutral",children}){
+ return <article className={"pupeye-status-tile pupeye-tone-"+tone}>
+  <span className="pupeye-status-tile__label">{label}
+   <i className={"fas "+(TONE_ICON[tone]||TONE_ICON.neutral)} aria-hidden="true"/></span>
   <h3>{title}</h3>
   <p>{detail}</p>
   {children}
@@ -138,26 +142,35 @@ export function PupEyeAccountStatus(){
  const gameplay=gameplayPresentation(pupAccount);
  const connection=androidConnectionPresentation(pupAccount);
  const timing=fairplayPresentation(fairplay);
+ const hero=statusHeroPresentation({account:pupAccount,fairplay,loading,problem:!!problem});
+ const chip=accountChipPresentation(pupAccount);
  const username=pupAccount?.username||"player";
+ const displayName=pupAccount?.displayName?.trim()||username;
  const ban=pupAccount?.ban||{};
- return <div className="pupeye-page" data-testid="pupeye-account-status">
+ const fairplayTile=banned
+  ?{title:"Not checked during an account ban",detail:"A separate moderation restriction is active. The fair-play endpoint is not queried for banned accounts.",tone:"neutral"}
+  :loading&&!fairplay
+   ?{title:"Checking…",detail:"Contacting the verified PupEye server.",tone:"neutral"}
+   :{...timing,tone:timing.status==="restricted"?"hold":timing.tone};
+ const connectionTone=pupAccount?.linkedFromPlay===true?"good"
+  :pupAccount?.linkedFromPlay===false&&!pupAccount?.webOnly?"warning":"neutral";
+ const lastCheck=banned
+  ?{title:"Confirmed by sign-in",detail:"Your account restriction is confirmed by the sign-in service.",tone:"danger"}
+  :checkedAt
+   ?{title:displayTime(checkedAt),detail:"Auto re-checks every minute while open.",tone:"neutral"}
+   :{title:loading?"Checking…":"Not checked yet",
+     detail:loading?"Contacting PupEye…":"No fair-play check completed yet.",tone:"neutral"};
+ return <div className="pupeye-page pupeye-status-page" data-testid="pupeye-account-status">
   <PageCrumbs current="Account status"/>
-  <header className="pupeye-status-hero">
-   <p className="pupeye-eyebrow">PUPPY CLICKER · PRIVATE ACCOUNT CHECK</p>
-   <h1><PupEyeBrand label="My PupEye status"/></h1>
-   <p>Viewing the security standing for <strong>@{username}</strong>. This page only checks the Pup Account in your current verified session.</p>
-   <div className="pupeye-actions">
-    <button className="pupeye-button pupeye-button--primary" type="button" disabled={loading}
-     onClick={banned?()=>window.location.reload():()=>void refresh()}>
-     {loading?"Checking PupEye…":<><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh my status</>}
-    </button>
-    <a className="pupeye-button pupeye-button--quiet" href="/pupeye">About PupEye</a>
-   </div>
-   <p className="pupeye-status-checked" role="status" aria-live="polite">
-    {banned?"Your account restriction is confirmed by the sign-in service.":
-     loading&&!checkedAt?"Contacting PupEye…":checkedAt?"Last confirmed fair-play check: "+displayTime(checkedAt):
-     "No fair-play check completed yet."}
-   </p>
+  <header className={"pupeye-status-hero pupeye-status-hero--v2 pupeye-tone-"+hero.tone}>
+   <img className="pupeye-status-hero__logo" src="/assets/logos/PupEye.png" alt=""/>
+   <p className="pupeye-eyebrow">PRIVATE ACCOUNT CHECK</p>
+   <h1>My PupEye status</h1>
+   <p>Viewing the security standing for <strong>@{username}</strong>.<br/>
+    Only your current verified session is checked.</p>
+   <span className={"pupeye-status-pill pupeye-tone-"+hero.tone} role="status" aria-live="polite">
+    <i className="fas fa-shield-halved" aria-hidden="true"/> {hero.label}
+   </span>
   </header>
   {problem?<div className="pupeye-error" role="alert">{problem}</div>:null}
   {banned?<section className="pupeye-sanction" aria-labelledby="pupeye-sanction-title">
@@ -171,35 +184,48 @@ export function PupEyeAccountStatus(){
    </dl>
    <p>Contact official Puppy Clicker support if you believe this restriction is incorrect: start with <a className="pup-link-button" href="/help">Help &amp; Support</a>, or <a className="pup-link-button" href="/recovery">account recovery</a> if you cannot sign in.</p>
   </section>:null}
-  <section className="pupeye-section" aria-labelledby="pupeye-check-heading">
-   <div className="pupeye-section-heading">
-    <p className="pupeye-eyebrow">YOUR ACCOUNT · VERIFIED SOURCE</p>
-    <h2 id="pupeye-check-heading">Current protection summary</h2>
-    <p>Account standing and gameplay access come from your verified Pup Account. Fair-play warnings and holds come from PupEye's signed-in server check.</p>
+  <section className="pupeye-status-account" aria-label="Your Pup Account">
+   <ProfileAvatar account={pupAccount} className="pupeye-status-account__avatar"/>
+   <div className="pupeye-status-account__info">
+    <strong>{displayName}</strong>
+    <span>@{username} · {connection.title}</span>
+    <small>{standing.title} — {standing.detail}</small>
    </div>
-   <div className="pupeye-status-grid">
-    <StatusCard label="Account standing" {...standing}/>
-    <StatusCard label="Web gameplay" {...gameplay}/>
-    <StatusCard label="PupEye Web fair play"
-     {...(banned?{title:"Not checked during an account ban",detail:"A separate moderation restriction is active. The fair-play endpoint is not queried for banned accounts.",tone:"neutral"}:loading&&!fairplay?{title:"Checking…",detail:"Contacting the verified PupEye server.",tone:"neutral"}:timing)}>
+   <span className={"pupeye-status-chip pupeye-tone-"+chip.tone}>{chip.label}</span>
+  </section>
+  <section aria-labelledby="pupeye-check-heading">
+   <h2 id="pupeye-check-heading" className="pupeye-status-sr">Current protection summary</h2>
+   <div className="pupeye-status-tiles">
+    <StatusTile label="Web gameplay" {...gameplay}/>
+    <StatusTile label="PupEye Web fair play" {...fairplayTile}>
      {!banned&&!problem&&fairplay?.status==="restricted"&&fairplay?.restrictedUntil?
       <p className="pupeye-tap-expiry">Expected end: <strong>{displayTime(fairplay.restrictedUntil)||"Time unavailable"}</strong></p>:null}
      {!banned&&!problem&&fairplay?.message&&fairplay.status!=="clear"?
       <p className="pupeye-server-message">{fairplay.message}</p>:null}
-    </StatusCard>
-    <StatusCard label="Android / web connection" title={connection.title} detail={connection.detail}/>
+    </StatusTile>
+    <StatusTile label="Android / web" title={connection.title} detail={connection.detail} tone={connectionTone}/>
+    <StatusTile label="Last check" {...lastCheck}/>
    </div>
   </section>
-  <section className="pupeye-section pupeye-next-steps">
-   <h2>What your status means</h2>
-   <p><strong>No active warning</strong> means PupEye is not currently reporting a web tapping warning or temporary hold. Normal anti-cheat checks still run. <strong>Warning</strong> is not a ban; <strong>temporary tap hold</strong> pauses tapping only. Account bans are a separate moderation action.</p>
-   <p>If your status appears incorrect, refresh it and contact Puppy Clicker support. Staff can review fair-play cases without exposing private detection data to other players.</p>
-   <div className="pupeye-actions">
-    <a href="/account" className="pupeye-button pupeye-button--quiet">My Pup Account</a>
-    <a href="/help" className="pupeye-button pupeye-button--quiet">Help &amp; appeals</a>
-    <a href="/recovery" className="pupeye-button pupeye-button--quiet">Account recovery</a>
-    <a href="/legal/privacy" className="pupeye-button pupeye-button--quiet">Privacy Policy</a>
+  <p className="pupeye-status-means"><strong>What your status means:</strong> no active warning means PupEye is not currently reporting a web tapping warning or temporary hold. Normal anti-cheat checks still run. <strong>Warning</strong> is not a ban; <strong>temporary tap hold</strong> pauses tapping only. Account bans are a separate moderation action. If your status appears incorrect, refresh it and contact Puppy Clicker support — staff can review fair-play cases without exposing private detection data to other players.</p>
+  <div className="pupeye-status-actions">
+   <button className="pupeye-button pupeye-button--primary pupeye-status-refresh" type="button" disabled={loading}
+    onClick={banned?()=>window.location.reload():()=>void refresh()}>
+    {loading?"Checking PupEye…":<><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh my status</>}
+   </button>
+   <div className="pupeye-status-actions__row">
+    <a className="pupeye-button pupeye-button--quiet" href="/pupeye">About PupEye</a>
+    <a className="pupeye-button pupeye-button--quiet" href="/help">Help &amp; appeals</a>
    </div>
-  </section>
+  </div>
+  <nav className="pupeye-status-next" aria-label="Next steps">
+   <h2>Next steps</h2>
+   <div className="pupeye-status-next__rows">
+    <a href="/account"><i className="fas fa-user" aria-hidden="true"/><span>My Pup Account</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>
+    <a href="/help"><i className="fas fa-circle-question" aria-hidden="true"/><span>Help &amp; appeals</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>
+    <a href="/recovery"><i className="fas fa-key" aria-hidden="true"/><span>Account recovery</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>
+    <a href="/legal/privacy"><i className="fas fa-file-contract" aria-hidden="true"/><span>Privacy Policy</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>
+   </div>
+  </nav>
  </div>;
 }

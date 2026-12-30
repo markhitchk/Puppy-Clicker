@@ -26,3 +26,25 @@ test("website origin and Android attestation are explicitly distinct",()=>{
  assert.equal(androidConnectionPresentation({linkedFromPlay:true}).title,"Android-linked");
  assert.equal(gameplayPresentation({status:"BANNED",gameplayWritable:true}).tone,"danger");
 });
+import {statusHeroPresentation,accountChipPresentation} from "../src/lib/pupeyeStatusPresentation.js";
+
+test("hero pill only says all clear for verified + server-clear",()=>{
+ assert.deepEqual(statusHeroPresentation({account:{status:"VERIFIED"},fairplay:{status:"clear"}}),
+  {tone:"good",label:"All clear — no active warning"});
+ assert.equal(statusHeroPresentation({account:{},fairplay:{status:"clear"}}).tone,"neutral");
+ assert.equal(statusHeroPresentation({account:{status:"VERIFIED"},fairplay:null,loading:true}).label,"Checking PupEye…");
+ assert.equal(statusHeroPresentation({account:{status:"VERIFIED"},fairplay:null,problem:true}).tone,"neutral");
+});
+test("hero pill distinguishes warning, hold, review and ban",()=>{
+ assert.equal(statusHeroPresentation({account:{status:"VERIFIED"},fairplay:{status:"warning"}}).tone,"warning");
+ assert.match(statusHeroPresentation({account:{status:"VERIFIED"},fairplay:{status:"warning"}}).label,/not a ban/);
+ assert.equal(statusHeroPresentation({account:{status:"VERIFIED"},fairplay:{status:"restricted"}}).tone,"hold");
+ assert.equal(statusHeroPresentation({account:{status:"REVIEW"},fairplay:{status:"clear"}}).tone,"warning");
+ assert.equal(statusHeroPresentation({account:{status:"BANNED"},fairplay:{status:"clear"}}).tone,"danger");
+});
+test("account chip tells the truth about standing",()=>{
+ assert.deepEqual(accountChipPresentation({status:"VERIFIED"}),{tone:"good",label:"✓ Verified"});
+ assert.equal(accountChipPresentation({status:"BANNED"}).label,"Restricted");
+ assert.equal(accountChipPresentation({status:"REVIEW"}).label,"Under review");
+ assert.equal(accountChipPresentation({}).label,"Not verified");
+});
