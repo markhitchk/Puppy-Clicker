@@ -59,7 +59,7 @@ const displayImage=p=>girlImageFor(p)||transparentImage(p);
 function PuppyCard({p,onSelect,artVersion=0,favorite=false,onFavorite}){
  return <PuppyCollectionCard puppy={p} name={p.name} image={displayImage(p)} group={groupLabel(p)} artVersion={artVersion}
   rarity={p.rarity} unlock={unlockText(p)} favorite={favorite} onFavorite={onFavorite}
-  statuses={[...(p.collectionStatus?[{text:p.collectionStatus,className:'meet-puppy-badge-status'}]:[]),...(p.copyState?.bound?[{text:'Account-bound',className:'meet-puppy-badge-status'}]:[])]}
+  statuses={[...(p.collectionStatus?[{text:p.collectionStatus,className:'meet-puppy-badge-status'}]:[]),...(p.copyState?.bound?[{text:<><i className="fas fa-lock" aria-hidden="true"/> Account-bound</>,className:'meet-puppy-badge-status pup-bound-badge'}]:[])]}
   href={puppyDetailsHref(p)} label={'View '+p.name+' puppy details'} onSelect={event=>onSelect?.(event,p)}/>;
 }
 

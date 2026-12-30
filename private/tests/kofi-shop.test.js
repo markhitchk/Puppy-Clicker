@@ -169,11 +169,12 @@ test("UI wiring: bound labels, picker exclusion, admin tab, donate shop",()=>{
   /Account-bound/);
  const gameApp=read("private/src/game/App.jsx");
  assert.match(gameApp,/useBoundState/);
- // All similar screens: Play/Care/Shop/Gacha/Roster bound notes, one
+ // All similar screens: Care/Shop/Gacha/Roster bound notes, one
  // shared BoundNote + wording, native gate threaded to every caller.
+ // Play intentionally has none (Mark 2026-12-30: clean Play screen).
  assert.match(gameApp,/function BoundNote/);
  assert.match(gameApp,/bothCopy/);
- assert.ok((gameApp.match(/useBoundState\(nativeBoundEnabled\(account\)\)/g)||[]).length>=6);
+ assert.ok((gameApp.match(/useBoundState\(nativeBoundEnabled\(account\)\)/g)||[]).length>=4);
  assert.match(read("private/src/game/src/components/SettingsScreen.jsx"),
   /useBoundState\(nativeBoundEnabled\(account\)\)/);
  assert.match(read("private/src/game/src/components/GameInventoryScreen.jsx"),

@@ -65,7 +65,7 @@ function OwnedPuppyCard({puppy,game,onInspect}){
  const favorite=Array.isArray(game.favoritePuppies)&&game.favoritePuppies.includes(puppy.id);
  return <PuppyCollectionCard area="inventory" puppy={puppy} name={name} image={girlArtworkUri(puppy)||artworkUri(puppy)} group={puppyGroup(puppy)}
   rarity={puppy.rarity||'unknown'} unlock={unlockText(puppy.rarity?puppy:null)}
-  statuses={[{text:'Owned',className:'meet-puppy-badge-status'},...(current?[{text:'Current',className:'pup-inventory-current-badge'}]:[]),...(puppy.copyState?.bound?[{text:'Account-bound',className:'meet-puppy-badge-status'}]:[])]}
+  statuses={[{text:'Owned',className:'meet-puppy-badge-status'},...(current?[{text:'Current',className:'pup-inventory-current-badge'}]:[]),...(puppy.copyState?.bound?[{text:<><i className="fas fa-lock" aria-hidden="true"/> Account-bound</>,className:'meet-puppy-badge-status pup-bound-badge'}]:[])]}
   favorite={favorite} cardClass="pup-inventory-puppy" contentClass="pup-inventory-card-content"
   buttonClass="pup-inventory-view" data={{'data-pup-inventory-id':puppy.id,'data-current':String(current)}}
   label={'View '+name+' puppy details'} onSelect={()=>onInspect(puppy.id)}/>;
@@ -181,7 +181,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
     {accessories.length?<div className="pup-inventory-items">
      {accessories.map(name=><article className="pup-inventory-item" data-rarity="neutral" key={name}>
       <span className="pup-inventory-item-icon" aria-hidden="true"><i className={"fas "+(accessoryIcons[name]||"fa-gift")}/></span>
-      <div><strong>{name}</strong><small>{boundState.accessories[name]?.bound?'Account-bound · Bought on Ko-fi · Can\'t be traded or gifted':'Owned permanently'}</small></div>
+      <div><strong>{name}</strong><small className={boundState.accessories[name]?.bound?'pup-bound-text':undefined}>{boundState.accessories[name]?.bound?'Account-bound · Bought on Ko-fi · Can\'t be traded or gifted':'Owned permanently'}</small></div>
       {game.accessory===name?<span className="pup-inventory-equipped">Equipped</span>:<span className="meet-puppy-badge meet-puppy-badge-status">Owned</span>}
      </article>)}
     </div>:<p className="pup-inventory-empty">No purchased accessories yet. Visit the Shop to collect some.</p>}

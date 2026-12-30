@@ -230,7 +230,7 @@ export default function GameInventoryScreen({game,registry,account}){
    {accessories.length?<View style={s.items}>
     {accessories.map(name=><View key={name} style={s.itemRow}>
      <GameIcon name={accessoryIcons[name]||"fa-gift"} size={20}/>
-     <View style={{flex:1,minWidth:0}}><Text style={s.itemName}>{name}</Text><Text style={s.mutedText}>{boundState.accessories[name]?.bound?'Account-bound · Bought on Ko-fi · Can\'t be traded or gifted':'Owned permanently'}</Text></View>
+     <View style={{flex:1,minWidth:0}}><Text style={s.itemName}>{name}</Text><Text style={boundState.accessories[name]?.bound?s.boundText:s.mutedText}>{boundState.accessories[name]?.bound?'Account-bound · Bought on Ko-fi · Can\'t be traded or gifted':'Owned permanently'}</Text></View>
      <View style={s.pill}><Text style={s.pillText}>{game.accessory===name?'Equipped':'Owned'}</Text></View>
     </View>)}
    </View>:<Text style={s.mutedText}>No purchased accessories yet. Visit the Shop to collect some.</Text>}
@@ -280,6 +280,7 @@ const s=themedStyles(()=>({
  root:{gap:10,width:'100%'},
  eyebrow:{fontSize:11,fontWeight:'900',letterSpacing:0.7,color:C.muted},
  mutedText:{fontSize:12,color:C.muted},
+ boundText:{fontSize:12,lineHeight:17,fontWeight:'700',color:C.text},
  stats:{flexDirection:'row',flexWrap:'wrap',gap:7},
  stat:{flex:1,minWidth:70,backgroundColor:C.glass,borderWidth:1,borderColor:C.glassLine,borderRadius:14,padding:9,gap:2},
  statLabel:{fontSize:11,color:C.muted,fontWeight:'700'},

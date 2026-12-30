@@ -312,12 +312,14 @@ export default function App(){
  // whenever the game's own desktop navigation is on screen).
  const showHeader=page!=="play"||mobileShell;
  // Christmas decorations share the snow gate exactly: admin winter
- // effects on, user Winter theme on, creator routes excluded.
+ // effects on, user Winter theme on, creator routes excluded. Play is
+ // excluded from Christmas decor and snow (Mark 2026-12-30: nothing
+ // Christmas on the Play screen; the event itself is untouched).
  const winterGate=!/^\/creator(?:\/|$)/.test(path)&&winterEnabled(eventSettings)&&winterSnow;
  // New Year fireworks swap in for Christmas decor Dec 31–Jan 2 in the
  // viewer's timezone (rolling release); snow keeps its own gate.
  const newYearDecorOn=winterGate&&newYearDecorWindow(Date.now(),localTimeZone());
- const christmasDecorOn=winterGate&&!newYearDecorOn;
+ const christmasDecorOn=winterGate&&!newYearDecorOn&&page!=="play";
  useEffect(()=>{
   document.documentElement.dataset.puppyChristmasDecor=christmasDecorOn?"true":"false";
   return()=>{delete document.documentElement.dataset.puppyChristmasDecor;};
@@ -375,7 +377,7 @@ export default function App(){
   {!gameRoute&&<OfflineBanner/>}
   {!gameRoute&&<QolNotices/>}
   {page==="play"?<AdaptiveGraphics/>:null}
-  {winterGate&&<WinterSnow/>}
+  {winterGate&&page!=="play"&&<WinterSnow/>}
   {!gameRoute&&<>
   <NetworkCheckReporter/>
   <WebAppInstallBanner/>

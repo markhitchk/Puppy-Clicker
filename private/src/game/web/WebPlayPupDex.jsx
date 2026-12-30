@@ -25,7 +25,7 @@ const groupFor=puppy=>puppy.groupTitle||'Puppies';
 export function WebPlayPupDexCard({puppy,name,owned,current,favorite,onInspect,onToggleFavorite,artVersion=0}){
  return <PuppyCollectionCard area="roster" puppy={puppy} name={name} image={transparentArt(puppy)}
   group={groupFor(puppy)} rarity={puppy.rarity} unlock={puppy.rarity?unlockText(puppy):'Owned from an earlier version'}
-  statuses={[{text:current?'Current':owned?'Unlocked':<><i className="fas fa-lock" aria-hidden="true"/> Locked</>,className:current?'meet-puppy-badge-status play-pupdex-current':owned?'meet-puppy-badge-status':'play-pupdex-locked'},...(owned&&puppy.copyState?.bound?[{text:'Account-bound',className:'meet-puppy-badge-status'}]:[])]}
+  statuses={[{text:current?'Current':owned?'Unlocked':<><i className="fas fa-lock" aria-hidden="true"/> Locked</>,className:current?'meet-puppy-badge-status play-pupdex-current':owned?'meet-puppy-badge-status':'play-pupdex-locked'},...(owned&&puppy.copyState?.bound?[{text:<><i className="fas fa-lock" aria-hidden="true"/> Account-bound</>,className:'meet-puppy-badge-status pup-bound-badge'}]:[])]}
   favorite={favorite} favoriteDisabled={!owned}
   onFavorite={typeof onToggleFavorite==='function'?()=>onToggleFavorite(puppy.id):undefined}
   artVersion={artVersion} cardClass="play-pupdex-card" contentClass="play-pupdex-card-content"

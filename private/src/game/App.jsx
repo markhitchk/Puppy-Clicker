@@ -38,7 +38,6 @@ import {writeJson as writeQolJson,QOL_KEYS} from '../qol/qol.js';
 import useEventSettings from '../hooks/useEventSettings.js';
 import useAnnouncement from '../hooks/useAnnouncement.js';
 import {christmasEnabled} from '../../supabase/functions/_shared/event-settings.js';
-import {christmasBannerState} from '../../supabase/functions/_shared/christmas-gift.js';
 import {huntOpen as goldenHuntOpen,localTimeZone} from '../../supabase/functions/_shared/new-year.js';
 import AccountDetailsScreen from './src/components/AccountDetailsScreen.jsx';
 import NotificationInbox from './src/components/NotificationInbox.jsx';
@@ -116,16 +115,26 @@ function HeaderActions({children}){
 }
 const skillNames={TAP_TRAINING:'Tap Training',AUTO_TRAINING:'Bonus Training',SMART_SHOPPER:'Smart Shopper',TICKET_SENSE:'Ticket Sense'};
 function Txt({children,muted=false,style={},numberOfLines,...textProps}){return <Text {...textProps} numberOfLines={numberOfLines} style={[styles.text,muted&&styles.muted,style]}>{children}</Text>;}
-// Ko-fi account-bound copy label: the Roster/PupDex lock + tiny muted
-// wording, shared by Play, Care, the desktop care panel and the Gacha
-// reveal so the text cannot fork. Renders nothing unless this account
+// Ko-fi account-bound copy label, shared by Care, Roster, Shop and the
+// Gacha reveal so the text cannot fork. Solid pill (never tiny muted
+// text over artwork). Not shown on Play — Mark wants that screen clean.
+// Renders nothing unless this account
 // holds a bound copy. `label` names the item when the surrounding UI
 // does not (the equipped accessory); `bothCopy` forces the
 // bound + tradeable wording for a just-earned copy (Gacha reveal) even
-// when the fetched bound state predates that grant.
+// when the fetched bound state predates that grant. Callers may pass
+// marginTop / textAlign in `style`; alignment maps to the pill itself.
 function BoundNote({copy,label=null,bothCopy=false,style=null}){
  if(!copy?.bound)return null;
- return <Txt muted style={[styles.tiny,style]}><GameIcon name="fa-lock" size={10}/> {label?label+' · ':''}{transferText(null,bothCopy?{bound:true,tradeable:true}:copy)}</Txt>;
+ const {textAlign,marginTop,marginBottom,alignSelf}=style||{};
+ return <View style={{alignSelf:alignSelf||(textAlign==='center'?'center':textAlign==='right'?'flex-end':'flex-start'),
+  maxWidth:'100%',borderWidth:1,borderColor:C.gold,borderRadius:999,
+  backgroundColor:C.dark?'rgba(10,12,18,0.94)':'#FFFFFF',
+  paddingHorizontal:10,paddingVertical:5,marginTop,marginBottom}}>
+  <Txt style={{fontSize:12,lineHeight:16,fontWeight:'700',color:C.text,textAlign:textAlign||'left'}}>
+   <GameIcon name="fa-lock" size={11}/> {label?label+' · ':''}{transferText(null,bothCopy?{bound:true,tradeable:true}:copy)}
+  </Txt>
+ </View>;
 }
 function Card({title,children,subtitle}){return <GlassCard style={styles.card}><View style={styles.cardTitle}><Txt style={styles.heading}>{title}</Txt>{subtitle?<Txt muted style={styles.tiny}>{subtitle}</Txt>:null}</View>{children}</GlassCard>;}
 const AnimatedPressable=Animated.createAnimatedComponent(Pressable);
@@ -264,41 +273,10 @@ function DailyGoalCard({g,goal,act,clock,onOpen,readOnly=false,compact=false,pen
 }
 
 
-// In-game Christmas banner on Play. The Advent calendar and the
-// Elf/Reindeer choice live on /26xmas, and players who never visit
-// that page never find them, so Play itself announces whatever is
-// waiting. Web only: the calendar is a website page. Dismissing hides
-// it until the count or the day changes, and the dismissal is stored
-// so tab switches and reloads do not bring it straight back. It
-// renders compact (one line, no subtitle) on mobile and desktop so
-// it stops squeezing the Play stage, energy bar and tap button.
-function ChristmasEventBanner({banner,compact=false}){
- const [dismissed,setDismissed]=useState(()=>getPlayerCacheSync('christmasBannerDismissed',{fallback:''})||(()=>{try{return localStorage.getItem('pup-christmas-banner-dismissed')||'';}catch{return '';}})());
- if(!banner)return null;
- const key=banner.kind+':'+(banner.count||0)+':'+new Date().toISOString().slice(0,10);
- if(dismissed===key)return null;
- const gift=banner.kind==='gift';
- const dismiss=e=>{e?.stopPropagation?.();setDismissed(key);setPlayerCacheSync('christmasBannerDismissed',key);};
- return <Pressable accessibilityRole="button"
-  accessibilityLabel={gift?'Choose your Christmas puppy, Elf or Reindeer':'Open the Santa Paws Advent Calendar, '+banner.count+' gifts waiting'}
-  onPress={()=>window.location.assign('/26xmas')}
-  style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:compact?8:10,borderWidth:1,borderColor:'rgba(255,209,102,0.55)',backgroundColor:'rgba(74,14,32,0.94)',borderRadius:16,paddingHorizontal:compact?10:12,paddingVertical:compact?6:9,minHeight:48,boxShadow:'0 12px 32px rgba(0,0,0,0.45)',opacity:pressed?0.85:1})}>
-  <GameIcon name="fa-gift" size={compact?18:22} color="#FFE3A5"/>
-  <View style={{flex:1,minWidth:0}}>
-   <Txt numberOfLines={2} style={{fontSize:compact?13:14,fontWeight:'900',color:'#FFE3A5'}}>{gift?'Choose your Christmas puppy — Elf or Reindeer!':banner.count+' Christmas gift'+(banner.count===1?'':'s')+' waiting'}</Txt>
-   {!compact?<Txt numberOfLines={1} style={{fontSize:11,fontWeight:'700',color:'#F3D9C8'}}>{gift?'Free gift from HarleyTG · pick by December 31, 11:59 PM UTC':'Santa Paws Advent Calendar · tap to open your gifts'}</Txt>:null}
-  </View>
-  <GameIcon name="fa-chevron-right" size={15} color="#FFE3A5"/>
-  <Pressable accessibilityRole="button" accessibilityLabel="Dismiss Christmas banner"
-   onPress={dismiss}
-   style={{width:44,height:44,marginRight:-8,alignItems:'center',justifyContent:'center'}}>
-   <GameIcon name="fa-xmark" size={14} color="#F3D9C8"/>
-  </Pressable>
- </Pressable>;
-}
-// Reusable announcement banner (admin-set). Shows on Play when the
-// Christmas banner is not up, so new features/accessories get seen
-// without a code push. Dismissal is per announcement version.
+// Reusable announcement banner (admin-set) on Play, so new
+// features/accessories get seen without a code push. Dismissal is per
+// announcement version. (No Christmas banner on Play — Mark 2026-12-30;
+// the Christmas event itself lives on /26xmas.)
 function AnnouncementBanner({announcement,compact=false}){
  const [dismissed,setDismissed]=useState(()=>getPlayerCacheSync('announcementDismissed',{fallback:''})||(()=>{try{return localStorage.getItem('pup-announcement-dismissed')||'';}catch{return '';}})());
  if(!announcement||dismissed===announcement.updatedAt)return null;
@@ -326,11 +304,7 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  // emoji badge) out of the top of the stage, over the wallet bar.
  const layout={...revampedPlayLayout(viewportHeight)};
  if(desktop)layout.portrait=Math.min(260,Math.max(200,Math.round((Number(viewportHeight)||900)*0.29)));
- const eventSettings=useEventSettings();
  const announcement=useAnnouncement();
- const boundState=useBoundState(nativeBoundEnabled(account));
- const puppyCopy=boundState.puppies[g.puppyStyle],accessoryCopy=boundState.accessories[g.accessory];
- const christmasBanner=Platform.OS==='web'?christmasBannerState({now:clock+(Number.isFinite(g.adventClockOffset)?g.adventClockOffset:0),adventClaims:g.adventClaims,christmasGiftChoice:g.christmasGiftChoice,unlockedPuppies:g.unlockedPuppies,enabled:christmasEnabled(eventSettings)}):null;
  const next=nextPlayReward(g,schedule,clock,{serverDay:Platform.OS==='web'}),cooldown=v6CooldownSeconds(g,clock),bonus=careTapBonus(g);
  const animate=g.animatedUi!==false&&g.tapAnimationsEnabled!==false;
  const tapScale=useRef(new Animated.Value(1)).current;
@@ -372,8 +346,6 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     <Txt numberOfLines={1} style={styles.playIdentityName}>{g.puppyName}</Txt>
     <Txt style={styles.playIdentityMeta}>{pup.assetId||(pup.id.startsWith('v2_')?pup.id:'v1_'+pup.id)} · {pup.id.startsWith('v2_')?'V2':'V1'} Puppies</Txt>
     <View style={[styles.playBadge,styles.playBadgeDesktop]}><Txt style={[styles.playBadgeText,{fontSize:11}]}>Current Puppy</Txt></View>
-    <BoundNote copy={puppyCopy} style={{color:'#B9C4DA',marginTop:6}}/>
-    <BoundNote copy={accessoryCopy} label={g.accessory} style={{color:'#B9C4DA',marginTop:2}}/>
     <View style={{flexDirection:'row',gap:8,marginTop:12}}>
      <Pressable accessibilityRole="button" accessibilityLabel="Rename current puppy" onPress={()=>setRenameOpen(true)} style={styles.playIdentityButton}><Txt style={styles.playIdentityButtonText}><GameIcon name="fa-pen" size={12}/> Rename</Txt></Pressable>
 
@@ -381,18 +353,17 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
    </View>
   </View>}
   <View pointerEvents="box-none" style={[styles.playBannerOverlay,desktop&&styles.playBannerOverlayDesktop]}>
-   <ChristmasEventBanner banner={christmasBanner} compact/>
-   {!christmasBanner&&Platform.OS==='web'?<AnnouncementBanner announcement={announcement} compact/>:null}
+   {Platform.OS==='web'?<AnnouncementBanner announcement={announcement} compact/>:null}
   </View>
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View testID="play-stage" style={[styles.playStage,desktop&&styles.playStageDesktop]}>
-   {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,alignItems:'flex-end',gap:4,maxWidth:'68%'}}>
-    <View style={{borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
-     <Txt style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent}}>CURRENT PUPPY</Txt>
+   {!desktop?<>
+    <View pointerEvents="none" style={{position:'absolute',top:announcement?84:10,right:12,zIndex:45}}>
+     <View style={{borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(10,12,18,0.82)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
+      <Txt style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent}}>CURRENT PUPPY</Txt>
+     </View>
     </View>
-    <BoundNote copy={puppyCopy} style={{textAlign:'right'}}/>
-    <BoundNote copy={accessoryCopy} label={g.accessory} style={{textAlign:'right'}}/>
-   </View>:null}
+   </>:null}
    <PuppyPlatform name={g.puppyName} desktop={desktop} portraitSize={layout.portrait} reducedMotion={!g.idleAnimationsEnabled}>
     <Pressable testID="puppy-tap-target" accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
      <Animated.View style={{transform:[{scale:tapScale},{rotate:rotation.interpolate({inputRange:[-4,4],outputRange:['-4deg','4deg']})},{translateY:lift}]}}>
@@ -433,7 +404,6 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  </View>;
 }
 function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTaps=0,registry,onTired,account}){
- const boundState=useBoundState(nativeBoundEnabled(account));
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  return <View style={styles.playDashboard}>
   <PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={schedule} viewportHeight={viewportHeight} onOpen={onOpen} pendingTaps={pendingTaps} onTired={onTired} account={account} desktop/>
@@ -460,8 +430,6 @@ function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTa
      <View style={{flex:1,minWidth:0,gap:4}}>
       <Txt style={styles.playCareName}>{g.puppyName}</Txt>
       <Txt muted style={styles.playCareCaption}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt>
-      <BoundNote copy={boundState.puppies[g.puppyStyle]}/>
-      <BoundNote copy={boundState.accessories[g.accessory]} label={g.accessory}/>
       {[['fa-heart','Happiness',g.happiness],['fa-drumstick-bite','Fullness',g.fullness],['fa-bolt','Energy',g.energy],['fa-soap','Cleanliness',g.cleanliness],['fa-handshake','Bond',g.bond]].map(([icon,label,value])=>
        <View key={label} style={styles.playCareRow}>
         <Txt style={styles.playCareRowLabel}><GameIcon name={icon} size={12}/> {label}</Txt>
@@ -554,7 +522,7 @@ function ShopScreen({g,act,onOpen,account}){
     return <View key={name} style={styles.shopAccessoryRow}>
      <View style={styles.shopLabel}>
       <Txt style={styles.itemName}>{name}</Txt>
-      <Txt muted style={styles.small}>{name==='None'?'Always available':offer.owned&&boundState.accessories[name]?.bound?<><GameIcon name="fa-lock" size={11}/> {transferText(null,boundState.accessories[name])}</>:offer.owned?'Owned permanently':offer.price===0?'Free — Merry Christmas!':offer.price+' Pup Coins'}</Txt>
+      {offer.owned&&boundState.accessories[name]?.bound?<BoundNote copy={boundState.accessories[name]}/>:<Txt muted style={styles.small}>{name==='None'?'Always available':offer.owned?'Owned permanently':offer.price===0?'Free — Merry Christmas!':offer.price+' Pup Coins'}</Txt>}
      </View>
      <Button compact disabled={!offer.canBuy}
       onPress={()=>act({type:offer.owned?'equip':'accessory',name})}>{offer.equipped?'Equipped':offer.owned?'Equip':offer.price===0?'Claim free':'Buy'}</Button>
@@ -823,7 +791,7 @@ function RosterScreen({g,act,registry,onUse,account}){
       <Txt style={styles.itemName}>{p.name}</Txt>
       <Txt muted style={styles.small}>{p.description}</Txt>
       <Txt muted style={styles.tiny}>{rarityLabels[p.rarity]} · {p.unlockSource}</Txt>
-      {p.copyState?.bound?<Txt muted style={styles.tiny}><GameIcon name="fa-lock" size={10}/> {p.transfer}</Txt>:null}
+      <BoundNote copy={p.copyState}/>
      </View>
      <Txt style={styles.itemName}>{selected?<GameIcon name="fa-check" size={15}/>:owned?'Choose':<GameIcon name="fa-lock" size={15}/>}</Txt>
     </Pressable>;
@@ -891,7 +859,7 @@ function RosterScreen({g,act,registry,onUse,account}){
    <View style={styles.restoredSelectedRow}>
     <GirlPortrait key={selected.id+':'+(retries[selected.id]||0)} puppy={selected} size={112} unlocked={selectedOwned} accessory={selected.id===g.puppyStyle?g.accessory:'None'}/>
     <View style={{flex:1,gap:2,minWidth:0}}><Txt numberOfLines={1} style={styles.rosterSelectedName}>{displayName(selected)}</Txt><Txt numberOfLines={1} style={styles.rosterMeta}>{nativeId(selected)} · {selected.groupTitle}</Txt>
-     {boundState.puppies[selected.id]?.bound?<Txt muted style={styles.tiny}><GameIcon name="fa-lock" size={10}/> {transferText(null,boundState.puppies[selected.id])}</Txt>:null}
+     <BoundNote copy={boundState.puppies[selected.id]}/>
      {selected.id===g.puppyStyle?<Txt style={styles.rosterCurrent}>Current Puppy</Txt>:selectedOwned?<Pressable accessibilityRole="button" accessibilityLabel={'Use '+puppyName(selected)} onPress={()=>onUse?onUse(selected.id):act({type:'switch',id:selected.id,now:Date.now()})}><Txt style={styles.rosterCurrent}>Use Puppy</Txt></Pressable>:<Txt style={styles.rosterMeta}>Locked</Txt>}
     </View>
     <Pressable accessibilityRole="button" accessibilityLabel={(selectedFavorite?'Remove ':'Add ')+displayName(selected)+(selectedFavorite?' from favorites':' to favorites')} accessibilityState={{selected:selectedFavorite,disabled:!selectedOwned}} disabled={!selectedOwned} onPress={()=>act({type:'favorite',id:selected.id})} style={({pressed})=>[styles.rosterHeart,pressed&&{transform:[{scale:.85}]},!selectedOwned&&{opacity:.45}]}><FavoriteHeart favorite={selectedFavorite} size={20} reducedMotion={Boolean(g.reducedMotion||g.animatedUi===false||g.performancePreset==='battery_saver')} style={heartShadow}/></Pressable>

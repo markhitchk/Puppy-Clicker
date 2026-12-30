@@ -9,8 +9,9 @@ test('christmas decorations share the snow gate exactly',()=>{
  // the card-bow dataset: admin winter effects + user Winter theme,
  // creator routes excluded.
  assert.match(app,/const winterGate=!\/\^\\\/creator\(\?:\\\/\|\$\)\/\.test\(path\)&&winterEnabled\(eventSettings\)&&winterSnow;/);
- assert.match(app,/const christmasDecorOn=winterGate&&!newYearDecorOn;/);
- assert.match(app,/\{winterGate&&<WinterSnow\/>\}/);
+ // Play excluded (Mark 2026-12-30): no Christmas decor/snow on /play.
+ assert.match(app,/const christmasDecorOn=winterGate&&!newYearDecorOn&&page!=="play";/);
+ assert.match(app,/\{winterGate&&page!=="play"&&<WinterSnow\/>\}/);
  assert.match(app,/<Header christmasDecor=\{christmasDecorOn\} newYearDecor=\{newYearDecorOn\}/);
  assert.match(app,/<BrandFooter christmasDecor=\{christmasDecorOn\} newYearDecor=\{newYearDecorOn\}\/>/);
  assert.match(app,/"home":\(\)=><Home christmasDecor=\{christmasDecorOn\} newYearDecor=\{newYearDecorOn\}\/>/);

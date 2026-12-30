@@ -247,3 +247,5 @@ html .pup-inventory .pup-inventory-puppy{
 @media(prefers-reduced-motion:reduce){
  .pup-inventory-item[data-rarity]::after{animation:none!important}}
 html[data-puppy-reduced-motion="true"] .pup-inventory-item[data-rarity]::after{animation:none!important}
+
+.pup-inventory-item small.pup-bound-text{color:#fff;font-size:12px;font-weight:700}

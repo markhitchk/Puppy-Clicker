@@ -92,14 +92,13 @@ test('Play banner announces waiting gifts, then the Elf/Reindeer choice',()=>{
  assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,26,16),christmasGiftChoice:'v2_elf'}),{kind:'advent',count:25});
  assert.deepEqual(christmasBannerState({...base,now:Date.UTC(2026,11,26,16),unlockedPuppies:['v2_elf','v2_reindeer']}),{kind:'advent',count:25});
  assert.equal(christmasBannerState({...base,now:Date.UTC(2027,0,1)}),null);
- // Mobile and desktop Play: both banners render compact (one line)
- // so they stop squeezing the stage/energy/tap items, the Christmas
- // dismissal is stored so it survives tab switches, and the puppy
- // platform can actually shrink below its old floors on short screens.
+ // Mark 2026-12-30: no Christmas banner on Play (the event lives on
+ // /26xmas; christmasBannerState above stays for the event logic).
+ // The announcement banner still renders compact on Play, and the
+ // puppy platform can shrink below its old floors on short screens.
  const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
- assert.match(app,/<ChristmasEventBanner banner=\{christmasBanner\} compact\/>/);
+ assert.doesNotMatch(app,/ChristmasEventBanner|christmasBanner/);
  assert.match(app,/<AnnouncementBanner announcement=\{announcement\} compact\/>/);
- assert.match(app,/pup-christmas-banner-dismissed/);
  assert.match(app,/paddingVertical:compact\?6:9/);
  const design=readFileSync(new URL('../src/game/web/WebsiteDesign.jsx',import.meta.url),'utf8');
  assert.match(design,/minHeight:desktop\?376:196/);

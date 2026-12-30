@@ -56,7 +56,7 @@ html .meet-puppy-card.collection-card[data-rarity] .meet-puppy-body h3{
  margin:0;min-height:0;font-size:15px;line-height:1.2;overflow-wrap:anywhere;
 }
 html .meet-puppy-card.collection-card[data-rarity] .meet-puppy-badges{
- display:flex;align-items:center;align-content:flex-start;flex:0 0 auto;gap:4px;
+ display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;flex:0 0 auto;gap:4px;
 }
 html .meet-puppy-card.collection-card[data-rarity] .meet-puppy-badge{
  display:inline-flex;align-items:center;gap:4px;padding:3px 6px;font-size:10px;line-height:1.2;
@@ -82,3 +82,10 @@ html .collection-details .collection-rename-input{
  padding:10px;border-radius:12px;border:1px solid #527991;background:#0e2534;color:#f4fbff;font:inherit;
 }
 html .collection-details button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Account-bound (Ko-fi) badge: solid + bright everywhere it appears,
+   never tiny muted text over artwork. */
+html .meet-puppy-badge.pup-bound-badge{
+ background:rgba(10,12,18,.94);color:#fff;border:1px solid #ffd166;
+ font-size:11px;font-weight:800;padding:4px 8px;
+}

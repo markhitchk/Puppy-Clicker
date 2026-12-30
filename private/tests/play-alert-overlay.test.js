@@ -11,10 +11,12 @@ test('Play banners overlay instead of squeezing the stage',()=>{
  assert.match(app,/playBannerOverlay:\{position:'absolute',top:96/);
  assert.match(app,/pointerEvents="box-none" style=\{\[styles\.playBannerOverlay/);
  assert.doesNotMatch(app,/layout\.portrait=Math\.max\(170,layout\.portrait-42\)/);
- // One banner at a time: announcement only when Christmas is not up.
- assert.match(app,/\{!christmasBanner&&Platform\.OS==='web'\?<AnnouncementBanner announcement=\{announcement\} compact\/>:null\}/);
- // Dismiss targets are 44px and titles wrap instead of truncating.
- assert.equal((app.match(/width:44,height:44,marginRight:-8/g)||[]).length,2);
+ // Announcement banner only (no Christmas banner on Play, Mark
+ // 2026-12-30), web only.
+ assert.match(app,/\{Platform\.OS==='web'\?<AnnouncementBanner announcement=\{announcement\} compact\/>:null\}/);
+ assert.doesNotMatch(app,/ChristmasEventBanner/);
+ // Dismiss target is 44px and titles wrap instead of truncating.
+ assert.equal((app.match(/width:44,height:44,marginRight:-8/g)||[]).length,1);
  assert.match(app,/numberOfLines=\{2\}[^>]*>\{announcement\.title\}/);
 });
 

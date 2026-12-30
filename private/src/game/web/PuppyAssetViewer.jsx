@@ -56,7 +56,7 @@ export default function PuppyAssetViewer({puppy,assetId,name,uri,collection,onCl
      data-rarity={(puppy.rarity||'common')}>{rarityLabels[puppy.rarity]||'Legacy owned'}</span>
     <span className="meet-asset-id">{assetId}</span>
     <span>{collection}</span>
-    {puppy.copyState?.bound?<span><i className="fas fa-lock" aria-hidden="true"/> {transferText(null,puppy.copyState)}</span>:null}
+    {puppy.copyState?.bound?<span className="meet-puppy-badge pup-bound-badge"><i className="fas fa-lock" aria-hidden="true"/> {transferText(null,puppy.copyState)}</span>:null}
    </div>
    <div className="meet-asset-actions">
     <button type="button" className="meet-detail-secondary" aria-pressed={checkerboard}

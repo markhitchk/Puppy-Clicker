@@ -83,7 +83,7 @@ test('UTC migration enforces one choice, eligibility, and the UTC window in Post
  assert.match(sql,/grant execute on function public\.pup_christmas_gift_queue\(uuid,text,bigint\) to service_role/);
 });
 
-test('player wording shows the explicit UTC window on page, banner, patch notes, and errors',()=>{
+test('player wording shows the explicit UTC window on page, patch notes, and errors (no Christmas banner on Play)',()=>{
  const page=readFileSync('private/src/pages/Christmas2026.jsx','utf8');
  const play=readFileSync('private/src/game/App.jsx','utf8');
  const notes=readFileSync('private/src/pages/PatchNotesPage.jsx','utf8');
@@ -92,7 +92,7 @@ test('player wording shows the explicit UTC window on page, banner, patch notes,
  assert.match(page,/choose through December 31 at 11:59 PM UTC/);
  assert.match(page,/December 25 at 12:00 AM UTC through December 31 at 11:59 PM UTC/);
  assert.doesNotMatch(page,/Pacific/);
- assert.match(play,/pick by December 31, 11:59 PM UTC/);
+ assert.doesNotMatch(play,/ChristmasEventBanner|pick by December 31/);
  assert.match(notes,/December 25\\u201331 UTC/);
  assert.match(errors,/outside Dec 25-31 UTC/);
 });
