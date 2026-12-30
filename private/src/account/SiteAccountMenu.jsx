@@ -3,6 +3,7 @@ import {client} from "../lib/supabase.js";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {verifyPuppySession} from "../game/web/puppyOAuth.js";
 import {avatarForAccount} from "../lib/pupWebApi.js";
+import {copyText} from "../qol/qol.js";
 
 export const PUP_ACCOUNT_CHANGED="puppy-clicker:pup-account-changed";
 
@@ -40,6 +41,9 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
  const [signingOut,setSigningOut]=useState(false);
  const [signOutError,setSignOutError]=useState("");
  const [confirmSignOut,setConfirmSignOut]=useState(false);
+ const [copiedCode,setCopiedCode]=useState(false);
+ const copyTimer=useRef(null);
+ useEffect(()=>()=>clearTimeout(copyTimer.current),[]);
  const mounted=useRef(true);
  const container=useRef(null);
  const trigger=useRef(null);
@@ -125,6 +129,28 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
  const username=account.username?"@"+account.username:"Pup Member";
  const staff=["ADMIN","DEVELOPER"].includes(account.guildRole);
  const support=["SUPPORT","ADMIN","DEVELOPER"].includes(account.guildRole);
+ const verified=account.status==="VERIFIED"||!account.status;
+ const copyFriendCode=async()=>{
+  if(!account.friendCode)return;
+  const ok=await copyText(account.friendCode).catch(()=>false);
+  if(!ok||!mounted.current)return;
+  setCopiedCode(true);
+  clearTimeout(copyTimer.current);
+  copyTimer.current=setTimeout(()=>{if(mounted.current)setCopiedCode(false);},1800);
+ };
+ const groups=[
+  {label:"Profile",links:[
+   {href:"/account",icon:"fa-user",label:"View full profile",current:true},
+   {href:"/account#profile-settings",icon:"fa-user-pen",label:"Edit name & avatar"},
+   {href:"/account#puppy-requests",icon:"fa-gift",label:"Request a puppy"}]},
+  {label:"Security & privacy",links:[
+   {href:"/account#account-security",icon:"fa-lock",label:"Login & security"},
+   {href:"/account/privacy",icon:"fa-user-shield",label:"Privacy & Data"},
+   {href:"/pupeye/status",icon:"fa-eye",label:"My PupEye status"}]},
+  {label:"Manage",links:[
+   {href:"/account#account-management",icon:"fa-gear",label:"Account settings"},
+   ...(support?[{href:"/account/support",icon:"fa-headset",label:"Support Panel",staff:true}]:[]),
+   ...(staff?[{href:"/account/admin",icon:"fa-shield-halved",label:"Administration",staff:true}]:[])]}];
  return <div ref={container} className={"site-account "+(compact?"site-account-compact ":"")+(placement==="up"?"site-account-up":"site-account-down")}
    data-testid="site-account">
   <button ref={trigger} type="button" className="site-account-trigger"
@@ -136,24 +162,39 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
    <span className="site-account-chevron" aria-hidden="true"><i className={"fas "+(open?"fa-chevron-up":"fa-chevron-down")}/></span>
   </button>
   {open?<div className="site-account-dropdown" id={dropdownId} data-testid="site-account-dropdown">
-   <div className="site-account-preview">
+   <div className="site-account-preview site-account-hero">
     <ProfileAvatar account={account} className="site-account-preview-avatar"/>
     <div className="site-account-preview-info">
      <strong>{name}</strong><span>{username}</span>
-     <small><i className="fas fa-check" aria-hidden="true"/> {account.status==="VERIFIED"||!account.status?"Verified Pup Account":account.status} · {roleLabel(account.guildRole)}</small>
+     <span className="site-account-chips">
+      <span className={"site-account-chip "+(verified?"site-account-chip-verified":"site-account-chip-status")}>
+       {verified?<i className="fas fa-check" aria-hidden="true"/>:null}{verified?"Verified":account.status}
+      </span>
+      <span className={"site-account-chip "+(support?"site-account-chip-staff":"site-account-chip-role")}>{roleLabel(account.guildRole)}</span>
+     </span>
     </div>
    </div>
-   {account.friendCode?<div className="site-account-friend-code"><span>Friend Code</span><strong>{account.friendCode}</strong></div>:null}
+   {account.friendCode?<div className="site-account-friend-code">
+    <span>Friend Code</span><strong>{account.friendCode}</strong>
+    <button type="button" className="site-account-copy-code" aria-label="Copy friend code"
+     onClick={()=>void copyFriendCode()}>
+     <i className={"fas "+(copiedCode?"fa-check":"fa-copy")} aria-hidden="true"/>
+     {copiedCode?<span role="status">Copied</span>:null}
+    </button>
+   </div>:null}
    <nav className="site-account-dropdown-links" aria-label="Account actions">
-    <a className="pup-link-button" href="/account" aria-current={active?"page":undefined}><span aria-hidden="true"><i className="fas fa-user"/></span>View full profile</a>
-    <a className="pup-link-button" href="/account#profile-settings"><span aria-hidden="true"><i className="fas fa-user-pen"/></span>Edit name &amp; avatar</a>
-    <a className="pup-link-button" href="/account#puppy-requests"><span aria-hidden="true"><i className="fas fa-gift"/></span>Request a puppy</a>
-    <a className="pup-link-button" href="/account#account-security"><span aria-hidden="true"><i className="fas fa-lock"/></span>Login &amp; security</a>
-    <a className="pup-link-button" href="/account/privacy"><span aria-hidden="true"><i className="fas fa-user-shield"/></span>Privacy & Data</a>
-    <a className="pup-link-button" href="/pupeye/status"><span aria-hidden="true"><i className="fas fa-eye"/></span>My PupEye status</a>
-    <a className="pup-link-button" href="/account#account-management"><span aria-hidden="true"><i className="fas fa-gear"/></span>Account settings</a>
-    {support?<a className="pup-link-button" href="/account/support"><span aria-hidden="true"><i className="fas fa-headset"/></span>Support Panel</a>:null}
-    {staff?<a className="pup-link-button" href="/account/admin"><span aria-hidden="true"><i className="fas fa-shield-halved"/></span>Administration</a>:null}
+    {groups.map(group=><div className="site-account-group" key={group.label} role="group" aria-label={group.label}>
+     <p className="site-account-group-label" aria-hidden="true">{group.label}</p>
+     <div className="site-account-group-rows">
+      {group.links.map(link=><a key={link.href}
+        className={"pup-link-button site-account-row"+(link.staff?" site-account-row-staff":"")}
+        href={link.href} aria-current={link.current&&active?"page":undefined}>
+       <span className="site-account-row-icon" aria-hidden="true"><i className={"fas "+link.icon}/></span>
+       <span className="site-account-row-label">{link.label}</span>
+       <i className="fas fa-chevron-right site-account-row-chevron" aria-hidden="true"/>
+      </a>)}
+     </div>
+    </div>)}
    </nav>
    <div className="site-account-dropdown-footer">
     <button type="button" onClick={()=>{setSignOutError("");setConfirmSignOut(true);}} disabled={signingOut}>

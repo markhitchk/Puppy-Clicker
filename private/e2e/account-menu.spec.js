@@ -21,6 +21,14 @@ test.describe("verified Pup Account site navigation",()=>{
   await expect(dropdown.getByRole("link",{name:/Login & security/})).toHaveAttribute("href","/account#account-security");
   await expect(dropdown.getByRole("link",{name:/Account settings/})).toHaveAttribute("href","/account#account-management");
   await expect(dropdown.getByRole("link",{name:/Administration/})).toHaveCount(0);
+  await expect(dropdown.getByRole("link",{name:/Support Panel/})).toHaveCount(0);
+  for(const group of ["Profile","Security & privacy","Manage"])
+   await expect(dropdown.getByRole("group",{name:group})).toBeVisible();
+  await expect(dropdown.locator(".site-account-chip-verified")).toHaveText(/Verified/);
+  await expect(dropdown.locator(".site-account-chip-role")).toBeVisible();
+  await expect(dropdown.locator(".site-account-row-staff")).toHaveCount(0);
+  await expect(dropdown.getByRole("button",{name:"Copy friend code"})).toBeVisible();
+  await expect(dropdown.getByRole("button",{name:"Sign out"})).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dropdown).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -70,5 +78,12 @@ test("mobile site header shows a tappable avatar without horizontal overflow",as
  expect(bounds?.x).toBeGreaterThanOrEqual(0);
  expect((bounds?.x||0)+(bounds?.width||0)).toBeLessThanOrEqual(390);
  await trigger.click();
- await expect(menu.getByTestId("site-account-dropdown")).toBeVisible();
+ const dropdown=menu.getByTestId("site-account-dropdown");
+ await expect(dropdown).toBeVisible();
+ const box=await dropdown.boundingBox();
+ expect(box.x).toBeGreaterThanOrEqual(0);
+ expect(box.x+box.width).toBeLessThanOrEqual(391);
+ await expect(dropdown.getByRole("group",{name:"Profile"})).toBeVisible();
+ await dropdown.getByRole("button",{name:"Sign out"}).scrollIntoViewIfNeeded();
+ await expect(dropdown.getByRole("button",{name:"Sign out"})).toBeVisible();
 });

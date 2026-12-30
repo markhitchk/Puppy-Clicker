@@ -44,3 +44,70 @@
     display:flex;justify-content:flex-start;width:100%;min-height:46px;
     padding:12px 14px;font-size:15px;white-space:normal;
   }
+
+/* Mobile Menu v2 (Menu 1): Play-first grouped panel, drawer widths only.
+   Desktop nav and the More dropdown are untouched. */
+.site-header .site-nav>a.nav-link,.site-header .site-nav-mobile-extras{display:none}
+.site-header .site-nav-mobile-menu{display:flex;flex-direction:column;gap:10px;min-width:0}
+.site-header .site-nav a.site-nav-play-cta{display:flex;align-items:center;gap:12px;min-height:64px;padding:13px 15px;
+ border:1px solid rgba(0,229,255,.45);border-radius:15px;text-decoration:none;color:#fff;
+ background:linear-gradient(120deg,#0e7490,#155e75 60%,#164e63)}
+.site-header .site-nav a.site-nav-play-cta:hover{background:linear-gradient(120deg,#0891b2,#0e7490 60%,#155e75);color:#fff}
+.site-header .site-nav a.site-nav-play-cta[aria-current="page"]{border-color:#67e8f9;box-shadow:0 0 0 2px rgba(0,229,255,.35)}
+.site-nav-play-cta .nav-ico{font-size:22px;color:#a5f3fc}
+.site-nav-play-cta-text{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.site-nav-play-cta-text strong{font-size:18px;line-height:1.2}
+.site-nav-play-cta-text small{font-size:12.5px;color:#cffafe}
+.site-nav-mobile-chevron{flex-shrink:0;font-size:13px;color:#5b7d92}
+.site-nav-play-cta .site-nav-mobile-chevron{color:#a5f3fc}
+.site-nav-mobile-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.site-header .site-nav a.site-nav-mobile-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ min-height:72px;padding:11px 6px;border:1px solid #1e425f;border-radius:14px;background:#102a40;
+ color:#eef8ff;font-size:12.5px;font-weight:750;line-height:1.25;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.site-nav-mobile-tile .nav-ico{font-size:19px;color:#67e8f9}
+.site-header .site-nav a.site-nav-mobile-tile:hover{background:#14304a;color:#fff}
+.site-header .site-nav a.site-nav-mobile-tile[aria-current="page"]{background:#164657;border-color:#68d5e9;color:#d1f8ff}
+.site-nav-mobile-group{margin-top:4px}
+.site-nav-mobile-group .site-nav-group-label{margin:0 2px 7px;font-size:11px;font-weight:900;
+ letter-spacing:.14em;text-transform:uppercase;color:#67e8f9}
+.site-nav-mobile-rows{background:#0d2133;border:1px solid #1c3d57;border-radius:14px;overflow:hidden}
+.site-header .site-nav a.site-nav-mobile-row{display:flex;align-items:center;gap:12px;width:100%;
+ min-height:46px;padding:11px 13px;box-sizing:border-box;border:0;border-top:1px solid #17344a;
+ border-radius:0;background:transparent;color:#e9f7ff;font-size:14.5px;font-weight:700;
+ line-height:1.3;text-align:left;text-decoration:none;white-space:normal}
+.site-header .site-nav a.site-nav-mobile-row:first-child{border-top:0}
+.site-header .site-nav a.site-nav-mobile-row:hover{background:#14304a;color:#fff}
+.site-header .site-nav a.site-nav-mobile-row[aria-current="page"]{background:#164657;color:#d1f8ff}
+.site-nav-mobile-row .nav-ico{flex:0 0 20px;width:20px;text-align:center;font-size:16px;color:#67e8f9}
+.site-nav-mobile-row-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.site-header .site-nav a.site-nav-mobile-row-seasonal{color:#fde68a}
+.site-header .site-nav a.site-nav-mobile-row-seasonal .nav-ico{color:#fbbf24}
+.site-header .site-nav a.site-nav-mobile-row-seasonal:hover{background:rgba(69,45,5,.45);color:#fef3c7}
+.site-nav-limited-chip{flex-shrink:0;padding:3px 8px;border:1px solid rgba(251,191,36,.5);border-radius:999px;
+ background:rgba(69,45,5,.55);color:#fcd34d;font-size:10px;font-weight:900;letter-spacing:.08em}
+.site-header .site-nav>.puppy-language-picker{display:flex;align-items:center;gap:12px;
+ justify-content:space-between;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 13px;
+ background:#0d2133;border:1px solid #1c3d57;border-radius:14px;color:#e9f7ff}
+.site-header .site-nav>.puppy-language-picker::before{content:"\f0ac";font-family:"Font Awesome 6 Free";
+ font-weight:900;flex:0 0 20px;width:20px;text-align:center;font-size:16px;color:#67e8f9}
+.site-header .site-nav>.puppy-language-picker>span{display:inline;flex:1;font-size:14.5px;font-weight:700}
+.site-header .site-nav>.puppy-language-picker select{min-height:44px;max-width:150px}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-tile{background:#edf5fa;border-color:#a8c3d1;color:#1e4054}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-tile:hover{background:#e2f3fc;color:#12394c}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-tile[aria-current="page"]{background:#d7f1fa;border-color:#4b9db6;color:#204658}
+html[data-puppy-theme="light"] .site-nav-mobile-tile .nav-ico,
+html[data-puppy-theme="light"] .site-nav-mobile-row .nav-ico,
+html[data-puppy-theme="light"] .site-header .site-nav>.puppy-language-picker::before{color:#0284c7}
+html[data-puppy-theme="light"] .site-nav-mobile-group .site-nav-group-label{color:#0369a1}
+html[data-puppy-theme="light"] .site-nav-mobile-rows,
+html[data-puppy-theme="light"] .site-header .site-nav>.puppy-language-picker{background:#f0f6fa;border-color:#bfd3df;color:#1e4054}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-row{color:#1e4054;border-top-color:#d7e6ef}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-row:hover{background:#e2f3fc;color:#12394c}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-row[aria-current="page"]{background:#d7f1fa;color:#204658}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-row-seasonal{color:#92400e}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-row-seasonal .nav-ico{color:#d97706}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-mobile-row-seasonal:hover{background:#fef3c7;color:#78350f}
+html[data-puppy-theme="light"] .site-nav-limited-chip{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+html[data-puppy-theme="light"] .site-nav-mobile-chevron{color:#7d99ab}
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-play-cta,
+html[data-puppy-theme="light"] .site-header .site-nav a.site-nav-play-cta strong{color:#fff}

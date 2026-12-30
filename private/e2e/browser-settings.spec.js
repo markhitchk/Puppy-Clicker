@@ -50,8 +50,9 @@ test('mobile navigation is compact and settings controls remain reachable',async
  await page.locator('.site-nav-toggle').click();
  const menu=page.locator('.site-header .site-nav.is-open');
  await expect(menu).toBeVisible();
- const columns=await menu.evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length);
- expect(columns).toBe(2);
+ const direction=await menu.evaluate(node=>getComputedStyle(node).flexDirection);
+ expect(direction).toBe('column');
+ await expect(menu.locator('.site-nav-play-cta')).toBeVisible();
  const bounds=await menu.boundingBox();
  expect(bounds.height).toBeLessThan(430);
  await page.keyboard.press('Escape');

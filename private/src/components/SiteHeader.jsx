@@ -58,16 +58,17 @@ export default function Header({page,eventSettings,christmasDecor=false,newYearD
   return()=>{document.body.style.overflow=originalOverflow;};
  },[menuOpen]);
  const navLink=([href,icon,label,current])=><a key={href} className="nav-link" href={href} aria-current={current?"page":undefined}><i className={"nav-ico fas "+icon} aria-hidden="true"/>{label}</a>;
- const mainLinks=[
-  ["/","fa-house",tr("home"),page==="home"],
-  ["/play","fa-paw",tr("play"),page==="play"],
-  ["/pupdex","fa-dog",tr("puppies"),page==="pupdex"],
-  ["/creator","fa-palette","Pup Creator",page==="creator"],
+ const homeLink=["/","fa-house",tr("home"),page==="home"];
+ const playLink=["/play","fa-paw",tr("play"),page==="play"];
+ const pupdexLink=["/pupdex","fa-dog",tr("puppies"),page==="pupdex"];
+ const creatorLink=["/creator","fa-palette","Pup Creator",page==="creator"];
+ const seasonalLinks=[
   ...(christmasEnabled(eventSettings)?[["/26xmas","fa-gift","Christmas 2026",page==="xmas26"]]:[]),
   ...(navVisible(Date.now(),localTimeZone())?[["/newyear","fa-star","New Year 2027",page==="newyear"]]:[]),
-  ["/store","fa-bag-shopping","Store",page==="store"],
-  ["/donate","fa-heart","Donate",page==="donate"],
  ];
+ const storeLink=["/store","fa-bag-shopping","Store",page==="store"];
+ const donateLink=["/donate","fa-heart","Donate",page==="donate"];
+ const mainLinks=[homeLink,playLink,pupdexLink,creatorLink,...seasonalLinks,storeLink,donateLink];
  const menuGroups=[
   {label:"Rewards",links:[
    ["/rewards","fa-gift","Rewards HQ",page==="rewards"],
@@ -84,6 +85,43 @@ export default function Header({page,eventSettings,christmasDecor=false,newYearD
    ["/legal","fa-file-contract",tr("legal"),page==="legal-hub"||page==="legal"],
    ["/settings","fa-gear","Browser Settings",page==="browser-settings"]]},
  ];
+ // Mobile Menu v2 (Menu 1): Play-first grouped panel. Desktop nav and the
+ // desktop More dropdown keep the structure above untouched; this block is
+ // only shown in the drawer layout (below 1280px), where the flat main
+ // links, mobile extras and header language picker are hidden instead.
+ const mobileRow=([href,icon,label,current],seasonal=false)=><a key={href}
+  className={"site-nav-mobile-row"+(seasonal?" site-nav-mobile-row-seasonal":"")}
+  href={href} aria-current={current?"page":undefined}>
+  <i className={"nav-ico fas "+icon} aria-hidden="true"/>
+  <span className="site-nav-mobile-row-label">{label}</span>
+  {seasonal?<span className="site-nav-limited-chip">{tr("limited")}</span>:null}
+  <i className="fas fa-chevron-right site-nav-mobile-chevron" aria-hidden="true"/>
+ </a>;
+ const mobileTile=([href,icon,label,current])=><a key={href} className="site-nav-mobile-tile"
+  href={href} aria-current={current?"page":undefined}>
+  <i className={"nav-ico fas "+icon} aria-hidden="true"/><span>{label}</span>
+ </a>;
+ const mobileMenuGroups=[
+  {label:tr("menuMain"),links:[homeLink,creatorLink,...seasonalLinks.map(link=>[...link,true]),donateLink]},
+  {label:"Rewards",links:[menuGroups[0].links[1]]},
+  ...menuGroups.slice(1),
+ ];
+ const mobileMenu=<div className="site-nav-mobile-menu">
+  <a className="site-nav-play-cta" href={playLink[0]} aria-current={playLink[3]?"page":undefined}>
+   <i className={"nav-ico fas "+playLink[1]} aria-hidden="true"/>
+   <span className="site-nav-play-cta-text"><strong>{playLink[2]}</strong><small>{tr("playJumpBack")}</small></span>
+   <i className="fas fa-chevron-right site-nav-mobile-chevron" aria-hidden="true"/>
+  </a>
+  <div className="site-nav-mobile-tiles">
+   {[pupdexLink,storeLink,menuGroups[0].links[0]].map(mobileTile)}
+  </div>
+  {mobileMenuGroups.map(group=><div className="site-nav-mobile-group" key={group.label} role="group" aria-label={group.label}>
+   <p className="site-nav-group-label" aria-hidden="true">{group.label}</p>
+   <div className="site-nav-mobile-rows">
+    {group.links.map(link=>mobileRow(link.slice(0,4),link[4]))}
+   </div>
+  </div>)}
+ </div>;
  const renderMenuGroups=()=>menuGroups.map(group=><div className="site-nav-group" key={group.label}><p className="site-nav-group-label">{group.label}</p>{group.links.map(navLink)}</div>);
  // Search lives at the top of the Menu itself: a full-width tile in the
  // drawer menu, and the first entry of the desktop More list. Only one is
@@ -107,6 +145,7 @@ export default function Header({page,eventSettings,christmasDecor=false,newYearD
   <nav ref={navRef} id={navId} className={"site-nav"+(menuOpen?" is-open":"")} aria-label="Website"
    onClick={event=>{if(event.target.closest("a[href]"))setMenuOpen(false);}}>
    {menuSearch("site-nav-search",()=>menuButton.current)}
+   {mobileMenu}
    {mainLinks.map(navLink)}
    <details className="site-nav-more" ref={moreRef}>
     <summary>More <span aria-hidden="true">▾</span></summary>
