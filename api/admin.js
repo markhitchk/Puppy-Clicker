@@ -22,6 +22,7 @@ import {altReviewAction} from "./_lib/altReviewAdmin.js";
 import {accountMigrationAction} from "./_lib/accountMigrationAdmin.js";
 import {supportHandler} from "./_lib/supportApi.js";
 import {kofiAdminAction} from "./_lib/kofiAdmin.js";
+import {notifyBanEventBestEffort} from "./_lib/banDiscordNotify.js";
 
 // ===== privacy (merged) =====
 // Account-scoped rights access remains possible even if gameplay is banned.
@@ -842,6 +843,10 @@ export async function action(db,actor,body) {
     // Global ban records are used by PupEye / Android and pup-web-auth.
     const saved=await moderate(db,{p_actor_player_uuid:actor.player.id,p_target_player_uuid:id,p_action:type,
       p_reason:reason,p_expires_at:expiresAt,p_ban_uuid:null});
+    // Best effort only; never fails the committed ban/suspension.
+    await notifyBanEventBestEffort(db,saved?.eventId,{
+      username:registered.username,
+      playerId:target.friend_code||target.player_id||null});
     return {created:true,notice:{type:noticeType,banId:saved?.banId||null,
       username:registered.username,displayName:registered.display_name||registered.username,
       accountId:target.friend_code||target.player_id||null,contactEmail:registered.contact_email||null,
@@ -855,7 +860,9 @@ export async function action(db,actor,body) {
     if(ban.issued_by==="pupeye_web:v2"){
       const note=String(body.note||"").trim();
       if(note.length<5||note.length>500)throw new AdminError(400,"FAIRPLAY_REVIEW_NOTE_REQUIRED");
-      return ensure(await db.rpc("pupeye_web_strict_lift",{p_actor:actor.player.id,p_ban:id,p_note:note}));
+      const lifted=ensure(await db.rpc("pupeye_web_strict_lift",{p_actor:actor.player.id,p_ban:id,p_note:note}));
+      await notifyBanEventBestEffort(db,lifted?.eventId);
+      return lifted?.unchanged?{revoked:true,unchanged:true}:{revoked:true};
     }
     if (!String(ban.issued_by||"").startsWith("web_admin:"))
       throw new AdminError(403,"MANAGE_FROM_ORIGINAL_SYSTEM");
@@ -869,8 +876,9 @@ export async function action(db,actor,body) {
       if ((staff||[]).some(t=>isStaff(t.guild_role)))
         throw new AdminError(403,"CANNOT_UNBAN_STAFF");
     }
-    await moderate(db,{p_actor_player_uuid:actor.player.id,p_target_player_uuid:null,p_action:type,
+    const saved=await moderate(db,{p_actor_player_uuid:actor.player.id,p_target_player_uuid:null,p_action:type,
       p_reason:null,p_expires_at:null,p_ban_uuid:id});
+    await notifyBanEventBestEffort(db,saved?.eventId);
     return {revoked:true};
   }
   if (type==="ip-bans") {

@@ -26,56 +26,6 @@ export type DiscordWebhookPayload = {
   }>;
 };
 
-const EMBEDDED_WEBHOOK_IV_B64 = "9kfeyZohZtDzgpX1";
-const EMBEDDED_WEBHOOK_CIPHER_B64 =
-  "FfXd8OW0ndsbSwu5VnaIUtQQ7rDj6KcoPrQ6a4QcLGiRiZ7Xgx9phUVg0WcKWGYx656Zw/ONN2Pm9axnBLjEdjeaJSlkwdDgHjMnlFC08rnYYbF1N0W+JiNiOE2DGtp6OLtJiBBXtgaA2wYLia8YMOifBipO8TezcFCaU1pCeED/bzsIfuLrVxc=";
-const EMBEDDED_WEBHOOK_KEY_MASK_A =
-  "cc1c8bbb9d1a26a6d499a1696e0950fceb87add2c1c54ccb3e30f56efd6ea644";
-const EMBEDDED_WEBHOOK_KEY_MASK_B =
-  "589c37943ebd9752e190ff0076700d35bfec11cebf9d303cc93dd18ad4e3168e";
-const EMBEDDED_WEBHOOK_AAD = "pupeye-global-ban-discord-v1";
-
-export async function decryptEmbeddedDiscordWebhook(): Promise<string> {
-  const maskA = hexToBytes(EMBEDDED_WEBHOOK_KEY_MASK_A);
-  const maskB = hexToBytes(EMBEDDED_WEBHOOK_KEY_MASK_B);
-  if (maskA.length !== 32 || maskB.length !== 32) {
-    throw new Error("Invalid embedded PupEye webhook key material");
-  }
-
-  const keyBytes = new Uint8Array(32);
-  for (let index = 0; index < keyBytes.length; index += 1) {
-    keyBytes[index] = maskA[index] ^ maskB[index];
-  }
-
-  const key = await crypto.subtle.importKey(
-    "raw",
-    keyBytes,
-    { name: "AES-GCM" },
-    false,
-    ["decrypt"],
-  );
-  const plaintext = await crypto.subtle.decrypt(
-    {
-      name: "AES-GCM",
-      iv: base64ToArrayBuffer(EMBEDDED_WEBHOOK_IV_B64),
-      additionalData: new TextEncoder().encode(EMBEDDED_WEBHOOK_AAD),
-      tagLength: 128,
-    },
-    key,
-    base64ToArrayBuffer(EMBEDDED_WEBHOOK_CIPHER_B64),
-  );
-  const webhookUrl = new TextDecoder().decode(plaintext).trim();
-  const parsed = new URL(webhookUrl);
-  if (
-    parsed.protocol !== "https:" ||
-    parsed.hostname !== "discord.com" ||
-    !parsed.pathname.startsWith("/api/webhooks/")
-  ) {
-    throw new Error("Embedded PupEye webhook failed validation");
-  }
-  return webhookUrl;
-}
-
 const PRESENTATION: Record<string, { title: string; description: string; color: number }> = {
   GLOBAL_BAN_CREATED: {
     title: "🔴 PupEye Global Ban",
@@ -186,57 +136,46 @@ export function buildBanEmbed(summary: BanEmbedSummary): DiscordWebhookPayload {
   };
 }
 
+// The webhook URL lives only in Supabase Vault (PUPEYE_BAN_WEBHOOK).
+// Delivery goes through the pup_notify_ban_discord RPC, the only Vault
+// reader; the URL never appears in code or Edge Function env. When the
+// Vault secret is not set yet the event is left pending (no attempt
+// recorded) so it can backfill after rotation.
 export async function sendBanEventBestEffort(
   admin: AdminClient,
   eventId: number,
-  fetcher: typeof fetch = fetch,
-  webhookOverride?: string,
 ): Promise<void> {
+  let event: Record<string, any> | null = null;
   try {
-    const webhookUrl = webhookOverride?.trim() ||
-      Deno.env.get("PUPPY_GLOBAL_BAN_DISCORD_WEBHOOK")?.trim() ||
-      await decryptEmbeddedDiscordWebhook();
-
-    const { data: event, error: eventError } = await admin
+    const { data, error: eventError } = await admin
       .from("pupeye_ban_events")
       .select("*")
       .eq("id", eventId)
       .single();
-    if (eventError || !event) return;
-
-    if (!webhookUrl) {
-      await markDelivery(admin, event, "not_required", null);
-      return;
-    }
+    if (eventError || !data) return;
+    event = data;
 
     const summary = await loadSummary(admin, event);
-    const response = await fetcher(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildBanEmbed(summary)),
-      signal: AbortSignal.timeout(3_000),
+    const { data: result, error } = await admin.rpc("pup_notify_ban_discord", {
+      p_payload: buildBanEmbed(summary),
     });
-    if (!response.ok) {
-      throw new Error(`Discord webhook returned HTTP ${response.status}`);
+    if (error) throw new Error(error.message ?? "Discord notify RPC failed");
+    if (result?.queued === true) {
+      await markDelivery(admin, event, "sent", null);
+      return;
     }
-    await markDelivery(admin, event, "sent", null);
+    if (result?.reason === "PUPEYE_BAN_WEBHOOK_NOT_SET") return;
+    throw new Error(`Discord notify failed: ${result?.reason ?? "unknown"}`);
   } catch (error) {
-    try {
-      const { data: event } = await admin
-        .from("pupeye_ban_events")
-        .select("*")
-        .eq("id", eventId)
-        .single();
-      if (event) {
-        await markDelivery(
-          admin,
-          event,
-          "failed",
-          error instanceof Error ? error.message.slice(0, 300) : "Discord delivery failed",
-        );
-      }
-    } catch {
-      // Discord delivery is observability only. Never fail a committed moderation action.
+    // Discord delivery is observability only. Never fail a committed
+    // moderation action.
+    if (event) {
+      await markDelivery(
+        admin,
+        event,
+        "failed",
+        error instanceof Error ? error.message.slice(0, 300) : "Discord delivery failed",
+      );
     }
   }
 }
@@ -301,7 +240,7 @@ async function loadSummary(admin: AdminClient, event: Record<string, any>): Prom
 async function markDelivery(
   admin: AdminClient,
   event: Record<string, any>,
-  status: "sent" | "failed" | "not_required",
+  status: "sent" | "failed",
   errorMessage: string | null,
 ): Promise<void> {
   const { error } = await admin.from("pupeye_ban_events")
@@ -348,25 +287,6 @@ function normalizeTimestamp(value: string): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function base64ToArrayBuffer(value: string): ArrayBuffer {
-  const decoded = atob(value);
-  const buffer = new ArrayBuffer(decoded.length);
-  const bytes = new Uint8Array(buffer);
-  for (let index = 0; index < decoded.length; index += 1) {
-    bytes[index] = decoded.charCodeAt(index);
-  }
-  return buffer;
-}
-
-function hexToBytes(value: string): Uint8Array {
-  if (value.length % 2 !== 0) throw new Error("Invalid hex value");
-  const bytes = new Uint8Array(value.length / 2);
-  for (let index = 0; index < bytes.length; index += 1) {
-    bytes[index] = Number.parseInt(value.slice(index * 2, index * 2 + 2), 16);
-  }
-  return bytes;
 }
 
 function stringOrNull(value: unknown): string | null {
