@@ -5,7 +5,7 @@ import {beginPuppyDiscord,verifyPuppySession,applySessionChoice,puppyAuthMessage
 import {AuthStepBar,StaySignedInScreen,SignedInDone,DiscordButton} from "./AuthFlow.jsx";
 import {pendingSessionChoice,clearPendingSessionChoice,rememberedSessionChoice,setPublicSessionMode} from "../lib/sessionDuration.js";
 
-import {completeRecoveryCallback} from "../game/web/recoveryCallback.js";
+import {completeRecoveryCallback,emailLinkMessage} from "../game/web/recoveryCallback.js";
 
 const ISSUES=[
  ["lost_password","Forgot my Pup password"],
@@ -51,6 +51,7 @@ export default function RecoveryPage(){
  const [sessionChoice,setSessionChoice]=useState(()=>rememberedSessionChoice());
  const [doneInfo,setDoneInfo]=useState(null);
  const [stayBusy,setStayBusy]=useState(false),[stayError,setStayError]=useState("");
+ const [switchedAccount,setSwitchedAccount]=useState(false);
  const confirmSessionChoice=async()=>{
   if(stayBusy)return;
   setStayBusy(true);setStayError("");
@@ -80,9 +81,18 @@ export default function RecoveryPage(){
   const start=async()=>{
    try{
     const result=await completeRecoveryCallback(client);
-    if(active&&result.status==='complete')setAuthMessage("Email link verified. You can change the password for your linked Pup Account below.");
+    if(active&&result.status==='complete'){
+     // The callback armed the pending session choice after first
+     // render, so refresh it here or the Stay-signed-in screen
+     // would not show until a reload.
+     setPendingChoice(pendingSessionChoice());
+     setSwitchedAccount(result.switchedAccount===true);
+     setAuthMessage(emailLinkMessage(result.type)+(result.switchedAccount
+      ?" Note: this link signed you in to a different Pup Account than the one previously signed in on this browser. Check the verified username below — if that was not you, sign out instead of continuing."
+      :""));
+    }
    }catch{
-    if(active)setAuthMessage("The email link could not be verified. Open the latest recovery email in the same browser, or request a new link. You can also use Discord recovery.");
+    if(active)setAuthMessage("The email link could not be verified. It may have expired or already been used — request a new link below and open the latest email. You can also use Discord recovery.");
    }
    if(active){starting=false;await readSession();}
   };
@@ -228,6 +238,8 @@ export default function RecoveryPage(){
       onContinue={()=>void confirmSessionChoice()} busy={stayBusy} error={stayError}/>
      {stayError?<p><button type="button" className="pup-link-button" disabled={stayBusy}
       onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setStayError("");}}>Continue for now</button></p>:null}
+     {switchedAccount?<p><button type="button" className="pup-link-button" disabled={stayBusy}
+      onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setSwitchedAccount(false);setPublicSessionMode(false);setAccount(null);setAuthMessage("Signed out. Sign in with your own Pup Account when you are ready.");void client.auth.signOut();}}>This is not my account — sign out instead</button></p>:null}
     </>}
   </section>:null}
   <section className="portal-card" aria-label="What do you need?" style={{marginBottom:20}}>
