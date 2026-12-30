@@ -114,7 +114,7 @@ test('summary shaping orders categories and nulls empty latestAt', () => {
   assert.deepEqual(summary.categories.map((c) => c.key), [
     'gameSave', 'chatMessages', 'trades', 'gifts', 'sessions',
     'activity', 'devices', 'privacyRequests', 'notifications',
-    'creatorSubmissions'
+    'creatorSubmissions', 'kofiOrders'
   ]);
   assert.deepEqual(summary.categories[0], { key: 'gameSave', count: 1, latestAt: '2026-12-27T00:00:00Z' });
   assert.deepEqual(summary.categories[4], { key: 'sessions', count: 0, latestAt: null });

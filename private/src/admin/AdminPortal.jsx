@@ -12,12 +12,13 @@ import AdminRestrictionDialog from "./AdminRestrictionDialog.jsx";
 import AdminEnforcementNotice from "./AdminEnforcementNotice.jsx";
 import AdminAltReview from "./AdminAltReview.jsx";
 import AdminMigrations from "./AdminMigrations.jsx";
+import AdminKofiOrders from "./AdminKofiOrders.jsx";
 import {noticeFromHistory} from "../lib/enforcementEmail.js";
 import {EVENT_SETTINGS} from "../../supabase/functions/_shared/event-settings.js";
 import {formatTime,describeDevice,presentAuditEvent} from "./adminPresentation.js";
 
 const initialSection=()=> {
- const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review|migrations|api|deploy)\/?$/);
+ const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review|migrations|kofi|api|deploy)\/?$/);
  return match?.[1] || "users";
 };
 const joinSourceNames={invite_link:"Invite link (automatic)",friend:"Friend or player",discord:"Discord",youtube:"YouTube",tiktok:"TikTok",
@@ -60,7 +61,18 @@ const normalizeError=(code)=>{
   MIGRATION_BLOCKED:"This migration is blocked. Check the preview conflicts.",
   MIGRATION_EXPIRED:"This migration has expired. Create a new one.",
   MIGRATION_ALREADY_ACTIVE:"A migration for one of these accounts is already in progress.",
-  MIGRATION_UNAVAILABLE:"Account migration is temporarily unavailable. Try again."
+  MIGRATION_UNAVAILABLE:"Account migration is temporarily unavailable. Try again.",
+  KOFI_ADMIN_UNAVAILABLE:"Ko-fi orders are temporarily unavailable. Try again.",
+  KOFI_ORDER_NOT_FOUND:"That Ko-fi order was not found.",
+  KOFI_PRODUCT_NOT_FOUND:"That Ko-fi product was not found.",
+  KOFI_PRODUCT_CODE_INVALID:"That direct link code is not valid.",
+  KOFI_REVOKE_REASON_REQUIRED:"Enter a revocation reason (3-500 characters).",
+  KOFI_USERNAME_REQUIRED:"Enter the exact Pup Account username.",
+  KOFI_RECIPIENT_REQUIRED:"That Pup Account could not be resolved. Check the username.",
+  KOFI_CLOUD_SAVE_REQUIRED:"That account has no cloud save yet, so the order stays pending.",
+  KOFI_BALANCE_LIMIT:"That grant would pass a balance limit; the order stays pending.",
+  DEVELOPER_REQUIRED:"Only Developers can do that Ko-fi action.",
+  STAFF_REQUIRED:"Staff access is required for Ko-fi orders."
  };
  return errors[code] || (code?"Request failed: "+code:"The administration service is temporarily unavailable.");
 };
@@ -377,14 +389,14 @@ export default function AdminPortal(){
    <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} loading={!statsLoaded.activity} onClick={()=>navigate("activity","errors")}/>
   </div>
   <nav className="pup-admin-tabs" aria-label="Administration sections">
-   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>],["api",<><i className="fas fa-gauge-high" aria-hidden="true"/> VPN API</>],["deploy",<><i className="fas fa-rocket" aria-hidden="true"/> Deployment</>]].map(([tab,label])=>
+   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["kofi",<><i className="fas fa-bag-shopping" aria-hidden="true"/> Ko-fi orders</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>],["api",<><i className="fas fa-gauge-high" aria-hidden="true"/> VPN API</>],["deploy",<><i className="fas fa-rocket" aria-hidden="true"/> Deployment</>]].map(([tab,label])=>
     <button key={tab} type="button" className={section===tab?"is-selected":""}
      aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
    <a className="pup-admin-link pup-link-button" href="/account/support"><i className="fas fa-headset" aria-hidden="true"/> Support Panel</a>
    <a className="pup-admin-link pup-link-button" href="/account/admin/creator"><i className="fas fa-palette" aria-hidden="true"/> Creator review</a>
    <a className="pup-admin-link pup-link-button" href="/account/admin/chat"><i className="fas fa-comments" aria-hidden="true"/> Chat moderation</a>
    <a className="pup-admin-link pup-link-button" href="/account/admin/privacy"><i className="fas fa-lock" aria-hidden="true"/> Privacy requests</a>
-   <button type="button" className="pup-admin-refresh" onClick={()=>void refresh(section)} disabled={busy||tabLoading||section==="gifts"}><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh</button>
+   <button type="button" className="pup-admin-refresh" onClick={()=>void refresh(section)} disabled={busy||tabLoading||section==="gifts"||section==="kofi"}><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh</button>
   </nav>
   {error?<p className="pup-admin-error" role="alert">{error}</p>:null}
   {message?<p className="pup-admin-success" role="status">{message}</p>:null}
@@ -573,6 +585,7 @@ export default function AdminPortal(){
    </section>:null}
   {section==="rarity"?<RarityAdmin/>:null}
   {section==="gifts"?<AdminPuppyGifts request={request} role={staff.role}/>:null}
+  {section==="kofi"?<AdminKofiOrders request={request} role={staff.role}/>:null}
   {section==="bans"?<section className="pup-admin-panel">
    <h2>Suspension & ban history</h2><p className="pup-admin-note">Restrictions apply to Android and the website. Timed restrictions stop applying at their end time. Bans issued outside this panel must be managed by their original system.</p>
    <div className="pup-admin-table-wrap"><table className="pup-admin-table">

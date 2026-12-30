@@ -22,7 +22,7 @@ import {
 export const config={matcher:["/assets/redeem-codes.json","/assets/v1/asset_ids.txt","/assets/v2/asset_ids.txt","/assets/discord_rewards/asset_ids.txt","/assets/cursors/README.md","/assets/rewards/README.md","/assets/logos/logos.readme","/((?!assets/|favicon.ico|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|_vercel/).*)"]};
 
 // Paths that get share-preview metadata injected (the old matcher list).
-const METADATA_PATHS=new Set(["/","/pupdex","/puppies","/account","/register","/play","/26xmas","/newyear","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/legal","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/invite/system","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/admin/migrations","/account/admin/api","/account/support","/account/support/users","/account/support/bans","/account/support/signin","/account/bansys/user"]);
+const METADATA_PATHS=new Set(["/","/pupdex","/puppies","/account","/register","/play","/26xmas","/newyear","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/legal","/policies","/support","/donate","/redeem","/rewards","/demo","/help","/patch-notes","/invite/system","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/admin/migrations","/account/admin/kofi","/account/admin/api","/account/support","/account/support/users","/account/support/bans","/account/support/signin","/account/bansys/user"]);
 
 function clientIp(request){
  const raw=request.headers.get("x-vercel-forwarded-for")
@@ -196,7 +196,11 @@ export default async function middleware(request){
  }
  const isApi=url.pathname.startsWith("/api/");
  const isNetworkCheck=url.pathname==="/api/network-check";
- if(!isNetworkCheck){
+ // Ko-fi webhook: Ko-fi's servers carry no cookies and must not be
+ // VPN-gated; the handler is token-gated against Supabase Vault instead.
+ // Exact public path only — never exempt by ?svc= query.
+ const isKofiWebhook=url.pathname==="/api/kofi-webhook";
+ if(!isNetworkCheck&&!isKofiWebhook){
   const gate=await vpnGate(request,isApi);
   if(gate.blocked){
    if(isApi)return new Response(JSON.stringify({ok:false,error:"VPN_BLOCKED"}),{

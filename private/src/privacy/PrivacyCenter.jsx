@@ -85,7 +85,7 @@ const words={
   error:'Unable to load requests. Try again or contact us by email.',loading:'Loading privacy information…',
   reload:'Refresh',signedOut:'You can read privacy information without signing in.',
   status:'Status',submitted:'Submitted',warning:'Do not include passwords, login tokens or private keys.',
-  eraseWarning:'This requests review of deletion across the website and Android. It does not immediately remove your cloud save.',
+  eraseWarning:'This requests review of deletion across the website and Android. It does not immediately remove your cloud save. Paid Ko-fi items are account-bound and will be deleted with your account — erasing does not refund them.',
   onlyNecessary:'Essential storage protects sign-in, security and gameplay syncing. Optional browser customization is controlled through cookie preferences. No analytics cookies are used, and the advertising script loads only if you open the optional Ads viewer.',
   cookies:'Manage cookie choices',
   contactTitle:'Contact us about privacy',contactIntro:'Questions or a privacy request? Email us — you do not need an account to make a request by email, and email requests work the same as requests sent here.',

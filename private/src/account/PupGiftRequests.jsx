@@ -1,7 +1,14 @@
 import React,{useEffect,useState} from "react";
 import {pupWebApi} from "../lib/pupWebApi.js";
+import {useBoundState} from "../hooks/useBoundState.js";
 const human=id=>id?.replace(/^v[0-9]_/, "").replaceAll("_"," ")||"Puppy";
 const time=t=>t?new Date(t).toLocaleString():"—";
+// The catalog/my-requests payloads carry no per-account copy state, so the
+// requester's own bound copy is annotated from the bound-state hook. There
+// is no other party to annotate: requests go to staff/system review.
+const boundNote=copy=>!copy?.bound?null:copy.tradeable
+ ?"You already own a bound copy plus a tradeable copy of this puppy."
+ :"You already own this puppy as an account-bound copy bought on Ko-fi — it can't be traded or gifted.";
 
 export default function PupGiftRequests({embedded=false}={}){
  const [puppies,setPuppies]=useState([]);
@@ -11,6 +18,7 @@ export default function PupGiftRequests({embedded=false}={}){
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [error,setError]=useState("");
+ const boundState=useBoundState();
  const refresh=async()=>{
   try{
    const [catalog,history]=await Promise.all([
@@ -40,8 +48,9 @@ export default function PupGiftRequests({embedded=false}={}){
   <form onSubmit={submit} className="pup-request-form">
    <label htmlFor="pup-request-puppy">Puppy</label>
    <select id="pup-request-puppy" required value={puppyId} onChange={e=>setPuppyId(e.target.value)}>
-    {puppies.map(p=><option key={p.puppy_id} value={p.puppy_id}>{human(p.puppy_id)} ({p.puppy_id})</option>)}
+    {puppies.map(p=><option key={p.puppy_id} value={p.puppy_id}>{human(p.puppy_id)} ({p.puppy_id}){boundState.puppies[p.puppy_id]?.bound?" — account-bound copy owned":""}</option>)}
    </select>
+   {boundNote(boundState.puppies[puppyId])?<p className="pup-request-muted"><i className="fas fa-lock" aria-hidden="true"/> {boundNote(boundState.puppies[puppyId])}</p>:null}
    <label htmlFor="pup-request-note">Reason (optional)</label>
    <textarea id="pup-request-note" maxLength={400} rows={3}
     placeholder="Why would you like this puppy?" value={note} onChange={e=>setNote(e.target.value)}/>
@@ -55,6 +64,7 @@ export default function PupGiftRequests({embedded=false}={}){
     <strong>{human(r.puppy_id)}</strong>
     <span className={"pup-request-state pup-request-"+r.status}>{r.status}</span>
     <small>{time(r.created_at)}</small>
+    {boundNote(boundState.puppies[r.puppy_id])?<small><i className="fas fa-lock" aria-hidden="true"/> {boundNote(boundState.puppies[r.puppy_id])}</small>:null}
     {r.review_note?<small>Staff note: {r.review_note}</small>:null}
    </div>)}
   </div>}

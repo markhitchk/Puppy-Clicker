@@ -8,6 +8,7 @@ import {isLeaderboardActionAllowed,leaderboardParticipation,isRankedAccountEligi
 import {isValidTimeZone,claimOpen,huntOpen} from "../private/supabase/functions/_shared/new-year.js";
 import {getClientIp,lookupIpLocation} from "./_lib/networkRisk.js";
 import {timezoneCountryMismatch} from "./_lib/newYearClaim.js";
+import {kofiWebhookHandler} from "./_lib/kofiWebhook.js";
 
 // ===== avatar (merged) =====
 const BUCKET="pup-profile-avatars";
@@ -352,6 +353,11 @@ async function giftsHandler(req,res){
    if(data?.status==="closed")throw new PupError(409,"NEW_YEAR_CLAIM_CLOSED");
    if(data?.status==="too-fast")throw new PupError(409,"GOLDEN_PAW_HUNT_TOO_FAST");
    result={status:data?.status||"started",rewardTreats:data?.rewardTreats||null,timeZone};
+  }else if(action==="bound-state"){
+   // Per-account bound/tradeable copy state for UI labelling + picker
+   // exclusion. Ledger-backed; unknown state fails closed client-side.
+   const data=ensure(await db.rpc("pup_kofi_bound_state",{p_account:actor.account.id}));
+   result={boundState:data||{puppies:{},accessories:{}}};
   }else if(action==="rewards-overview"){
    const data=ensure(await db.rpc("pup_rewards_overview",{p_account:actor.account.id}));
    result={pending:data?.pending||[],claimed:data?.claimed||[],redemptions:data?.redemptions||[]};
@@ -366,5 +372,6 @@ export default async function handler(req,res){
  const svc=req.query?.svc;
  if(svc==="avatar")return avatarHandler(req,res);
  if(svc==="leaderboard")return leaderboardHandler(req,res);
+ if(svc==="kofi")return kofiWebhookHandler(req,res);
  return giftsHandler(req,res);
 }

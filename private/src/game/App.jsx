@@ -2,6 +2,7 @@ import {getPlayerCacheSync,setPlayerCacheSync} from '../storage/playerCacheWeb.j
 import {readGirlMapSync,readGirlMapNative} from '../storage/girlVersion.js';
 import {rarityLabels,rarityOrder,collectionStats,unlockText,transferText,poolOdds} from '../lib/puppyRarity.js';
 import {usePuppyRarity} from '../hooks/usePuppyRarity.js';
+import {useBoundState,nativeBoundEnabled} from '../hooks/useBoundState.js';
 import DesktopNavigation from './web/DesktopNavigation.jsx';
 import {useLanguage} from "../components/LanguagePicker.jsx";
 import PuppyArtwork from './web/PuppyArtwork.jsx';
@@ -115,6 +116,17 @@ function HeaderActions({children}){
 }
 const skillNames={TAP_TRAINING:'Tap Training',AUTO_TRAINING:'Bonus Training',SMART_SHOPPER:'Smart Shopper',TICKET_SENSE:'Ticket Sense'};
 function Txt({children,muted=false,style={},numberOfLines,...textProps}){return <Text {...textProps} numberOfLines={numberOfLines} style={[styles.text,muted&&styles.muted,style]}>{children}</Text>;}
+// Ko-fi account-bound copy label: the Roster/PupDex lock + tiny muted
+// wording, shared by Play, Care, the desktop care panel and the Gacha
+// reveal so the text cannot fork. Renders nothing unless this account
+// holds a bound copy. `label` names the item when the surrounding UI
+// does not (the equipped accessory); `bothCopy` forces the
+// bound + tradeable wording for a just-earned copy (Gacha reveal) even
+// when the fetched bound state predates that grant.
+function BoundNote({copy,label=null,bothCopy=false,style=null}){
+ if(!copy?.bound)return null;
+ return <Txt muted style={[styles.tiny,style]}><GameIcon name="fa-lock" size={10}/> {label?label+' · ':''}{transferText(null,bothCopy?{bound:true,tradeable:true}:copy)}</Txt>;
+}
 function Card({title,children,subtitle}){return <GlassCard style={styles.card}><View style={styles.cardTitle}><Txt style={styles.heading}>{title}</Txt>{subtitle?<Txt muted style={styles.tiny}>{subtitle}</Txt>:null}</View>{children}</GlassCard>;}
 const AnimatedPressable=Animated.createAnimatedComponent(Pressable);
 function Button({children,onPress,secondary=false,disabled=false,compact=false,danger=false}){
@@ -306,7 +318,7 @@ function AnnouncementBanner({announcement,compact=false}){
   </Pressable>
  </Pressable>;
 }
-function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pendingTaps=0,registry,onTired}){
+function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pendingTaps=0,registry,onTired,account}){
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  // Use the height-fitted portrait from revampedPlayLayout on mobile: a
  // fixed 220 portrait is taller than the stage on short viewports, and
@@ -316,6 +328,8 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
  if(desktop)layout.portrait=Math.min(260,Math.max(200,Math.round((Number(viewportHeight)||900)*0.29)));
  const eventSettings=useEventSettings();
  const announcement=useAnnouncement();
+ const boundState=useBoundState(nativeBoundEnabled(account));
+ const puppyCopy=boundState.puppies[g.puppyStyle],accessoryCopy=boundState.accessories[g.accessory];
  const christmasBanner=Platform.OS==='web'?christmasBannerState({now:clock+(Number.isFinite(g.adventClockOffset)?g.adventClockOffset:0),adventClaims:g.adventClaims,christmasGiftChoice:g.christmasGiftChoice,unlockedPuppies:g.unlockedPuppies,enabled:christmasEnabled(eventSettings)}):null;
  const next=nextPlayReward(g,schedule,clock,{serverDay:Platform.OS==='web'}),cooldown=v6CooldownSeconds(g,clock),bonus=careTapBonus(g);
  const animate=g.animatedUi!==false&&g.tapAnimationsEnabled!==false;
@@ -358,6 +372,8 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
     <Txt numberOfLines={1} style={styles.playIdentityName}>{g.puppyName}</Txt>
     <Txt style={styles.playIdentityMeta}>{pup.assetId||(pup.id.startsWith('v2_')?pup.id:'v1_'+pup.id)} · {pup.id.startsWith('v2_')?'V2':'V1'} Puppies</Txt>
     <View style={[styles.playBadge,styles.playBadgeDesktop]}><Txt style={[styles.playBadgeText,{fontSize:11}]}>Current Puppy</Txt></View>
+    <BoundNote copy={puppyCopy} style={{color:'#B9C4DA',marginTop:6}}/>
+    <BoundNote copy={accessoryCopy} label={g.accessory} style={{color:'#B9C4DA',marginTop:2}}/>
     <View style={{flexDirection:'row',gap:8,marginTop:12}}>
      <Pressable accessibilityRole="button" accessibilityLabel="Rename current puppy" onPress={()=>setRenameOpen(true)} style={styles.playIdentityButton}><Txt style={styles.playIdentityButtonText}><GameIcon name="fa-pen" size={12}/> Rename</Txt></Pressable>
 
@@ -370,8 +386,12 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
   </View>
   {renameOpen?<RenamePuppyDialog name={g.puppyName} onClose={()=>setRenameOpen(false)} onSave={name=>{act({type:'rename',name});setRenameOpen(false);}}/>:null}
   <View testID="play-stage" style={[styles.playStage,desktop&&styles.playStageDesktop]}>
-   {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
-    <Txt style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent}}>CURRENT PUPPY</Txt>
+   {!desktop?<View pointerEvents="none" style={{position:'absolute',top:10,right:12,zIndex:5,alignItems:'flex-end',gap:4,maxWidth:'68%'}}>
+    <View style={{borderWidth:1,borderColor:'rgba(0,229,255,0.48)',backgroundColor:'rgba(0,229,255,0.12)',borderRadius:9,paddingHorizontal:10,paddingVertical:5}}>
+     <Txt style={{fontSize:10,fontWeight:'800',letterSpacing:0.5,color:C.accent}}>CURRENT PUPPY</Txt>
+    </View>
+    <BoundNote copy={puppyCopy} style={{textAlign:'right'}}/>
+    <BoundNote copy={accessoryCopy} label={g.accessory} style={{textAlign:'right'}}/>
    </View>:null}
    <PuppyPlatform name={g.puppyName} desktop={desktop} portraitSize={layout.portrait} reducedMotion={!g.idleAnimationsEnabled}>
     <Pressable testID="puppy-tap-target" accessibilityRole="button" accessibilityLabel={'Tap '+g.puppyName+' to earn Treats'} accessibilityState={{disabled:cooldown>0}} disabled={cooldown>0} onPress={doTap}>
@@ -412,10 +432,11 @@ function PlayScreen({g,act,clock,schedule,viewportHeight,desktop=false,onOpen,pe
   {ticketVisible?<View pointerEvents="none" style={[styles.ticketOverlay,{top:2}]}><Txt style={styles.ticketOverlayTitle}><GameIcon name="fa-ticket" size={14}/> {g.lastTicketDrop} UPGRADE TICKET</Txt></View>:null}
  </View>;
 }
-function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTaps=0,registry,onTired}){
+function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTaps=0,registry,onTired,account}){
+ const boundState=useBoundState(nativeBoundEnabled(account));
  const pup=registry?.items.find(p=>p.id===g.puppyStyle)||ROSTER.find(p=>p.id===g.puppyStyle)||ROSTER[0];
  return <View style={styles.playDashboard}>
-  <PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={schedule} viewportHeight={viewportHeight} onOpen={onOpen} pendingTaps={pendingTaps} onTired={onTired} desktop/>
+  <PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={schedule} viewportHeight={viewportHeight} onOpen={onOpen} pendingTaps={pendingTaps} onTired={onTired} account={account} desktop/>
   <View style={styles.playPanels}>
    <View style={styles.playPanel}>
     <Txt style={styles.playPanelTitle}>Your Resources</Txt>
@@ -439,6 +460,8 @@ function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTa
      <View style={{flex:1,minWidth:0,gap:4}}>
       <Txt style={styles.playCareName}>{g.puppyName}</Txt>
       <Txt muted style={styles.playCareCaption}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt>
+      <BoundNote copy={boundState.puppies[g.puppyStyle]}/>
+      <BoundNote copy={boundState.accessories[g.accessory]} label={g.accessory}/>
       {[['fa-heart','Happiness',g.happiness],['fa-drumstick-bite','Fullness',g.fullness],['fa-bolt','Energy',g.energy],['fa-soap','Cleanliness',g.cleanliness],['fa-handshake','Bond',g.bond]].map(([icon,label,value])=>
        <View key={label} style={styles.playCareRow}>
         <Txt style={styles.playCareRowLabel}><GameIcon name={icon} size={12}/> {label}</Txt>
@@ -456,7 +479,8 @@ function DesktopPlayScreen({g,act,clock,schedule,viewportHeight,onOpen,pendingTa
  </View>;
 }
 // Shipped PuppyRevampedCareScreen, preserving the existing care reducer effects.
-function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
+function CareScreen({g,act,viewportHeight,careBusy=false,registry,account}){
+ const boundState=useBoundState(nativeBoundEnabled(account));
  const {width:careViewportWidth}=useWindowDimensions();
  const careWide=careViewportWidth>=960?{width:'100%',maxWidth:820,alignSelf:'center'}:null;
  const [careBurst,setCareBurst]=useState(null);
@@ -477,7 +501,7 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
   <PageHeader title="Pup Care" subtitle={compact?'Care is separate for each puppy.':'Care for your active puppy. Every puppy keeps its own needs and bond.'}/>
   <View style={[styles.restoredCareIdentity,{paddingVertical:tiny?7:9,position:'relative'},careWide]}>
    <GirlPortrait puppy={pup} size={portraitSize} accessory={g.accessory}/>
-   <View style={{flex:1,gap:4}}><Txt style={{fontSize:16,fontWeight:'900'}}>{g.puppyName}</Txt><Txt muted style={{fontSize:12}}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt></View>
+   <View style={{flex:1,gap:4,minWidth:0}}><Txt style={{fontSize:16,fontWeight:'900'}}>{g.puppyName}</Txt><Txt muted style={{fontSize:12}}>{mood(g)} · Wellness {wellness(g)}% · Bond {g.bond}%</Txt><BoundNote copy={boundState.puppies[g.puppyStyle]}/><BoundNote copy={boundState.accessories[g.accessory]} label={g.accessory}/></View>
    {careBurst?<CelebrationBurst key={careBurst.key} icon={CARE_FA_ICONS[careBurst.kind]}/>:null}
   </View>
   <View testID="care-stats" style={[styles.restoredCarePanel,{paddingVertical:tiny?6:8},careWide]}>
@@ -499,7 +523,8 @@ function CareScreen({g,act,viewportHeight,careBusy=false,registry}){
  </View>;
 }
 // Part 3: actual launched Kotlin V6Shop / V6Prestige, not a generic store.
-function ShopScreen({g,act,onOpen}){
+function ShopScreen({g,act,onOpen,account}){
+ const boundState=useBoundState(nativeBoundEnabled(account));
  const [shopTab,setShopTab]=useState('upgrades');
  const branches=upgradeBranchesForShopTab(shopTab);
  const compact=g.compactNumbers!==false;
@@ -529,7 +554,7 @@ function ShopScreen({g,act,onOpen}){
     return <View key={name} style={styles.shopAccessoryRow}>
      <View style={styles.shopLabel}>
       <Txt style={styles.itemName}>{name}</Txt>
-      <Txt muted style={styles.small}>{name==='None'?'Always available':offer.owned?'Owned permanently':offer.price===0?'Free — Merry Christmas!':offer.price+' Pup Coins'}</Txt>
+      <Txt muted style={styles.small}>{name==='None'?'Always available':offer.owned&&boundState.accessories[name]?.bound?<><GameIcon name="fa-lock" size={11}/> {transferText(null,boundState.accessories[name])}</>:offer.owned?'Owned permanently':offer.price===0?'Free — Merry Christmas!':offer.price+' Pup Coins'}</Txt>
      </View>
      <Button compact disabled={!offer.canBuy}
       onPress={()=>act({type:offer.owned?'equip':'accessory',name})}>{offer.equipped?'Equipped':offer.owned?'Equip':offer.price===0?'Claim free':'Buy'}</Button>
@@ -728,7 +753,7 @@ function PrestigeScreen({g,act,activeCasinoRound=false}){
   </View>
  </View>;
 }
-function RosterScreen({g,act,registry,onUse}){
+function RosterScreen({g,act,registry,onUse,account}){
  // Older/partial saves may lack these arrays; default them so the roster
  // renders instead of tripping the startup error boundary.
  g={...g,unlockedPuppies:Array.isArray(g.unlockedPuppies)?g.unlockedPuppies:[],
@@ -740,13 +765,15 @@ function RosterScreen({g,act,registry,onUse}){
  const [favoritesOnly,setFavoritesOnly]=useState(false);
  const [category,setCategory]=useState('all');
  const {rows,loading,error}=usePuppyRarity();
+ const boundState=useBoundState(nativeBoundEnabled(account));
  const [tier,setTier]=useState('all');
  const allEntries=new Map(registry.items.map(p=>[p.id,p]));
  for(const id of g.unlockedPuppies)if(!allEntries.has(id))allEntries.set(id,{id,name:id,groupTitle:'Owned',groupId:'owned',groupOrder:999,number:0});
  const available=[...allEntries.values()].flatMap(p=>{
   const row=rows.find(r=>r.puppy_id===p.id);
   if(!row&&!g.unlockedPuppies.includes(p.id))return [];
-  return [{...p,...row,unlockSource:unlockText(row),transfer:transferText(row)}];
+  const copyState=boundState.puppies[p.id]||null;
+  return [{...p,...row,copyState,unlockSource:unlockText(row),transfer:transferText(row,copyState)}];
  });
  const [sort,setSort]=useState('unlocked');
  const [inspected,setInspected]=useState(g.puppyStyle);
@@ -796,6 +823,7 @@ function RosterScreen({g,act,registry,onUse}){
       <Txt style={styles.itemName}>{p.name}</Txt>
       <Txt muted style={styles.small}>{p.description}</Txt>
       <Txt muted style={styles.tiny}>{rarityLabels[p.rarity]} · {p.unlockSource}</Txt>
+      {p.copyState?.bound?<Txt muted style={styles.tiny}><GameIcon name="fa-lock" size={10}/> {p.transfer}</Txt>:null}
      </View>
      <Txt style={styles.itemName}>{selected?<GameIcon name="fa-check" size={15}/>:owned?'Choose':<GameIcon name="fa-lock" size={15}/>}</Txt>
     </Pressable>;
@@ -821,7 +849,7 @@ function RosterScreen({g,act,registry,onUse}){
     onPress={()=>act({type:'equip',name})}
     style={[styles.filterChip,{flex:0,minWidth:90},g.accessory===name&&styles.filterChipSelected]}>
     <Txt style={[styles.filterText,g.accessory===name&&styles.filterTextSelected]}>
-     {name}{g.ownedAccessories.includes(name)?'':<> <GameIcon name="fa-lock" size={12}/></>}
+     {name}{boundState.accessories[name]?.bound?' (account-bound)':''}{g.ownedAccessories.includes(name)?'':<> <GameIcon name="fa-lock" size={12}/></>}
     </Txt>
    </Pressable>)}
   </ScrollView>
@@ -863,15 +891,16 @@ function RosterScreen({g,act,registry,onUse}){
    <View style={styles.restoredSelectedRow}>
     <GirlPortrait key={selected.id+':'+(retries[selected.id]||0)} puppy={selected} size={112} unlocked={selectedOwned} accessory={selected.id===g.puppyStyle?g.accessory:'None'}/>
     <View style={{flex:1,gap:2,minWidth:0}}><Txt numberOfLines={1} style={styles.rosterSelectedName}>{displayName(selected)}</Txt><Txt numberOfLines={1} style={styles.rosterMeta}>{nativeId(selected)} · {selected.groupTitle}</Txt>
+     {boundState.puppies[selected.id]?.bound?<Txt muted style={styles.tiny}><GameIcon name="fa-lock" size={10}/> {transferText(null,boundState.puppies[selected.id])}</Txt>:null}
      {selected.id===g.puppyStyle?<Txt style={styles.rosterCurrent}>Current Puppy</Txt>:selectedOwned?<Pressable accessibilityRole="button" accessibilityLabel={'Use '+puppyName(selected)} onPress={()=>onUse?onUse(selected.id):act({type:'switch',id:selected.id,now:Date.now()})}><Txt style={styles.rosterCurrent}>Use Puppy</Txt></Pressable>:<Txt style={styles.rosterMeta}>Locked</Txt>}
     </View>
     <Pressable accessibilityRole="button" accessibilityLabel={(selectedFavorite?'Remove ':'Add ')+displayName(selected)+(selectedFavorite?' from favorites':' to favorites')} accessibilityState={{selected:selectedFavorite,disabled:!selectedOwned}} disabled={!selectedOwned} onPress={()=>act({type:'favorite',id:selected.id})} style={({pressed})=>[styles.rosterHeart,pressed&&{transform:[{scale:.85}]},!selectedOwned&&{opacity:.45}]}><FavoriteHeart favorite={selectedFavorite} size={20} reducedMotion={Boolean(g.reducedMotion||g.animatedUi===false||g.performancePreset==='battery_saver')} style={heartShadow}/></Pressable>
    </View>
    {selected.id===g.puppyStyle?<View style={styles.restoredRosterFilters}>
     <Pressable accessibilityRole="button" accessibilityLabel="Rename current puppy" onPress={()=>setRenameOpen(true)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3}]}><Txt style={styles.rosterActionText}>Rename</Txt></Pressable>
-    <Pressable testID="accessory-picker" accessibilityRole="button" accessibilityLabel="Choose accessory" accessibilityState={{expanded:accessoriesOpen}} onPress={()=>setAccessoriesOpen(!accessoriesOpen)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3,flex:1}]}><Txt style={styles.rosterActionText}>Accessory: {g.accessory}</Txt></Pressable>
+    <Pressable testID="accessory-picker" accessibilityRole="button" accessibilityLabel="Choose accessory" accessibilityState={{expanded:accessoriesOpen}} onPress={()=>setAccessoriesOpen(!accessoriesOpen)} style={[styles.rosterOutline,{minHeight:30,paddingVertical:3,flex:1}]}><Txt style={styles.rosterActionText}>Accessory: {g.accessory}{boundState.accessories[g.accessory]?.bound?' (account-bound)':''}</Txt></Pressable>
    </View>:null}
-   {accessoriesOpen&&selected.id===g.puppyStyle?<View style={styles.rosterOptions}>{['None',...Object.keys(accessoryPrices)].map(name=><Pressable accessibilityRole="button" accessibilityLabel={'Equip '+name} accessibilityState={{disabled:!g.ownedAccessories.includes(name),selected:g.accessory===name}} disabled={!g.ownedAccessories.includes(name)} key={name} onPress={()=>{act({type:'equip',name});setAccessoriesOpen(false);}} style={styles.rosterOption}><Txt>{name}{g.ownedAccessories.includes(name)?g.accessory===name?<> <GameIcon name="fa-check" size={12}/></>:'':<> <GameIcon name="fa-lock" size={12}/></>}</Txt></Pressable>)}</View>:null}
+   {accessoriesOpen&&selected.id===g.puppyStyle?<View style={styles.rosterOptions}>{['None',...Object.keys(accessoryPrices)].map(name=><Pressable accessibilityRole="button" accessibilityLabel={'Equip '+name} accessibilityState={{disabled:!g.ownedAccessories.includes(name),selected:g.accessory===name}} disabled={!g.ownedAccessories.includes(name)} key={name} onPress={()=>{act({type:'equip',name});setAccessoriesOpen(false);}} style={styles.rosterOption}><Txt>{name}{boundState.accessories[name]?.bound?' (account-bound)':''}{g.ownedAccessories.includes(name)?g.accessory===name?<> <GameIcon name="fa-check" size={12}/></>:'':<> <GameIcon name="fa-lock" size={12}/></>}</Txt></Pressable>)}</View>:null}
    {renameOpen&&selected.id===g.puppyStyle?<View style={styles.rosterRename}><TextInput value={editing} onChangeText={setEditing} maxLength={18} accessibilityLabel="Rename puppy" placeholder="Puppy name" placeholderTextColor={C.muted} style={styles.input}/><View style={styles.actions}><Pressable accessibilityRole="button" accessibilityLabel="Save puppy name" disabled={!editing.trim()} onPress={()=>{act({type:'rename',name:editing});setRenameOpen(false);}} style={styles.rosterOutline}><Txt style={styles.rosterActionText}>Save</Txt></Pressable><Pressable accessibilityRole="button" onPress={()=>{setEditing(g.puppyName);setRenameOpen(false);}} style={styles.rosterOutline}><Txt style={styles.rosterActionText}>Cancel</Txt></Pressable></View></View>:null}
   </View>
   {matches.length?<View testID="puppy-roster-grid" style={styles.restoredRosterGrid}>{matches.map(p=>{
@@ -898,7 +927,8 @@ function RosterScreen({g,act,registry,onUse}){
 }
 // Part 4: source-matched mechanical Gacha stages 0 idle / 1 turn+drop /
 // 2 ready to open / 3 opening / 4 reveal. Local guest-only settlement.
-function GachaScreen({g,act,state,registry,onBack,viewportHeight=0}){
+function GachaScreen({g,act,state,registry,onBack,viewportHeight=0,account}){
+ const boundState=useBoundState(nativeBoundEnabled(account));
  const [stage,setStage]=useState(0);
  const [showInfo,setShowInfo]=useState(false);
  const [message,setMessage]=useState('');
@@ -1051,6 +1081,10 @@ function GachaScreen({g,act,state,registry,onBack,viewportHeight=0}){
      </View>
      <Txt style={styles.heading}>{selected?.emoji||<GameIcon name="fa-dog" size={18}/>} {result?.puppyName||'Puppy'}</Txt>
      <Txt muted>{result?.isNewUnlock?'Added to your Puppy Roster.':'Already in your Puppy Roster.'}</Txt>
+     {/* The Gacha copy itself is earned and tradeable; this only labels
+         a pre-existing Ko-fi bound copy of the revealed puppy, so the
+         bound + tradeable wording always applies here. */}
+     <BoundNote copy={result?.puppyId?boundState.puppies[result.puppyId]:null} bothCopy style={{textAlign:'center'}}/>
      <Button onPress={()=>{act({type:'switch',id:result.puppyId,now:Date.now()});reset();}}>Use Puppy</Button>
      <Button secondary onPress={reset}>Another Capsule</Button>
      <Button secondary compact onPress={reset}>Close</Button>
@@ -1756,7 +1790,7 @@ export function PuppyApp({betaMode=false}){
  const usePuppy=id=>{if(!saved.unlockedPuppies.includes(id))return;act({type:'switch',id,now:Date.now()});setTab('play');setSecondary(null);};
  const main=()=>{
   if(secondary==='help')return <GameHelpScreen onOpen={openScreen} onStartGuide={()=>{setSecondary(null);overlayRef.current?.startGuide();}} onStartHunt={()=>{setSecondary(null);overlayRef.current?.startHunt();}}/>;
-  if(secondary==='inventory')return <GameInventoryScreen game={g} registry={registry}/>;
+  if(secondary==='inventory')return <GameInventoryScreen game={g} registry={registry} account={account}/>;
   if(secondary==='achievements')return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
   // Settings presentation: one unified settings screen over the shared
   // settings model renders on both platforms; the few platform-only extras
@@ -1768,15 +1802,15 @@ export function PuppyApp({betaMode=false}){
   if(secondary==='prestige')return <PrestigeScreen g={g} act={act} activeCasinoRound={Boolean(state.blackjack||g.nativeCasinoPending||g.pendingScratch||g.pendingSlots||g.pendingRoulette||g.pendingPlinko||g.pendingWheel)}/>;
   if(secondary==='exchange'||tab==='exchange'&&!secondary)return <PuppyExchangeScreen game={g} registry={registry} account={account} onBack={secondary==='exchange'?()=>setSecondary(null):()=>backToMoreMenu()} onRefresh={refreshAccount} webRequest={webExchangeRequest}/>;
   if(secondary==='roster'||tab==='roster'&&!secondary){
-   const roster=<RosterScreen g={g} act={act} registry={registry} onUse={usePuppy}/>;
+   const roster=<RosterScreen g={g} act={act} registry={registry} onUse={usePuppy} account={account}/>
    return roster;
   }
   if(secondary==='rewards'||tab==='rewards'&&!secondary)return <RewardsScreen g={g} act={act} clock={clock} schedule={state.monthlySchedule} onOpen={openScreen} onPrestige={()=>openScreen('prestige')} pendingTaps={queuedTaps} readOnly={Platform.OS==='web'?account?.gameplayWritable!==true:betaMode&&!(cloudState==='LIVE_SYNCED'||(cloudState==='NO_CLOUD_SAVE'&&account?.gameplayWritable===true))}/>;
-  if(secondary==='gacha'||tab==='gacha'&&!secondary)return <GachaScreen g={{...g,gameplayBusy}} act={act} state={state} registry={registry} onBack={()=>backToMoreMenu()} viewportHeight={contentHeight-6}/>;
+  if(secondary==='gacha'||tab==='gacha'&&!secondary)return <GachaScreen g={{...g,gameplayBusy}} act={act} state={state} registry={registry} onBack={()=>backToMoreMenu()} viewportHeight={contentHeight-6} account={account}/>;
   if(secondary==='casino'||tab==='casino'&&!secondary)return <CasinoScreen g={{...g,gameplayBusy}} act={act} bet={bet} setBet={setBet} state={state} onBack={()=>backToMoreMenu()}/>;
-  if(tab==='play')return desktop?<DesktopPlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps} onTired={()=>overlayRef.current?.showTip('tired')}/>:<PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps} onTired={()=>overlayRef.current?.showTip('tired')}/>
-  if(tab==='care')return <CareScreen registry={registry} g={g} act={act} viewportHeight={contentHeight-6} careBusy={careBusy}/>;
-  if(tab==='shop')return <ShopScreen g={g} act={act} onOpen={openScreen}/>;
+  if(tab==='play')return desktop?<DesktopPlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps} onTired={()=>overlayRef.current?.showTip('tired')} account={account}/>:<PlayScreen registry={registry} g={g} act={act} clock={clock} schedule={state.monthlySchedule} viewportHeight={contentHeight-6} onOpen={openScreen} pendingTaps={queuedTaps} onTired={()=>overlayRef.current?.showTip('tired')} account={account}/>
+  if(tab==='care')return <CareScreen registry={registry} g={g} act={act} viewportHeight={contentHeight-6} careBusy={careBusy} account={account}/>;
+  if(tab==='shop')return <ShopScreen g={g} act={act} onOpen={openScreen} account={account}/>;
   return null;
  };
  // Restore an existing signed session and its cloud save on the startup screen.

@@ -15,6 +15,8 @@ import ConfirmSignOut from '../../../account/ConfirmSignOut.jsx';
 import LanguagePicker from '../../../components/LanguagePicker.jsx';
 import {suggestDisplayName} from '../../../lib/nameSuggestions.js';
 import {PARENTAL_EASY_PRESET} from '../engine/parentalSettings.js';
+import {useBoundState,nativeBoundEnabled} from '../../../hooks/useBoundState.js';
+import {transferText} from '../../../lib/puppyRarity.js';
 
 // The one in-game settings screen for both platforms. It replaces the former
 // split between the DOM WebSettings (web) and this React Native screen
@@ -37,6 +39,12 @@ function LegalLink({path,children}){
 }
 export default function SettingsScreen({g,act,onOpen,registry,notifications,diagnostics,betaMode=false,account,onConnectAccount,onUpdateAccountName,onUpdateBirthday,cloudState,syncStatus,lastSavedAt=null,pendingActions=0,gameplayBusy=false,queuedTaps=0,onRefreshAccount,webMode=false,parentalSettings=null,parentalPinSet=false,onUpdateParentalSettings,focusSection=null,onReplayGuide=null,onStartHunt=null}){
  const web=Platform.OS==='web';
+ // Identity card below shows the current puppy's artwork, so a Ko-fi
+ // bound copy of that puppy is labelled there with the shared wording.
+ // Settings shows no accessory anywhere, so there is no accessory
+ // label to add on this screen.
+ const boundState=useBoundState(nativeBoundEnabled(account));
+ const puppyCopy=boundState.puppies[g.puppyStyle];
  const [expanded,setExpanded]=useState(null),[danger,setDanger]=useState(false),[dangerAction,setDangerAction]=useState(null);
  const [name,setName]=useState(g.guestName),[puppy,setPuppy]=useState(g.puppyName);
  const [profileBusy,setProfileBusy]=useState(false),[profileMessage,setProfileMessage]=useState('');
@@ -271,7 +279,7 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
   {web?<View style={s.webTools}><LanguagePicker/><a className="cyber-button secondary" href="/settings"><i className="fas fa-gear" aria-hidden="true"/> Browser & graphics settings</a></View>:null}
   <View style={s.identity}>
    <PuppyArtwork id={g.puppyStyle} name={g.puppyName} size={76} uri={girlIdentity&&stylePup?.girlImage?stylePup.girlImage:undefined}/>
-   <View style={{flex:1,gap:8}}><T numberOfLines={1} style={s.identityName}>{g.guestName}</T><View style={s.choices}><T style={s.badge}>Lv {guestLevel(g)}</T><T style={s.badge}>{g.xp} XP</T></View>{(betaMode||webMode)?<T style={s.identityStatus}>{connected?'Connected to Pup Account':'Check your cloud connection'}</T>:null}</View>
+   <View style={{flex:1,gap:8,minWidth:0}}><T numberOfLines={1} style={s.identityName}>{g.guestName}</T><View style={s.choices}><T style={s.badge}>Lv {guestLevel(g)}</T><T style={s.badge}>{g.xp} XP</T></View>{puppyCopy?.bound?<T style={{fontSize:10,color:'#D9D2FF'}}><GameIcon name="fa-lock" size={10}/> {transferText(null,puppyCopy)}</T>:null}{(betaMode||webMode)?<T style={s.identityStatus}>{connected?'Connected to Pup Account':'Check your cloud connection'}</T>:null}</View>
   </View>
   <View style={s.searchBox}><TextInput accessibilityLabel="Find a setting" placeholder="Search settings" placeholderTextColor={C.muted} value={searchTerm} onChangeText={updateSearch} style={s.input}/>{searchTerm?<Action onPress={()=>updateSearch('')}>Clear Search</Action>:null}</View>
   {search&&!sections.some(matches)?<T accessibilityRole="status" muted>No settings match your search.</T>:null}

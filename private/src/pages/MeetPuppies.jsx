@@ -5,6 +5,7 @@ import "../styles/puppy-details.css";
 import React,{useEffect,useMemo,useState} from "react";
 // Import alongside the dialog so styling cannot be omitted by a partial stylesheet deploy.
 import {usePuppyRarity} from '../hooks/usePuppyRarity.js';
+import {useBoundState} from '../hooks/useBoundState.js';
 import {client} from '../lib/supabase.js';
 import {pupWebApi} from '../lib/pupWebApi.js';
 import {useRoster} from '../game/src/state/useRoster.js';
@@ -58,7 +59,7 @@ const displayImage=p=>girlImageFor(p)||transparentImage(p);
 function PuppyCard({p,onSelect,artVersion=0,favorite=false,onFavorite}){
  return <PuppyCollectionCard puppy={p} name={p.name} image={displayImage(p)} group={groupLabel(p)} artVersion={artVersion}
   rarity={p.rarity} unlock={unlockText(p)} favorite={favorite} onFavorite={onFavorite}
-  statuses={p.collectionStatus?[{text:p.collectionStatus,className:'meet-puppy-badge-status'}]:[]}
+  statuses={[...(p.collectionStatus?[{text:p.collectionStatus,className:'meet-puppy-badge-status'}]:[]),...(p.copyState?.bound?[{text:'Account-bound',className:'meet-puppy-badge-status'}]:[])]}
   href={puppyDetailsHref(p)} label={'View '+p.name+' puppy details'} onSelect={event=>onSelect?.(event,p)}/>;
 }
 
@@ -72,6 +73,7 @@ function PublicPuppyDetails({puppy,onDismiss,onPrevious,onNext,favorite,onFavori
 export default function MeetPuppies({preview=false}){
  useEffect(()=>{if(preview)return;const old=document.title;document.title="PupDex 🐾 | Puppy Clicker";return()=>{document.title=old;};},[preview]);
  const catalogState=usePuppyRarity();
+ const boundState=useBoundState();
  const {items}=useRoster();
  const [owned,setOwned]=useState(null);
  useEffect(()=>{
@@ -93,8 +95,8 @@ export default function MeetPuppies({preview=false}){
    ...remote,id:row.puppy_id,name:remote?.name||row.puppy_id,group:remote?.groupId||'special'
   };
   const collectionStatus=owned?owned.includes(row.puppy_id)?'Unlocked':'Locked':row.rarity==='unobtainable'?'Locked':null;
-  return {...art,...row,collectionStatus};
- }),[catalogState.rows,items,owned]);
+  return {...art,...row,collectionStatus,copyState:boundState.puppies[row.puppy_id]||null};
+ }),[catalogState.rows,items,owned,boundState]);
  const savedView=recallViewState('pupdex',{tier:'all',order:'roster',query:'',category:'all',ownedFilter:'all'});
  const [tier,setTier]=useState(savedView.tier),[order,setOrder]=useState(savedView.order);
  const [ownedFilter,setOwnedFilter]=useState(savedView.ownedFilter);

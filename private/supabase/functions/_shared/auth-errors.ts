@@ -963,6 +963,66 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "The text payload failed validation or screening.",
   "user": "That text is not valid."
  },
+ "KOFI_ADMIN_UNAVAILABLE": {
+  "category": "server",
+  "support": "Ko-fi Admin action failed in the database. Check the Ko-fi orders tab and migration state.",
+  "user": "Ko-fi orders are temporarily unavailable. Try again shortly."
+ },
+ "KOFI_BALANCE_LIMIT": {
+  "category": "user",
+  "support": "Recipient balance would exceed the safe cap; order stays pending for manual handling.",
+  "user": "That account's balance is too high to deliver this purchase right now."
+ },
+ "KOFI_CLOUD_SAVE_REQUIRED": {
+  "category": "user",
+  "support": "Recipient has no usable cloud save yet; order stays pending until they play and save.",
+  "user": "That account needs a cloud save before delivery. Ask them to open the game once, then retry."
+ },
+ "KOFI_ORDER_NOT_FOUND": {
+  "category": "user",
+  "support": "No Ko-fi order matches that transaction ID.",
+  "user": "That Ko-fi order could not be found. Check the transaction ID."
+ },
+ "KOFI_PAYLOAD_INVALID": {
+  "category": "server",
+  "support": "Ko-fi webhook body was not parseable JSON in the data field.",
+  "user": "The Ko-fi delivery could not be read."
+ },
+ "KOFI_PRODUCT_CODE_INVALID": {
+  "category": "user",
+  "support": "Direct link code failed format validation in Admin.",
+  "user": "That Ko-fi product code doesn't look right. Copy it exactly from Ko-fi."
+ },
+ "KOFI_PRODUCT_NOT_FOUND": {
+  "category": "user",
+  "support": "Unknown Ko-fi product key in Admin mapping.",
+  "user": "That Ko-fi product could not be found."
+ },
+ "KOFI_RECIPIENT_REQUIRED": {
+  "category": "user",
+  "support": "Order has no resolved recipient account yet.",
+  "user": "Pick the Pup Account to deliver this order to first."
+ },
+ "KOFI_REVOKE_REASON_REQUIRED": {
+  "category": "user",
+  "support": "Revocation needs a 3-500 character reason for the audit record.",
+  "user": "Add a short reason for removing this purchase."
+ },
+ "KOFI_TOKEN_INVALID": {
+  "category": "server",
+  "support": "Ko-fi webhook verification token did not match the Vault secret, or the secret is missing. Nothing was granted.",
+  "user": "The Ko-fi delivery could not be verified."
+ },
+ "KOFI_USERNAME_REQUIRED": {
+  "category": "user",
+  "support": "Manual fulfillment needs the recipient Pup username.",
+  "user": "Enter the Pup username to deliver this order to."
+ },
+ "KOFI_WEBHOOK_UNAVAILABLE": {
+  "category": "server",
+  "support": "Ko-fi webhook RPC failed; Ko-fi will retry. Check database/migration state.",
+  "user": "Ko-fi delivery is temporarily unavailable."
+ },
  "LEADERBOARD_UNAVAILABLE": {
   "category": "server",
   "plain": "Leaderboard unavailable",
@@ -1244,6 +1304,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "plain": "Privacy unavailable",
   "support": "The privacy backend failed. Check Supabase status and the API logs.",
   "user": "Privacy requests are temporarily unavailable."
+ },
+ "PURCHASED_ITEM_BOUND": {
+  "category": "user",
+  "plain": "Account-bound puppy",
+  "support": "Player tried to trade/gift a Ko-fi-purchased bound copy. Bound copies never transfer; only a tradeable copy can move.",
+  "user": "This puppy is account-bound and can't be traded or gifted."
  },
  "PUBLISHABLE_KEY_INVALID": {
   "category": "server",

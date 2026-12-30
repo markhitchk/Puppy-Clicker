@@ -29,7 +29,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
  const inventory=area==='inventory',roster=area==='roster';
  const rarity=rarityLabels[puppy.rarity]||(inventory?'Rarity unavailable':'Legacy owned');
  const unlock=puppy.unlockSource||unlockText(puppy.rarity?puppy:null);
- const transfer=puppy.transfer||transferText(puppy.rarity?puppy:null);
+ const transfer=transferText(puppy.rarity?puppy:null,puppy.copyState)||puppy.transfer;
  const title=stage==='use'?'Use Puppy':stage==='rename'?'Rename Puppy':inventory?'Owned Puppy Details':roster&&!owned&&!freeTest?'How to Unlock':'Puppy Details';
  useEffect(()=>{
   const node=ref.current,opener=document.activeElement;
@@ -55,7 +55,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
       size={164} fullResolution onUnavailable={()=>setArtFailed(true)}/></div>
      <div className="meet-detail-name"><h3>{name}</h3>
       <div className="meet-detail-pills"><span>{group}</span><span className="meet-detail-rarity">{rarity}</span>
-       <span>{unlock}</span>{transfer&&<span>{transfer}</span>}{status&&<span className={inventory?'pup-inventory-owned-pill':''}>{status}</span>}
+       <span>{unlock}</span>{transfer&&<span>{puppy.copyState?.bound?<><i className="fas fa-lock" aria-hidden="true"/> </>:null}{transfer}</span>}{status&&<span className={inventory?'pup-inventory-owned-pill':''}>{status}</span>}
        {current&&inventory&&<span>Current puppy</span>}{caps.showFavorites&&favorite&&!caps.canFavorite&&<span className="meet-detail-favorite-chip"><FavoriteHeart favorite/> Favorite</span>}
       </div></div>
     </div>

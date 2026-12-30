@@ -237,6 +237,17 @@ async function eligible(admin:any,account:any,ids:string[],type:"gift"|"trade"){
  if(ids.some(id=>!p.data.some((x:any)=>x.puppy_id===id&&!x.bound&&!x.source_copy&&
    (type==="gift"?x.giftable:x.tradeable))))
   throw new HttpError(409,"EXCHANGE_NOT_TRANSFERABLE","These puppies cannot be transferred.");
+ // Purchased copies are account-bound per copy, not per species: only a
+ // tradeable copy may be offered/countered. Fail closed if copy state
+ // cannot be read. Completion re-checks in the exchange RPC wrapper.
+ const copies=await admin.from("pup_puppy_copies")
+   .select("puppy_id,bound_copy,tradeable_copy")
+   .eq("account_uuid",account).in("puppy_id",ids);
+ requireOk(copies.error);
+ if(ids.some(id=>copies.data.some((x:any)=>x.puppy_id===id&&x.bound_copy&&!x.tradeable_copy)))
+  throw new HttpError(409,"PURCHASED_ITEM_BOUND","This puppy is account-bound and can't be traded or gifted.");
+ if(ids.some(id=>!copies.data.some((x:any)=>x.puppy_id===id&&x.tradeable_copy)))
+  throw new HttpError(409,"EXCHANGE_NOT_TRANSFERABLE","These puppies cannot be transferred.");
 }
 async function snapshot(admin:any,who:any,player:any){
  const policies=await admin.from("pup_exchange_transfer_policy")
@@ -264,9 +275,22 @@ async function snapshot(admin:any,who:any,player:any){
   name:a.display_name||a.username,
   code:players.data.find((p:any)=>p.id===a.player_uuid)?.friend_code||""
  }]));
+ const copies=await admin.from("pup_puppy_copies")
+   .select("puppy_id,bound_copy,tradeable_copy").eq("account_uuid",who.id).limit(500);
+ requireOk(copies.error);
+ const accessoryCopies=await admin.from("pup_accessory_copies")
+   .select("accessory,bound_copy,earned_copy").eq("account_uuid",who.id).limit(100);
+ requireOk(accessoryCopies.error);
  return {
   policies:(policies.data||[]).filter((p:any)=>p.giftable||p.tradeable)
     .map((p:any)=>({id:p.puppy_id,giftable:p.giftable,tradeable:p.tradeable})),
+  // Per-account copy state so pickers exclude bound-only puppies instead
+  // of letting players select-then-get-rejected.
+  copies:Object.fromEntries((copies.data||[]).map((x:any)=>[x.puppy_id,
+    {bound:x.bound_copy===true,tradeable:x.tradeable_copy===true}])),
+  accessoryCopies:Object.fromEntries((accessoryCopies.data||[])
+    .map((x:any)=>[x.accessory,
+    {bound:x.bound_copy===true,tradeable:x.earned_copy===true}])),
   profile:{username:who.display_name||who.username,friendCode:player.friend_code,canGiftAll,canGiftDirect},
   connections:(c.data||[]).map((x:any)=>({
    id:x.id,peer:names.get(x.requester===who.id?x.recipient:x.requester),
@@ -405,7 +429,7 @@ async function exchangeRequest(req:Request):Promise<Response>{
     if(web&&offer.kind==="gift")throw new HttpError(409,"EXCHANGE_NOTIFICATION_REQUIRED","Claim the gift in game notifications.");
     const q=await admin.rpc(web?"pup_exchange_complete":"pup_exchange_complete_native",{p_offer:offer.id,p_actor:me});
     if(q.error){
-      const code=String(q.error.message).match(/EXCHANGE_[A-Z_]+/)?.[0]||"EXCHANGE_TRANSFER_REJECTED";
+      const code=String(q.error.message).match(/(?:EXCHANGE|PURCHASED)_[A-Z_]+/)?.[0]||"EXCHANGE_TRANSFER_REJECTED";
       throw new HttpError(409,code,"The exchange could not be completed. Refresh and try again.");
     }
     return json(200,q.data);

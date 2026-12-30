@@ -49,7 +49,7 @@ const bool = (value) => (typeof value === 'boolean' ? value : null);
 export const SUMMARY_CATEGORIES = Object.freeze([
   'gameSave', 'chatMessages', 'trades', 'gifts', 'sessions',
   'activity', 'devices', 'privacyRequests', 'notifications',
-  'creatorSubmissions',
+  'creatorSubmissions', 'kofiOrders',
 ]);
 
 export function summarizeCategories(rows) {
@@ -166,6 +166,21 @@ export function buildExportDocument(raw = {}) {
     dismissedAt: str(row.dismissed_at),
     // detail jsonb omitted: it can reference other accounts/events.
   }));
+  const kofiOrders = capList(raw.kofiOrders, (row) => ({
+    transactionId: str(row.kofi_transaction_id),
+    type: str(row.type),
+    amount: row.amount == null ? null : String(row.amount),
+    currency: str(row.currency),
+    status: str(row.status),
+    pendingReason: str(row.pending_reason),
+    puppyId: str(row.puppy_id),
+    productKeys: Array.isArray(row.product_keys) ? row.product_keys : [],
+    grantSummary: row.grant_summary ?? null,
+    createdAt: str(row.created_at),
+    grantedAt: str(row.granted_at),
+    revokedAt: str(row.revoked_at),
+    // buyer name/email/message and the verification token deliberately omitted.
+  }));
   const creatorSubmissions = capList(raw.creatorSubmissions, (row) => ({
     name: str(row.name),
     description: str(row.description),
@@ -225,6 +240,7 @@ export function buildExportDocument(raw = {}) {
     devices: devices.items,
     notifications: notifications.items,
     creatorSubmissions: creatorSubmissions.items,
+    kofiOrders: kofiOrders.items,
     consents: {
       termsVersion: num(account.terms_version),
       privacyVersion: num(account.privacy_version),
@@ -243,6 +259,7 @@ export function buildExportDocument(raw = {}) {
       devices: devices.truncated,
       notifications: notifications.truncated,
       creatorSubmissions: creatorSubmissions.truncated,
+      kofiOrders: kofiOrders.truncated,
     },
   };
 }
@@ -267,6 +284,11 @@ export const RETAINED_CATEGORIES = Object.freeze([
     key: 'erasureReceipt',
     label: 'Erasure request receipt',
     reason: 'The erase request itself is kept, anonymized (note scrubbed, account/auth links cleared), as proof the request was handled.',
+  },
+  {
+    key: 'kofiTransactionRecords',
+    label: 'Ko-fi transaction records (anonymized)',
+    reason: 'Ko-fi purchase records are kept anonymized (account, buyer and message links cleared) for payment, refund and chargeback records. Paid bound items are deleted with the account and erasing does not refund them.',
   },
   {
     key: 'retiredIdentifiers',
@@ -303,6 +325,7 @@ export const ERASURE_STEPS = Object.freeze([
   { key: 'notifications', label: 'Notifications', action: 'delete' },
   { key: 'notificationAuthorshipScrub', label: 'Notification authorship references', action: 'scrub' },
   { key: 'creatorSubmissions', label: 'Creator submissions', action: 'delete' },
+  { key: 'kofiPurchases', label: 'Ko-fi bound items and purchase links (paid items are lost, not refunded)', action: 'scrub' },
   { key: 'registrationSources', label: 'Registration source', action: 'delete', optional: true },
   { key: 'registrationInvitesScrub', label: 'Registration invite references', action: 'scrub', optional: true },
   { key: 'altReviewCaseAccounts', label: 'Alt-review case links', action: 'delete' },

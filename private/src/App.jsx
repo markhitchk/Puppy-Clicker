@@ -104,7 +104,7 @@ const ROUTES=[
  [/^\/legal\/(privacy|terms)\/?$/,"legal"],
  [/^\/press(?:kit)?\/?$/,"press"],
  [/^\/(?:pupdex|puppies)\/?$/,"pupdex"],
- [p=>/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events|alt-review|migrations|api|deploy))?\/?$/.test(p)||/^\/account\/bansys\/user=?\/?$/.test(p),"admin"],
+ [p=>/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events|alt-review|migrations|kofi|api|deploy))?\/?$/.test(p)||/^\/account\/bansys\/user=?\/?$/.test(p),"admin"],
  [/^\/account\/support(?:\/(?:users|bans|signin))?\/?$/,"support-panel"],
  ["/account/inventory","account-inventory"],
  [p=>p==="/account"||p==="/register","account"],

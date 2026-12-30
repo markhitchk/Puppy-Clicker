@@ -11,7 +11,7 @@ const KEY=process.env.EXPO_PUBLIC_PUPPY_SUPABASE_KEY||
  'sb_publishable_id7zKwH7BPmmohc7T3RZmA_DTjMaFVU';
 const TABS=[['friends','Friends'],['connect','Connect'],['gifts','Gifts'],
  ['trade','Trade'],['history','History']];
-const empty={profile:null,connections:[],offers:[],policies:[]};
+const empty={profile:null,connections:[],offers:[],policies:[],copies:{}};
 // Exchange errors resolve through the shared error catalog
 // (src/game/web/auth-errors.js), like every other screen: every EXCHANGE_*
 // code the server or web client can throw has a catalog entry. Only codes
@@ -71,7 +71,8 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
     profile:latest.profile||null,
     connections:Array.isArray(latest.connections)?latest.connections:[],
     offers:Array.isArray(latest.offers)?latest.offers:[],
-    policies:Array.isArray(latest.policies)?latest.policies:[]
+    policies:Array.isArray(latest.policies)?latest.policies:[],
+    copies:latest.copies&&typeof latest.copies==='object'?latest.copies:{}
    });
    setError('');
    return true;
@@ -110,9 +111,12 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
  const active=useMemo(()=>new Set(game?.unlockedPuppies||[]),[game?.unlockedPuppies]);
  const canGiftAll=data.profile?.canGiftAll===true;
  const canGiftDirect=data.profile?.canGiftDirect===true;
+ const copies=data.copies||{};
+ const boundOnly=id=>Boolean(copies[id]?.bound&&!copies[id]?.tradeable);
  const eligible=kind=>(registry?.items||[]).filter(p=>
-  kind==='gift'&&canGiftAll ? true : active.has(p.id)&&
+  kind==='gift'&&canGiftAll ? true : active.has(p.id)&&!boundOnly(p.id)&&
    (kind==='gift'?policy.get(p.id)?.giftable:policy.get(p.id)?.tradeable));
+ const boundOwned=(registry?.items||[]).filter(p=>active.has(p.id)&&boundOnly(p.id));
  const puppyLabel=id=>byId.get(id)?.name||id;
  const details=ids=>ids?.length?ids.map(puppyLabel).join(' · '):'No puppies selected';
  const sendFriend=async()=>{
@@ -164,11 +168,18 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
    <View style={styles.wrap}>{pups.map(p=>{
     const checked=chosen.includes(p.id);
     return <Pressable key={p.id} accessibilityRole="checkbox"
+     accessibilityLabel={copies[p.id]?.bound?p.name+', bound copy plus tradeable copy':p.name}
      accessibilityState={{checked}} onPress={()=>setChosen(old=>checked?old.filter(id=>id!==p.id):
       old.length>=max?old:[...old,p.id])} style={[styles.chip,checked&&styles.chipOn]}>
-     <Text style={styles.chipText}>{checked?<><GameIcon name="fa-check" size={12}/> </>:''}{p.name}</Text>
+     <Text style={styles.chipText}>{checked?<><GameIcon name="fa-check" size={12}/> </>:''}{p.name}{copies[p.id]?.bound?' · Bound + tradeable copy':''}</Text>
     </Pressable>;
-   })}</View>
+   })}{!(kind==='gift'&&canGiftAll)?boundOwned.map(p=>
+    <Pressable key={'bound-'+p.id} disabled accessibilityRole="checkbox"
+     accessibilityLabel={p.name+', account-bound, can\'t be traded or gifted'}
+     accessibilityState={{checked:false,disabled:true}} style={[styles.chip,{opacity:.55}]}>
+     <Text style={styles.chipText}><GameIcon name="fa-lock" size={11}/> {p.name} · Account-bound</Text>
+    </Pressable>):null}</View>
+   {!(kind==='gift'&&canGiftAll)&&boundOwned.length?<Text style={styles.muted}>Account-bound puppies were bought on Ko-fi and can\'t be traded or gifted.</Text>:null}
   </View>;
  };
  const offerCard=(o)=><View key={o.id} style={styles.offer}>

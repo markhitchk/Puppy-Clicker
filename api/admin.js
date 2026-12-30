@@ -21,6 +21,7 @@ import {
 import {altReviewAction} from "./_lib/altReviewAdmin.js";
 import {accountMigrationAction} from "./_lib/accountMigrationAdmin.js";
 import {supportHandler} from "./_lib/supportApi.js";
+import {kofiAdminAction} from "./_lib/kofiAdmin.js";
 
 // ===== privacy (merged) =====
 // Account-scoped rights access remains possible even if gameplay is banned.
@@ -65,7 +66,8 @@ async function privacySummary(db,account){
   ['devices','pup_account_devices',byAccount,'last_seen_at'],
   ['privacyRequests','pup_privacy_requests',byAccount,'submitted_at'],
   ['notifications','pup_system_notifications',(q)=>q.eq('player_uuid',account.player_uuid),'created_at'],
-  ['creatorSubmissions','pup_creator_submissions',byAccount,'created_at']
+  ['creatorSubmissions','pup_creator_submissions',byAccount,'created_at'],
+  ['kofiOrders','pup_kofi_orders',(q)=>q.eq('recipient_account_uuid',account.id),'created_at']
  ];
  const [leaderboard,...counts]=await Promise.all([
   db.from('pup_leaderboard_participants').select('opted_in,joined_at,updated_at')
@@ -99,7 +101,7 @@ async function privacyExport(req,db,uid,account){
  const byAccount=(q)=>q.eq('account_uuid',account.id);
  const [player,gameSave,preferences,leaderboard,chatMessages,trades,
   giftRequests,privacyRequests,sessions,activity,devices,notifications,
-  creatorSubmissions]=await Promise.all([
+  creatorSubmissions,kofiOrders]=await Promise.all([
   db.from('pupeye_players')
    .select('friend_code,discord_user_id,discord_username,discord_global_name')
    .eq('id',account.player_uuid).maybeSingle(),
@@ -131,14 +133,17 @@ async function privacyExport(req,db,uid,account){
    (q)=>q.eq('player_uuid',account.player_uuid),'created_at'),
   privacyExportList(db,'pup_creator_submissions',
    'name,description,generation,status,created_at,reviewed_at,review_note,published_puppy_id',
-   byAccount,'created_at')
+   byAccount,'created_at'),
+  privacyExportList(db,'pup_kofi_orders',
+   'kofi_transaction_id,type,amount,currency,status,pending_reason,puppy_id,product_keys,grant_summary,created_at,granted_at,revoked_at',
+   (q)=>q.eq('recipient_account_uuid',account.id),'created_at')
  ]);
  const exportedAt=new Date().toISOString();
  const document=buildExportDocument({
   exportedAt,account,player:rowResult(player),gameSave:rowResult(gameSave),
   preferences:rowResult(preferences),leaderboard:rowResult(leaderboard),
   chatMessages,trades,giftRequests,privacyRequests,sessions,activity,
-  devices,notifications,creatorSubmissions
+  devices,notifications,creatorSubmissions,kofiOrders
  });
  // Audit before responding: if the marker cannot be recorded the export
  // is not handed out, so the rate limit can never be bypassed silently.
@@ -501,6 +506,13 @@ function privacyErasureIds(target){
 }
 async function privacyErasureStepCount(db,step,ids){
  if(step.key==="authUser")return ids.authIds.length;
+ if(step.key==="kofiPurchases"){
+  const result=await db.from("pup_kofi_orders")
+   .select("*",{count:"exact",head:true})
+   .eq("recipient_account_uuid",ids.accountId);
+  if(result.error)throw result.error;
+  return result.count||0;
+ }
  let total=0;
  for(const spec of privacyErasureStepSpecs(step.key,ids)){
   const result=await spec.filter(
@@ -533,6 +545,7 @@ async function privacyErasurePreview(db,target){
     .or(`actor_player_uuid.eq.${playerId},target_player_uuid.eq.${playerId}`)
   ]);
   counts.banAndSafetyRecords=banTargets.error?null:banTargets.count||0;
+  counts.kofiTransactionRecords=counts.kofiPurchases||0;
   counts.adminAuditActions=auditActions.error?null:auditActions.count||0;
  }
  counts.erasureReceipt=1;
@@ -559,6 +572,14 @@ function privacyErasureOptionalSkip(error){
   String(error?.message||""));
 }
 async function runPrivacyErasureStep(db,step,ids){
+ if(step.key==="kofiPurchases"){
+  // Anonymizes orders/entitlements, deletes bound copy state + shop blocks.
+  // Paid bound items die with the account; erasure is not a refund.
+  const {data,error}=await db.rpc("pup_kofi_erasure_scrub",
+   {p_account:ids.accountId});
+  if(error)throw error;
+  return Number(data?.ordersAnonymized||0);
+ }
  if(step.key==="authUser"){
   let deleted=0;
   for(const authId of ids.authIds){
@@ -890,6 +911,9 @@ export async function action(db,actor,body) {
   if (typeof type==="string"&&type.startsWith("alt-review-")) {
     const result=await altReviewAction(db,actor,body,audit);
     if(result)return result;
+  }
+  if (typeof type==="string"&&type.startsWith("kofi-")) {
+    return kofiAdminAction(db,actor,body);
   }
   if (typeof type==="string"&&type.startsWith("migration-")) {
     const result=await accountMigrationAction(db,actor,body,audit);

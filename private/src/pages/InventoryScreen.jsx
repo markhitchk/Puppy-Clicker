@@ -9,6 +9,7 @@ import PuppyCollectionDetails from '../components/PuppyCollectionDetails.jsx';
 import {useCreatorRoster} from "../hooks/useCreatorRoster.js";
 import {mergeCreatorRoster} from "../creator/creatorRoster.js";
 import {usePuppyRarity} from '../hooks/usePuppyRarity.js';
+import {useBoundState} from '../hooks/useBoundState.js';
 import {rarityLabels,rarityOrder,unlockText,transferText} from '../lib/puppyRarity.js';
 import {puppyDetailsHref,puppyAssetId} from '../lib/puppyLinks.js';
 import {useWebAccount} from '../game/web/AccountGate.jsx';
@@ -64,7 +65,7 @@ function OwnedPuppyCard({puppy,game,onInspect}){
  const favorite=Array.isArray(game.favoritePuppies)&&game.favoritePuppies.includes(puppy.id);
  return <PuppyCollectionCard area="inventory" puppy={puppy} name={name} image={girlArtworkUri(puppy)||artworkUri(puppy)} group={puppyGroup(puppy)}
   rarity={puppy.rarity||'unknown'} unlock={unlockText(puppy.rarity?puppy:null)}
-  statuses={[{text:'Owned',className:'meet-puppy-badge-status'},...(current?[{text:'Current',className:'pup-inventory-current-badge'}]:[])]}
+  statuses={[{text:'Owned',className:'meet-puppy-badge-status'},...(current?[{text:'Current',className:'pup-inventory-current-badge'}]:[]),...(puppy.copyState?.bound?[{text:'Account-bound',className:'meet-puppy-badge-status'}]:[])]}
   favorite={favorite} cardClass="pup-inventory-puppy" contentClass="pup-inventory-card-content"
   buttonClass="pup-inventory-view" data={{'data-pup-inventory-id':puppy.id,'data-current':String(current)}}
   label={'View '+name+' puppy details'} onSelect={()=>onInspect(puppy.id)}/>;
@@ -79,6 +80,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
  useEffect(()=>{rememberViewState('inventory',{selected,search,rarityFilter,sort});},[selected,search,rarityFilter,sort]);
  const [detailsId,setDetailsId]=useState(null);
  const catalog=usePuppyRarity();
+ const boundState=useBoundState();
  const creations=useCreatorRoster();
  const roster=mergeCreatorRoster(ROSTER,creations);
  if(!game)return null;
@@ -87,6 +89,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
   const row=catalog.rows.find(item=>item.puppy_id===pup.id);
   const legacy=puppyInfo.get(pup.id);
   return {...pup,...row,description:legacy?.description||pup.description,
+   copyState:boundState.puppies[pup.id]||null,
    emoji:legacy?.emoji||'🐾',current:pup.id===game.puppyStyle,
    favorite:game.favoritePuppies?.includes(pup.id)||false};
  });
@@ -178,7 +181,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
     {accessories.length?<div className="pup-inventory-items">
      {accessories.map(name=><article className="pup-inventory-item" data-rarity="neutral" key={name}>
       <span className="pup-inventory-item-icon" aria-hidden="true"><i className={"fas "+(accessoryIcons[name]||"fa-gift")}/></span>
-      <div><strong>{name}</strong><small>Owned permanently</small></div>
+      <div><strong>{name}</strong><small>{boundState.accessories[name]?.bound?'Account-bound · Bought on Ko-fi · Can\'t be traded or gifted':'Owned permanently'}</small></div>
       {game.accessory===name?<span className="pup-inventory-equipped">Equipped</span>:<span className="meet-puppy-badge meet-puppy-badge-status">Owned</span>}
      </article>)}
     </div>:<p className="pup-inventory-empty">No purchased accessories yet. Visit the Shop to collect some.</p>}

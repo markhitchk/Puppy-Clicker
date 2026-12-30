@@ -32,10 +32,12 @@ repo cannot vouch for itself; only the owner can.
    same commit. `private/tests/ai-security-flag.test.js` enforces this
    in CI.
 
-Last audit: **2026-12-28**, main commit `ab36b50`, read-only static
-audit of every install/build/test script. Re-audited same day for the
-`vercel.json` `/policies` → `/legal` permanent redirect (redirect only;
-no functions, rewrites or scripts changed).
+Last audit: **2026-12-30**, main commit `d646bbf`, read-only static
+audit of every install/build/test script. Re-audited 2026-12-30 for the `vercel.json` Ko-fi webhook rewrite
+(`/api/kofi-webhook` → `/api/gifts?svc=kofi`, absorbed into the existing
+gifts function; API stays at 4 functions) and the
+`/policies` → `/legal` permanent redirect. `package.json` test script
+re-audited 2026-12-30: adds the Ko-fi in-process PGlite run only.
 
 ## Audited behavior (summary)
 
@@ -52,7 +54,7 @@ no functions, rewrites or scripts changed).
   `public/assets`.
 - Native binaries loaded at build: sharp/libvips, Rolldown,
   Tailwind Oxide, Lightning CSS. PGlite (WASM) in tests.
-- `npm test`: 146 test files + 4 in-process PGlite runs against
+- `npm test`: test files + 5 in-process PGlite runs against
   disposable databases. No production connection.
 
 ## Manual-only — owner approval required

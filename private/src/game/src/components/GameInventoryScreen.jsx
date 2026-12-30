@@ -11,7 +11,8 @@ import {UPGRADES,RARITIES} from '../engine/game.js';
 import {LEGACY_V6_PUPPIES} from '../engine/rosterV6.js';
 import {PUPPY_IMAGES} from '../assets/puppies.js';
 import {usePuppyRarity} from '../../../hooks/usePuppyRarity.js';
-import {rarityLabels,rarityOrder,unlockText} from '../../../lib/puppyRarity.js';
+import {rarityLabels,rarityOrder,unlockText,transferText} from '../../../lib/puppyRarity.js';
+import {useBoundState,nativeBoundEnabled} from '../../../hooks/useBoundState.js';
 
 /**
  * React Native port of the website InventoryScreen's in-game (origin="play")
@@ -109,6 +110,7 @@ function InventoryPuppyDetails({puppy,game,onClose,girlMap,onPickGirl}){
       </View>
      </View>
      <Text style={s.sectionBody}>{unlockText(puppy.rarity?puppy:null)}</Text>
+     {transferText(puppy.rarity?puppy:null,puppy.copyState)?<Text style={s.sectionBody}>{puppy.copyState?.bound?<><GameIcon name="fa-lock" size={12}/> </>:null}{transferText(puppy.rarity?puppy:null,puppy.copyState)}</Text>:null}
      {puppy.girlImage?<View style={s.badges}>
       {['boy','girl'].map(v=><Pressable key={v} accessibilityRole="button" accessibilityState={{selected:(girlMap?.[puppy.id]==='girl')===(v==='girl')}}
        accessibilityLabel={'Show '+v+' version'} onPress={()=>onPickGirl?.(puppy.id,v)}
@@ -131,7 +133,7 @@ function InventoryPuppyDetails({puppy,game,onClose,girlMap,onPickGirl}){
  </Modal>;
 }
 
-export default function GameInventoryScreen({game,registry}){
+export default function GameInventoryScreen({game,registry,account}){
  const [selected,setSelected]=useState('puppies');
  const [search,setSearch]=useState('');
  const [rarityFilter,setRarityFilter]=useState('all');
@@ -143,6 +145,7 @@ export default function GameInventoryScreen({game,registry}){
   return()=>{alive=false;};},[]);
  const pickGirl=(id,version)=>{saveGirlChoice(id,version);setGirlMap(m=>({...m,[id]:version}));};
  const catalog=usePuppyRarity();
+ const boundState=useBoundState(nativeBoundEnabled(account));
  if(!game)return null;
  const roster=registry?.items||[];
  const ownedIds=[...new Set(Array.isArray(game.unlockedPuppies)?game.unlockedPuppies:[])].filter(id=>typeof id==='string');
@@ -150,6 +153,7 @@ export default function GameInventoryScreen({game,registry}){
   const row=catalog.rows.find(item=>item.puppy_id===pup.id);
   const legacy=puppyInfo.get(pup.id);
   return {...pup,...row,description:legacy?.description||pup.description,
+   copyState:boundState.puppies[pup.id]||null,
    emoji:legacy?.emoji||'🐾',current:pup.id===game.puppyStyle,
    favorite:game.favoritePuppies?.includes(pup.id)||false};
  });
@@ -202,6 +206,7 @@ export default function GameInventoryScreen({game,registry}){
       <View style={s.badges}>
        <View style={s.pill}><Text style={s.pillText}>Owned</Text></View>
        {current?<View style={s.pill}><Text style={s.pillText}>Current</Text></View>:null}
+       {pup.copyState?.bound?<View style={s.pill}><Text style={s.pillText}><GameIcon name="fa-lock" size={10}/> Account-bound</Text></View>:null}
        <View style={{opacity:pup.favorite?1:0}}><FavoriteHeart favorite={Boolean(pup.favorite)} size={18} reducedMotion={Boolean(game.reducedMotion||game.animatedUi===false||game.performancePreset==='battery_saver')}/></View>
       </View>
      </Pressable>;
@@ -225,7 +230,7 @@ export default function GameInventoryScreen({game,registry}){
    {accessories.length?<View style={s.items}>
     {accessories.map(name=><View key={name} style={s.itemRow}>
      <GameIcon name={accessoryIcons[name]||"fa-gift"} size={20}/>
-     <View style={{flex:1,minWidth:0}}><Text style={s.itemName}>{name}</Text><Text style={s.mutedText}>Owned permanently</Text></View>
+     <View style={{flex:1,minWidth:0}}><Text style={s.itemName}>{name}</Text><Text style={s.mutedText}>{boundState.accessories[name]?.bound?'Account-bound · Bought on Ko-fi · Can\'t be traded or gifted':'Owned permanently'}</Text></View>
      <View style={s.pill}><Text style={s.pillText}>{game.accessory===name?'Equipped':'Owned'}</Text></View>
     </View>)}
    </View>:<Text style={s.mutedText}>No purchased accessories yet. Visit the Shop to collect some.</Text>}

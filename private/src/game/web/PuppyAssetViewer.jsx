@@ -1,8 +1,11 @@
 import React,{useLayoutEffect,useId,useRef,useState} from 'react';
 import PuppyArtwork from './PuppyArtwork.jsx';
-import {rarityLabels} from '../../lib/puppyRarity.js';
+import {rarityLabels,transferText} from '../../lib/puppyRarity.js';
 import '../../styles/artwork.css';
 
+// Puppy-art only (no accessory viewer exists). Callers pass the puppy with
+// copyState from useBoundState, so an owned Ko-fi bound copy is labelled
+// here; public/unowned viewing has no copyState and shows no bound wording.
 export default function PuppyAssetViewer({puppy,assetId,name,uri,collection,onClose,className=""}){
  const titleId=useId();
  const dialogRef=useRef(null);
@@ -53,6 +56,7 @@ export default function PuppyAssetViewer({puppy,assetId,name,uri,collection,onCl
      data-rarity={(puppy.rarity||'common')}>{rarityLabels[puppy.rarity]||'Legacy owned'}</span>
     <span className="meet-asset-id">{assetId}</span>
     <span>{collection}</span>
+    {puppy.copyState?.bound?<span><i className="fas fa-lock" aria-hidden="true"/> {transferText(null,puppy.copyState)}</span>:null}
    </div>
    <div className="meet-asset-actions">
     <button type="button" className="meet-detail-secondary" aria-pressed={checkerboard}

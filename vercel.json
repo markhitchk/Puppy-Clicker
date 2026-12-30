@@ -114,9 +114,26 @@
           "value": "nosniff"
         }
       ]
+    },
+    {
+      "source": "/api/kofi-webhook",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/kofi-webhook",
+      "destination": "/api/gifts?svc=kofi"
+    },
     {
       "source": "/api/creator-art",
       "destination": "/api/creator?svc=art"
@@ -214,4 +231,3 @@
     }
   }
 }
-

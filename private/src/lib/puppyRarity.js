@@ -11,9 +11,18 @@ export const unlockText=row=>{
  if(['test_v1_crash_dummy','test_v2_crash_dummy'].includes(row.puppy_id))return 'Free test puppy';
  return CASINO_PUPPY_POOL.includes(row.puppy_id)?'Casino puppy reward':'No standard reward currently available';
 };
-export const transferText=row=>!row?'':row.bound?'Account-bound':[
- row.giftable?'Giftable':'Gifting restricted',row.tradeable?'Tradeable':'Trading restricted'
-].join(' · ');
+// Species policy text, extended with per-account purchased-copy state
+// when the caller knows it (copy={bound,tradeable} from the Ko-fi ledger).
+export const transferText=(row,copy)=>{
+ if(copy?.bound&&copy?.tradeable)
+  return 'Bound copy + tradeable copy · Bought copy can\'t be traded or gifted';
+ if(copy?.bound)
+  return 'Account-bound · Bought on Ko-fi · Can\'t be traded or gifted';
+ if(!row)return '';
+ return row.bound?'Account-bound':[
+  row.giftable?'Giftable':'Gifting restricted',row.tradeable?'Tradeable':'Trading restricted'
+ ].join(' · ');
+};
 export function collectionStats(rows,owned){
  const count=items=>items.filter(p=>owned.includes(p.puppy_id)).length;
  const regular=rows.filter(p=>p.rarity!=='unobtainable');
