@@ -446,7 +446,10 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .pup-passkey-list{display:flex;flex-direction:column;gap:10px;margin:10px 0}
 .pup-passkey-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;border:1px solid #2c4252;background:#0d1e29}
 .pup-passkey-row>div{flex:1;min-width:0}
-.pup-passkey-row strong{color:#fff;font-size:14px;display:block;overflow-wrap:anywhere}
+.pup-passkey-row strong{color:#fff;font-size:14px;display:block;overflow-wrap:break-word}
+/* The shared text-button rule is full-width; in a passkey row it must
+   stay a compact Remove button or it squeezes the name to one letter. */
+.site-frame .pup-passkey-row>button.account-auth-text-button{width:auto;flex:none;align-self:center}
 .pup-passkey-row p{margin:3px 0 0;color:#93a9ba;font-size:12.5px;line-height:1.45}
 .pup-auth-email-notice{margin-top:14px;padding:12px 14px;border:1px solid #2c4252;border-radius:13px;background:#0d1e29;text-align:center}
 .pup-auth-email-notice .fa-envelope-open-text{color:#00e5ff}

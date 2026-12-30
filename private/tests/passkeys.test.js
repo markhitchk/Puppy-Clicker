@@ -272,3 +272,10 @@ test("client opt-in is web-only; UI is wired through the shared gates",()=>{
  // Registration re-checks the session owns this Pup Account first.
  assert.match(dashboard,/checked\.id!==pupAccount\.id/);
 });
+
+test("passkey row Remove button stays compact, not full-width",()=>{
+ const css=read("../src/styles/shared/account.css");
+ // .site-frame button.account-auth-text-button is width:100% for stacked
+ // forms; without this override it crushes the passkey name on mobile.
+ assert.match(css,/\.site-frame \.pup-passkey-row>button\.account-auth-text-button\{width:auto;flex:none/);
+});
