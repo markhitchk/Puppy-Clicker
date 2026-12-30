@@ -65,6 +65,7 @@ export default function Header({page,eventSettings,christmasDecor=false,newYearD
   ["/creator","fa-palette","Pup Creator",page==="creator"],
   ...(christmasEnabled(eventSettings)?[["/26xmas","fa-gift","Christmas 2026",page==="xmas26"]]:[]),
   ...(navVisible(Date.now(),localTimeZone())?[["/newyear","fa-star","New Year 2027",page==="newyear"]]:[]),
+  ["/store","fa-bag-shopping","Store",page==="store"],
   ["/donate","fa-heart","Donate",page==="donate"],
  ];
  const menuGroups=[

@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync,readdirSync} from "node:fs";
+import {readFileSync,readdirSync,existsSync,statSync} from "node:fs";
 import {
  KOFI_BOUND_DISCLOSURE,KOFI_PRODUCTS,KOFI_SELLABLE_PUPPIES,
- boundCopyText,parseKofiMessage,sellablePuppyByName,
+ boundCopyText,kofiProductUrl,parseKofiMessage,sellablePuppyByName,
 } from "../src/lib/kofiCatalog.js";
 import {parseKofiBody} from "../../api/_lib/kofiWebhook.js";
 import {transferText} from "../src/lib/puppyRarity.js";
@@ -32,6 +32,25 @@ test("catalog: 5 packs + 5 rarity tiers at approved prices, no chips/tickets",()
  // Purchased Treats are the spendable counter only, never lifetime.
  assert.ok(grants.filter(g=>g.itemKey.includes("treats"))
   .every(g=>g.itemKey==="treats"));
+});
+
+
+test("store: every product has live Ko-fi code, URL and picture",()=>{
+ const codes=KOFI_PRODUCTS.map(p=>p.directLinkCode);
+ assert.equal(new Set(codes).size,10);
+ for(const product of KOFI_PRODUCTS){
+  assert.match(product.directLinkCode,/^[a-z0-9]{10}$/);
+  assert.equal(kofiProductUrl(product),"https://ko-fi.com/s/"+product.directLinkCode);
+  assert.equal(product.image,"/assets/store/"+product.key+".svg");
+  const file=new URL("../../public"+product.image,import.meta.url);
+  assert.ok(existsSync(file)&&statSync(file).size>1000,product.key+" picture");
+ }
+ assert.equal(kofiProductUrl({}),null);
+ const info=read("private/src/pages/InfoPages.jsx");
+ assert.match(info,/export function StorePage/);
+ assert.match(info,/kofi-store-grid/);
+ assert.match(info,/Buy on Ko-fi/);
+ assert.match(read("private/src/App.jsx"),/store/);
 });
 
 test("sellable pool: exactly 78 by rarity, excluded puppies absent",()=>{

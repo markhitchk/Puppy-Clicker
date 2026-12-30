@@ -3,9 +3,10 @@
 // tests. The database seed in the Ko-fi migration mirrors these values;
 // private/tests/kofi-shop.test.js cross-checks the two so they cannot drift.
 //
-// directLinkCode values are filled in Admin (Ko-fi orders tab) after the
-// products are created in Ko-fi Shop — the API cannot create products, and
-// no code is guessed here. Until a code is mapped, orders queue as pending.
+// directLinkCode values are the live Ko-fi product codes (created
+// 2026-12-30, also mapped in pup_kofi_products server-side). Product page
+// is https://ko-fi.com/s/<directLinkCode>; image is the approved v2
+// per-item picture served from /assets/store/.
 
 export const KOFI_BOUND_DISCLOSURE =
  "Account-bound: everything in this pack is delivered to the Pup Account you " +
@@ -18,29 +19,29 @@ export const KOFI_BOUND_DISCLOSURE =
  "If a payment is refunded or charged back, the delivered items will be removed.";
 
 export const KOFI_PRODUCTS = Object.freeze([
- {key:"treats_jar",name:"Treats Jar",priceUsd:3,
+ {key:"treats_jar",name:"Treats Jar",priceUsd:3,directLinkCode:"d50350bb1a",image:"/assets/store/treats_jar.svg",
   grants:[{kind:"currency",itemKey:"treats",amount:5000,label:"5,000 Treats"},
           {kind:"currency",itemKey:"bones_v7",amount:10,label:"10 Bones"}]},
- {key:"treats_sack",name:"Big Treats Sack",priceUsd:5,
+ {key:"treats_sack",name:"Big Treats Sack",priceUsd:5,directLinkCode:"7d7fe40bdc",image:"/assets/store/treats_sack.svg",
   grants:[{kind:"currency",itemKey:"treats",amount:12000,label:"12,000 Treats"},
           {kind:"currency",itemKey:"bones_v7",amount:25,label:"25 Bones"}]},
- {key:"coin_purse",name:"Pup Coin Purse",priceUsd:5,
+ {key:"coin_purse",name:"Pup Coin Purse",priceUsd:5,directLinkCode:"08f5bb9418",image:"/assets/store/coin_purse.svg",
   grants:[{kind:"currency",itemKey:"pup_coins_v7",amount:60,label:"60 Pup Coins"}]},
- {key:"royal_pack",name:"Royal Pup Pack",priceUsd:8,
+ {key:"royal_pack",name:"Royal Pup Pack",priceUsd:8,directLinkCode:"57e2a70edf",image:"/assets/store/royal_pack.svg",
   grants:[{kind:"accessory",itemKey:"Crown",amount:1,label:"Crown accessory",conversionCoins:150},
           {kind:"currency",itemKey:"treats",amount:5000,label:"5,000 Treats"}]},
- {key:"supporter_bundle",name:"Golden Supporter Bundle",priceUsd:15,
+ {key:"supporter_bundle",name:"Golden Supporter Bundle",priceUsd:15,directLinkCode:"d891ba9c5f",image:"/assets/store/supporter_bundle.svg",
   grants:[{kind:"currency",itemKey:"treats",amount:30000,label:"30,000 Treats"},
           {kind:"currency",itemKey:"bones_v7",amount:50,label:"50 Bones"},
           {kind:"currency",itemKey:"pup_coins_v7",amount:100,label:"100 Pup Coins"},
           {kind:"accessory",itemKey:"Bandana",amount:1,label:"Bandana accessory",conversionCoins:50},
           {kind:"accessory",itemKey:"Bow",amount:1,label:"Bow accessory",conversionCoins:75},
           {kind:"accessory",itemKey:"Crown",amount:1,label:"Crown accessory",conversionCoins:150}]},
- {key:"puppy_common",name:"Adopt a Common Puppy",priceUsd:3,rarity:"common",conversionCoins:25},
- {key:"puppy_uncommon",name:"Adopt an Uncommon Puppy",priceUsd:4,rarity:"uncommon",conversionCoins:40},
- {key:"puppy_rare",name:"Adopt a Rare Puppy",priceUsd:5,rarity:"rare",conversionCoins:60},
- {key:"puppy_epic",name:"Adopt an Epic Puppy",priceUsd:8,rarity:"epic",conversionCoins:100},
- {key:"puppy_legendary",name:"Adopt a Legendary Puppy",priceUsd:10,rarity:"legendary",conversionCoins:150},
+ {key:"puppy_common",name:"Adopt a Common Puppy",priceUsd:3,directLinkCode:"99bf6bf28a",image:"/assets/store/puppy_common.svg",rarity:"common",conversionCoins:25},
+ {key:"puppy_uncommon",name:"Adopt an Uncommon Puppy",priceUsd:4,directLinkCode:"cd6a02a8f5",image:"/assets/store/puppy_uncommon.svg",rarity:"uncommon",conversionCoins:40},
+ {key:"puppy_rare",name:"Adopt a Rare Puppy",priceUsd:5,directLinkCode:"0035d78476",image:"/assets/store/puppy_rare.svg",rarity:"rare",conversionCoins:60},
+ {key:"puppy_epic",name:"Adopt an Epic Puppy",priceUsd:8,directLinkCode:"cee95555e5",image:"/assets/store/puppy_epic.svg",rarity:"epic",conversionCoins:100},
+ {key:"puppy_legendary",name:"Adopt a Legendary Puppy",priceUsd:10,directLinkCode:"2e90e434a9",image:"/assets/store/puppy_legendary.svg",rarity:"legendary",conversionCoins:150},
 ]);
 
 // 78 sellable Puppy Code puppies (§9.2). Starters, seasonal/event,
@@ -96,6 +97,8 @@ export function sellablePuppyByName(value){
 }
 
 export const kofiProductByKey = (key) => KOFI_PRODUCTS.find(p=>p.key===key)||null;
+export const kofiProductUrl = (product) =>
+ product?.directLinkCode?"https://ko-fi.com/s/"+product.directLinkCode:null;
 
 // Parse the delivery address out of a Ko-fi order message. The buyer is
 // told to write exactly "Pup Account: your-username" and, for puppy tiers,

@@ -27,7 +27,7 @@ import Header from "./components/SiteHeader.jsx";
 import BrandFooter from "./components/SiteFooter.jsx";
 import DeployUpdatePopup from "./components/DeployUpdatePopup.jsx";
 import Home,{DemoPage} from "./pages/Home.jsx";
-import {SupportPage,TransparencyPage,DonatePage,EventAvailabilityMessage} from "./pages/InfoPages.jsx";
+import {SupportPage,TransparencyPage,DonatePage,StorePage,EventAvailabilityMessage} from "./pages/InfoPages.jsx";
 import AccountPortal from "./account/AccountDashboard.jsx";
 import useEventSettings from "./hooks/useEventSettings.js";
 import {christmasEnabled,winterEnabled} from "../supabase/functions/_shared/event-settings.js";
@@ -56,7 +56,7 @@ const AdminChat=lazy(()=>import("./admin/AdminChat.jsx"));
 const SupportPortal=lazy(()=>import("./admin/SupportPortal.jsx"));
 
 
-const LOADING_SCREENS={home:"home",play:"play",demo:"play",pupdex:"puppies",donate:"donate",xmas26:"christmas",newyear:"christmas",redeem:"redeem",rewards:"rewards",chat:"chat","browser-settings":"settings",account:"account","account-inventory":"account",callback:"callback"};
+const LOADING_SCREENS={home:"home",play:"play",demo:"play",pupdex:"puppies",donate:"donate",store:"donate",xmas26:"christmas",newyear:"christmas",redeem:"redeem",rewards:"rewards",chat:"chat","browser-settings":"settings",account:"account","account-inventory":"account",callback:"callback"};
 function loadingScreenFor(page){return page.startsWith("admin")||page==="support-panel"?"admin":LOADING_SCREENS[page]||"page";}
 function AdminPage(){return <WebAccountGate loadingStage="admin"><AdminPortal/></WebAccountGate>;}
 function SupportPanelPage(){return <WebAccountGate loadingStage="admin"><SupportPortal/></WebAccountGate>;}
@@ -111,6 +111,7 @@ const ROUTES=[
  ["/support","support"],
  ["/transparency","transparency"],
  [/^\/donate\/?$/,"donate"],
+ [/^\/store\/?$/,"store"],
  ["/recovery","recovery"],
  ["/redeem","redeem"],
  ["/rewards","rewards"],
@@ -335,6 +336,7 @@ export default function App(){
     "support":()=><SupportPage/>,
     "transparency":()=><TransparencyPage/>,
     "donate":()=><DonatePage/>,
+    "store":()=><StorePage/>,
     "pupeye":()=><PupEyeOverview/>,
     "pupeye-status":()=><WebAccountGate><PupEyeAccountStatus/></WebAccountGate>,
     "xmas26":()=>christmasEnabled(eventSettings)?<Christmas2026 winterEffects={winterEnabled(eventSettings)}/>:<div className="landing"><section className="portal-card" role="status"><h1>Christmas 2026</h1><p><EventAvailabilityMessage settings={eventSettings}/></p></section></div>,
