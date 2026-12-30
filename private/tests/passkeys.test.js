@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {PASSKEY_ORIGIN,passkeySupport,passkeySupportMessage,
- passkeyErrorMessage,signInWithPupPasskey,registerPupPasskey,
+ passkeyErrorCode,passkeyErrorMessage,passkeyDiagnostic,
+ signInWithPupPasskey,registerPupPasskey,
  listPupPasskeys,deletePupPasskey} from "../src/lib/passkeys.js";
 import {pendingSessionChoice,isPublicSessionMode} from "../src/lib/sessionDuration.js";
 
@@ -63,6 +64,101 @@ test("passkey error codes map to player-readable messages",()=>{
  assert.match(passkeyErrorMessage(new Error("???")),/could not complete/);
  assert.doesNotMatch(passkeyErrorMessage({code:"webauthn_verification_failed"}),
   /webauthn_verification_failed/);
+});
+
+test("auth-js WebAuthnError shapes map by code, name, and cause",()=>{
+ // @supabase/auth-js wraps ceremony rejections: code is ERROR_*,
+ // name keeps the DOMException name, cause is the DOMException.
+ const webAuthn=(name,code,causeName=name)=>{
+  const cause=new Error("raw browser detail");cause.name=causeName;
+  const e=new Error("wrapped");e.name=name;e.code=code;e.cause=cause;
+  return e;
+ };
+ const cases=[
+  // Passthrough: the DOMException name says more than the code.
+  [webAuthn("NotAllowedError","ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY"),
+   "NotAllowedError",/cancelled, or no passkey/],
+  [webAuthn("UnknownError","ERROR_AUTHENTICATOR_GENERAL_ERROR"),
+   "ERROR_AUTHENTICATOR_GENERAL_ERROR",/could not finish creating the passkey/],
+  [webAuthn("InvalidStateError","ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED"),
+   "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED",/already has a passkey/],
+  [webAuthn("AbortError","ERROR_CEREMONY_ABORTED"),
+   "ERROR_CEREMONY_ABORTED",/was cancelled/],
+  [webAuthn("ConstraintError","ERROR_AUTHENTICATOR_MISSING_DISCOVERABLE_CREDENTIAL_SUPPORT"),
+   "ERROR_AUTHENTICATOR_MISSING_DISCOVERABLE_CREDENTIAL_SUPPORT",/can't create the kind of passkey/],
+  [webAuthn("ConstraintError","ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT"),
+   "ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT",/screen lock/],
+  [webAuthn("SecurityError","ERROR_INVALID_RP_ID"),
+   "ERROR_INVALID_RP_ID",/only work at puppy-clicker\.vercel\.app/],
+  [webAuthn("SecurityError","ERROR_INVALID_DOMAIN"),
+   "ERROR_INVALID_DOMAIN",/only work at puppy-clicker\.vercel\.app/],
+  [webAuthn("NotSupportedError","ERROR_AUTHENTICATOR_NO_SUPPORTED_PUBKEYCREDPARAMS_ALG"),
+   "ERROR_AUTHENTICATOR_NO_SUPPORTED_PUBKEYCREDPARAMS_ALG",/does not support the kind of passkey/],
+  [webAuthn("NotSupportedError","ERROR_MALFORMED_PUBKEYCREDPARAMS"),
+   "ERROR_MALFORMED_PUBKEYCREDPARAMS",/passkey setup/],
+  [webAuthn("TypeError","ERROR_INVALID_USER_ID_LENGTH"),
+   "ERROR_INVALID_USER_ID_LENGTH",/passkey setup/],
+  [webAuthn("ConstraintError","ERROR_AUTO_REGISTER_USER_VERIFICATION_FAILURE"),
+   "ERROR_AUTO_REGISTER_USER_VERIFICATION_FAILURE",/could not verify you/]
+ ];
+ for(const [error,code,pattern] of cases){
+  assert.equal(passkeyErrorCode(error),code,code);
+  assert.match(passkeyErrorMessage(error),pattern,code);
+  // Diagnostic suffix carries name + code for support reports.
+  assert.ok(passkeyErrorMessage(error).includes(`(${error.name} / ${error.code})`),code);
+  assert.doesNotMatch(passkeyErrorMessage(error),/raw browser detail/);
+ }
+ // Name-only and cause-only shapes still resolve.
+ assert.equal(passkeyErrorCode({name:"UnknownError"}),"UnknownError");
+ const causeOnly=new Error("x");
+ causeOnly.cause=Object.assign(new Error("y"),{name:"NotAllowedError"});
+ assert.equal(passkeyErrorCode(causeOnly),"NotAllowedError");
+});
+
+test("unmapped errors show a safe diagnostic, never raw payloads",()=>{
+ const weird=Object.assign(new Error("secret-token-abc credential-id-xyz"),{
+  name:"WeirdError",code:"ERROR_SOMETHING_NEW"});
+ const message=passkeyErrorMessage(weird);
+ assert.match(message,/could not complete/);
+ assert.ok(message.includes("(WeirdError / ERROR_SOMETHING_NEW)"));
+ assert.doesNotMatch(message,/secret-token|credential-id/);
+ // Non-identifier-shaped name/code are dropped, not displayed.
+ const hostile={name:"<script>alert(1)</script>",code:"a b c",
+  message:"token=abc123"};
+ assert.equal(passkeyDiagnostic(hostile),"");
+ assert.doesNotMatch(passkeyErrorMessage(hostile),/script|abc123|a b c/);
+ // Known server codes stay clean (no diagnostic suffix).
+ assert.doesNotMatch(
+  passkeyErrorMessage({name:"AuthApiError",code:"passkey_disabled"}),
+  /AuthApiError|passkey_disabled/);
+});
+
+test("wrapped ceremony errors keep code + diagnostic through register/sign-in",async()=>{
+ await withSessionStorage(async()=>{
+  const ceremony=()=>{
+   const cause=new Error("The operation either timed out or was not allowed");
+   cause.name="NotAllowedError";
+   const e=new Error(cause.message);
+   e.name="NotAllowedError";
+   e.code="ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY";
+   e.cause=cause;
+   return {data:null,error:e};
+  };
+  const client={auth:{registerPasskey:async()=>ceremony(),
+   signInWithPasskey:async()=>ceremony()}};
+  for(const attempt of [
+   ()=>registerPupPasskey(client,{support:OK}),
+   ()=>signInWithPupPasskey(client,async()=>({}),{support:OK})]){
+   await assert.rejects(attempt,e=>{
+    assert.equal(e.passkeyCode,"NotAllowedError");
+    assert.match(passkeyErrorMessage(e),/cancelled, or no passkey/);
+    assert.ok(passkeyErrorMessage(e)
+     .includes("(NotAllowedError / ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY)"));
+    return true;
+   });
+  }
+  assert.equal(pendingSessionChoice(),null);
+ });
 });
 
 test("passkey sign-in runs provisional-public + pending choice + Pup verification",async()=>{

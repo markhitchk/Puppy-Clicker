@@ -40,8 +40,14 @@ export function passkeySupportMessage(support){
 
 // Supabase returns machine codes (error.code); the browser ceremony
 // itself rejects with DOMException names (NotAllowedError when the
-// player cancels or no matching passkey exists). Map both to one
-// player-readable message; never surface the raw error.
+// player cancels or no matching passkey exists). @supabase/auth-js
+// wraps ceremony rejections in a WebAuthnError whose code is an
+// ERROR_* string and whose name keeps the original DOMException name
+// (cause holds the DOMException). Map all three shapes to one
+// player-readable message. Ceremony failures also carry a short
+// diagnostic suffix (error name + code only — never tokens, credential
+// IDs, or raw payloads) so a player can report exactly what their
+// device said; server-code messages stay clean.
 const PASSKEY_MESSAGES={
  passkey_disabled:"Passkey sign-in is not turned on for Puppy Clicker yet. Use your Pup username and password, or Discord, instead.",
  webauthn_credential_not_found:"No passkey for this Pup Account was found on this device. Sign in with your password or Discord, then add a passkey in Account → Security.",
@@ -57,21 +63,83 @@ const PASSKEY_MESSAGES={
  AbortError:"Passkey sign-in was cancelled. Try again, or use your password or Discord.",
  InvalidStateError:"This device already has a passkey for your Pup Account.",
  SecurityError:"Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.",
+ ConstraintError:"This device could not create a passkey that meets Puppy Clicker's requirements. Make sure a fingerprint, face, or PIN screen lock is set up, then try again in an up-to-date Chrome.",
+ NotSupportedError:"This browser or device does not support the kind of passkey Puppy Clicker needs. Try an up-to-date Chrome, or use your password or Discord.",
+ UnknownError:"Your device could not finish creating the passkey. Try again, and if it keeps happening, update Chrome and Google Play services, or save the passkey to Google Password Manager.",
+ // @supabase/auth-js WebAuthnError codes (ceremony failures).
+ ERROR_CEREMONY_ABORTED:"Passkey sign-in was cancelled. Try again, or use your password or Discord.",
+ ERROR_INVALID_DOMAIN:"Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.",
+ ERROR_INVALID_RP_ID:"Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.",
+ ERROR_INVALID_USER_ID_LENGTH:"Something is wrong with this Pup Account's passkey setup. Use your password or Discord, or contact support.",
+ ERROR_MALFORMED_PUBKEYCREDPARAMS:"Something is wrong with Puppy Clicker's passkey setup. Use your password or Discord, or contact support.",
+ ERROR_AUTHENTICATOR_GENERAL_ERROR:"Your device could not finish creating the passkey. Try again, and if it keeps happening, update Chrome and Google Play services, or save the passkey to Google Password Manager.",
+ ERROR_AUTHENTICATOR_MISSING_DISCOVERABLE_CREDENTIAL_SUPPORT:"This device or browser can't create the kind of passkey Puppy Clicker needs for sign-in. Try an up-to-date Chrome with Google Password Manager, or use your password or Discord.",
+ ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT:"Puppy Clicker passkeys need fingerprint, face, or PIN verification. Set up a screen lock on this device, then try again.",
+ ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED:"This device already has a passkey for your Pup Account.",
+ ERROR_AUTHENTICATOR_NO_SUPPORTED_PUBKEYCREDPARAMS_ALG:"This browser or device does not support the kind of passkey Puppy Clicker needs. Try an up-to-date Chrome, or use your password or Discord.",
+ ERROR_AUTO_REGISTER_USER_VERIFICATION_FAILURE:"Your device could not verify you with fingerprint, face, or PIN. Try again, or use your password or Discord.",
+ ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY:"Passkey sign-in was cancelled, or no passkey for Puppy Clicker was found on this device. Try again, or use your password or Discord.",
  PUP_PASSKEY_WRONG_ORIGIN:"Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.",
  PUP_PASSKEY_UNSUPPORTED:"This browser does not support passkeys. Use your Pup username and password, or Discord, instead.",
  PUP_PASSKEY_NO_SESSION:"Passkey sign-in did not create a session. Try again, or use your password or Discord."
 };
+// Only short identifier-shaped tokens may appear in the diagnostic
+// suffix; anything else (messages, payloads, IDs with odd characters)
+// is dropped rather than shown.
+const SAFE_DIAGNOSTIC_TOKEN=/^[A-Za-z][A-Za-z0-9_.-]{0,80}$/;
+function safeToken(value){
+ return typeof value==="string"&&SAFE_DIAGNOSTIC_TOKEN.test(value)
+  &&value!=="Error"?value:"";
+}
+function errorCandidates(error){
+ const cause=error?.cause;
+ return [error?.code,error?.name,cause?.code,cause?.name,
+  error?.passkeyCode,error?.message,cause?.message]
+  .filter(v=>typeof v==="string"&&v);
+}
 export function passkeyErrorCode(error){
- return error?.code||error?.passkeyCode||error?.name||error?.message||"";
+ const candidates=errorCandidates(error);
+ // ERROR_PASSTHROUGH_* means auth-js could not classify the ceremony
+ // rejection; the DOMException name (NotAllowedError etc.) says more,
+ // so prefer any other mapped candidate over it.
+ const mapped=candidates.filter(c=>c in PASSKEY_MESSAGES);
+ const specific=mapped.find(c=>c!=="ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY");
+ if(specific)return specific;
+ if(mapped.length)return mapped[0];
+ return candidates[0]||"";
+}
+// "(NotAllowedError / ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY)" — name and
+// code only, deduplicated, identifier-shaped or omitted entirely.
+export function passkeyDiagnostic(error){
+ if(typeof error?.passkeyDiagnostic==="string"&&error.passkeyDiagnostic)
+  return error.passkeyDiagnostic;
+ const cause=error?.cause;
+ const parts=[safeToken(error?.name),safeToken(error?.code),
+  safeToken(cause?.name),safeToken(cause?.code)]
+  .filter((v,i,a)=>v&&a.indexOf(v)===i);
+ return parts.length?"("+parts.join(" / ")+")":"";
+}
+function isCeremonyError(error,code){
+ return code.startsWith("ERROR_")
+  ||/^(NotAllowed|Abort|InvalidState|Security|Constraint|NotSupported|Unknown)Error$/.test(code)
+  ||safeToken(error?.code).startsWith("ERROR_");
 }
 export function passkeyErrorMessage(error){
- return PASSKEY_MESSAGES[passkeyErrorCode(error)]
+ const code=passkeyErrorCode(error);
+ const message=PASSKEY_MESSAGES[code]
   ||"Passkey sign-in could not complete. Try again, or use your password or Discord.";
+ // Ceremony and unmapped failures get the diagnostic suffix so the
+ // exact device error can be reported; known server codes do not.
+ if(PASSKEY_MESSAGES[code]&&!isCeremonyError(error,code))return message;
+ const diagnostic=passkeyDiagnostic(error);
+ return diagnostic?message+" "+diagnostic:message;
 }
 function passkeyError(error){
  const code=passkeyErrorCode(error);
  const wrapped=new Error(code||"PUP_PASSKEY_FAILED");
  wrapped.passkeyCode=code;
+ const diagnostic=passkeyDiagnostic(error);
+ if(diagnostic)wrapped.passkeyDiagnostic=diagnostic;
  return wrapped;
 }
 function requirePasskeySupport(support){
