@@ -8,6 +8,7 @@ import JoinSourceFields from "./JoinSourceFields.jsx";
 import {readInviteCode} from "../lib/friendInvite.js";
 import {setPublicSessionMode,isPublicSessionMode,markPendingSessionChoice,clearPendingSessionChoice} from "../lib/sessionDuration.js";
 import {AuthErrorPopup} from "./AuthFlow.jsx";
+import {startSignupEmailVerification} from "../lib/emailVerification.js";
 
 const TERMS="/legal/terms";
 const PRIVACY="/legal/privacy";
@@ -54,7 +55,14 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     const account=await verifyPuppySession(client);
     const {data}=await client.auth.getUser();
     if(!data?.user)throw Error("PUP_WEB_SESSION_INVALID");
-    onAuthenticated?.(data.user,account);
+    // Only when the player opted in above: email the verification
+    // link so their Discord address can become the recovery email.
+    // Best-effort — failure never fails sign-up.
+    const signupEmailVerification=useDiscordEmail
+     ?await startSignupEmailVerification(client,profile.email,
+       {currentEmail:data.user.email,recoveryEmail:account.recoveryEmail})
+     :null;
+    onAuthenticated?.(data.user,{...account,signupEmailVerification});
     return;
    }
    clearPendingSessionChoice();setPublicSessionMode(wasPublic);
@@ -101,10 +109,10 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
      <label className="account-auth-consent">
       <input type="checkbox" checked={useDiscordEmail} disabled={busy||registered}
        onChange={e=>setUseDiscordEmail(e.target.checked)}/>
-      <span>Use this address as my optional support contact email.</span>
+      <span>Use this address as my support contact email, and email me a verification link so it can receive password-reset links.</span>
      </label>
     </>:<p>No verified email was returned by Discord. Email remains optional.</p>}
-    <small>Discord email is not automatically used for Supabase password recovery.</small>
+    <small>Discord email only receives password-reset links after you confirm the verification link we send.</small>
    </div>
    {inviteCode&&<p className="account-security-note">Invite link detected. If verified, the inviter can see your public username, signup date and referral reward status and may earn a gift when you qualify.</p>}
    <JoinSourceFields idPrefix="discord-register" inviteCode={inviteCode} source={joinSource} onSourceChange={setJoinSource}
@@ -121,7 +129,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
    </label>
    <button className="pup-signin-submit" type="submit"
     disabled={busy||registered||!client}>{busy?"Creating Pup Account…":registered?"Account created":"Continue"}</button>
-   <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — verification is coming soon and is skipped for now. Registering with Discord also turns on Discord DM verification codes when verification arrives.</p>
+   <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — sign-in verification codes are coming soon and are skipped for now. Registering with Discord also turns on Discord DM verification codes when verification arrives.</p>
   </form>
   {message?<p role={messageCode?"alert":"status"} className="portal-message">{message}</p>:null}
   {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a></p>:null}

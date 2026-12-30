@@ -7,10 +7,17 @@ import {puppyService} from './supabaseConfig.js';
 import {authStorage} from '../account/authStoragePlatform';
 // These are browser-safe *publishable* credentials, never service-role secrets.
 const {url,key}=puppyService;
+// Passkeys (WebAuthn) are a browser ceremony bound to
+// puppy-clicker.vercel.app (see lib/passkeys.js). Opt in to Supabase's
+// experimental passkey API on web only: this module is also bundled
+// into the React Native app, where there is no window/document and the
+// passkey methods are never called.
+const isWeb=typeof window!=="undefined"&&typeof document!=="undefined";
 export const client =
   url && key
     ? createClient(url, key, {
         auth: {
+          ...(isWeb?{experimental:{passkey:true}}:{}),
           flowType: "pkce",
           persistSession: true,
           // Encrypt auth tokens before writing device storage. Existing

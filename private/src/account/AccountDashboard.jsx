@@ -19,6 +19,8 @@ import ConfirmSignOut from "./ConfirmSignOut.jsx";
 import {friendInviteUrl} from "../lib/friendInvite.js";
 import {accountRole} from "../lib/accountRole.js";
 import {SESSION_CHOICES,normalizeSessionChoice,setPublicSessionMode} from "../lib/sessionDuration.js";
+import {currentPasskeySupport,passkeySupportMessage,passkeyErrorMessage,
+ registerPupPasskey,listPupPasskeys,deletePupPasskey} from "../lib/passkeys.js";
 
 // One browser session can have two pup_web_sessions rows (presence
 // heartbeat + pup_account policy row) sharing a browser_session_id, so
@@ -188,6 +190,10 @@ function AccountDashboard(){
  const [credentialMessage,setCredentialMessage]=useState("");
  const [discordLinkBusy,setDiscordLinkBusy]=useState(false);
  const [discordLinkMessage,setDiscordLinkMessage]=useState("");
+ const [passkeys,setPasskeys]=useState(null);
+ const [passkeyBusy,setPasskeyBusy]=useState(false);
+ const [passkeyMessage,setPasskeyMessage]=useState("");
+ const passkeySupport=currentPasskeySupport();
  // Every card starts closed (phone and desktop). The one exception is a
  // deliberate section deep link such as /account#parental, which opens
  // only that card — seeded here so it is open on first paint, with no
@@ -320,6 +326,45 @@ function AccountDashboard(){
    setCredentialPassword("");setCredentialConfirmation("");setCredentialBusy(false);
   }
  };
+ // Passkeys are bound to puppy-clicker.vercel.app (lib/passkeys.js):
+ // listing/removing works from the signed-in session anywhere, adding
+ // one needs the production domain and a WebAuthn-capable browser.
+ const loadPasskeys=async()=>{
+  try{setPasskeys(await listPupPasskeys(client));}
+  catch{setPasskeys([]);}
+ };
+ useEffect(()=>{
+  if(openSections.includes("account-security")&&passkeys===null)void loadPasskeys();
+ },[openSections]);
+ const addPasskey=async()=>{
+  if(passkeyBusy)return;
+  setPasskeyBusy(true);setPasskeyMessage("");
+  try{
+   // Registering is authorized for the signed-in account only, never
+   // a browser-supplied player ID (same rule as Discord linking).
+   const {data,error}=await client.auth.getUser();
+   if(error||!data?.user)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
+   const checked=await verifyPuppySession(client);
+   if(checked.id!==pupAccount.id)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
+   const created=await registerPupPasskey(client);
+   await loadPasskeys();
+   setPasskeyMessage("Passkey added"+(created?.friendly_name?" ("+created.friendly_name+")":"")
+    +". Next time, choose “Sign in with a passkey” on the sign-in page.");
+  }catch(error){
+   setPasskeyMessage(error?.passkeyCode?passkeyErrorMessage(error):puppyAuthMessage(error));
+  }finally{setPasskeyBusy(false);}
+ };
+ const removePasskey=async(passkeyId)=>{
+  if(passkeyBusy)return;
+  setPasskeyBusy(true);setPasskeyMessage("");
+  try{
+   await deletePupPasskey(client,passkeyId);
+   setPasskeys(old=>(old||[]).filter(p=>p.id!==passkeyId));
+   setPasskeyMessage("Passkey removed. Your password and Discord sign-in are unchanged.");
+  }catch(error){
+   setPasskeyMessage(passkeyErrorMessage(error));
+  }finally{setPasskeyBusy(false);}
+ };
  const inviteUrl=friendInviteUrl(inviteStyle==="v1"?profile.friendCode:profile.username);
  const chooseInviteStyle=style=>{setInviteStyle(style);setPlayerCacheSync('inviteLinkStyle',style);};
  const shareFriendCode=async(value=inviteUrl,label="Invite link")=>{
@@ -417,7 +462,7 @@ function AccountDashboard(){
         "Returned through Discord OAuth. Not automatically a verified Supabase recovery email."):null}
       </>:null}
       {profile.recoveryEmail?detail("Verified recovery email",profile.recoveryEmail,"Confirmed by Supabase Auth. Used for password-reset links."):detail("Verified recovery email","Not configured","Visit /recovery to link and verify an email address.")}
-      {profile.contactEmail?detail("Support contact email",profile.contactEmail,"Visible only to your signed-in account."):null}
+      {profile.contactEmail?detail("Support contact email",profile.contactEmail,profile.recoveryEmail?"Visible only to your signed-in account.":"Not verified yet — verify it at /recovery so it can receive password-reset links."):null}
      </dl>
      <p className="pup-admin-note">For account security, the website records recent signed-in visits, IP address (when available), browser information and page path for authorized staff review. These are website sessions, not Android installations. One session per account: signing in somewhere else ends your other sessions, and changing your display name, username or password, or linking Discord clears your other sessions too — you can view and remove your sessions in the Sessions card on this page.</p>
     </AccountSection>
@@ -520,6 +565,26 @@ function AccountDashboard(){
      </form>
      {credentialMessage?<p className="portal-message" role="status">{credentialMessage}</p>:null}
      <p className="account-security-note">Use a unique password. Sign-in details are sent to Supabase Auth over HTTPS and are not stored in the website's source code or local preferences.</p>
+     <h3><i className="fas fa-fingerprint" aria-hidden="true"/> Passkeys</h3>
+     <p>Sign in with your fingerprint, face, PIN or a security key instead of typing a password. Passkeys only work at <strong>puppy-clicker.vercel.app</strong>, and each one belongs to this Pup Account. Your password and Discord sign-in keep working either way.</p>
+     {passkeys===null
+      ?<p className="account-security-note">Checking your passkeys…</p>
+      :passkeys.length
+       ?<div className="pup-passkey-list">{passkeys.map(passkey=><div className="pup-passkey-row" key={passkey.id}>
+         <div><strong>{passkey.friendly_name||"Passkey"}</strong>
+          <p>{passkey.created_at?"Added "+new Date(passkey.created_at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):"Added"}
+           {passkey.last_used_at?" · Last used "+new Date(passkey.last_used_at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):" · Not used yet"}</p></div>
+         <button type="button" className="account-auth-text-button" disabled={passkeyBusy}
+          onClick={()=>void removePasskey(passkey.id)}>Remove</button>
+        </div>)}</div>
+       :<p className="account-security-note">No passkeys yet for this Pup Account.</p>}
+     <button type="button" className="cta cta-primary stretch" disabled={passkeyBusy||!passkeySupport.supported}
+      onClick={()=>void addPasskey()}>
+      {passkeyBusy?"Waiting for passkey…":"Add a passkey on this device"}
+     </button>
+     {!passkeySupport.supported
+      ?<p className="account-security-note">{passkeySupportMessage(passkeySupport)}</p>:null}
+     {passkeyMessage?<p className="portal-message" role="status">{passkeyMessage}</p>:null}
     </AccountSection>
     <AccountSection id="account-verification" icon="fa-shield-halved" title="Security — verification codes" headingId="account-verification-heading"
      subtitle={(profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.contactEmail||profile.recoveryEmail?"email ready":"email/SMS not set up")}

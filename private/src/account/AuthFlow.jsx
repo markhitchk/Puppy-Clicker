@@ -151,6 +151,16 @@ export function DiscordButton({children,onClick,disabled=false}){
  </button>;
 }
 
+// Passkey sign-in button, shown beside Discord on the sign-in step.
+// The ceremony itself (origin/support gating, session gates) lives in
+// lib/passkeys.js; this is only the shared look.
+export function PasskeyButton({children,onClick,disabled=false}){
+ return <button type="button" className="pup-passkey-button" disabled={disabled} onClick={onClick}>
+  <i className="fas fa-fingerprint" aria-hidden="true"/>
+  <span>{children}</span>
+ </button>;
+}
+
 export function AuthOrDivider(){
  return <div className="pup-auth-or" aria-hidden="true"><span>or</span></div>;
 }

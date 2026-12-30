@@ -99,7 +99,7 @@ test("Discord button is blurple with the real logo; register fields kept",()=>{
  assert.match(css,/\.pup-discord-blurple\{[^}]*background:#5865f2/);
  const register=read("../src/account/WebRegister.jsx");
  for(const expected of [/Generate username/,/Generate strong password/,
-  /Confirm password/,/Support contact email/,/JoinSourceFields/,
+  /Confirm password/,/Support contact &amp; recovery email/,/JoinSourceFields/,
   /Terms of Use/,/Privacy Policy/,/Register with Discord/,
   /Discord DM verification codes/])
   assert.match(register,expected);

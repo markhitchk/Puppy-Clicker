@@ -9,7 +9,9 @@ import PasswordField from "../../account/PasswordField.jsx";
 import GameIcon from "../src/components/GameIcon.jsx";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp,requestPuppyAuth,applySessionChoice} from "./puppyOAuth.js";
-import {AuthStepBar,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,AuthOrDivider} from "../../account/AuthFlow.jsx";
+import {AuthStepBar,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,PasskeyButton,AuthOrDivider} from "../../account/AuthFlow.jsx";
+import {currentPasskeySupport,passkeySupportMessage,passkeyErrorMessage,signInWithPupPasskey} from "../../lib/passkeys.js";
+import {startSignupEmailVerification,emailVerificationCanResend} from "../../lib/emailVerification.js";
 import {getActivitySessionId} from "../../lib/webActivity.js";
 import {rememberedSessionChoice,isPublicSessionMode,setPublicSessionMode,pendingSessionChoice,clearPendingSessionChoice} from "../../lib/sessionDuration.js";
 import {GUEST_SAVE_KEY,parseGuestSave,parseGuestSaveValue} from "../src/state/guestSave.js";
@@ -69,6 +71,17 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  // Discord, register, recovery), never for restored sessions.
  const [pendingChoice,setPendingChoice]=useState(()=>pendingSessionChoice());
  const [doneInfo,setDoneInfo]=useState(null);
+ // Post-sign-up email verification notice (register only): shown on
+ // the Stay-signed-in / done screens, never blocking either. Kept in
+ // gate state because confirmSessionChoice refreshes pupAccount.
+ const [emailNotice,setEmailNotice]=useState(null);
+ const [emailResendBusy,setEmailResendBusy]=useState(false);
+ const resendEmailVerification=async()=>{
+  if(emailResendBusy||!emailNotice?.email)return;
+  setEmailResendBusy(true);
+  try{setEmailNotice(await startSignupEmailVerification(client,emailNotice.email));}
+  finally{setEmailResendBusy(false);}
+ };
  const [stayBusy,setStayBusy]=useState(false),[stayError,setStayError]=useState("");
  const [errorPopup,setErrorPopup]=useState(null);
  const [sessionExpiresAt,setSessionExpiresAt]=useState(0);
@@ -249,6 +262,27 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   }
   finally{setBusy(false);setPassword("");}
  };
+ const passkeySupport=currentPasskeySupport();
+ const loginPasskey=async()=>{
+  if(!client||busy)return;
+  setBusy(true);setError("");setErrorCode("");setSessionEnded(false);
+  try{
+   clearPendingDiscord();
+   // Same gates as password sign-in: provisional-public token, the
+   // Stay-signed-in choice screen, and server Pup Account verification.
+   const account=await signInWithPupPasskey(client,verifyPuppySession);
+   const {data}=await client.auth.getUser();
+   if(data?.user){setUser(data.user);setPupAccount(account);setPendingChoice(pendingSessionChoice());}
+  }catch(e){
+   const code=typeof e?.message==="string"?e.message:"";
+   // Passkey ceremony errors get passkey wording; Pup Account
+   // verification failures keep the shared auth catalog wording.
+   const message=e?.passkeyCode?passkeyErrorMessage(e):puppyAuthMessage(e);
+   setError(message);setErrorCode(code);
+   setErrorPopup({title:"Sign-in could not complete",message,code});
+  }
+  finally{setBusy(false);}
+ };
  if(loading){const screen=hasPuppyDiscordCallback()?"callback":loadingStage||"account";
   return <WebLoading key={screen} compact={compact} screen={screen} completed={screen==="admin"?undefined:loadStep}/>;}
  // Banned and under-review users may inspect their own standing at
@@ -313,6 +347,12 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
        onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setPublicSessionMode(false);void client.auth.signOut();}}>Sign out</button>
      </div>:null}
     </>}
+   {emailNotice?.message?<div className="pup-auth-email-notice" role="status">
+    <p className="pup-auth-small"><i className="fas fa-envelope-open-text" aria-hidden="true"/> {emailNotice.message}</p>
+    {emailVerificationCanResend(emailNotice)?<button type="button" className="pup-link-button"
+     disabled={emailResendBusy} onClick={()=>void resendEmailVerification()}>
+     {emailResendBusy?"Resending…":"Resend verification email"}</button>:null}
+   </div>:null}
   </section>
   {authPopup}
  </div>;
@@ -370,6 +410,14 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <DiscordButton disabled={busy||!client} onClick={()=>void loginDiscord()}>
      {busy?"Opening Discord…":recovery?"Recover with linked Discord":"Sign in with Discord"}
     </DiscordButton>
+    {!recovery?<>
+     <PasskeyButton disabled={busy||!client||!passkeySupport.supported} onClick={()=>void loginPasskey()}>
+      {busy?"Waiting for passkey…":"Sign in with a passkey"}
+     </PasskeyButton>
+     {passkeySupport.supported
+      ?<p className="pup-auth-small">Use a passkey you added in Account → Security on puppy-clicker.vercel.app — fingerprint, face, PIN or security key, no password to type.</p>
+      :<p className="pup-auth-small">{passkeySupportMessage(passkeySupport)}</p>}
+    </>:null}
     {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Pup Account. Verification codes are coming soon and are skipped for now — after recovering you'll choose how long to stay signed in.</p>:null}
     {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Pup Accounts have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
@@ -385,6 +433,8 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    </>:<>
    <WebRegister onAuthenticated={(newUser,account)=>{
     setUser(newUser);setPupAccount(account);setError("");setPendingChoice(pendingSessionChoice());
+    if(account?.signupEmailVerification?.message)
+     setEmailNotice(account.signupEmailVerification);
     if(globalThis.location?.pathname==="/register")
      globalThis.history?.replaceState?.(globalThis.history.state,"","/account");
    }} onSignIn={()=>chooseMode("signin")}/></>}

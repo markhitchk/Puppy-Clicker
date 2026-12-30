@@ -439,6 +439,18 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .pup-discord-blurple:hover:not(:disabled){background:#4752c4}
 .pup-discord-blurple:disabled{opacity:.65;cursor:wait}
 .pup-discord-blurple .pup-discord-login-icon{width:26px;height:26px;color:#fff;flex:none}
+.pup-passkey-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:13px 16px;border:1px solid #2c4252;border-radius:13px;background:#0d1e29;color:#eaf7ff;font:inherit;font-weight:900;cursor:pointer}
+.pup-passkey-button:hover:not(:disabled){border-color:#00e5ff;background:rgba(0,229,255,.07)}
+.pup-passkey-button:disabled{opacity:.65;cursor:wait}
+.pup-passkey-button .fa-fingerprint{color:#00e5ff;font-size:20px;flex:none}
+.pup-passkey-list{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.pup-passkey-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;border:1px solid #2c4252;background:#0d1e29}
+.pup-passkey-row>div{flex:1;min-width:0}
+.pup-passkey-row strong{color:#fff;font-size:14px;display:block;overflow-wrap:anywhere}
+.pup-passkey-row p{margin:3px 0 0;color:#93a9ba;font-size:12.5px;line-height:1.45}
+.pup-auth-email-notice{margin-top:14px;padding:12px 14px;border:1px solid #2c4252;border-radius:13px;background:#0d1e29;text-align:center}
+.pup-auth-email-notice .fa-envelope-open-text{color:#00e5ff}
+.pup-auth-email-notice .pup-link-button{margin-top:8px}
 .pup-auth-stay,.pup-auth-done,.pup-auth-verify-disabled{display:flex;flex-direction:column;gap:13px;min-width:0}
 .pup-auth-stay h3,.pup-auth-done h3,.pup-auth-verify-disabled h3{font-size:25px;font-weight:900;color:#fff;text-align:center;margin:0}
 .pup-auth-stay [role="radiogroup"]{display:flex;flex-direction:column;gap:10px}

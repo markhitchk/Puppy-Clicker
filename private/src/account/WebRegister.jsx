@@ -12,6 +12,7 @@ import {lookupInviteUsername} from "../lib/friendInvitePreview.js";
 import {puppyService} from "../lib/supabaseConfig.js";
 import {setPublicSessionMode,isPublicSessionMode,markPendingSessionChoice,clearPendingSessionChoice} from "../lib/sessionDuration.js";
 import {AuthErrorPopup,DiscordButton,AuthOrDivider} from "./AuthFlow.jsx";
+import {startSignupEmailVerification} from "../lib/emailVerification.js";
 
 // Mirror the Supabase Auth password policy before submitting a new account.
 const PASSWORD_SYMBOLS=new Set(["!","@","#","$","%","^","&","*","(",")","_","+","-","=","[","]","{","}",";","'","\\",":","\"","|","<",">","?",",",".","/","`","~"]);
@@ -122,7 +123,9 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    }
    setRegistered(true);
    setPassword("");setConfirm("");
-   setMessage("Pup Account created. You can now sign in with this username and password. Pup Accounts have one session at a time — signing in on another device or browser ends the session here.");
+   setMessage("Pup Account created. You can now sign in with this username and password. Pup Accounts have one session at a time — signing in on another device or browser ends the session here."
+    +(contactEmail.trim()&&!(result.access_token&&result.refresh_token)
+     ?" After signing in, verify your email from Account recovery so it can receive password-reset links.":""));
    if(result.access_token&&result.refresh_token){
     const {error:sessionError}=await client.auth.setSession({
      access_token:result.access_token,refresh_token:result.refresh_token
@@ -132,7 +135,15 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
       const account=await verifyPuppySession(client);
       const {data}=await client.auth.getUser();
       if(data?.user){
-       if(onAuthenticated)onAuthenticated(data.user,account);
+       // Best-effort: email the verification link for the address
+       // given at sign-up so it can become the recovery email.
+       // Failure never fails sign-up; the notice rides along to the
+       // Stay-signed-in screen via the account object.
+       const signupEmailVerification=await startSignupEmailVerification(
+        client,contactEmail,{currentEmail:data.user.email,
+         recoveryEmail:account.recoveryEmail});
+       if(onAuthenticated)onAuthenticated(data.user,
+        {...account,signupEmailVerification});
        else window.location.assign("/account");
       }
      }catch{
@@ -174,10 +185,10 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    <label htmlFor="reg-confirm">Confirm password</label>
    <PasswordField id="reg-confirm" visibilityLabel="registration confirmation password" name="confirm-password" autoComplete="new-password" required minLength={8}
     maxLength={128} value={confirm} onChange={e=>setConfirm(e.target.value)} onInput={e=>setConfirm(e.currentTarget.value)} disabled={busy||registered}/>
-   <label htmlFor="reg-email">Support contact email (optional)</label>
+   <label htmlFor="reg-email">Support contact &amp; recovery email (optional)</label>
    <input id="reg-email" type="email" name="email" autoComplete="email" maxLength={254}
     value={contactEmail} onChange={e=>setContactEmail(e.target.value)} disabled={busy||registered}/>
-   <p className="account-security-note">This contact address is unverified and used for manual support only, not automatic password recovery.</p>
+   <p className="account-security-note">We will email this address a verification link after sign-up. Once verified, it can receive password-reset links; until then it is only a support contact.</p>
    {inviteCode&&<p className="account-security-note" role={inviteCheck==="invalid"?"alert":undefined}>{inviteCheck==="valid"?(inviterName.toLowerCase()==="system"?<><i className="fas fa-champagne-glasses" aria-hidden="true"/> You were invited by <strong>@system</strong>, the official Puppy Clicker account. This invite earns no referral rewards, and @system cannot see your account.</>:<><i className="fas fa-champagne-glasses" aria-hidden="true"/> You were invited by <strong>@{inviterName}</strong>. They can see your public username, signup date and referral reward status and may earn a gift when you qualify.</>):inviteCheck==="invalid"?<><i className="fas fa-triangle-exclamation" aria-hidden="true"/> This invite link does not match an active Puppy Clicker player, so no invite reward can be linked to it. You can still create your account.</>:"Invite link detected — checking it now…"}</p>}
     <JoinSourceFields idPrefix="pup-register" inviteCode={inviteCode} source={joinSource} onSourceChange={setJoinSource}
     details={joinDetails} onDetailsChange={setJoinDetails} disabled={busy||registered}/>
@@ -192,7 +203,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    <button className="pup-signin-submit" type="submit" disabled={busy||registered||!client}>
     {busy?"Creating account…":registered?"Account created":"Continue"}
    </button>
-   <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — verification is coming soon and is skipped for now.</p>
+   <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — sign-in verification codes are coming soon and are skipped for now.</p>
   </form>
   <AuthOrDivider/>
   <DiscordButton disabled={discordBusy||registered} onClick={()=>void registerWithDiscord()}>

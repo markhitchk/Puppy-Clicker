@@ -145,7 +145,7 @@ export default function RecoveryPage(){
    setEmailMessage("Email verification requested. Follow the confirmation email, then return here. Recovery will only use the address after it is verified.");
    setRecoveryEmailInput("");
   }catch{
-   setEmailMessage("Could not start email verification. Confirmation at your original email may be required; older Pup Accounts use a non-deliverable internal address. Contact support if confirmation cannot be completed.");
+   setEmailMessage("Could not start email verification. The address may already be used by another account, or verification emails may be rate-limited — wait a little while and try again, or contact support.");
   }finally{setEmailEnrollBusy(false);}
  };
  const requestEmailReset=async event=>{
@@ -262,7 +262,7 @@ export default function RecoveryPage(){
          type="submit">{emailEnrollBusy?"Requesting verification…":"Send email verification"}</button>
        </form>
        {emailMessage?<p className="portal-message" role="status">{emailMessage}</p>:null}
-       <p className="recovery-footnote">Your new email must be confirmed before recovery links work. Confirmation from the prior address may be required too.</p>
+       <p className="recovery-footnote">Your new email must be confirmed before recovery links work. Check your inbox and spam folder for the confirmation link.</p>
       </div>
       {account.passwordLoginEnabled?
        <form className="profile-form" onSubmit={resetPassword}>
