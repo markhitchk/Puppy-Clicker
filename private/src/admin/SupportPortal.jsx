@@ -4,6 +4,7 @@ import UserAvatar from "../account/UserAvatar.jsx";
 import WebLoading from "../components/WebLoading.jsx";
 import {formatTime,friendlyError} from "./adminPresentation.js";
 import {accountRole} from "../lib/accountRole.js";
+import {StaffHero,StaffNavPanel,StaffStat as Stat} from "./StaffShell.jsx";
 
 // Support Panel v1: limited help-desk console for the SUPPORT role
 // (ADMIN/DEVELOPER can open it too). Talks only to the dedicated
@@ -40,11 +41,6 @@ const normalizeError=(code)=>{
  };
  return errors[code]||(code?"Request failed: "+code:"The support service is temporarily unavailable.");
 };
-function Stat({label,value,loading=false}){
- return <div className={"pup-admin-stat"+(loading?" pup-admin-stat-loading":"")} aria-busy={loading||undefined}>
-  <span>{label}</span><strong aria-hidden={loading||undefined}>{loading?"…":value}</strong>
-  {loading?<span className="pup-admin-sr-only">Loading</span>:null}</div>;
-}
 
 export default function SupportPortal(){
  const {client,pupAccount}=useWebAccount();
@@ -163,32 +159,26 @@ export default function SupportPortal(){
   escalate:"Escalate to Admin","force-signout":"Force sign out"};
 
  return <div className="pup-admin-container">
-  <header className="pup-admin-head">
-   <div><p className="pup-admin-kicker"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · SUPPORT CONSOLE</p>
-    <h1>Support</h1><p>Look up Pup Accounts, check standing and sign-in errors, and help players. Restrictions and roles stay with Admin.</p>
-   </div>
-   <div className="pup-admin-identity"><span>{accountRole(staff.role)}</span>
-    <strong>{staff.username||pupAccount.username}</strong>
-    <a className="pup-link-button" href="/account"><i className="fas fa-arrow-left" aria-hidden="true"/> Account</a>
-   </div>
-  </header>
+  <StaffHero kicker="PUPPY CLICKER · SUPPORT CONSOLE" title="Support"
+   subtitle="Look up Pup Accounts, check standing and sign-in errors, and help players. Restrictions and roles stay with Admin."
+   username={staff.username||pupAccount.username}
+   avatarSrc={pupAccount.avatarUrl||pupAccount.discordProfile?.avatarUrl}
+   roleLabel={accountRole(staff.role)} roleTone="support"/>
   <div className="pup-admin-stats">
    <Stat label="Registered Pup Accounts" value={users.length} loading={!statsLoaded.users}/>
    <Stat label="Active restrictions" value={activeBans} loading={!statsLoaded.bans}/>
-   <Stat label="Accounts needing help" value={users.filter(u=>u.status!=="active").length} loading={!statsLoaded.users}/>
+   <Stat tone="alert" label="Accounts needing help" value={users.filter(u=>u.status!=="active").length} loading={!statsLoaded.users}/>
   </div>
-  <nav className="pup-admin-tabs" aria-label="Support sections">
-   {[["users",<><i className="fas fa-magnifying-glass" aria-hidden="true"/> Player Lookup</>],
-     ["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],
-     ["signin",<><i className="fas fa-right-to-bracket" aria-hidden="true"/> Sign-in Help</>]].map(([tab,label])=>
-    <button key={tab} type="button" className={section===tab?"is-selected":""}
-     aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
-   {["ADMIN","DEVELOPER"].includes(staff.role)?
-    <a className="pup-admin-link pup-link-button" href="/account/admin"><i className="fas fa-shield-halved" aria-hidden="true"/> Admin Panel</a>:null}
-   <button type="button" className="pup-admin-refresh" disabled={busy||tabLoading}
+  <StaffNavPanel ariaLabel="Support sections" countLabel="help desk" groups={[
+   {label:"Help desk",items:[
+    {key:"users",label:<><i className="fas fa-magnifying-glass" aria-hidden="true"/> Player Lookup</>,selected:section==="users",onClick:()=>navigate("users")},
+    {key:"bans",label:<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>,badge:statsLoaded.bans?activeBans:undefined,selected:section==="bans",onClick:()=>navigate("bans")},
+    {key:"signin",label:<><i className="fas fa-right-to-bracket" aria-hidden="true"/> Sign-in Help</>,selected:section==="signin",onClick:()=>navigate("signin")},
+    ...(["ADMIN","DEVELOPER"].includes(staff.role)
+     ?[{key:"admin",label:<><i className="fas fa-shield-halved" aria-hidden="true"/> Admin Panel</>,href:"/account/admin"}]:[])]}
+  ]} refresh={<button type="button" className="pup-admin-refresh" disabled={busy||tabLoading}
     onClick={()=>void refresh(section==="signin"?"users":section)}>
-    <i className="fas fa-rotate-right" aria-hidden="true"/> Refresh</button>
-  </nav>
+    <i className="fas fa-rotate-right" aria-hidden="true"/> Refresh</button>}/>
   {error?<p className="pup-admin-error" role="alert">{error}</p>:null}
   {message?<p className="pup-admin-success" role="status">{message}</p>:null}
   {tabLoading?<WebLoading screen="admin" variant="inline" title={"Loading "+section+"…"}/>:null}

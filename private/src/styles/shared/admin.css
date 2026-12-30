@@ -222,3 +222,47 @@
  .pup-admin-migration-form{grid-template-columns:1fr}
  .pup-admin-migration-form button,.pup-admin-migration-execute button{width:100%;justify-content:center}
 }
+
+/* Shared Admin/Support panel page v2 (render G/H): identity hero panel,
+   compact stats, grouped navigation panel, content panel below. */
+.pup-admin-head{display:block;border:1px solid rgba(0,229,255,.4);border-radius:20px;padding:20px;
+ background:radial-gradient(120% 170% at 12% 0%,rgba(14,116,144,.8),rgba(8,47,73,.3) 58%,transparent),linear-gradient(160deg,#0c2f47,#081a2a)}
+.pup-admin-head h1{font-size:clamp(26px,4vw,38px);margin:5px 0 3px}
+.pup-admin-subtitle{color:#b7d2df;max-width:720px}
+.pup-admin-identity{border:0;background:transparent;padding:0;margin-top:15px;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
+.pup-admin-identity-avatar{width:46px;height:46px;flex:none;border:2px solid rgba(34,211,238,.7)}
+.pup-admin-identity-name{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pup-admin-identity-name strong{font-size:16px;overflow-wrap:anywhere}
+.pup-admin-identity-name small{color:#9fb6c4;font-size:12.5px}
+.pup-admin-role-chip{margin-left:auto;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;padding:6px 12px;border-radius:999px;flex:none}
+.pup-admin-identity .pup-admin-role-admin{background:rgba(69,45,5,.6);color:#fcd34d;border:1px solid rgba(251,191,36,.5)}
+.pup-admin-identity .pup-admin-role-support{background:rgba(8,51,68,.7);color:#67e8f9;border:1px solid rgba(0,229,255,.45)}
+.pup-admin-account-link{flex:none}
+.pup-admin-stats{margin:14px 0;gap:10px}
+.pup-admin-stat{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 10px;border-radius:15px;background:#0d2133;border-color:#1c3d57}
+.pup-admin-stat strong{order:-1;font-size:24px;margin:0 0 3px}
+.pup-admin-stat span{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#7d99ab;line-height:1.35}
+.pup-admin-stat-alert{border-color:rgba(251,191,36,.55)}
+.pup-admin-stat-alert strong{color:#fcd34d}
+.pup-admin-stat-action{align-items:center;text-align:center}
+.pup-admin-navpanel{border:1px solid rgba(0,229,255,.32);border-radius:18px;background:rgba(10,22,34,.97);padding:16px;margin:0 0 16px}
+.pup-admin-navpanel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.pup-admin-navpanel-head h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9;margin:0}
+.pup-admin-navpanel-head small{color:#7d99ab;font-size:12px}
+.pup-admin-navgroup{margin-top:13px}
+.pup-admin-navgroup h3{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9;margin:0 2px 8px}
+.pup-admin-navpanel .pup-admin-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px;border:0;margin:0;padding:0}
+.pup-admin-navpanel .pup-admin-tabs button,.pup-admin-navpanel .pup-admin-tabs a.pup-admin-link{justify-content:flex-start;text-align:left;border-radius:12px;background:#102a40;border-color:#1e425f;min-height:50px;padding:11px 12px}
+.pup-admin-navpanel .pup-admin-tabs button.is-selected{background:#164657;border-color:#68d5e9;color:#d1f8ff;box-shadow:none}
+.pup-admin-navpanel .pup-admin-tabs i{color:#67e8f9;flex:none}
+.pup-admin-navpanel .pup-admin-tabs button.is-selected i{color:#a5f3fc}
+.pup-admin-navbadge{margin-left:auto;flex:none;font-size:11px;font-weight:900;background:#083344;color:#67e8f9;border:1px solid rgba(0,229,255,.4);padding:2px 8px;border-radius:999px}
+.pup-admin-navpanel>.pup-admin-refresh{width:100%;margin-top:14px;min-height:48px;border:1px solid #35596c;border-radius:12px;background:#193c4c;color:#e7f6ff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.pup-admin-navpanel>.pup-admin-refresh:disabled{opacity:.55;cursor:not-allowed}
+.pup-admin-panel{border-color:rgba(0,229,255,.3);border-radius:18px;background:rgba(10,22,34,.97)}
+html[data-puppy-theme="light"] .pup-admin-head{background:linear-gradient(160deg,#e3f4fb,#f4fafc);border-color:#9fc9da;color:#17384a}
+html[data-puppy-theme="light"] .pup-admin-subtitle,html[data-puppy-theme="light"] .pup-admin-identity-name small{color:#47687c}
+html[data-puppy-theme="light"] .pup-admin-stat,html[data-puppy-theme="light"] .pup-admin-navpanel,html[data-puppy-theme="light"] .pup-admin-panel{background:#fff;border-color:#b8d2de;color:#17384a}
+html[data-puppy-theme="light"] .pup-admin-navpanel .pup-admin-tabs button,html[data-puppy-theme="light"] .pup-admin-navpanel .pup-admin-tabs a.pup-admin-link{background:#edf5fa;border-color:#a6c1cf;color:#234457}
+html[data-puppy-theme="light"] .pup-admin-navpanel .pup-admin-tabs button.is-selected{background:#d7f1fa;border-color:#4b9db6;color:#17384a}
+html[data-puppy-theme="light"] .pup-admin-navpanel>.pup-admin-refresh{background:#e3f0f6;border-color:#a6c1cf;color:#234457}

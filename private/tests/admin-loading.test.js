@@ -7,6 +7,7 @@ const webLoading=read("private/src/components/WebLoading.jsx");
 const app=read("private/src/App.jsx");
 const gate=read("private/src/game/web/AccountGate.jsx");
 const portal=read("private/src/admin/AdminPortal.jsx");
+const shell=read("private/src/admin/StaffShell.jsx");
 
 test("admin loading stage exists with staff console copy",()=>{
  assert.match(webLoading,/admin:\s+\{ eyebrow: "PUPPY CLICKER · STAFF CONSOLE", title: "Loading Administration", detail: "Verifying staff permissions/);
@@ -31,7 +32,7 @@ test("admin stats show loading skeleton, not zero placeholders, until first data
  assert.match(portal,/loading=\{!statsLoaded\.users\}/);
  assert.match(portal,/loading=\{!statsLoaded\.bans\}/);
  assert.equal((portal.match(/loading=\{!statsLoaded\.activity\}/g)||[]).length,3);
- assert.match(portal,/const shown=loading\?"…":value/);
- assert.match(portal,/aria-busy=\{loading\|\|undefined\}/);
+ assert.match(shell,/const shown=loading\?"…":value/);
+ assert.match(shell,/aria-busy=\{loading\|\|undefined\}/);
  assert.match(portal,/setStatsLoaded\(old=>old\[tab\]\?old:/);
 });

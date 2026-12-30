@@ -16,6 +16,7 @@ import AdminKofiOrders from "./AdminKofiOrders.jsx";
 import {noticeFromHistory} from "../lib/enforcementEmail.js";
 import {EVENT_SETTINGS} from "../../supabase/functions/_shared/event-settings.js";
 import {formatTime,describeDevice,presentAuditEvent} from "./adminPresentation.js";
+import {StaffHero,StaffNavPanel,StaffStat as Stat} from "./StaffShell.jsx";
 
 const initialSection=()=> {
  const match=globalThis.location?.pathname?.match(/^\/account\/admin\/(users|bans|audit|gifts|rarity|activity|pupeye-web|events|alt-review|migrations|kofi|api|deploy)\/?$/);
@@ -77,7 +78,6 @@ const normalizeError=(code)=>{
  };
  return errors[code] || (code?"Request failed: "+code:"The administration service is temporarily unavailable.");
 };
-function Stat({label,value,onClick,loading=false}) {const shown=loading?"…":value;const content=<><span>{label}</span><strong aria-hidden={loading||undefined}>{shown}</strong>{loading?<span className="pup-admin-sr-only">Loading</span>:null}</>;const cls="pup-admin-stat"+(loading?" pup-admin-stat-loading":"");return onClick?<button type="button" className={cls+" pup-admin-stat-action"} onClick={onClick} aria-busy={loading||undefined} aria-label={loading?`${label}: loading`:`${label}: ${value}. View error records`}>{content}<small>View errors <i className="fas fa-arrow-right" aria-hidden="true"/></small></button>:<div className={cls} aria-busy={loading||undefined}>{content}</div>;}
 function Connection({user}){
  const connection=user.connection,network=user.network;
  if(!connection&&!network)return <small>No website connection recorded yet</small>;
@@ -373,32 +373,41 @@ export default function AdminPortal(){
  const activeBans=bans.filter(b=>b.status==="active"&&!b.revoked_at&&
     (!b.expires_at || new Date(b.expires_at)>new Date())).length;
  return <div className="pup-admin-container">
-  <header className="pup-admin-head">
-   <div><p className="pup-admin-kicker"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · STAFF CONSOLE</p>
-    <h1>Administration</h1><p>Protect Pup Accounts, review activity, and manage player standing.</p>
-   </div>
-   <div className="pup-admin-identity"><span>{staff.role==="DEVELOPER"?"Developer":"Administrator"}</span>
-    <strong>{staff.username||pupAccount.username}</strong>
-    <a className="pup-link-button" href="/account"><i className="fas fa-arrow-left" aria-hidden="true"/> Account</a>
-   </div>
-  </header>
+  <StaffHero kicker="PUPPY CLICKER · STAFF CONSOLE" title="Administration"
+   subtitle="Protect Pup Accounts, review activity, and manage player standing."
+   username={staff.username||pupAccount.username}
+   avatarSrc={pupAccount.avatarUrl||pupAccount.discordProfile?.avatarUrl}
+   roleLabel={staff.role==="DEVELOPER"?"Developer":"Administrator"} roleTone="admin"/>
   <div className="pup-admin-stats">
    <Stat label="Registered Pup Accounts" value={users.length} loading={!statsLoaded.users}/>
    <Stat label="Active restrictions" value={activeBans} loading={!statsLoaded.bans}/>
    <Stat label="Accounts online" value={activity.summary?.onlineAccounts??'—'} loading={!statsLoaded.activity}/>
    <Stat label="Browser sessions online" value={activity.summary?.onlineSessions??'—'} loading={!statsLoaded.activity}/>
-   <Stat label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} loading={!statsLoaded.activity} onClick={()=>navigate("activity","errors")}/>
+   <Stat tone="alert" label="Errors in 24 hours" value={activity.summary?.errors24h??'—'} loading={!statsLoaded.activity} onClick={()=>navigate("activity","errors")}/>
   </div>
-  <nav className="pup-admin-tabs" aria-label="Administration sections">
-   {[["users",<><i className="fas fa-users" aria-hidden="true"/> Users</>],["bans",<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>],["activity",<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>],["pupeye-web",<PupEyeBrand compact label="PupEye Anticheat"/>],["alt-review",<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>],["migrations",<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>],["kofi",<><i className="fas fa-bag-shopping" aria-hidden="true"/> Ko-fi orders</>],["audit",<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>],["gifts",<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>],["rarity","Puppy rarities"],["events",<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>],["api",<><i className="fas fa-gauge-high" aria-hidden="true"/> VPN API</>],["deploy",<><i className="fas fa-rocket" aria-hidden="true"/> Deployment</>]].map(([tab,label])=>
-    <button key={tab} type="button" className={section===tab?"is-selected":""}
-     aria-current={section===tab?"page":undefined} onClick={()=>navigate(tab)}>{label}</button>)}
-   <a className="pup-admin-link pup-link-button" href="/account/support"><i className="fas fa-headset" aria-hidden="true"/> Support Panel</a>
-   <a className="pup-admin-link pup-link-button" href="/account/admin/creator"><i className="fas fa-palette" aria-hidden="true"/> Creator review</a>
-   <a className="pup-admin-link pup-link-button" href="/account/admin/chat"><i className="fas fa-comments" aria-hidden="true"/> Chat moderation</a>
-   <a className="pup-admin-link pup-link-button" href="/account/admin/privacy"><i className="fas fa-lock" aria-hidden="true"/> Privacy requests</a>
-   <button type="button" className="pup-admin-refresh" onClick={()=>void refresh(section)} disabled={busy||tabLoading||section==="gifts"||section==="kofi"}><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh</button>
-  </nav>
+  <StaffNavPanel ariaLabel="Administration sections" countLabel="17 · grouped" groups={[
+   {label:"Players",items:[
+    {key:"users",label:<><i className="fas fa-users" aria-hidden="true"/> Users</>,selected:section==="users",onClick:()=>navigate("users")},
+    {key:"bans",label:<><i className="fas fa-shield-halved" aria-hidden="true"/> Restrictions</>,badge:statsLoaded.bans?activeBans:undefined,selected:section==="bans",onClick:()=>navigate("bans")},
+    {key:"alt-review",label:<><i className="fas fa-user-group" aria-hidden="true"/> Alt Review</>,selected:section==="alt-review",onClick:()=>navigate("alt-review")},
+    {key:"migrations",label:<><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Migrations</>,selected:section==="migrations",onClick:()=>navigate("migrations")}]},
+   {label:"Safety",items:[
+    {key:"pupeye-web",label:<PupEyeBrand compact label="PupEye Anticheat"/>,selected:section==="pupeye-web",onClick:()=>navigate("pupeye-web")},
+    {key:"chat",label:<><i className="fas fa-comments" aria-hidden="true"/> Chat moderation</>,href:"/account/admin/chat"},
+    {key:"privacy",label:<><i className="fas fa-lock" aria-hidden="true"/> Privacy requests</>,href:"/account/admin/privacy"},
+    {key:"support",label:<><i className="fas fa-headset" aria-hidden="true"/> Support Panel</>,href:"/account/support"}]},
+   {label:"Shop & rewards",items:[
+    {key:"kofi",label:<><i className="fas fa-bag-shopping" aria-hidden="true"/> Ko-fi orders</>,selected:section==="kofi",onClick:()=>navigate("kofi")},
+    {key:"gifts",label:<><i className="fas fa-gift" aria-hidden="true"/> Gifts & Requests</>,selected:section==="gifts",onClick:()=>navigate("gifts")},
+    {key:"rarity",label:<><i className="fas fa-dog" aria-hidden="true"/> Puppy rarities</>,selected:section==="rarity",onClick:()=>navigate("rarity")}]},
+   {label:"Site",items:[
+    {key:"activity",label:<><i className="fas fa-desktop" aria-hidden="true"/> Activity & Devices</>,selected:section==="activity",onClick:()=>navigate("activity")},
+    {key:"events",label:<><i className="fas fa-tree" aria-hidden="true"/> Events & holidays</>,selected:section==="events",onClick:()=>navigate("events")},
+    {key:"creator",label:<><i className="fas fa-palette" aria-hidden="true"/> Creator review</>,href:"/account/admin/creator"},
+    {key:"api",label:<><i className="fas fa-gauge-high" aria-hidden="true"/> VPN API</>,selected:section==="api",onClick:()=>navigate("api")},
+    {key:"deploy",label:<><i className="fas fa-rocket" aria-hidden="true"/> Deployment</>,selected:section==="deploy",onClick:()=>navigate("deploy")},
+    {key:"audit",label:<><i className="fas fa-clipboard-list" aria-hidden="true"/> Audit Log</>,selected:section==="audit",onClick:()=>navigate("audit")}]}
+  ]} refresh={<button type="button" className="pup-admin-refresh" onClick={()=>void refresh(section)} disabled={busy||tabLoading||section==="gifts"||section==="kofi"}><i className="fas fa-rotate-right" aria-hidden="true"/> Refresh</button>}/>
   {error?<p className="pup-admin-error" role="alert">{error}</p>:null}
   {message?<p className="pup-admin-success" role="status">{message}</p>:null}
   {emailNotice?<AdminEnforcementNotice key={emailNotice.banId||emailNotice.username} notice={emailNotice} onClose={()=>setEmailNotice(null)}/>:null}

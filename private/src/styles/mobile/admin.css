@@ -15,3 +15,15 @@
 @media(max-width:750px){
  .pup-admin-gift-form{grid-template-columns:1fr}
  .pup-admin-gift-form label{margin-top:4px}}
+@media(max-width:650px){
+ .pup-admin-head{padding:16px}
+ .pup-admin-navpanel{padding:13px}
+ .pup-admin-navpanel .pup-admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pup-admin-navpanel .pup-admin-tabs button,.pup-admin-navpanel .pup-admin-tabs a.pup-admin-link{justify-content:flex-start;text-align:left;padding:10px 11px}
+ .pup-admin-role-chip{margin-left:0}
+ .pup-admin-account-link{margin-left:auto}}
+@media(max-width:650px){
+ .pup-admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pup-admin-stat{padding:11px 7px}
+ .pup-admin-stat strong{font-size:21px}
+ .pup-admin-stat span{font-size:9.5px}}
