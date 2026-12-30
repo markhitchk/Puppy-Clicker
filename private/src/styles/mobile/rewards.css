@@ -1,0 +1,14 @@
+/* Rewards HQ v2 mobile: keep the folded page inside one screen width. */
+.rewards-hq{padding-left:14px;padding-right:14px}
+.rewards-hero{padding:16px}
+.rewards-hero-count{width:60px;height:60px;font-size:26px;border-radius:16px}
+.rewards-hero-waiting{gap:12px}
+.rewards-card{padding:13px}
+.rewards-row{gap:10px}
+.rewards-row-date{max-width:34%}
+@media (width<380px){
+ .rewards-hero-quick{grid-template-columns:1fr 1fr}
+ .rewards-hero-quick a{padding:11px 6px;font-size:12.5px}
+ .rewards-stat span{font-size:9px}
+ .rewards-row-icon{width:36px;height:36px}
+}
