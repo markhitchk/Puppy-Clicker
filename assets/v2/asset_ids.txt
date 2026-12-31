@@ -80,3 +80,4 @@
 98 Reindeer = v2_reindeer
 99 Elf = v2_elf
 100 Shelly = v2_shelly
+101 Midnight Rose = v2_midnight_rose

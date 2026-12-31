@@ -1,6 +1,6 @@
 {
   "roster": "V2",
-  "count": 82,
+  "count": 83,
   "puppies": [
     {
       "number": 19,
@@ -842,6 +842,18 @@
       "favorite_thing": "Beach mornings and bubble chasing",
       "emoji": "🐚",
       "description": "V2 ocean puppy with light-blue fur, dark-blue ears, and a seashell charm."
+    },
+    {
+      "number": 101,
+      "name": "Midnight Rose",
+      "asset_id": "v2_midnight_rose",
+      "file": "v2_midnight_rose.png",
+      "unlock_source": "Gift from the developer",
+      "personality": "Pink hood up, heart full.",
+      "fun_fact": "Made for one person only — and she knows who",
+      "favorite_thing": "Roses at midnight",
+      "emoji": "🌹",
+      "description": "V2 puppy with a black hoodie, mask, pink accents, and a bow."
     }
   ]
 }
