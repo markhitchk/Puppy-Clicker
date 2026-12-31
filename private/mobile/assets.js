@@ -127,6 +127,7 @@ export const assets = {
   "/assets/v2/v2_sapphire.png": require("../../public/assets/v2/v2_sapphire.png"),
   "/assets/v2/v2_scientist.png": require("../../public/assets/v2/v2_scientist.png"),
   "/assets/v2/v2_shark.png": require("../../public/assets/v2/v2_shark.png"),
+  "/assets/v2/v2_shelly.png": require("../../public/assets/v2/v2_shelly.png"),
   "/assets/v2/v2_storm.png": require("../../public/assets/v2/v2_storm.png"),
   "/assets/v2/v2_strawberry.png": require("../../public/assets/v2/v2_strawberry.png"),
   "/assets/v2/v2_sushi.png": require("../../public/assets/v2/v2_sushi.png"),

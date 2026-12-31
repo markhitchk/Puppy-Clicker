@@ -1100,6 +1100,17 @@ export default [
     favorite: "Toy making",
   },
   {
+    id: "v2_shelly",
+    name: "Shelly",
+    number: 100,
+    group: "v2",
+    redeemOnly: true,
+    image: "/assets/v2/v2_shelly.png",
+    personality: "Calm as a tide pool, happy as a splash.",
+    funFact: "Collects seashells and names every single one",
+    favorite: "Beach mornings and bubble chasing",
+  },
+  {
     id: "v2_discord_pup",
     name: "Discord Pup",
     number: 999,

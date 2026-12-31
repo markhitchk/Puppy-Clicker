@@ -510,6 +510,10 @@
       "sha256": "6a01f22afa521f469b2e799a243d20e5d469f05731bb03519ecb2815a6b4b514"
     },
     {
+      "path": "v2/v2_shelly.png",
+      "sha256": "6fcac9bb06bf31215ac6af811bdf3d075edfe0ca30dd4fcf2796a0555463fc8a"
+    },
+    {
       "path": "v2/v2_storm.png",
       "sha256": "9a9d8ea45b635ec5068d2c3c2ae11ec543f9797bdf72dbaa47764112cf85516e"
     },

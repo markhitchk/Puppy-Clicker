@@ -1093,6 +1093,17 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "favorite": "Toy making"
   },
   {
+    "id": "v2_shelly",
+    "name": "Shelly",
+    "emoji": "🐚",
+    "description": "Calm as a tide pool, happy as a splash.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Calm as a tide pool, happy as a splash.",
+    "funFact": "Collects seashells and names every single one",
+    "favorite": "Beach mornings and bubble chasing"
+  },
+  {
     "id": "v2_discord_pup",
     "name": "Discord Pup",
     "emoji": "💬",
