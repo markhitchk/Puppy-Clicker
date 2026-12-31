@@ -8,8 +8,13 @@
 
 do $$
 begin
- if to_regclass('public.pup_web_auth_links') is not null then
-  comment on table public.pup_web_auth_links is
+ -- Physical table lives in puppy_accounts after the schema cutover;
+ -- public.pup_web_auth_links is an updatable view over it.
+ if to_regclass('puppy_accounts.pup_web_auth_links') is not null then
+  comment on table puppy_accounts.pup_web_auth_links is
+   'Server-verified Puppy Clicker website identity bound to a Paw ID. Browser sessions cannot register or rebind themselves. Not a PupEye installation.';
+ elsif to_regclass('public.pup_web_auth_links') is not null then
+  comment on view public.pup_web_auth_links is
    'Server-verified Puppy Clicker website identity bound to a Paw ID. Browser sessions cannot register or rebind themselves. Not a PupEye installation.';
  end if;
  if to_regprocedure('public.pupeye_web_gate(uuid,text)') is not null then
