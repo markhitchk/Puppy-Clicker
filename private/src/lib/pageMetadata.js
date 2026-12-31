@@ -38,7 +38,7 @@ const PAGES={
  "/press":{title:"Press Kit | Puppy Clicker",description:"Official Puppy Clicker press kit from Harley's Studios: game facts, descriptions, logos, and character artwork for journalists, creators, and community coverage."},
  "/presskit":{title:"Press Kit | Puppy Clicker",description:"Official Puppy Clicker press kit from Harley's Studios: game facts, descriptions, logos, and character artwork for journalists, creators, and community coverage."},
  "/creator/submissions":{title:"Creator Submissions | Puppy Clicker",description:"Track your Pup Creator Studio design submissions and their review status.",noindex:true},
- "/invite/system":{title:"You're Invited | Puppy Clicker",description:"Tap for Treats, collect puppies and care for them — free in your browser, same Pup Account everywhere. Official invite from @system."},
+ "/invite/system":{title:"🐾 @system’s Invite to Puppy Clicker",description:"Join @system in Puppy Clicker! Collect adorable puppies, earn Treats and grow your pack. Create your free Pup Account to get started."},
 };
 const ADMIN_META={title:"Admin Portal | Puppy Clicker",description:"Puppy Clicker staff administration.",noindex:true};
 const SUPPORT_META={title:"Support Panel | Puppy Clicker",description:"Puppy Clicker staff support console.",noindex:true};
