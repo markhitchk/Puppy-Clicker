@@ -11,6 +11,7 @@ html .cta-secondary,html .small-action{background:var(--bg-secondary);border-col
 .cta:disabled,.small-action:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .cta-primary{color:#042432;background:#70d9f5}
 .cta-secondary{border-color:#3a677b;background:#17303e;color:#e4f6ff}
+html .cta-kitty{color:#fff;background:linear-gradient(135deg,#db2777,#9333ea);border-color:#f9a8d4;box-shadow:0 4px 24px #ec489933}
 .small-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#20475a;color:#c9f2ff;border:1px solid #43758c;border-radius:11px;padding:10px 15px;font-weight:800;cursor:pointer}
 @media(prefers-reduced-motion:reduce){
  .cta{transition:none}

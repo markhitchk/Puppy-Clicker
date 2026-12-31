@@ -80,6 +80,21 @@ test("verified System vanity-code invite credits the system account",async()=>{
   assert.deepEqual(inserted,{account_uuid:"new-account",source:"friend",details:null,registration_method:method,inviter_account_uuid:"system-account"});
  }
 });
+test("verified Kitty Tap KITTY- invite credits via cateye_players",async()=>{
+ let inserted;
+ const rows={pup_web_auth_links:{account_uuid:"new-account"},cateye_players:{id:"kitty-inviter-player"},pup_accounts:{id:"inviter-account"}};
+ const admin={from(table){
+  if(table==="pup_registration_sources")return {async insert(row){inserted=row;return {error:null}}};
+  assert.ok(table in rows,table);
+  return {select(){return this},eq(key,value){
+   if(key==="status")assert.equal(value,"active");
+   if(key==="friend_code")assert.equal(value,"PUP-HARLEYTG-DEV");
+   return this;
+  },async maybeSingle(){return {data:rows[table]}}};
+ }};
+ await recordJoinSource(admin,"new-auth-user",{source:"tiktok",details:"manual"},"password","kitty-harleytg-dev");
+ assert.deepEqual(inserted,{account_uuid:"new-account",source:"friend",details:null,registration_method:"password",inviter_account_uuid:"inviter-account"});
+});
 test("near-miss vanity codes do not credit a referral",async()=>{
  for(const code of ["PUP-SYSTEMX","PUP-SYSTEM-DEV","PUP-FOO"]){
   let inserted;

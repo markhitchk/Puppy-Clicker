@@ -27,7 +27,7 @@ export default function Home({christmasDecor=false,newYearDecor=false}){
     <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> {tr("heroLabel")}</p>
     <h1>{tr("heroLine1")}<br/><span>{tr("heroLine2")}</span></h1>
     <p className="hero-lede">{tr("heroIntro")}</p>
-    <div className="hero-actions"><a className="cta cta-primary" href="/play"><i className="fas fa-dog" aria-hidden="true"/> {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Paw ID</a></div>
+    <div className="hero-actions"><a className="cta cta-primary" href="/play"><i className="fas fa-dog" aria-hidden="true"/> {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Paw ID</a><a className="cta cta-kitty" href="https://kittytap.vercel.app/"><i className="fas fa-cat" aria-hidden="true"/> Play Kitty Tap →</a></div>
     {newYearDecor?<p className="pup-ny-chip-row"><NewYearEventChip/></p>:christmasDecor&&<p className="pup-xmas-chip-row"><ChristmasEventChip/></p>}
     <p className="hero-note">Demo needs no account. Play uses your Paw ID so progress is saved.</p>
     <p className="hero-note">Already play on Android? Use your existing Paw ID to access your linked cloud progression. Gameplay access depends on your account's verified save.</p>

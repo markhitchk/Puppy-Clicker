@@ -22,9 +22,17 @@ export async function recordJoinSource(admin:any,authUserId:string,answer:{sourc
   let inviterAccountId:string|null=null;
   const rawCode=typeof inviteCode==="string"?inviteCode.trim():"";
   const code=rawCode.toUpperCase();
-  if(/^(?:PUP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|PUP-HARLEYTG-DEV|PUP-SYSTEM)$/.test(code)){
-   // v1 invite link: the inviter's friend code.
-   const {data:inviterPlayer}=await admin.from("pupeye_players").select("id").eq("friend_code",code).eq("status","active").maybeSingle();
+  const pupCode=/^(?:PUP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|PUP-HARLEYTG-DEV|PUP-SYSTEM)$/.test(code);
+  const kittyCode=/^(?:KITTY-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|KITTY-HARLEYTG-DEV|KITTY-SYSTEM)$/.test(code);
+  if(pupCode||kittyCode){
+   // v1 invite link: the inviter's friend code. Puppy codes live on
+   // pupeye_players, Kitty Tap codes on cateye_players (PupEye is the
+   // shared anti-cheat system; cateye_* is the legacy internal name).
+   // A missing Kitty table yields no inviter, never an error.
+   // Stored codes are shared Paw ID identity (PUP-… in both player
+   // views); a KITTY- invite code translates back to the stored form.
+   const storedCode=kittyCode?"PUP-"+code.slice(6):code;
+   const {data:inviterPlayer}=await admin.from(kittyCode?"cateye_players":"pupeye_players").select("id").eq("friend_code",storedCode).eq("status","active").maybeSingle();
    if(inviterPlayer?.id){
     const {data:inviter}=await admin.from("pup_accounts").select("id,is_protected").eq("player_uuid",inviterPlayer.id).eq("status","active").maybeSingle();
     // Protected official inviters (@system QR) earn no referral credit.
