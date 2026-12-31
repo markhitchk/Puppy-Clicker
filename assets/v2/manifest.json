@@ -1,6 +1,6 @@
 {
   "roster": "V2",
-  "count": 81,
+  "count": 82,
   "puppies": [
     {
       "number": 19,
@@ -830,6 +830,18 @@
       "personality": "Tiny helper with big Christmas energy.",
       "fun_fact": "Works in Santa Paws' workshop year-round",
       "favorite_thing": "Toy making"
+    },
+    {
+      "number": 100,
+      "name": "Shelly",
+      "asset_id": "v2_shelly",
+      "file": "v2_shelly.png",
+      "unlock_source": "Puppy Code",
+      "personality": "Calm as a tide pool, happy as a splash.",
+      "fun_fact": "Collects seashells and names every single one",
+      "favorite_thing": "Beach mornings and bubble chasing",
+      "emoji": "🐚",
+      "description": "V2 ocean puppy with light-blue fur, dark-blue ears, and a seashell charm."
     }
   ]
 }
