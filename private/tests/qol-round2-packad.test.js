@@ -24,7 +24,7 @@ test('rewards and redeem guest states explain and prioritize sign-in',()=>{
 test('home cards link and demo explains itself',()=>{
  const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),demo=read('src/pages/HomePlayDemo.jsx');
  assert.match(app,/<a className="feature-card" href="\/pupdex">/);
- assert.match(app,/Demo needs no account\. Play uses your Pup Account/);
+ assert.match(app,/Demo needs no account\. Play uses your Paw ID/);
  assert.match(demo,/more Treats/);
  assert.match(demo,/Starts the demo over/);
  assert.match(app,/const showHeader=page!=="play"\|\|mobileShell/);

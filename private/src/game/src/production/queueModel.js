@@ -2,7 +2,7 @@ export const QUEUE_ERRORS=Object.freeze({
  "PC-Q001":{title:"Can't connect to the queue",message:"Your device couldn't reach the Puppy Clicker waiting room.",recovery:"Check your connection and try again."},
  "PC-Q002":{title:"Queue status unavailable",message:"We couldn't refresh your saved place right now.",recovery:"Your spot may still be reserved. Retry shortly."},
  "PC-Q003":{title:"Queue spot expired",message:"Your previous waiting-room ticket is no longer valid.",recovery:"Reconnect to get a new place in line."},
- "PC-Q004":{title:"Admission verification failed",message:"Your admission couldn't be verified securely.",recovery:"Reconnect to the queue. Your Pup Account and saves are unchanged."},
+ "PC-Q004":{title:"Admission verification failed",message:"Your admission couldn't be verified securely.",recovery:"Reconnect to the queue. Your Paw ID and saves are unchanged."},
  "PC-Q005":{title:"Server is very busy",message:"Many puppies are joining. The waiting-room service is protecting the game.",recovery:"We'll check again after a short break."},
  "PC-Q006":{title:"Connection lost",message:"The connection dropped while you were waiting.",recovery:"Reconnect to restore your place if it's still eligible."},
  "PC-Q007":{title:"Maintenance in progress",message:"Puppy Clicker is temporarily unavailable for maintenance.",recovery:"Check back later. No queue position is being shown."},

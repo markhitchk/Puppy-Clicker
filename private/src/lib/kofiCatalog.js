@@ -9,7 +9,7 @@
 // per-item picture served from /assets/store/.
 
 export const KOFI_BOUND_DISCLOSURE =
- "Account-bound: everything in this pack is delivered to the Pup Account you " +
+ "Account-bound: everything in this pack is delivered to the Paw ID you " +
  "name and stays on that account. Bought puppies and accessories can't be traded, " +
  "gifted, or moved to another account — including if you change your username or " +
  "make a new account. Treats and Pup Coins can only be spent in-game on that " +
@@ -101,12 +101,13 @@ export const kofiProductUrl = (product) =>
  product?.directLinkCode?"https://ko-fi.com/s/"+product.directLinkCode:null;
 
 // Parse the delivery address out of a Ko-fi order message. The buyer is
-// told to write exactly "Pup Account: your-username" and, for puppy tiers,
-// "Puppy: puppy-name". Anything missing stays null so the order queues for
+// told to write exactly "Paw ID: your-username" and, for puppy tiers,
+// "Puppy: puppy-name". The legacy "Pup Account: your-username" label is
+// still accepted. Anything missing stays null so the order queues for
 // manual delivery instead of granting to a guess.
 export function parseKofiMessage(message){
  const text=String(message||"").slice(0,4000);
- const account=text.match(/pup\s*account\s*:\s*([A-Za-z0-9_.-]{1,64})/i);
+ const account=text.match(/(?:paw\s*id|pup\s*account)\s*:\s*([A-Za-z0-9_.-]{1,64})/i);
  const puppy=text.match(/puppy\s*:\s*([A-Za-z0-9_ -]{1,64})/i);
  return {
   username:account?account[1].trim():null,

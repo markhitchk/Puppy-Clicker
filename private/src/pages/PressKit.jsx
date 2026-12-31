@@ -4,7 +4,7 @@ import "../styles/shared/press.css";
 const SITE="https://puppy-clicker.vercel.app";
 const CONTACT="harleytg.hq@gmail.com";
 const SHORT="Puppy Clicker is an incremental puppy-collecting game by Harley's Studios. Tap to earn Treats, unlock new companions, care for your pups and grow your collection.";
-const LONG="Puppy Clicker combines incremental progression with virtual pet care and collectible puppies. Earn Treats by tapping, invest in upgrades, feed and play with your companions, complete goals and discover rewards. Explore the PupDex, choose your active puppy and build your collection across V1 and V2. The browser version offers a guest demo; full gameplay uses a verified Pup Account and eligible linked progress. Puppy-themed minigames use virtual game currencies, not real-money prizes.";
+const LONG="Puppy Clicker combines incremental progression with virtual pet care and collectible puppies. Earn Treats by tapping, invest in upgrades, feed and play with your companions, complete goals and discover rewards. Explore the PupDex, choose your active puppy and build your collection across V1 and V2. The browser version offers a guest demo; full gameplay uses a verified Paw ID and eligible linked progress. Puppy-themed minigames use virtual game currencies, not real-money prizes.";
 const FACTS=[["Game","Puppy Clicker"],["Developer & publisher","Harley's Studios"],["Genre","Incremental / virtual pet / collection"],["Platform","Web browser; Android companion"],["Access","Free browser demo; account requirements apply to full gameplay"],["Website",SITE],["Studio contact",CONTACT]];
 const FEATURES=[
  ["fa-cookie","Tap & upgrade","Earn Treats, increase tapping power and build your in-game economy."],

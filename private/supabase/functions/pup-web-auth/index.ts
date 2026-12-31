@@ -103,7 +103,7 @@ async function accountAllowed(account,allowSanctioned=false){
  return {
   id:ban?.public_ban_id||null,
   kind:ban?.kind||(ban?.expires_at?"temporary":"permanent"),
-  reason:ban?.public_reason||"Your Pup Account has been restricted.",
+  reason:ban?.public_reason||"Your Paw ID has been restricted.",
   issuedAt:ban?.issued_at||null,
   expiresAt:ban?.expires_at||null,
   permanent:!ban?.expires_at
@@ -236,7 +236,7 @@ async function currentSession(req,allowSanctioned=false){
 }
 
 // --- One session per account ---------------------------------------------
-// A Pup Account has exactly one sign-in at a time. The database trigger
+// A Paw ID has exactly one sign-in at a time. The database trigger
 // pup_one_session_per_user (migration 20261203160000) enforces this for
 // Supabase Auth sessions on every login path; the helpers below handle the
 // website presence rows (pup_web_sessions) and best-effort Auth revocation
@@ -742,8 +742,8 @@ async function handleAuthRequest(req,auditContext){
    return json(200,{access_token:signed.session.access_token,
     refresh_token:signed.session.refresh_token,session},origin);
   }
-  // Discord linking requires an existing, verified Pup Account bearer session.
-  // Linking never creates a new Pup Account or switches Supabase Auth users.
+  // Discord linking requires an existing, verified Paw ID bearer session.
+  // Linking never creates a new Paw ID or switches Supabase Auth users.
   const linkingDiscord=body.action==="discord-link";
   if(!linkingDiscord&&body.action!=="discord-exchange")
    throw new PublicError(400,"PUP_ACTION_INVALID");

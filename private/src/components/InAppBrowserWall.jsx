@@ -47,7 +47,7 @@ export default function InAppBrowserWall({app}){
    <ol style={styles.steps}>
     <li>Tap <strong>Copy link</strong> below.</li>
     <li>Open <strong>Chrome</strong> or <strong>Safari</strong> and paste the link — or tap the <strong>⋯</strong> menu / <strong>share</strong> icon in {app} and choose <strong>“Open in Browser”</strong>.</li>
-    <li>Tap <strong>Demo</strong> to play free, or sign in — your Pup Account and progress are the same.</li>
+    <li>Tap <strong>Demo</strong> to play free, or sign in — your Paw ID and progress are the same.</li>
    </ol>
    <button type="button" onClick={copyLink} style={{...styles.button,cursor:'pointer',fontFamily:'inherit'}}>
     <i className={copied?'fas fa-check':'fas fa-copy'} aria-hidden="true"/> {copied?'Link copied — paste it in Chrome or Safari':'Copy link'}

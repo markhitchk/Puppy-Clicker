@@ -61,7 +61,7 @@ async function networkCheckHandler(req, res) {
 
   if (db && ip) {
     // Only the server can associate an authenticated identity with the record.
-    // A valid Supabase session alone isn't enough: the user must also be linked to Pup Account.
+    // A valid Supabase session alone isn't enough: the user must also be linked to Paw ID.
     let authUserId = null;
     let accountUuid = null;
     const auth = String(req.headers.authorization ?? "");

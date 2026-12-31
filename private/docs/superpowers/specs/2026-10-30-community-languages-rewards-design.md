@@ -18,7 +18,7 @@ Inspected `markhitchk/Puppy-Clicker` main at `cc5acd29438943f4397c587a34b2affd68
 
 - `src/App.jsx` mounts the website and the React Native Web game. `/privacy` currently displays a separate website-activity privacy notice.
 - The active Rewards implementation is `RewardsScreen` in `src/native/App.jsx`, rather than the older `src/app/Rewards.jsx`. It renders level, streak, goals, claimed rewards, activities, prestige and achievements in one stack.
-- `api/admin.js` checks current database roles and bans on each request. `api/_lib/pupIdentity.js` supplies the authenticated Pup Account identity for website operations.
+- `api/admin.js` checks current database roles and bans on each request. `api/_lib/pupIdentity.js` supplies the authenticated Paw ID identity for website operations.
 - `src/dbSchemaLayout.js` describes physical tables in grouped schemas, with compatibility views in `public`. New work must respect this layout.
 - The inspected database has canonical `puppy_accounts.pup_accounts`, `puppy_game.pup_account_saves`, and `puppy_admin.pup_admin_actions` tables. Save payloads are JSONB. Do not expose them through the leaderboard.
 - `src/native/web/preferences.js` persists browser preferences but has no language selector.
@@ -68,7 +68,7 @@ Use one compatible React version and a locked dependency graph supported by both
 
 Use one Supabase-backed feature service for Android and web. Shared feature code talks to the same message/channel/moderation and leaderboard contracts. Prefer common Edge Functions rather than making Android depend on a browser-origin-only Vercel route.
 
-Keep platform authentication differences in trusted server adapters: web verifies its Supabase session and Pup Account link; Android verifies its existing signed PupEye/native account credential path. Both resolve a canonical Pup Account identity server-side before running common authorization logic. Never accept an account ID, role or device-verification claim merely because a client supplied it, and never remove native signing/attestation requirements to make clients look identical. Re-read authoritative bans, memberships and staff roles for privileged operations. Website `/admin` can call the same moderation service without shipping staff capabilities to ordinary app users.
+Keep platform authentication differences in trusted server adapters: web verifies its Supabase session and Paw ID link; Android verifies its existing signed PupEye/native account credential path. Both resolve a canonical Paw ID identity server-side before running common authorization logic. Never accept an account ID, role or device-verification claim merely because a client supplied it, and never remove native signing/attestation requirements to make clients look identical. Re-read authoritative bans, memberships and staff roles for privileged operations. Website `/admin` can call the same moderation service without shipping staff capabilities to ordinary app users.
 
 ## Public chat
 
@@ -76,9 +76,9 @@ Keep platform authentication differences in trusted server adapters: web verifie
 
 - Server-style group messaging at `/chat` and in the Android app: a server/group contains named text channels with shared message history. Both platforms see the same server, channels, membership, published messages and moderation outcomes.
 - Start with an official Puppy Clicker community server and proposed channels `#general`, `#espanol`, `#help`, and staff-posted `#announcements`. Keep the initial choices small and renameable by staff. Data/API models support multiple servers, channels and memberships.
-- Proposed initial creation policy: only global ADMIN/DEVELOPER staff create/manage servers and channels. Ordinary active Pup Account users can join the official community and participate in writable channels. **Owner choice still open:** whether ordinary players may also create servers. Do not silently implement player-created communities or user-assigned moderators before this is resolved.
+- Proposed initial creation policy: only global ADMIN/DEVELOPER staff create/manage servers and channels. Ordinary active Paw ID users can join the official community and participate in writable channels. **Owner choice still open:** whether ordinary players may also create servers. Do not silently implement player-created communities or user-assigned moderators before this is resolved.
 - Official channel visibility is shared by active community members; membership and channel access are enforced server-side. Enforce read-only announcements on both platforms and on the server. Archived/disabled channels cannot accept new messages. Every request/subscription binds to an authorized server/channel, not an arbitrary client-supplied room ID.
-- Every active, registered, signed-in Pup Account can read and submit. Membership, Discord connection, and paid status are not required. Signed-out visitors see the sign-in prompt; they cannot read message bodies or post anonymously.
+- Every active, registered, signed-in Paw ID can read and submit. Membership, Discord connection, and paid status are not required. Signed-out visitors see the sign-in prompt; they cannot read message bodies or post anonymously.
 - No private messaging, uploads, images, clickable links, or attachments in this release. Messages are plain text, at most 300 Unicode code points, with a server-side byte limit.
 - Before first use, display short community rules and a clear notice that staff can read every submission. Store the accepted chat-rules version.
 - A player's own submissions show their status: pending, published, rejected, or removed. Rejected messages are never visible in the public room.

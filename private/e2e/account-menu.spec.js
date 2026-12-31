@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 
-test.describe("verified Pup Account site navigation",()=>{
+test.describe("verified Paw ID site navigation",()=>{
  test.use({viewport:{width:1440,height:900}});
 
  test("shows the verified identity and an accessible dropdown with profile and settings",async({page})=>{
@@ -50,7 +50,7 @@ test.describe("verified Pup Account site navigation",()=>{
   await expect(page.locator("#account-management")).toBeVisible();
  });
 
- test("uses a plain Account link when there is no verified Pup Account",async({page})=>{
+ test("uses a plain Account link when there is no verified Paw ID",async({page})=>{
   await page.goto("/?signedout");
   await expect(page.locator(".site-header-tools").getByRole("link",{name:"Account"})).toBeVisible();
   await expect(page.getByTestId("site-account")).toHaveCount(0);

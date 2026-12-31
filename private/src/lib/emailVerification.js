@@ -1,4 +1,4 @@
-// Sign-up email verification for Pup Accounts.
+// Sign-up email verification for Paw IDs.
 //
 // Website sign-up creates the Supabase Auth user with a synthetic
 // internal address (pup-web-<uuid>@accounts.puppyclicker.invalid,
@@ -73,18 +73,18 @@ export function emailVerificationErrorMessage(error,email){
  const kind=typeof error==="string"?error:emailVerificationErrorKind(error);
  const address=email?" "+email:" that address";
  if(kind==="already-in-use")
-  return "Your Pup Account is ready, but"+address+" is already used by "
+  return "Your Paw ID is ready, but"+address+" is already used by "
    +"another account, so it cannot be verified for password reset here. "
    +"You can verify a different address any time from Account recovery.";
  if(kind==="rate-limited")
-  return "Your Pup Account is ready. Verification emails are limited "
+  return "Your Paw ID is ready. Verification emails are limited "
    +"right now, so wait a little while, then resend from Account "
    +"recovery to enable password reset.";
  if(kind==="invalid-email")
-  return "Your Pup Account is ready, but"+address+" does not look like "
+  return "Your Paw ID is ready, but"+address+" does not look like "
    +"a valid email address, so no verification email was sent. You can "
    +"verify an address any time from Account recovery.";
- return "Your Pup Account is ready, but the verification email could "
+ return "Your Paw ID is ready, but the verification email could "
   +"not be sent. You can resend it any time from Account recovery — "
   +"verifying your email is what enables password reset.";
 }
@@ -106,8 +106,7 @@ export async function startSignupEmailVerification(client,email,options={}){
   if(error)throw error;
   return {status:"sent",reason:"sent",email:plan.email,
    message:"Check your inbox: we sent a verification link to "
-    +plan.email+". Confirm it to enable password reset for your Pup "
-    +"Account. You can keep playing either way."};
+    +plan.email+". Confirm it to enable password reset for your Paw ID. You can keep playing either way."};
  }catch(error){
   const kind=emailVerificationErrorKind(error);
   return {status:"failed",reason:kind,email:plan.email,

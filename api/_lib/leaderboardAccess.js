@@ -1,4 +1,4 @@
-/** Eligible Pup Accounts, including developers, can view rankings and explicitly opt in. */
+/** Eligible Paw IDs, including developers, can view rankings and explicitly opt in. */
 export function isLeaderboardActionAllowed({reason,method}){
  return (reason===null||reason==="developer")&&["GET","POST"].includes(method);
 }

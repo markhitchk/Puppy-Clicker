@@ -7,8 +7,8 @@ for (const width of [360,390,768,980]) {
   const card=page.locator('.split-cta');
   await card.scrollIntoViewIfNeeded();
   const open=card.getByRole('link',{name:'Open Account Management'});
-  const create=card.getByRole('link',{name:'Create Pup Account'});
-  const recover=card.getByRole('link',{name:'Forgot your login? Recover your Pup Account'});
+  const create=card.getByRole('link',{name:'Create Paw ID'});
+  const recover=card.getByRole('link',{name:'Forgot your login? Recover your Paw ID'});
   await expect(open).toBeVisible();await expect(create).toBeVisible();await expect(recover).toBeVisible();
   const boxes=await Promise.all([open,create,recover].map(x=>x.boundingBox()));
   for(const b of boxes){expect(b.width).toBeGreaterThan(80);expect(b.x).toBeGreaterThanOrEqual(-1);expect(b.x+b.width).toBeLessThanOrEqual(width+1);}
@@ -73,7 +73,7 @@ test('homepage account actions use separate grouped links on desktop and mobile'
   await page.goto('/');
   const group=page.locator('.home-account-actions');
   await expect(group.getByRole('link',{name:'Open Account Management'})).toBeVisible();
-  await expect(group.getByRole('link',{name:'Create Pup Account'})).toBeVisible();
+  await expect(group.getByRole('link',{name:'Create Paw ID'})).toBeVisible();
   const recovery=page.locator('.home-account-recovery');
   await expect(recovery).toBeVisible();
   const r=await recovery.boundingBox();

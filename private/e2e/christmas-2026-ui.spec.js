@@ -53,7 +53,7 @@ test('sitewide snowfall respects reduced motion',async({page})=>{
 });
 
 // The fixture starts signed in unless the signedout query parameter is present.
-test('existing Pup Account session opens the Christmas calendar without signing in again',async({page})=>{
+test('existing Paw ID session opens the Christmas calendar without signing in again',async({page})=>{
  await page.goto('/26xmas');
  const hub=page.locator('.xmas26-page');
  await expect(hub.getByRole('button',{name:'Refresh account rewards'})).toBeVisible();

@@ -45,7 +45,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('pup-web-discord:' || p_discord_user_id, 0));
   perform pg_advisory_xact_lock(hashtextextended('pup-web:' || lower(p_username), 0));
 
-  -- Never silently take over a Kotlin PupEye identity or existing Pup Account.
+  -- Never silently take over a Kotlin PupEye identity or existing Paw ID.
   if exists (select 1 from public.pup_accounts where discord_user_id = p_discord_user_id)
      or exists (select 1 from public.pupeye_players where discord_user_id = p_discord_user_id)
      or exists (select 1 from public.pup_web_auth_links where discord_user_id = p_discord_user_id)

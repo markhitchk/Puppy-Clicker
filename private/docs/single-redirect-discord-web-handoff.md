@@ -11,7 +11,7 @@ Discord returns the code to Android's existing app-specific callback. The native
 app forwards **only code and state** to `pup-web-discord-relay`; it never takes
 the website verifier. The browser resumes/polls with its secret and exchanges
 the code against Discord using the **same single Android redirect**, then
-validates the resulting Discord user ID against an active native Pup Account.
+validates the resulting Discord user ID against an active native Paw ID.
 Anonymous RLS cannot read the relay table.
 
 ## Setup
@@ -32,12 +32,12 @@ Anonymous RLS cannot read the relay table.
    from the app; the website resumes the pending request. On desktop, copy the
    supplied Discord login URL to the Android device; keep the desktop browser
    open while the updated Puppy Clicker Android app forwards the result.
-7. The independent Pup username/password sign-in still works without Android.
+7. The independent Paw ID username/password sign-in still works without Android.
 
 **Limitations**: Web Discord login requires updated Android app. Desktop Discord
 login requires a phone with that app. Never represent the website as having
 PupEye device authority or native signed cloud-save write access. Keep old
-website saves separate from Android signed Pup Account cloud saves.
+website saves separate from Android signed Paw ID cloud saves.
 
 **Security**: 5-min request expiry, unique 256-bit flow nonce, independent
 256-bit poll secret, PKCE S256, one-time code consumption, Supabase service

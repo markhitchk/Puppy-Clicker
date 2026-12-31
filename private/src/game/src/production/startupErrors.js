@@ -1,7 +1,7 @@
 // Player-facing startup failures are a finite, intentionally public catalogue.
 // Never interpolate raw exception messages, URLs, tokens, identifiers or save data.
 export const STARTUP_ERRORS=Object.freeze({
- 'PUPPY-START-101':{title:'Startup settings unavailable',message:'Puppy Clicker could not read your saved app settings.',recovery:'Try Again. Your Pup Account and cloud progress have not been reset.'},
+ 'PUPPY-START-101':{title:'Startup settings unavailable',message:'Puppy Clicker could not read your saved app settings.',recovery:'Try Again. Your Paw ID and cloud progress have not been reset.'},
  'PUPPY-START-102':{title:'App component unavailable',message:'A required Android component did not start correctly.',recovery:'Reopen or update Puppy Clicker. If it continues, share this error code with Support.'},
  'PUPPY-NET-701':{title:'Connection unavailable',message:'Puppy Clicker cannot reach the account service right now.',recovery:'Check your internet connection and try again.'},
  'PUPPY-NET-702':{title:'Account service unavailable',message:'Puppy Clicker could not finish verifying your account and saved progress.',recovery:'Try Again. If the problem continues, send this code to Support.'},

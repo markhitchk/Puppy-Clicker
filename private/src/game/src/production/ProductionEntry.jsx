@@ -55,15 +55,15 @@ function OriginalEntry(){
   <StatusBar barStyle="light-content" backgroundColor="#101921"/>
   <ScrollView contentContainerStyle={styles.content}>
    <Text style={styles.logo}><GameIcon name="fa-dog" size={24}/> Puppy Clicker</Text>
-   <Text style={styles.heading}>Pup Account migration</Text>
-   <Text style={styles.body}>Your existing Pup Account, cloud progress and PupEye device identity must be verified before the React Native game can replace Kotlin.</Text>
+   <Text style={styles.heading}>Paw ID migration</Text>
+   <Text style={styles.body}>Your existing Paw ID, cloud progress and PupEye device identity must be verified before the React Native game can replace Kotlin.</Text>
    <View style={styles.status}>
     <Text style={styles.statusTitle}>{state.status.replaceAll('_',' ')}</Text>
     <Text style={styles.body}>{state.message}</Text>
-    {busy?<ActivityIndicator size="small" color="#84D1FF" accessibilityLabel="Verifying Pup Account"/>:null}
+    {busy?<ActivityIndicator size="small" color="#84D1FF" accessibilityLabel="Verifying Paw ID"/>:null}
    </View>
    {details?<View style={styles.status}>
-    <Text style={styles.label}>Server-verified Pup Account</Text>
+    <Text style={styles.label}>Server-verified Paw ID</Text>
     <Text style={styles.username}>{details.username}</Text>
     <Text style={styles.body}>Cloud revision: {details.revision}</Text>
     <Text style={styles.body}>Original cloud save: {details.hasSave?'Found':'Not found'}</Text>
@@ -72,7 +72,7 @@ function OriginalEntry(){
     <Text style={styles.label}>Existing progression is protected</Text>
     <Text style={styles.body}>No guest account is created. This screen never uploads a local preview save or replaces the original Kotlin save. Signed game transactions and recovery must be completed before gameplay is available.</Text>
    </View>
-   <Pressable accessibilityRole="button" accessibilityLabel="Retry Pup Account verification"
+   <Pressable accessibilityRole="button" accessibilityLabel="Retry Paw ID verification"
     disabled={busy} onPress={()=>void verify()} style={[styles.button,busy&&styles.disabled]}>
     <Text style={styles.buttonText}>{busy?'Checking account…':'Retry account verification'}</Text>
    </Pressable>

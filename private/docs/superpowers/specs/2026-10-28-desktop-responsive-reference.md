@@ -1,6 +1,6 @@
 # Desktop reference and mobile account spacing design
 
-**Intent:** Match the supplied Puppy Clicker desktop play render while retaining a separate, readable phone layout. Keep verified Pup Account and gameplay logic unchanged.
+**Intent:** Match the supplied Puppy Clicker desktop play render while retaining a separate, readable phone layout. Keep verified Paw ID and gameplay logic unchanged.
 
 **Findings:** The browser game renders DesktopPlayScreen and its sidebar at JS width >= 1000px; the desktop CSS has a matching >=1000px media query. Chrome Android's desktop-site viewport can be ~980 CSS pixels, leaving the app in a shrunken, centered mobile view. The render also shows a nighttime yard scene absent from the desktop panel. On the homepage the account actions mix inline pills and an inline recovery link with no layout separation. The authenticated account refresh action uses intrinsic width while adjacent actions stretch.
 

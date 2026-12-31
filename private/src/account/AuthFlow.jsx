@@ -22,14 +22,14 @@ export function AuthStepBar({step=1,labels=["1 · Sign in","2 · Verify","3 · S
 // ships. Continue and Discord sign-in skip it; nothing routes here in
 // the live flow yet. Method gating when it turns on: Discord DM only
 // when the account was created with Discord or Discord auth is linked
-// to the Pup Account, email only with a contact/recovery email,
+// to the Paw ID, email only with a contact/recovery email,
 // authenticator after one-time setup, SMS only with a phone on file.
 export function VerifyComingSoon({discordLinked=false,contactEmail=null}){
  const methods=[
   {id:"discord",name:"Discord DM",available:discordLinked,tag:discordLinked?"Default":"Not linked",
    text:discordLinked
-    ?"Code sent by the Puppy Clicker bot to your Discord — available because you created your account with Discord or linked Discord auth to your Pup Account."
-    :"Create your account with Discord, or add Discord auth to your Pup Account in Account → Security, to use this."},
+    ?"Code sent by the Puppy Clicker bot to your Discord — available because you created your account with Discord or linked Discord auth to your Paw ID."
+    :"Create your account with Discord, or add Discord auth to your Paw ID in Account → Security, to use this."},
   {id:"email",name:"Email",available:!!contactEmail,tag:contactEmail&&!discordLinked?"Default":null,
    text:contactEmail
     ?"Code sent to the contact email on your account."
@@ -91,7 +91,7 @@ export function StaySignedInScreen({choice,onChoice,onContinue,busy=false,error=
   <button type="button" className="pup-signin-submit" disabled={busy} onClick={onContinue}>
    {busy?"Saving…":"Continue · "+sessionChoiceShortLabel(selected)}
   </button>
-  <p className="pup-auth-small">Pup Accounts have one session at a time — signing in somewhere else ends this session.</p>
+  <p className="pup-auth-small">Paw IDs have one session at a time — signing in somewhere else ends this session.</p>
  </div>;
 }
 

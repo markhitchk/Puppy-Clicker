@@ -68,16 +68,16 @@ export default function AccountOnboarding({flow,account,notifications,onConnect}
      {legalLinks}<T muted style={[styles.small,{textAlign:'center'}]}>Puppy Clicker is in active development. Features and balance may change.</T>
     </View>:null}
     {step===1?<>
-     <T muted style={styles.small}>Choose a Pup username and password, or sign in with Discord. Email is optional and used only for manual support contact. Both legal policies require separate acceptance.</T>
+     <T muted style={styles.small}>Choose a Paw ID username and password, or sign in with Discord. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress. Email is optional and used only for manual support contact. Both legal policies require separate acceptance.</T>
      <Card>
-      <View style={styles.row}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} accessibilityLabel="Pup Account" resizeMode="contain" style={styles.featureIcon}/><View style={{flex:1}}><T style={styles.cardTitle}>Pup Account</T><T muted style={styles.small}>{connected?'@'+account.username:'The game’s own account system'}</T></View><T style={styles.badge}>{connected?'CONNECTED':'PUP ID'}</T></View>
-      <T muted style={styles.small}>{connected?'Your Pup Account is connected and protected by PupEye.':'Register or sign in using only your Pup username and password. Your progression is stored securely in the cloud.'}</T>
-      {connected?<><Button disabled={disabled} label="Continue with Pup Account" onPress={()=>void next()}>{busy?'Loading Pup Account…':'Continue with @'+account.username}</Button><Button secondary disabled={disabled} onPress={()=>onConnect('signin')}>Manage Pup Account</Button></>:
-       <><Button disabled={disabled} label="Sign in with Pup Account" onPress={()=>onConnect('signin')}>Sign in with Pup Account</Button>
-        <Button secondary disabled={disabled} label="Create Pup Account" onPress={()=>onConnect('signup')}>Create Pup Account</Button></>}
+      <View style={styles.row}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} accessibilityLabel="Paw ID" resizeMode="contain" style={styles.featureIcon}/><View style={{flex:1}}><T style={styles.cardTitle}>Paw ID</T><T muted style={styles.small}>{connected?'@'+account.username:'The game’s own account system'}</T></View><T style={styles.badge}>{connected?'CONNECTED':'PAW ID'}</T></View>
+      <T muted style={styles.small}>{connected?'Your Paw ID is connected and protected by PupEye.':'Register or sign in using only your Paw ID username and password. Your progression is stored securely in the cloud.'}</T>
+      {connected?<><Button disabled={disabled} label="Continue with Paw ID" onPress={()=>void next()}>{busy?'Loading Paw ID…':'Continue with @'+account.username}</Button><Button secondary disabled={disabled} onPress={()=>onConnect('signin')}>Manage Paw ID</Button></>:
+       <><Button disabled={disabled} label="Sign in with Paw ID" onPress={()=>onConnect('signin')}>Sign in with Paw ID</Button>
+        <Button secondary disabled={disabled} label="Create Paw ID" onPress={()=>onConnect('signup')}>Create Paw ID</Button></>}
      </Card>
      <Card><View style={styles.row}><Image source={({uri:"https://raw.githubusercontent.com/markhitchk/pup-clinker/f35ad86ea874671bc05a3ab3dedde5bf97bbc06b/Mobile/assets/logos/discord.png"})} accessibilityLabel="Discord" resizeMode="contain" style={[styles.featureIcon,{tintColor:C.text}]}/><View style={{flex:1}}><T style={styles.cardTitle}>Discord</T><T muted style={styles.small}>Alternative login or optional linked account</T></View></View>
-      <T muted style={styles.small}>Use Discord instead of a password. You can also connect it to an existing Pup Account.</T>
+      <T muted style={styles.small}>Use Discord instead of a password. You can also connect it to an existing Paw ID.</T>
       <Button secondary disabled={disabled} label="Sign in with Discord" onPress={()=>onConnect('discord')}>Sign in with Discord</Button>
      </Card>
      <Card><View style={styles.row}><Image source={({uri:"/assets/logos/PupEye.png"})} resizeMode="contain" style={styles.featureIcon}/><View style={{flex:1}}><T style={styles.bold}>Protected by PupEye</T><T muted style={styles.small}>Save integrity + fair-play protection.</T></View></View></Card>
@@ -116,12 +116,12 @@ export default function AccountOnboarding({flow,account,notifications,onConnect}
     {step===5?<>
      <T style={styles.cardTitle}>Your setup is ready.</T><T muted style={styles.small}>You can change profile, appearance, and notification options later in Settings.</T>
      <Card title="Player Profile"><Pair label="Username" value={account?.username||'Not connected'}/><Pair label="Player ID" value={account?.playerId||'Not available'}/><Pair label="Friend Code" value={account?.friendCode||'Not available'}/></Card>
-     <Card title="Connected"><Pair label="Pup Account" value={connected?'@'+account.username:'Not connected'}/><Pair label="Discord" value={account?.guildRole?'Connected':'Optional'}/><Pair label="PupEye" value={connected?'Device verified':'Verification required'}/>{g.birthdayMonth?<Pair label="Birthday" value={months[g.birthdayMonth-1]+' '+g.birthdayDay}/>:null}</Card>
+     <Card title="Connected"><Pair label="Paw ID" value={connected?'@'+account.username:'Not connected'}/><Pair label="Discord" value={account?.guildRole?'Connected':'Optional'}/><Pair label="PupEye" value={connected?'Device verified':'Verification required'}/>{g.birthdayMonth?<Pair label="Birthday" value={months[g.birthdayMonth-1]+' '+g.birthdayDay}/>:null}</Card>
      <Card title="Preferences"><Pair label="Theme" value={g.themeMode==='system'?'Follow System':g.themeMode==='light'?'Light':'Dark'}/><Pair label="UI scale" value={g.uiScale[0].toUpperCase()+g.uiScale.slice(1)}/></Card>
      <Button secondary disabled={disabled} onPress={()=>void review()}>Review Setup</Button>
     </>:null}
     {problem||linkError?<T accessibilityRole="alert" style={styles.errorText}>{problem||linkError}</T>:null}
-    {disabled?<ActivityIndicator color={C.accent} accessibilityLabel="Checking Pup Account setup"/>:null}
+    {disabled?<ActivityIndicator color={C.accent} accessibilityLabel="Checking Paw ID setup"/>:null}
    </ScrollView>
    <View style={styles.footer}>{step>0&&step<5?<View style={{flex:1}}><Button secondary disabled={disabled} onPress={()=>void back()}>Back</Button></View>:null}
     {step!==1?<View style={{flex:1}}><Button label={continueLabel} disabled={disabled||(step===2&&!validBirthday(g.birthdayMonth,g.birthdayDay))||(step===5&&!connected)} onPress={()=>void continueAction()}>{continueLabel}</Button></View>:null}

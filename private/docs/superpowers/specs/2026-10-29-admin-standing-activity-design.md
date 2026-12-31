@@ -1,4 +1,4 @@
-# Registered Pup Account administration
+# Registered Paw ID administration
 
 The owner requests suspension, timed account bans, readable administration records, connected website users/devices, and login/registration failures. Keep the directory limited to `pup_accounts`; leave Android installation identities, saves, inventory, and balances unchanged.
 

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {publicAvatarUrl} from "../../api/_lib/publicAvatar.js";
 const db={storage:{from:bucket=>({getPublicUrl:path=>({data:{publicUrl:"https://assets.example.com/"+bucket+"/"+path}})})}};
-test("chat avatars reuse approved public Pup Account URLs",()=>{
+test("chat avatars reuse approved public Paw ID URLs",()=>{
  assert.equal(publicAvatarUrl(db,{profile_avatar_url:"https://cdn.example.com/puppy.png"}),"https://cdn.example.com/puppy.png");
  assert.equal(publicAvatarUrl(db,{profile_avatar_url:"http://localhost/photo.png"}),null);
 });

@@ -1,5 +1,5 @@
 // Browser-supplied data is limited to a random tab UUID and a pathname.
-// A Pup Account identity must always be derived from a verified server token.
+// A Paw ID identity must always be derived from a verified server token.
 export const isBrowserSessionId = value =>
   typeof value === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);

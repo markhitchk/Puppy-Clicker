@@ -41,7 +41,7 @@ export default function ProfileAvatarEditor({account,onChanged}){
  const previewAccount={...account,avatarUrl:url.trim()===""?null:(normalized||existing)};
  return <section className="pup-avatar-editor" aria-label="Profile picture settings">
   <div className="pup-avatar-editor-preview"><ProfileAvatar account={previewAccount} className="profile-avatar-large"/>
-   <div><strong>Profile picture</strong><small>Shown in your Pup Account and website menu.</small></div></div>
+   <div><strong>Profile picture</strong><small>Shown in your Paw ID and website menu.</small></div></div>
   <form className="pup-avatar-url-form" onSubmit={save}>
    <label htmlFor="pup-avatar-url">Image URL</label>
    <input id="pup-avatar-url" type="url" inputMode="url" autoComplete="url"

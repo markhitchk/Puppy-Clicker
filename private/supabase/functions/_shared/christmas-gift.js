@@ -5,7 +5,7 @@ import {availableAdventDoors} from './advent-calendar.js';
 // The choice opens at midnight UTC on Christmas Day and stays open
 // through December 31 UTC, so players who are away for the holiday
 // still get to pick. The queued gift itself lands in the reward inbox and
-// does not expire. One choice per Pup Account, enforced in Postgres by the
+// does not expire. One choice per Paw ID, enforced in Postgres by the
 // unique (account_uuid, source, source_key) inbox row.
 export const CHRISTMAS_GIFT_START=Date.UTC(2026,11,25); // Dec 25, 00:00 UTC
 export const CHRISTMAS_GIFT_END=Date.UTC(2027,0,1); // Jan 1, 00:00 UTC

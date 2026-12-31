@@ -1,4 +1,4 @@
-// Adapt authenticated server-side Pup Account notifications for the shared
+// Adapt authenticated server-side Paw ID notifications for the shared
 // website inbox. Never trust an arbitrary player ID from the browser.
 import {INBOX_LIMIT} from '../engine/inbox.js';
 

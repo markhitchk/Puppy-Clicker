@@ -87,7 +87,7 @@ Deno.serve(async (req: Request) => {
         throw new HttpError(
           409,
           "PUP_ACCOUNT_ON_OTHER_DEVICE",
-          "This Discord Pup Account is already registered to another active Puppy Clicker device. Device transfer is required.",
+          "This Discord Paw ID is already registered to another active Puppy Clicker device. Device transfer is required.",
         );
       }
 
@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
       });
       if (linkError && linkError.code !== "23505") throw linkError;
 
-      // T0 Pup Account bootstrap: Discord OAuth is the passwordless account identity.
+      // T0 Paw ID bootstrap: Discord OAuth is the passwordless account identity.
       // PupEye's authenticated session + installation remains the one-device authority.
       const { data: accountByPlayer, error: playerAccountError } = await admin
         .from("pup_accounts")
@@ -163,7 +163,7 @@ Deno.serve(async (req: Request) => {
         throw new HttpError(
           409,
           "PUP_ACCOUNT_IDENTITY_CONFLICT",
-          "This Pup Account is already bound to a different Discord identity. Account recovery or Support approval is required.",
+          "This Paw ID is already bound to a different Discord identity. Account recovery or Support approval is required.",
         );
       }
 
@@ -184,7 +184,7 @@ Deno.serve(async (req: Request) => {
         throw new HttpError(
           409,
           "PUP_ACCOUNT_ON_OTHER_DEVICE",
-          "This Discord Pup Account is already registered to another active Puppy Clicker device. Device transfer is required.",
+          "This Discord Paw ID is already registered to another active Puppy Clicker device. Device transfer is required.",
         );
       }
 
@@ -199,7 +199,7 @@ Deno.serve(async (req: Request) => {
       const accountValues = {
         player_uuid: session.player.id,
         discord_user_id: discordId,
-        // Preserve the game username on a pre-existing native Pup Account.
+        // Preserve the game username on a pre-existing native Paw ID.
         username: accountByPlayer?.username ?? username,
         // A reserved Discord global name ("System") must not become the
         // display name; keep the existing one or fall back to username.

@@ -81,6 +81,9 @@ test("migration seed mirrors the JS catalog exactly",()=>{
 });
 
 test("message parser: exact fields only, missing stays null",()=>{
+ assert.deepEqual(parseKofiMessage("Paw ID: some_user\nPuppy: Ice Cream"),
+  {username:"some_user",puppyName:"Ice Cream"});
+ // Legacy label from before the Paw ID rename still delivers.
  assert.deepEqual(parseKofiMessage("Pup Account: some_user\nPuppy: Ice Cream"),
   {username:"some_user",puppyName:"Ice Cream"});
  assert.deepEqual(parseKofiMessage("thanks!"),{username:null,puppyName:null});
@@ -201,7 +204,7 @@ test("UI wiring: bound labels, picker exclusion, admin tab, donate shop",()=>{
  const donate=read("private/src/pages/InfoPages.jsx");
  assert.match(donate,/KOFI_BOUND_DISCLOSURE/);
  assert.match(donate,/hideDonationMessages/);
- assert.match(donate,/Pup Account: your-username/);
+ assert.match(donate,/Paw ID: your-username/);
 });
 
 test("privacy: Ko-fi category, export allowlist, erasure scrub + retained",()=>{
@@ -211,7 +214,7 @@ test("privacy: Ko-fi category, export allowlist, erasure scrub + retained",()=>{
  const doc=buildExportDocument({kofiOrders:[{
   kofi_transaction_id:"tx1",type:"Shop Order",amount:"5.00",currency:"USD",
   status:"granted",product_keys:["treats_sack"],buyer_email:"buyer@example.com",
-  buyer_name:"Buyer",message:"Pup Account: x",verification_token:"secret",
+  buyer_name:"Buyer",message:"Paw ID: x",verification_token:"secret",
  }]});
  assert.equal(doc.kofiOrders[0].transactionId,"tx1");
  const serialized=JSON.stringify(doc.kofiOrders);

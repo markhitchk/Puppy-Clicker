@@ -53,7 +53,7 @@ export default function AdminMigrations({migrations,busy,onRequest}){
    <h2><i className="fas fa-arrow-right-arrow-left" aria-hidden="true"/> Account migrations</h2>
   </div>
   <p className="pup-admin-note">
-   Staff-approved transfer of an old Pup Account into a surviving account.
+   Staff-approved transfer of an old Paw ID into a surviving account.
    Combine adds both accounts’ progress together; Replace keeps only the old
    account’s progress. Either way the old account is deleted at execute.
    A support email alone is <strong>not proof of ownership</strong> and can

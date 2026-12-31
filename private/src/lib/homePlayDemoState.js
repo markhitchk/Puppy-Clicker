@@ -1,5 +1,5 @@
 // Homepage-only sample game. The state is held in React memory and is NEVER
-// linked to Supabase, a Pup Account, browser storage, or /play cloud progress.
+// linked to Supabase, a Paw ID, browser storage, or /play cloud progress.
 import roster from "../data/roster.js";
 import {
  UPGRADES,freshGame,tap,purchase,care,switchPuppy,startPark,claimPark,
@@ -36,7 +36,7 @@ export function createHomePlayDemo(){
   unlockedPuppies:[...HOME_DEMO_PUPPY_IDS],
   // Sample wallet: seeded so visitors can try the upgrade tiers, Pup Care
   // and the walk without a long grind. It exists only in this page's
-  // memory and is never saved or merged into a Pup Account.
+  // memory and is never saved or merged into a Paw ID.
   treats:250,
   lifetimeTreats:250,
   bones:50,

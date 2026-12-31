@@ -36,8 +36,8 @@ test('account form: PIN states, all controls, server action, fail-closed unlock'
 
 test('web game Settings is a link row; native keeps the full form',()=>{
  const settings=read('src/game/src/components/SettingsScreen.jsx');
- assert.match(settings,/web&&parentalSettings\?\[\{group:'ACCOUNT',id:'parental'[^}]*title:'Parental Controls',subtitle:'Manage in your Pup Account'/);
- assert.match(settings,/<a className="cyber-button secondary" href="\/account#parental">Open Parental Controls in your Pup Account<\/a>/);
+ assert.match(settings,/web&&parentalSettings\?\[\{group:'ACCOUNT',id:'parental'[^}]*title:'Parental Controls',subtitle:'Manage in your Paw ID'/);
+ assert.match(settings,/<a className="cyber-button secondary" href="\/account#parental">Open Parental Controls in your Paw ID<\/a>/);
  assert.match(settings,/!web&&parentalSettings&&onUpdateParentalSettings\?\[\{group:'ACCOUNT',id:'parental'/);
  assert.match(settings,/Create a Parental PIN/);
 });
@@ -49,7 +49,7 @@ test('pointers go to /account#parental on web',()=>{
  const help=read('src/pages/HelpPage.jsx');
  assert.match(help,/href:"\/account#parental",action:"Open Parental Controls"/);
  const notes=read('src/pages/PatchNotesPage.jsx');
- assert.match(notes,/Parental Controls moved to your Pup Account/);
+ assert.match(notes,/Parental Controls moved to your Paw ID/);
 });
 
 test('parental account CSS is compact with 44px toggle rows',()=>{

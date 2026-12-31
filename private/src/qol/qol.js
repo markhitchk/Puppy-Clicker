@@ -74,7 +74,7 @@ export const SITE_PAGES=Object.freeze([
  ['Play','/play','Page','game tap treats'],['Guest demo','/demo','Page','try guest'],
  ['PupDex','/pupdex','Page','puppies roster collection meet'],
  ['Rewards HQ','/rewards','Page','claim inbox history'],['Redeem a Code','/redeem','Page','puppy code ticket'],
- ['Pup Account','/account','Page','sign in profile username friend code sessions'],
+ ['Paw ID','/account','Page','sign in profile username friend code sessions'],
  ['Browser Settings','/settings','Page','theme winter snow accessibility performance notifications pointer sound volume mute audio'],
  ['Leaderboard','/leaderboard','Page','rankings players'],['Community Chat','/chat','Page','messages'],
  ['Pup Creator','/creator','Page','design artwork'],['Donate','/donate','Page','ko-fi support'],

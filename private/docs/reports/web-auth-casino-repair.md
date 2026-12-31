@@ -19,7 +19,7 @@ Reproduced defects:
 - `src/RecoveryPage.jsx` scrubbed an email PKCE code and read the current session before its exchange completed. Re-entry could miss the outstanding exchange. Email links with provider errors were not handled consistently.
 - The session client honored `VITE_SUPABASE_*`, but the public Discord/password exchange used hardcoded project credentials. Alternate deployment configuration could exchange into one project and install/verify the session in another.
 
-The fixes share each one-use callback attempt, await exchange before session verification, preserve a clean error route, and navigate only after the linked Pup Account verifies. Email and Discord codes retain separate handlers. PKCE state and expiry checks remain active. SameSite/Secure cookie changes are not applicable to this storage-based SPA.
+The fixes share each one-use callback attempt, await exchange before session verification, preserve a clean error route, and navigate only after the linked Paw ID verifies. Email and Discord codes retain separate handlers. PKCE state and expiry checks remain active. SameSite/Secure cookie changes are not applicable to this storage-based SPA.
 
 The repository has no CAPTCHA widget or challenge-token forwarding. The reported human challenge may be hosted by Discord or configured outside this repository; its exact production cause is **not established**. A live failure still requires the failing page origin, timestamp and sanitized request status/error code. Never include passwords, tokens, OAuth codes, verifiers or raw saves in that trace.
 
@@ -87,7 +87,7 @@ Non-blocking existing output: Vite bundle-size warning and React Native Web JS-a
 
 No migration and no new variable are required.
 
-- Web: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` must identify the same existing Pup Account project. Never supply a service-role key to Vite.
+- Web: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` must identify the same existing Paw ID project. Never supply a service-role key to Vite.
 - Discord application `1547982688898777118`: register `https://puppy-clicker.vercel.app/auth/discord/callback` exactly. The native `discord-1547982688898777118:/authorize/callback` is separate and unchanged.
 - Supabase Auth: allow `https://puppy-clicker.vercel.app/recovery` for email confirmation/reset links. Open PKCE links in the browser that initiated them.
 - Release the website and updated `pup-web-auth` together, retaining its current gateway configuration and internal bearer/account checks. Keep existing Supabase server credentials and Blackjack seed stable.

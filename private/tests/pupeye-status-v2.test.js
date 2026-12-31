@@ -33,7 +33,7 @@ test('status v2 keeps every link and the ban details',()=>{
   assert.ok(status.includes('href='+href),href);
  for(const text of ["Public ban ID","Permanent unless lifted by staff","Expected end:",
   "Not checked during an account ban","Refresh my status","About PupEye","Help &amp; appeals",
-  "My Pup Account","Account recovery","Privacy Policy"])
+  "My Paw ID","Account recovery","Privacy Policy"])
   assert.ok(status.includes(text),text);
 });
 test('status v2 tones cover good, warning, hold, danger, neutral',()=>{

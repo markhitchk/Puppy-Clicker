@@ -38,14 +38,14 @@ test("IP validation and search-length boundaries",()=>{
  assert.equal(safeSearch("x".repeat(999)).length,80);
 });
 
-test("admin user classification uses Pup Account association, not the localplayer name",()=>{
+test("admin user classification uses Paw ID association, not the localplayer name",()=>{
  const ids=new Map([["player-bound-to-real-account",{id:"account-1"}]]);
  assert.equal(classifyPlayerProfile("player-bound-to-real-account",ids),"registered");
  assert.equal(classifyPlayerProfile("other-localplayer",ids),"local");
  assert.equal(classifyPlayerProfile("unlinked-max-puppy4",ids),"local");
 });
 
-test("admin account directory includes only profiles linked to actual Pup Accounts",()=>{
+test("admin account directory includes only profiles linked to actual Paw IDs",()=>{
  const profiles=[
    {id:"legacy",username:"localplayer",player_id:"PC-LEGACY",friend_code:"PUP-AAAA-AAAA-AAAA"},
    {id:"orphan",username:"localplayer",player_id:"PC-ORPHAN",friend_code:"PUP-BBBB-BBBB-BBBB"},

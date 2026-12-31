@@ -8,7 +8,7 @@ import {pendingSessionChoice,clearPendingSessionChoice,rememberedSessionChoice,s
 import {completeRecoveryCallback,emailLinkMessage} from "../game/web/recoveryCallback.js";
 
 const ISSUES=[
- ["lost_password","Forgot my Pup password"],
+ ["lost_password","Forgot my Paw ID password"],
  ["lost_discord","Lost access to Discord"],
  ["lost_both","Cannot access either login"],
  ["device_change","New phone or lost Android device"],
@@ -66,7 +66,7 @@ export default function RecoveryPage(){
  useEffect(()=>{
   let active=true,starting=true;
   const readSession=async()=>{
-   if(!client){if(active){setChecking(false);setAuthMessage("Pup Account service is temporarily unavailable.");}return;}
+   if(!client){if(active){setChecking(false);setAuthMessage("Paw ID service is temporarily unavailable.");}return;}
    try{
     const session=await client.auth.getUser();
     if(session.error||!session.data?.user)throw Error("NO_SESSION");
@@ -88,7 +88,7 @@ export default function RecoveryPage(){
      setPendingChoice(pendingSessionChoice());
      setSwitchedAccount(result.switchedAccount===true);
      setAuthMessage(emailLinkMessage(result.type)+(result.switchedAccount
-      ?" Note: this link signed you in to a different Pup Account than the one previously signed in on this browser. Check the verified username below — if that was not you, sign out instead of continuing."
+      ?" Note: this link signed you in to a different Paw ID than the one previously signed in on this browser. Check the verified username below — if that was not you, sign out instead of continuing."
       :""));
     }
    }catch{
@@ -125,12 +125,12 @@ export default function RecoveryPage(){
   }
   setResetBusy(true);setResetMessage("");
   try{
-   // Recheck the live Pup Account link; any unrelated Supabase session
+   // Recheck the live Paw ID link; any unrelated Supabase session
    // must never be permitted to use this account recovery surface.
    await verifyPuppySession(client);
    const {error}=await client.auth.updateUser({password:newPassword});
    if(error)throw error;
-   setResetMessage("Password updated. You can now sign in using your Pup username.");
+   setResetMessage("Password updated. You can now sign in using your Paw ID username.");
   }catch{
    setResetMessage("The password could not be updated. Please sign in again with Discord or contact support.");
   }finally{
@@ -146,7 +146,7 @@ export default function RecoveryPage(){
   }
   setEmailEnrollBusy(true);setEmailMessage("");
   try{
-   // Account session must already belong to this verified Pup Account.
+   // Account session must already belong to this verified Paw ID.
    await verifyPuppySession(client);
    const {error}=await client.auth.updateUser({email},{
     emailRedirectTo:"https://puppy-clicker.vercel.app/recovery"
@@ -180,7 +180,7 @@ export default function RecoveryPage(){
   event.preventDefault();
   if(sending)return;
   if(!/^[A-Za-z0-9_-]{3,20}$/.test(username.trim())){
-   setRequestMessage("Enter a valid Pup Account username.");return;
+   setRequestMessage("Enter a valid Paw ID username.");return;
   }
   if(details.trim().length<20||details.trim().length>1000){
    setRequestMessage("Describe the access problem in 20–1000 characters.");return;
@@ -223,8 +223,10 @@ export default function RecoveryPage(){
  };
  return <div className="account-content recovery-content">
   <div className="account-heading">
-   <p className="eyebrow"><i className="fas fa-lock" aria-hidden="true"/> PUP ACCOUNT · SECURE RECOVERY</p>
-   <h1>Recover your Pup Account</h1>
+   <img className="account-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
+   <p className="eyebrow"><i className="fas fa-lock" aria-hidden="true"/> PAW ID · SECURE RECOVERY</p>
+   <h1>Recover your Paw ID</h1>
+   <p>Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.</p>
    <p>Restore account access without creating a new player or losing your linked Android game progress.</p>
    <AuthStepBar step={account&&(pendingChoice||doneInfo)?3:1} labels={["1 · Find account","2 · Verify","3 · Session"]}/>
    <p className="recovery-footnote">Verification codes are coming soon and are skipped for now — recovery uses your linked Discord, a verified email link, or manual staff review. After recovering you'll choose how long to stay signed in.</p>
@@ -239,7 +241,7 @@ export default function RecoveryPage(){
      {stayError?<p><button type="button" className="pup-link-button" disabled={stayBusy}
       onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setStayError("");}}>Continue for now</button></p>:null}
      {switchedAccount?<p><button type="button" className="pup-link-button" disabled={stayBusy}
-      onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setSwitchedAccount(false);setPublicSessionMode(false);setAccount(null);setAuthMessage("Signed out. Sign in with your own Pup Account when you are ready.");void client.auth.signOut();}}>This is not my account — sign out instead</button></p>:null}
+      onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setSwitchedAccount(false);setPublicSessionMode(false);setAccount(null);setAuthMessage("Signed out. Sign in with your own Paw ID when you are ready.");void client.auth.signOut();}}>This is not my account — sign out instead</button></p>:null}
     </>}
   </section>:null}
   <section className="portal-card" aria-label="What do you need?" style={{marginBottom:20}}>
@@ -255,10 +257,10 @@ export default function RecoveryPage(){
    <section className="portal-card" id="recovery-discord">
     <div className="recovery-step">01 · FASTEST OPTION</div>
     <h2><i className="fas fa-paw" aria-hidden="true"/> Recover with Discord</h2>
-    {checking?<p role="status">Checking your current Pup Account session…</p>:
+    {checking?<p role="status">Checking your current Paw ID session…</p>:
      account?<div className="recovery-verified">
       <p className="recovery-success"><i className="fas fa-check" aria-hidden="true"/> Verified account: <strong>@{account.username}</strong></p>
-      <p>Your username is shown above. Password reset is available only for this verified Pup Account.</p>
+      <p>Your username is shown above. Password reset is available only for this verified Paw ID.</p>
       <div className="recovery-email-enrollment">
        <h3><i className="fas fa-envelope-open-text" aria-hidden="true"/> Verified recovery email</h3>
        <p>{account.recoveryEmail
@@ -287,7 +289,7 @@ export default function RecoveryPage(){
          required autoComplete="new-password" value={confirmPassword}
          onChange={e=>setConfirmPassword(e.target.value)}/>
         <button className="cta cta-primary stretch" type="submit" disabled={resetBusy}>
-         {resetBusy?"Updating password…":"Reset Pup Account password"}
+         {resetBusy?"Updating password…":"Reset Paw ID password"}
         </button>
        </form>:
        <p>Password login is not set up yet. <a className="recovery-link pup-link-button" href="/account">Add it under Account Management</a> after verifying your account.</p>}
@@ -295,11 +297,11 @@ export default function RecoveryPage(){
       <a className="cta cta-secondary stretch" href="/account">Manage account settings</a>
      </div>:
      <>
-      <p>If your Discord is still linked, sign in securely and we'll show your Pup username and let you reset your password.</p>
+      <p>If your Discord is still linked, sign in securely and we'll show your Paw ID username and let you reset your password.</p>
       <DiscordButton disabled={discordBusy} onClick={()=>void discordRecovery()}>
        {discordBusy?"Opening Discord…":"Recover with Discord"}
       </DiscordButton>
-      <p className="recovery-footnote">You must authorize the same Discord identity already linked to your Pup Account. Discord is never automatically linked to an unrelated account.</p>
+      <p className="recovery-footnote">You must authorize the same Discord identity already linked to your Paw ID. Discord is never automatically linked to an unrelated account.</p>
      </>}
     {authMessage?<p className="portal-message" role="alert">{authMessage}</p>:null}
    </section>
@@ -330,7 +332,7 @@ export default function RecoveryPage(){
       <p>Save this number to check your request. This is not a login code and does not grant account access.</p>
      </div>:null}
     <form className="profile-form" onSubmit={submitRequest}>
-     <label htmlFor="recoverUsername">Pup Account username</label>
+     <label htmlFor="recoverUsername">Paw ID username</label>
      <input id="recoverUsername" value={username} onChange={e=>setUsername(e.target.value)}
       required maxLength={20} autoCapitalize="none" autoComplete="username" placeholder="Your previous or current username"/>
      <label htmlFor="recoverContactEmail">Contact email for a manual staff response</label>

@@ -55,7 +55,7 @@ test("exactly one button on every error screen: site Home (Mark)",()=>{
  // Static 403 + in-app wall mirrors: one anchor, no buttons.
  assert.equal((restricted.match(/<a href=/g)||[]).length,1);
  assert.match(restricted,/href="\/" class="cta cta-primary"/);
- assert.doesNotMatch(restricted,/Pup Account|Try Again</);
+ assert.doesNotMatch(restricted,/Paw ID|Try Again</);
  assert.equal((wall.match(/<a /g)||[]).length,1);
  assert.doesNotMatch(wall,/<button|Copy the game link/);
  assert.match(wall,/href="\/" style=\{styles\.button\}/);

@@ -5,7 +5,7 @@ export const POLICY_CARDS=[
   body:"What information Puppy Clicker handles, why it is used, and the choices and rights you have.",
   date:"Effective December 28, 2026 · Version 3"},
  {icon:"fa-scroll",title:"Terms of Use",href:"/legal/terms",action:"Read the Terms of Use",
-  body:"The rules for using the website and a linked Pup Account, including fair play and community chat.",
+  body:"The rules for using the website and a linked Paw ID, including fair play and community chat.",
   date:"Effective December 6, 2026 · Version 2"},
  {icon:"fa-folder-open",title:"Privacy Center",href:"/account/privacy",action:"Open the Privacy Center",
   body:"Ask for access, a portable copy, correction or erasure of your data, and check on your requests."},

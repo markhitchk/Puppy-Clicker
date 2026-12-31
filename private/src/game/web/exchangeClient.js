@@ -1,4 +1,4 @@
-// Browser Puppy Exchange uses the existing verified Supabase Pup Account JWT.
+// Browser Puppy Exchange uses the existing verified Supabase Paw ID JWT.
 // The server resolves account ownership from pup_web_auth_links, never from
 // user-supplied account, installation or player identifiers.
 const allowedOperations=new Set([

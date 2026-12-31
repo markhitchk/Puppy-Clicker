@@ -9,7 +9,7 @@ const line=(label,value)=><View style={{gap:5,paddingVertical:12,borderBottomWid
 </View>;
 
 /**
- * Settings > Pup Account > Account Details.
+ * Settings > Paw ID > Account Details.
  * Only public account metadata; installation IDs, internal UUIDs, signing
  * keys, session tokens and raw backend response data are never displayed.
  */
@@ -27,14 +27,14 @@ export default function AccountDetailsScreen({account,cloudState,onBack,onManage
  </Pressable>;
  return <View style={{gap:16,paddingBottom:24}}>
   <Text style={{color:C.text,fontSize:25,fontWeight:'900'}}><GameIcon name="fa-user" size={22}/> Account Details</Text>
-  <Text style={{color:C.muted,fontSize:13}}>Your verified Pup Account information.</Text>
+  <Text style={{color:C.muted,fontSize:13}}>Your verified Paw ID information.</Text>
   <View style={{padding:16,borderRadius:16,borderWidth:1,borderColor:C.glassLine,backgroundColor:C.glass,boxShadow:C.glow}}>
    {line('Account username',verified?'@'+account.username:null)}
    {line('Display name',verified?(account.displayName||account.username):null)}
    {line('Friend Code',code)}
    {line('Account standing',verified?'Verified':account?.status==='CHECKING'?'Checking…':'Sign-in required')}
    {line('Role',verified?role:null)}
-   {line('Account connection',verified?(linked?'Linked to original Play account':'Pup Account'):null)}
+   {line('Account connection',verified?(linked?'Linked to original Play account':'Paw ID'):null)}
    {line('Gameplay access',verified?(account.gameplayWritable===true?'Enabled':'Unavailable'):null)}
   </View>
   {code?button('Share Friend Code',()=>void Share.share({message:code})):null}

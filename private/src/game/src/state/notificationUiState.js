@@ -1,5 +1,5 @@
 import {getPlayerCacheSync,setPlayerCacheSync,initPlayerCache} from '../../../storage/playerCacheWeb.js';
-// Browser-only notification presentation state, scoped to the verified Pup Account.
+// Browser-only notification presentation state, scoped to the verified Paw ID.
 // This never alters currency, claim status, signed rewards or the cloud save.
 const PREFIX='puppy-clicker-notification-ui:v1:';
 const MAX_IDS=500;

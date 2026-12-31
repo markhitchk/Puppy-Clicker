@@ -7,7 +7,7 @@ import {crossplayDb} from "./helpers/crossplay-db.js";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
-test("sign-in and registration use the same Pup Account screen",()=>{
+test("sign-in and registration use the same Paw ID screen",()=>{
  const app=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx")),gate=read("src/game/web/AccountGate.jsx");
  assert.match(app,/p==="\/account"\|\|p==="\/register","account"/);
  assert.match(app,/href="\/account\?mode=register"/);

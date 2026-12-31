@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {projectKotlinCloudSave} from "../src/game/src/production/kotlinCloudPreview.js";
 const source=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
-test("Kotlin Pup Account save projection recovers existing currencies, roster and XP",()=>{
+test("Kotlin Paw ID save projection recovers existing currencies, roster and XP",()=>{
  const kotlin={format:"puppy-clicker-cloud-save",version:1,
   stores:{puppy_clicker_save:{values:{
    puppy_style:"v2_frost",puppy_name:"Frosty",

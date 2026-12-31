@@ -99,7 +99,7 @@ export default function WebAppInstallBanner() {
       <div className="puppy-webapp-banner-icon" aria-hidden="true"><i className="fas fa-dog"/></div>
       <div className="puppy-webapp-banner-body">
         <strong>Install Puppy Clicker [Web App]</strong>
-        <p>Add Puppy Clicker to your home screen for faster launching — same Pup Account, no Play Store download.</p>
+        <p>Add Puppy Clicker to your home screen for faster launching — same Paw ID, no Play Store download.</p>
         {showSteps
           ? <p className="puppy-webapp-banner-steps">Open your browser menu (⋮ or ≡), then tap <strong>Install app</strong> or <strong>Add to Home screen</strong>. Already see Puppy Clicker on your home screen? You're set — open it from there.</p>
           : null}

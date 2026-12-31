@@ -241,7 +241,7 @@ export default function HomePlayDemo({standalone=false,christmasDecor=false,newY
     bottomInset={narrow?76:16} autoGuide/>
   </div>
   <div className="home-play-demo__footer">
-   <p><strong><i className="fas fa-lock" aria-hidden="true"/> Demo only.</strong> All Treats, upgrades, puppy care, walks and accessory try-on here are temporary samples that stay on this page. No Pup Account is needed or changed, nothing is unlocked, and demo progress is never saved.</p>
+   <p><strong><i className="fas fa-lock" aria-hidden="true"/> Demo only.</strong> All Treats, upgrades, puppy care, walks and accessory try-on here are temporary samples that stay on this page. No Paw ID is needed or changed, nothing is unlocked, and demo progress is never saved.</p>
    <div className="home-play-demo__footer-actions">{!standalone?<a href="/demo" className="cta cta-secondary"><i className="fas fa-gamepad" aria-hidden="true"/> Open demo page</a>:<a href="/" className="cta cta-secondary"><i className="fas fa-arrow-left" aria-hidden="true"/> Homepage</a>}<a href="/play" className="cta cta-primary"><i className="fas fa-paw" aria-hidden="true"/> Play the full game</a><a href="/settings" className="cta cta-secondary"><i className="fas fa-gear" aria-hidden="true"/> Browser settings</a><a href="/pupdex" className="cta cta-secondary"><i className="fas fa-dog" aria-hidden="true"/> PupDex</a><a href="/help" className="cta cta-secondary">Help</a></div>
   </div>
  </section>;

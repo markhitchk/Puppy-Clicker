@@ -12,8 +12,8 @@ test('/donate embeds the Ko-fi checkout in an iframe with a direct fallback',()=
  assert.match(app,/<iframe className="donate-frame" title="Donate to Puppy Clicker on Ko-fi" src="https:\/\/ko-fi\.com\/harleytg_\/\?hidefeed=true&widget=true&embed=true&preview=true"/);
  assert.match(app,/href="https:\/\/ko-fi\.com\/harleytg_#checkoutModal" target="_blank" rel="noopener noreferrer"/);
  assert.ok(app.includes('["/donate","fa-heart","Donate",page==="donate"]'));
- assert.ok(app.includes('Include my Pup Account info'));
- assert.ok(app.includes('"Pup Account: "+account.username'));
+ assert.ok(app.includes('Include my Paw ID info'));
+ assert.ok(app.includes('"Paw ID: "+account.username'));
  assert.ok(app.includes('verifyPuppySession(client)'));
  assert.match(read('../middleware.js'),/"\/donate"/);
  assert.equal(pagePreviewFor('/donate').title,'Donate | Puppy Clicker');

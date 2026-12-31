@@ -10,13 +10,13 @@ export function invitePreview(search,username){
  const name=typeof username==="string"&&usernamePattern.test(username)?username:null;
  return {
   title:name?"🐾 @"+name+"’s Invite to Puppy Clicker":"🐾 You’re invited to Puppy Clicker!",
-  description:name?"Join @"+name+" in Puppy Clicker! Collect adorable puppies, earn treats and grow your pack. Create your free Pup Account to get started.":"Collect adorable puppies, earn treats and grow your pack. Create your free Pup Account to get started.",
+  description:name?"Join @"+name+" in Puppy Clicker! Collect adorable puppies, earn treats and grow your pack. Create your free Paw ID to get started.":"Collect adorable puppies, earn treats and grow your pack. Create your free Paw ID to get started.",
   url:friendInviteUrl(code),image:SITE+"/assets/logos/puppy_clicker.png",
   imageAlt:"Puppy Clicker game logo",card:"summary",imageWidth:null,imageHeight:null
  };
 }
 // Inviter identity is looked up server-side. Never accept an unverified username in the URL.
-// Return only the public Pup username; no private account data or service key is returned.
+// Return only the public Paw ID username; no private account data or service key is returned.
 export async function lookupInviteUsername(search,{url,key,fetcher=fetch}={}){
  const code=readInviteCode(search);
  if(!code||new URLSearchParams(search).get("mode")!=="register"||!url||!key)return null;

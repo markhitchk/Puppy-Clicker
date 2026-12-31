@@ -92,7 +92,7 @@ export default function ParentalControls({client,settings:initialSettings,pinSet
    onChange={event=>setValue(event.target.value.replace(/\D/g,"").slice(0,4))}/>
  </>;
  return <div className="profile-form parental-controls">
-  <p className="account-security-note">Parental Controls are saved to this Pup Account and follow it on every device. A 4-digit Parental PIN keeps them from being changed without a parent. The PIN is stored safely on the server — never write it here for anyone else to see.</p>
+  <p className="account-security-note">Parental Controls are saved to this Paw ID and follow it on every device. A 4-digit Parental PIN keeps them from being changed without a parent. The PIN is stored safely on the server — never write it here for anyone else to see.</p>
   {!pinSet?<>
    <strong>Create a Parental PIN</strong>
    <p className="account-security-note">First, a parent creates the PIN. It is needed for every Parental Controls change from now on.</p>

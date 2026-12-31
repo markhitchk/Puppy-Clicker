@@ -15,22 +15,22 @@ const initialSection=()=>{
  const match=globalThis.location?.pathname?.match(/^\/account\/support\/(users|bans|signin)\/?$/);
  return match?.[1]||"users";
 };
-const authMethodLabel=method=>method==="discord"?"Discord":method==="password"?"Pup Account":"";
+const authMethodLabel=method=>method==="discord"?"Discord":method==="password"?"Paw ID":"";
 const detectedAuthLabel=user=>(user.detectedAuthMethods||[]).map(authMethodLabel).filter(Boolean).join(" + ");
 const STAFF_TARGET_ROLES=["SUPPORT","ADMIN","DEVELOPER"];
 const normalizeError=(code)=>{
  const errors={
-  SIGN_IN_REQUIRED:"Sign in to your Pup Account to continue.",
+  SIGN_IN_REQUIRED:"Sign in to your Paw ID to continue.",
   SUPPORT_ACCESS_REQUIRED:"You do not have access to the Puppy Clicker support panel.",
   SUPPORT_ACTION_NOT_ALLOWED:"That action is not available in the support panel.",
   ACCOUNT_NOT_ACTIVE:"This account is not active.",
-  PUP_ACCOUNT_REQUIRED:"Your session is not linked to a verified Pup Account.",
+  PUP_ACCOUNT_REQUIRED:"Your session is not linked to a verified Paw ID.",
   SUPPORT_BACKEND_NOT_CONFIGURED:"The support server is not configured on Vercel.",
   SUPPORT_DATA_UNAVAILABLE:"The support service could not load its data.",
   SUPPORT_UNAVAILABLE:"The support service is temporarily unavailable.",
   ACCOUNT_BANNED:"This account is banned from Puppy Clicker.",
-  TARGET_NOT_FOUND:"That registered Pup Account could not be found.",
-  INVALID_TARGET:"Choose a valid registered Pup Account.",
+  TARGET_NOT_FOUND:"That registered Paw ID could not be found.",
+  INVALID_TARGET:"Choose a valid registered Paw ID.",
   INVALID_SUPPORT_MESSAGE:"Enter a message between 3 and 500 characters.",
   INVALID_SUPPORT_NOTE:"Enter a note between 3 and 1000 characters.",
   INVALID_SUPPORT_ESCALATION:"Enter an escalation reason of at least 5 characters.",
@@ -147,7 +147,7 @@ export default function SupportPortal(){
  if(!staff)return <section className="pup-admin-container pup-admin-locked">
   <h1><i className="fas fa-lock" aria-hidden="true"/> Support restricted</h1>
   <p role="alert">{error}</p>
-  <a className="pup-admin-link pup-link-button" href="/account">Return to your Pup Account</a>
+  <a className="pup-admin-link pup-link-button" href="/account">Return to your Paw ID</a>
  </section>;
 
  const visibleUsers=users.filter(u=>
@@ -160,12 +160,12 @@ export default function SupportPortal(){
 
  return <div className="pup-admin-container">
   <StaffHero kicker="PUPPY CLICKER · SUPPORT CONSOLE" title="Support"
-   subtitle="Look up Pup Accounts, check standing and sign-in errors, and help players. Restrictions and roles stay with Admin."
+   subtitle="Look up Paw IDs, check standing and sign-in errors, and help players. Restrictions and roles stay with Admin."
    username={staff.username||pupAccount.username}
    avatarSrc={pupAccount.avatarUrl||pupAccount.discordProfile?.avatarUrl}
    roleLabel={accountRole(staff.role)} roleTone="support"/>
   <div className="pup-admin-stats">
-   <Stat label="Registered Pup Accounts" value={users.length} loading={!statsLoaded.users}/>
+   <Stat label="Registered Paw IDs" value={users.length} loading={!statsLoaded.users}/>
    <Stat label="Active restrictions" value={activeBans} loading={!statsLoaded.bans}/>
    <Stat tone="alert" label="Accounts needing help" value={users.filter(u=>u.status!=="active").length} loading={!statsLoaded.users}/>
   </div>
@@ -212,7 +212,7 @@ export default function SupportPortal(){
     <input aria-label="Search players" placeholder="Search username or friend code…"
      value={query} onChange={e=>setQuery(e.target.value)} type="search"/>
    </div>
-   <p className="pup-admin-note">Registered Pup Accounts only. Support sees standing, sign-in method and a masked contact email — never IP addresses, devices or locations. Never ask a player for their password or Parental PIN.</p>
+   <p className="pup-admin-note">Registered Paw IDs only. Support sees standing, sign-in method and a masked contact email — never IP addresses, devices or locations. Never ask a player for their password or Parental PIN.</p>
    <div className="pup-admin-table-wrap"><table className="pup-admin-table">
     <thead><tr><th>Player</th><th>Standing</th><th>Role</th><th>Sign-in</th><th>Contact email</th><th>Last active</th><th>Actions</th></tr></thead>
     <tbody>{visibleUsers.map(user=>
@@ -243,7 +243,7 @@ export default function SupportPortal(){
       </div></td>
      </tr>)}
     </tbody></table></div>
-   {!visibleUsers.length&&!tabLoading?<p className="pup-admin-empty">No matching Pup Accounts.</p>:null}
+   {!visibleUsers.length&&!tabLoading?<p className="pup-admin-empty">No matching Paw IDs.</p>:null}
    <p className="pup-admin-note">Up to 100 registered accounts. Every support action is saved to the staff audit log.</p>
   </section>:null}
 
@@ -273,7 +273,7 @@ export default function SupportPortal(){
      <tbody>{signin.events.map(e=><tr key={e.id}>
       <td>{formatTime(e.createdAt)}</td>
       <td><strong>{e.eventCode.replaceAll("_"," ")}</strong>
-       {e.provider?<small>{e.provider==="discord"?"Discord":"Pup Account"}</small>:null}</td>
+       {e.provider?<small>{e.provider==="discord"?"Discord":"Paw ID"}</small>:null}</td>
       <td><span className={"pup-admin-status "+(e.outcome==="failure"?"danger":"")}>{e.outcome||"—"}</span></td>
       <td>{e.errorCode?<><strong>{e.errorCode}</strong><small>{friendlyError(e.errorCode)}</small></>:"—"}</td>
       <td>{e.supportRef?<code>{e.supportRef}</code>:"—"}</td>

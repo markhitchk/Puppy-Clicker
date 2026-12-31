@@ -33,7 +33,7 @@ export function screenPupEyeChat(body,{allowedMentions=[]}={}){
    .normalize("NFD").replace(/[\u0300-\u036f]/gu,"").normalize("NFC")
    .replace(/[\u200b-\u200f\u2060\ufeff]/gu,"").replace(/\s+/gu," ");
  const validMentions=new Set(allowedMentions.filter(x=>typeof x==="string"&&/^[a-z0-9_-]{3,20}$/i.test(x)).map(x=>x.toLowerCase()));
- // Mask only server-authorized Pup Account mentions. Unknown @handles and
+ // Mask only server-authorized Paw ID mentions. Unknown @handles and
  // external contact information remain subject to the full PupEye filters.
  const screened=normalized.replace(/(?<![\w@])@[a-z0-9_-]{3,20}(?![\w.-])/gu,
   token=>validMentions.has(token.slice(1))?" ":token);

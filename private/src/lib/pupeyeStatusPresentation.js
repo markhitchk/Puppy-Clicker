@@ -12,21 +12,21 @@ export function fairplayPresentation(value){
  }
 }
 export function accountStandingPresentation(account){
- if(account?.status==="BANNED")return {title:"Account restricted",tone:"danger",detail:"A moderation restriction is active on this Pup Account."};
+ if(account?.status==="BANNED")return {title:"Account restricted",tone:"danger",detail:"A moderation restriction is active on this Paw ID."};
  if(account?.status==="REVIEW")return {title:"Account under review",tone:"warning",detail:"PupEye flagged this account for a Support review. Gameplay is paused until the review is cleared."};
- if(account?.status==="VERIFIED")return {title:"Verified Pup Account",tone:"good",detail:"This identity was confirmed by the Puppy Clicker account server."};
+ if(account?.status==="VERIFIED")return {title:"Verified Paw ID",tone:"good",detail:"This identity was confirmed by the Puppy Clicker account server."};
  return {title:"Standing not verified",tone:"neutral",detail:"Your current account standing could not be confirmed."};
 }
 export function gameplayPresentation(account){
  if(account?.status==="BANNED")return {title:"Gameplay restricted",tone:"danger",detail:"The current account restriction prevents protected gameplay on this account."};
  if(account?.status==="REVIEW")return {title:"Gameplay paused for review",tone:"warning",detail:"Gameplay is paused while Support reviews this account."};
- if(account?.status!=="VERIFIED")return {title:"Unknown",tone:"neutral",detail:"Sign in to a verified Pup Account to view gameplay access."};
+ if(account?.status!=="VERIFIED")return {title:"Unknown",tone:"neutral",detail:"Sign in to a verified Paw ID to view gameplay access."};
  if(account.gameplayWritable===true)return {title:"Web gameplay enabled",tone:"good",detail:"Your current account can submit server-authoritative browser gameplay."};
  if(account.gameplayWritable===false)return {title:"Web gameplay unavailable",tone:"neutral",detail:"Your account may need a valid cloud save or a verified Android ownership link."};
  return {title:"Not confirmed",tone:"neutral",detail:"The server has not supplied a gameplay access decision."};
 }
 export function androidConnectionPresentation(account){
- if(account?.webOnly===true)return {title:"Website Pup Account",detail:"This is a web-origin account. Browser verification is not Android device attestation."};
+ if(account?.webOnly===true)return {title:"Website Paw ID",detail:"This is a web-origin account. Browser verification is not Android device attestation."};
  if(account?.linkedFromPlay===true)return {title:"Android-linked",detail:"The server recognizes an eligible linked Android PupEye owner installation and cloud save."};
  if(account?.linkedFromPlay===false)return {title:"Android link unavailable",detail:"The linked Android ownership or cloud save could not be confirmed for website gameplay."};
  return {title:"Not required / unknown",detail:"PupEye Web verifies the browser account, not the physical Android device."};

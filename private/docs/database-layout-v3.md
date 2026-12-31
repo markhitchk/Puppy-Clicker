@@ -6,7 +6,7 @@
 
 | Purpose | Physical tables | Schema |
 | --- | ---: | --- |
-| Registered Pup Accounts, credentials, recovery and identity links | 8 | `puppy_accounts` |
+| Registered Paw IDs, credentials, recovery and identity links | 8 | `puppy_accounts` |
 | PupEye Android enforcement, device records, web IP checks/bans, PupEye Web security | 18 | `puppy_pupeye` |
 | Shared cloud saves, older web save, system notifications | 3 | `puppy_game` |
 | Friends, offers, transfer policy, gifting | 5 | `puppy_exchange` |
@@ -21,7 +21,7 @@ The original table names, such as `public.pup_accounts`, `public.pup_account_sav
 * PupEye sync, device registration, beta links, credentials and Puppy Exchange now use **service-role-only RPC upserts** against the canonical physical tables. These five live Edge Functions were deployed before the atomic table move.
 * PostgreSQL public routines referencing affected tables were rewritten to fully qualified canonical relations, preserving database-side `ON CONFLICT` operations, foreign keys, constraints, RLS and trigger attachment.
 * No client gets service-role secrets. Protected grouped schemas are not publicly exposed through Supabase Data API. `authenticated` retains scoped access to the historical `puppy_web_saves` compatibility view where its existing RLS policy permits it.
-* The separate website PupEye Web server checks and the Android device-bound PupEye authority continue to use the same registered Pup Account identity and rules. A browser does not claim native device attestation.
+* The separate website PupEye Web server checks and the Android device-bound PupEye authority continue to use the same registered Paw ID identity and rules. A browser does not claim native device attestation.
 * Direct Supabase Realtime `postgres_changes` subscriptions should refer to the **new physical schema**. Existing trigger-based account realtime/broadcast triggers survived the move. Deploying a schema-aware client subscription should be validated separately if present.
 
 ### Verification

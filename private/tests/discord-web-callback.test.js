@@ -57,7 +57,7 @@ test("Discord login starts with browser HTTPS redirect and PKCE",async()=>{
   assert.ok(getPendingDiscord().verifier);
  }finally{b.restore();}
 });
-test("HTTPS callback exchanges Discord code, clears it from URL, and signs into Pup Account",async()=>{
+test("HTTPS callback exchanges Discord code, clears it from URL, and signs into Paw ID",async()=>{
  const b=browser("/auth/discord/callback");
  try{
   const authUrl=new URL(await beginPuppyDiscord());

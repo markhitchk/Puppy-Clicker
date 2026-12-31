@@ -94,19 +94,19 @@ test('alt review email uses ban template, site logos, PupEye line, no raw IP',()
   evidence:{registrationIpCount:2,sharedNetwork:true},
  });
  assert.match(email.subject,/3 accounts separate players/);
- assert.match(email.html,/PUP ACCOUNT · PUPEYE ANTI-CHEAT/);
+ assert.match(email.html,/PAW ID · PUPEYE ANTI-CHEAT/);
  assert.match(email.html,/assets\/logos\/puppy_clicker\.png/);
  assert.match(email.html,/assets\/logos\/harleys_studios\.png/);
  assert.match(email.html,/assets\/logos\/PupEye\.png/);
  assert.match(email.html,/issued by PupEye, Puppy Clicker/);
- assert.match(email.html,/3 Pup Accounts registered via 2 IP addresses/);
+ assert.match(email.html,/3 Paw IDs registered via 2 IP addresses/);
  assert.match(email.html,/school or shared network/);
  assert.match(email.html,/discord\.gg\/HcZweHchbv/);
  assert.match(email.html,/harleytg\.hq@gmail\.com/);
  assert.match(email.html,/Never send your password or Parental PIN/);
  assert.match(email.html,/parent or guardian/i);
  assert.doesNotMatch(email.html,/<b>chopperpincess<\/b>|private@example\.com|203\.0\.113/);
- assert.match(email.text,/one Pup Account/);
+ assert.match(email.text,/one Paw ID/);
 });
 
 test('admin action validation fails closed',()=>{
@@ -118,12 +118,12 @@ test('admin action validation fails closed',()=>{
  assert.equal(altReviewDedupeKey(['b','a']),altReviewDedupeKey(['a','b']));
 });
 
-test('terms state one Pup Account per player on every surface',()=>{
+test('terms state one Paw ID per player on every surface',()=>{
  const md=readFileSync(new URL('../src/legal/terms-of-use.md',import.meta.url),'utf8');
  const docs=JSON.parse(readFileSync(
   new URL('../src/game/assets/legal/documents.json',import.meta.url),'utf8'));
  for(const text of [md,docs.terms]){
-  assert.match(text,/Each player may only have one Pup Account/);
+  assert.match(text,/Each player may only have one Paw ID/);
   assert.match(text,/Alt accounts/);
   assert.match(text,/not by itself\s+an alt-account violation|not by itself an alt-account violation/);
  }

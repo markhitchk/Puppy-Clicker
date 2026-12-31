@@ -87,7 +87,7 @@ test("verification failure never fails sign-up and explains itself",async()=>{
   const result=await startSignupEmailVerification(client,"pup@example.com");
   assert.equal(result.status,"failed",kind);
   assert.equal(result.reason,kind);
-  assert.match(result.message,/Your Pup Account is ready/);
+  assert.match(result.message,/Your Paw ID is ready/);
   assert.match(result.message,pattern);
   assert.doesNotMatch(result.message,/boom|unexpected_failure/);
  }

@@ -24,16 +24,16 @@ const initialSection=()=> {
 };
 const joinSourceNames={invite_link:"Invite link (automatic)",friend:"Friend or player",discord:"Discord",youtube:"YouTube",tiktok:"TikTok",
  instagram:"Instagram",reddit:"Reddit",google:"Google Search",play_store:"Google Play Store",other:"Other",snapchat:"Snapchat",facebook:"Facebook",x:"X (Twitter)",twitch:"Twitch"};
-const authMethodLabel=method=>method==="discord"?"Discord":method==="password"?"Pup Account":"";
+const authMethodLabel=method=>method==="discord"?"Discord":method==="password"?"Paw ID":"";
 const detectedAuthLabel=user=>(user.detectedAuthMethods||[]).map(authMethodLabel).filter(Boolean).join(" + ");
 const lastIp=user=>user.connection?.ip||user.network?.ip||null;
 const lastUserAgent=user=>(user.connection?user.connection.userAgent:user.network?.userAgent)||null;
 const normalizeError=(code)=>{
  const errors={
-  SIGN_IN_REQUIRED:"Sign in to your Pup Account to continue.",
+  SIGN_IN_REQUIRED:"Sign in to your Paw ID to continue.",
   STAFF_ACCESS_REQUIRED:"You do not have access to the Puppy Clicker administration dashboard.",
   ACCOUNT_NOT_ACTIVE:"This account is not active.",
-  PUP_ACCOUNT_REQUIRED:"Your session is not linked to a verified Pup Account.",
+  PUP_ACCOUNT_REQUIRED:"Your session is not linked to a verified Paw ID.",
   ADMIN_BACKEND_NOT_CONFIGURED:"The administration server is not configured on Vercel.",
   ADMIN_DATA_UNAVAILABLE:"The administration service could not load its data.",
   LAST_DEVELOPER_PROTECTED:"The final active Developer cannot be demoted.",
@@ -48,7 +48,7 @@ const normalizeError=(code)=>{
   CANNOT_UNBAN_STAFF:"Only a Developer can lift restrictions on staff.",
   SYSTEM_ACCOUNT_PROTECTED:"This is a protected official account. It cannot be suspended, banned, re-roled, migrated or erased.",
   DEVELOPER_ROLE_REQUIRED:"Only Developers can change staff roles.",
-  REGISTERED_PUP_ACCOUNT_REQUIRED:"This player does not have a registered Pup Account.",
+  REGISTERED_PUP_ACCOUNT_REQUIRED:"This player does not have a registered Paw ID.",
   MANAGE_FROM_ORIGINAL_SYSTEM:"This ban must be managed in the original PupEye support system.",
   ROLE_CHANGED_CONCURRENTLY:"This account's role was changed. Refresh and try again.",
   MIGRATION_NOT_FOUND:"That migration was not found.",
@@ -69,8 +69,8 @@ const normalizeError=(code)=>{
   KOFI_PRODUCT_NOT_FOUND:"That Ko-fi product was not found.",
   KOFI_PRODUCT_CODE_INVALID:"That direct link code is not valid.",
   KOFI_REVOKE_REASON_REQUIRED:"Enter a revocation reason (3-500 characters).",
-  KOFI_USERNAME_REQUIRED:"Enter the exact Pup Account username.",
-  KOFI_RECIPIENT_REQUIRED:"That Pup Account could not be resolved. Check the username.",
+  KOFI_USERNAME_REQUIRED:"Enter the exact Paw ID username.",
+  KOFI_RECIPIENT_REQUIRED:"That Paw ID could not be resolved. Check the username.",
   KOFI_CLOUD_SAVE_REQUIRED:"That account has no cloud save yet, so the order stays pending.",
   KOFI_BALANCE_LIMIT:"That grant would pass a balance limit; the order stays pending.",
   DEVELOPER_REQUIRED:"Only Developers can do that Ko-fi action.",
@@ -329,7 +329,7 @@ export default function AdminPortal(){
  if(!staff)return <section className="pup-admin-container pup-admin-locked">
   <h1><i className="fas fa-lock" aria-hidden="true"/> Administration restricted</h1>
   <p role="alert">{error}</p>
-  <a className="pup-admin-link pup-link-button" href="/account">Return to your Pup Account</a>
+  <a className="pup-admin-link pup-link-button" href="/account">Return to your Paw ID</a>
  </section>;
  // The ban editor has its own staff-only page, not a login dialog.
  if(banTarget!==null){
@@ -337,15 +337,15 @@ export default function AdminPortal(){
   const restricted=target&&(target.isProtected||target.id===staff.playerUuid||target.role==="DEVELOPER"||
    staff.role==="ADMIN"&&target.role==="ADMIN");
   return <div className="pup-admin-container pup-admin-ban-page">
-   <a className="pup-admin-link pup-link-button" href="/account/admin/users"><i className="fas fa-arrow-left" aria-hidden="true"/> Registered Pup Accounts</a>
+   <a className="pup-admin-link pup-link-button" href="/account/admin/users"><i className="fas fa-arrow-left" aria-hidden="true"/> Registered Paw IDs</a>
    <section className="pup-admin-panel pup-admin-ban-editor">
     <p className="pup-admin-kicker">PUPPY CLICKER · STAFF ACCOUNT ACTION</p>
     {emailNotice?<><p role="status" className="pup-admin-success">Account ban created. Email notice prepared, not sent.</p><AdminEnforcementNotice notice={emailNotice}/><a className="pup-link-button" href="/account/admin/bans">View restriction history</a></>:
-     tabLoading&&!target?<WebLoading screen="admin" variant="inline" title="Loading registered Pup Account…"/>:
+     tabLoading&&!target?<WebLoading screen="admin" variant="inline" title="Loading registered Paw ID…"/>:
      !target?<><h1>Account not found</h1>
-      <p role="alert">{error||"Choose a valid registered Pup Account from the user directory."}</p></>:
+      <p role="alert">{error||"Choose a valid registered Paw ID from the user directory."}</p></>:
      <><h1>Ban @{target.username}</h1>
-      <p>This is a registered Pup Account. The player ban is enforced on web and Android.</p>
+      <p>This is a registered Paw ID. The player ban is enforced on web and Android.</p>
       {restricted?<p role="alert" className="pup-admin-error">{target.isProtected?<><i className="fas fa-shield-halved" aria-hidden="true"/> Protected official account — it cannot be suspended or banned.</>:"This staff account cannot be banned by your role."}</p>:null}
       <form onSubmit={event=>void banUser(event,target)}>
        <label>Reason
@@ -374,12 +374,12 @@ export default function AdminPortal(){
     (!b.expires_at || new Date(b.expires_at)>new Date())).length;
  return <div className="pup-admin-container">
   <StaffHero kicker="PUPPY CLICKER · STAFF CONSOLE" title="Administration"
-   subtitle="Protect Pup Accounts, review activity, and manage player standing."
+   subtitle="Protect Paw IDs, review activity, and manage player standing."
    username={staff.username||pupAccount.username}
    avatarSrc={pupAccount.avatarUrl||pupAccount.discordProfile?.avatarUrl}
    roleLabel={staff.role==="DEVELOPER"?"Developer":"Administrator"} roleTone="admin"/>
   <div className="pup-admin-stats">
-   <Stat label="Registered Pup Accounts" value={users.length} loading={!statsLoaded.users}/>
+   <Stat label="Registered Paw IDs" value={users.length} loading={!statsLoaded.users}/>
    <Stat label="Active restrictions" value={activeBans} loading={!statsLoaded.bans}/>
    <Stat label="Accounts online" value={activity.summary?.onlineAccounts??'—'} loading={!statsLoaded.activity}/>
    <Stat label="Browser sessions online" value={activity.summary?.onlineSessions??'—'} loading={!statsLoaded.activity}/>
@@ -414,11 +414,11 @@ export default function AdminPortal(){
   {tabLoading?<WebLoading screen="admin" variant="inline" title={"Loading "+section+"…"}/>:null}
   <CrashBoundary variant="section" label={section+" panel"} resetKey={section}>
   {section==="users"?<section className="pup-admin-panel" aria-label="Player management">
-   <div className="pup-admin-section-heading"><h2>Registered Pup Accounts</h2>
+   <div className="pup-admin-section-heading"><h2>Registered Paw IDs</h2>
     <input aria-label="Search users" placeholder="Search username, player ID or friend code…"
       value={query} onChange={e=>setQuery(e.target.value)} type="search" />
    </div>
-   <p className="pup-admin-note">Registered Pup Accounts only. Manage access and review the latest website connection. IP location shows region and country only, not GPS or residential addresses. Saved progress and Android installation records are preserved.</p>
+   <p className="pup-admin-note">Registered Paw IDs only. Manage access and review the latest website connection. IP location shows region and country only, not GPS or residential addresses. Saved progress and Android installation records are preserved.</p>
    <div className="pup-admin-table-wrap"><table className="pup-admin-table">
     <thead><tr><th>Player</th><th>Joined via</th><th>Standing</th><th>Role</th><th>Latest connection</th><th>IP address / location</th><th>User-Agent</th><th>Actions</th></tr></thead>
     <tbody>{visibleUsers.map(user=>
@@ -460,7 +460,7 @@ export default function AdminPortal(){
       </div></td>
      </tr>)}
     </tbody></table></div>
-   {!visibleUsers.length&&!tabLoading?<p className="pup-admin-empty">No matching Pup Accounts.</p>:null}
+   {!visibleUsers.length&&!tabLoading?<p className="pup-admin-empty">No matching Paw IDs.</p>:null}
    <p className="pup-admin-note">Up to 100 registered accounts. Open Activity & Devices for website sessions, linked Android devices, sign-ins and errors.</p>
   </section>:null}
   {section==="activity"?<AdminActivity activity={activity} filter={activityFilter} onFilter={value=>navigate("activity",value)} loading={tabLoading}/>:null}
@@ -516,7 +516,7 @@ export default function AdminPortal(){
  {!fairplayCases.length&&!tabLoading?<p className="pup-admin-empty">No fair-play cases recorded.</p>:null}
  <h3 className="pup-fairplay-secondary">Other PupEye Web security incidents</h3>
  <div className="pup-admin-table-wrap"><table className="pup-admin-table">
-  <thead><tr><th>When</th><th>Pup Account</th><th>Event</th><th>Details</th></tr></thead>
+  <thead><tr><th>When</th><th>Paw ID</th><th>Event</th><th>Details</th></tr></thead>
   <tbody>{webPupEyeEvents.map(e=><tr key={e.id}>
    <td>{formatTime(e.created_at)}</td>
    <td>{e.account_username?'@'+e.account_username:'Former account'}</td>

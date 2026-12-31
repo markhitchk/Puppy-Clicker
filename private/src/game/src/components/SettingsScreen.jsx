@@ -90,15 +90,15 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
  const pref=(name,value)=>act({type:'setPreference',name,value});
  const toggle=(name,title,detail)=><Toggle title={title} detail={detail} value={g[name]} onChange={v=>pref(name,v)}/>;
  const connected=cloudState==='LIVE_SYNCED'&&!['BLOCKED','RECONNECTING','SAVED_DISPLAY_ERROR'].includes(syncStatus?.state);
- const pending=<T muted>{webMode?'This feature requires server-verified PupEye ownership before browser transactions are enabled.':betaMode?'Live gameplay is signed and saved to Pup Account. This specific feature is not yet available until its server-side implementation is verified.':'Available after verified account migration.'}</T>;
+ const pending=<T muted>{webMode?'This feature requires server-verified PupEye ownership before browser transactions are enabled.':betaMode?'Live gameplay is signed and saved to Paw ID. This specific feature is not yet available until its server-side implementation is verified.':'Available after verified account migration.'}</T>;
  const refreshCloud=async()=>{setRefreshing(true);try{const ok=await onRefreshAccount();setMessage(ok?'Cloud progress refreshed.':'Unable to refresh right now. Please try again.');}catch{setMessage('Unable to refresh right now. Please try again.');}finally{setRefreshing(false);}};
  const sections=[
   {group:'ACCOUNT',id:'profile',icon:'fa-user',title:'Profile',subtitle:g.guestName+' · Level '+guestLevel(g),keywords:'profile display name nickname puppy name birthday roster collection achievements xp suggest',body:<>
-   <T muted>{webMode?'Website Account · Your browser game is saved to your signed-in Supabase account, separate from native PupEye progress.':betaMode?'Pup Account · Signed gameplay saves directly to Supabase and syncs between verified installations.':'Guest · Level '+guestLevel(g)+' · Saved on this device'}</T><T style={s.bold}>Display name</T><TextInput accessibilityLabel="Display name" value={name} onChangeText={setName} maxLength={24} style={s.input}/><Action disabled={profileBusy} onPress={()=>{try{setName(suggestDisplayName(name));setProfileMessage('');}catch{setProfileMessage('Secure name suggestions are unavailable on this device.');}}}><GameIcon name="fa-dice" size={14}/> Suggest Display Name</Action><Action disabled={profileBusy||!name.trim()||name.trim().length<2||name.trim().length>24} onPress={()=>{
+   <T muted>{webMode?'Website Account · Your browser game is saved to your signed-in Supabase account, separate from native PupEye progress.':betaMode?'Paw ID · Signed gameplay saves directly to Supabase and syncs between verified installations.':'Guest · Level '+guestLevel(g)+' · Saved on this device'}</T><T style={s.bold}>Display name</T><TextInput accessibilityLabel="Display name" value={name} onChangeText={setName} maxLength={24} style={s.input}/><Action disabled={profileBusy} onPress={()=>{try{setName(suggestDisplayName(name));setProfileMessage('');}catch{setProfileMessage('Secure name suggestions are unavailable on this device.');}}}><GameIcon name="fa-dice" size={14}/> Suggest Display Name</Action><Action disabled={profileBusy||!name.trim()||name.trim().length<2||name.trim().length>24} onPress={()=>{
     if(!betaMode&&!webMode){act({type:'onboardPlayer',name});return;}
     setProfileBusy(true);setProfileMessage('');
     Promise.resolve(onUpdateAccountName?.(name.trim()))
-     .then(()=>setProfileMessage('Display name saved to your Pup Account.'))
+     .then(()=>setProfileMessage('Display name saved to your Paw ID.'))
      .catch(error=>setProfileMessage(error?.message||'Unable to save. Reconnect and retry.'))
      .finally(()=>setProfileBusy(false));
    }}>{profileBusy?'Saving…':'Save Display Name'}</Action>
@@ -110,25 +110,25 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
      else act({type:'onboardBirthday',month:Number(month),day:Number(day)});
     }}>Save Birthday</Action><Action onPress={()=>onOpen('roster')}>Manage Puppies & Nicknames</Action><Action onPress={()=>onOpen('achievements')}>Achievements & XP</Action>
   </>},
-  ...((betaMode||webMode)?[{group:'ACCOUNT',id:'account',icon:'fa-lock',title:webMode?'Web Account':'Pup Account',subtitle:'Manage your sign-in, cloud save and contact details',keywords:'account cloud sync progress refresh sign out login pup account save connection',body:<>
+  ...((betaMode||webMode)?[{group:'ACCOUNT',id:'account',icon:'fa-lock',title:webMode?'Web Account':'Paw ID',subtitle:'Manage your Paw ID sign-in, cloud save and contact details',keywords:'account cloud sync progress refresh sign out login Paw ID save connection',body:<>
     <T muted>{webMode?'Your website session is authenticated; native Android PupEye saves and device authority remain separate.':'Sign-in and cloud progress load automatically during startup.'}</T>
     <T>Signed in as {account?.displayName||account?.username||g.guestName}.</T>
     {webMode?<T accessibilityRole="status">{gameplayBusy?'Saving your progress…':connected?'Cloud progress is connected.':'Cloud progress needs attention. Refresh to check your connection.'}</T>:null}
-    {webMode?<T muted>Your confirmed gameplay actions are saved to your Pup Account. {web?'Browser preferences are stored separately on this device.':'Preferences are stored separately on this device.'}</T>:null}
+    {webMode?<T muted>Your confirmed gameplay actions are saved to your Paw ID. {web?'Browser preferences are stored separately on this device.':'Preferences are stored separately on this device.'}</T>:null}
     <Action disabled={refreshing||gameplayBusy} onPress={refreshCloud}>{refreshing?'Refreshing…':'Refresh Cloud Progress'}</Action>
-    {web?<a className="cyber-button secondary" href="/account" aria-disabled={gameplayBusy} onClick={event=>{if(gameplayBusy)event.preventDefault();}}>Manage Pup Account</a>:null}
-    {!web&&betaMode?<><Action onPress={()=>onOpen('account-details')}>View Account Details</Action><Action onPress={onConnectAccount}>Manage Pup Account Sign-in</Action></>:null}
+    {web?<a className="cyber-button secondary" href="/account" aria-disabled={gameplayBusy} onClick={event=>{if(gameplayBusy)event.preventDefault();}}>Manage Paw ID</a>:null}
+    {!web&&betaMode?<><Action onPress={()=>onOpen('account-details')}>View Account Details</Action><Action onPress={onConnectAccount}>Manage Paw ID Sign-in</Action></>:null}
     {web?<Action disabled={signOutBusy||gameplayBusy} onPress={()=>{setSignOutError('');setConfirmSignOut(true);}}>Sign Out / Switch Account</Action>:webMode?<Action onPress={onConnectAccount}>Sign Out / Switch Account</Action>:null}
    </>}]:[]),
   // Parental Controls live on /account (Mark's original ask). Web shows
   // one link row there; Android has no account page, so the native app
   // keeps the full PIN form below — preset parents on the app must not
   // lose access. Enforcement is server-side either way.
-  ...(web&&parentalSettings?[{group:'ACCOUNT',id:'parental',icon:'fa-child-reaching',title:'Parental Controls',subtitle:'Manage in your Pup Account',keywords:'parental kids easy mode family child casino gacha donations pin multiplier discount account',body:<>
-   <T muted>Easy Mode, Treats multiplier, price discount, no waiting, donation-message hiding and the Casino/Gacha locks are managed by a parent in the Pup Account, protected by the Parental PIN.</T>
-   <a className="cyber-button secondary" href="/account#parental">Open Parental Controls in your Pup Account</a>
+  ...(web&&parentalSettings?[{group:'ACCOUNT',id:'parental',icon:'fa-child-reaching',title:'Parental Controls',subtitle:'Manage in your Paw ID',keywords:'parental kids easy mode family child casino gacha donations pin multiplier discount account',body:<>
+   <T muted>Easy Mode, Treats multiplier, price discount, no waiting, donation-message hiding and the Casino/Gacha locks are managed by a parent in the Paw ID, protected by the Parental PIN.</T>
+   <a className="cyber-button secondary" href="/account#parental">Open Parental Controls in your Paw ID</a>
   </>}]:!web&&parentalSettings&&onUpdateParentalSettings?[{group:'ACCOUNT',id:'parental',icon:'fa-child-reaching',title:'Parental Settings',subtitle:'Easy mode and content locks for young players',keywords:'parental kids easy mode family child casino gacha donations pin multiplier discount',body:<>
-   <T muted>Parental Settings are saved to this Pup Account and follow it on every device. A 4-digit Parental PIN keeps them from being changed without a parent. The PIN is stored safely on the server — never write it here for anyone else to see.</T>
+   <T muted>Parental Settings are saved to this Paw ID and follow it on every device. A 4-digit Parental PIN keeps them from being changed without a parent. The PIN is stored safely on the server — never write it here for anyone else to see.</T>
    {!pinIsSet?<>
     <T style={s.bold}>Create a Parental PIN</T>
     <T muted>First, a parent creates the PIN. It is needed for every Parental Settings change from now on.</T>
@@ -163,7 +163,7 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
    </>}
    {parentalMessage?<T accessibilityRole="alert" muted>{parentalMessage}</T>:null}
   </>}]:[]),
-  {group:'ACCOUNT',id:'discord',icon:'fa-comments',title:'Discord',subtitle:'Connect or manage your Discord account',keywords:'discord connect account link',body:betaMode?<><Action onPress={onConnectAccount}>Connect Pup Account with Discord</Action><T muted>Discord sign-in and account management remain available in Settings.</T></>:pending},
+  {group:'ACCOUNT',id:'discord',icon:'fa-comments',title:'Discord',subtitle:'Connect or manage your Discord account',keywords:'discord connect account link',body:betaMode?<><Action onPress={onConnectAccount}>Connect Paw ID with Discord</Action><T muted>Discord sign-in and account management remain available in Settings.</T></>:pending},
   {group:'APP & EXPERIENCE',id:'appearance',icon:'fa-palette',title:'Appearance',subtitle:'Theme, accent color, scale, contrast and motion',keywords:'appearance accessibility theme dark light system color accent hex size compact contrast reduced motion',body:<>
    <Choices label="THEME" value={g.themeMode} items={[["light","Light"],["dark","Dark"],["system","Follow System"]]} onChange={v=>pref('themeMode',v)}/>
    <T style={s.bold}>ACCENT COLOR</T><T muted>Current: {ACCENT_PRESETS.find(p=>p[1]===g.accentHex)?.[0]||g.accentHex}</T>
@@ -191,7 +191,7 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
    {toggle('puppyPointerEnabled','Puppy mouse pointer','For a mouse or trackpad; touch controls keep working.')}
    {web?<a className="cyber-button secondary" href="/settings#puppy-pointer-settings"><i className="fas fa-computer-mouse" aria-hidden="true"/> System or Puppy pointer · custom size & click highlights</a>:null}
    {web?(typeof document!=='undefined'&&document.fullscreenEnabled?<Action onPress={async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();onOpen('play');}catch{setMessage('Fullscreen is unavailable in this browser window.');}}}>{fullscreen?'Exit Fullscreen':'Play in Fullscreen'}</Action>:<T muted>Fullscreen availability depends on your browser.</T>):null}
-   <T muted>{webMode?'Your confirmed gameplay actions are saved to your Pup Account.':betaMode?'Automatic cloud backup: Enabled':'Auto-save: Active · local guest save'}</T>
+   <T muted>{webMode?'Your confirmed gameplay actions are saved to your Paw ID.':betaMode?'Automatic cloud backup: Enabled':'Auto-save: Active · local guest save'}</T>
   </>},
   {group:'APP & EXPERIENCE',id:'notifications',icon:'fa-bell',title:'Notifications',subtitle:'Permissions, reminders and the in-game inbox',keywords:'notifications browser permissions reminders daily reward inbox test android',body:<>
    {web?<><T style={s.bold}>Browser Permission</T><T>{notifications.permission==='granted'?'Allowed':notifications.permission==='denied'?'Blocked':notifications.permission==='unsupported'?'Not supported':'Not requested'}</T>
@@ -220,10 +220,10 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
    {toggle('anonymousDiagnosticsEnabled','Optional anonymous diagnostics','Record recent screen visits locally for troubleshooting. No telemetry is uploaded.')}
    {toggle('crashReportsEnabled','Optional crash reports','Save a local error summary when the app can finish writing it. No remote crash destination is configured.')}
    {toggle('supportIdentityEnabled','Include account identity in support reports','Include your local display name only when you choose to share a support report.')}
-   <T muted>{webMode?'Website gameplay uses your authenticated Pup Account, not guest progression. Confirmed actions use signed cloud writes; unsupported actions remain blocked.':betaMode?'Beta gameplay uses your authenticated Pup Account, not guest progression. Taps, care, shop, Gacha, daily rewards, XP and casino settlements use signed cloud writes; unsupported actions remain blocked.':'Guest data stays on this device. Network access loads roster assets and monthly goals. PupEye and authoritative cloud saves still require migration.'}</T><T muted>{diagnostics?.summary||'No local diagnostics recorded.'}</T><Action onPress={diagnostics?.clear}>Clear Local Diagnostics</Action>
+   <T muted>{webMode?'Website gameplay uses your authenticated Paw ID, not guest progression. Confirmed actions use signed cloud writes; unsupported actions remain blocked.':betaMode?'Beta gameplay uses your authenticated Paw ID, not guest progression. Taps, care, shop, Gacha, daily rewards, XP and casino settlements use signed cloud writes; unsupported actions remain blocked.':'Guest data stays on this device. Network access loads roster assets and monthly goals. PupEye and authoritative cloud saves still require migration.'}</T><T muted>{diagnostics?.summary||'No local diagnostics recorded.'}</T><Action onPress={diagnostics?.clear}>Clear Local Diagnostics</Action>
   </>},
   {group:'GAME',id:'data',icon:'fa-floppy-disk',title:'Data Management',subtitle:'Cloud backup, roster data and local preferences',keywords:'browser data storage cache reset preferences roster metadata backup cloud danger delete',body:<>
-   <T style={s.bold}>CURRENT SAVE</T><T muted>{(betaMode||webMode)?'Your game progress is stored securely in Pup Account after confirmed actions.':'Local guest save. Your original Kotlin app and cloud progress are separate.'}</T>
+   <T style={s.bold}>CURRENT SAVE</T><T muted>{(betaMode||webMode)?'Your game progress is stored securely in Paw ID after confirmed actions.':'Local guest save. Your original Kotlin app and cloud progress are separate.'}</T>
    {(betaMode||webMode)?<View style={{gap:7}}>
     <T style={s.bold}>CLOUD BACKUP</T>
     {(()=>{const save=saveStatusPresentation(syncStatus,{pendingActions,queuedTaps});const lastSaved=formatLastSaved(lastSavedAt);return <>
@@ -239,7 +239,7 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
    </View>:null}
    <T style={s.bold}>PUPPY ROSTER DATA</T>
    <T muted>{registry.items.length} puppies available{registry.source?' · Roster source: '+registry.source:''} · {registry.refreshing?'Refreshing roster…':registry.status}</T>
-   <T muted>{web?'Appearance and notification preferences are saved only in this browser. Clearing browser storage resets these preferences; your Pup Account cloud progress is separate.':'Appearance and notification preferences are saved on this device; your Pup Account cloud progress is separate.'}</T>
+   <T muted>{web?'Appearance and notification preferences are saved only in this browser. Clearing browser storage resets these preferences; your Paw ID cloud progress is separate.':'Appearance and notification preferences are saved on this device; your Paw ID cloud progress is separate.'}</T>
    <Action disabled={registry.refreshing} onPress={registry.refresh}>{registry.refreshing?'Refreshing…':'Refresh Puppy Roster'}</Action><Action disabled={registry.refreshing} onPress={registry.clearCache}>Clear Roster Metadata Cache</Action>
    <T muted>Clearing roster metadata keeps your puppy collection and cloud save intact.</T>
    <Action onPress={()=>setDanger(!danger)}>Danger Zone <GameIcon name={danger?'fa-chevron-up':'fa-chevron-down'} size={13}/></Action>{danger?<>
@@ -279,7 +279,7 @@ export default function SettingsScreen({g,act,onOpen,registry,notifications,diag
   {web?<View style={s.webTools}><LanguagePicker/><a className="cyber-button secondary" href="/settings"><i className="fas fa-gear" aria-hidden="true"/> Browser & graphics settings</a></View>:null}
   <View style={s.identity}>
    <PuppyArtwork id={g.puppyStyle} name={g.puppyName} size={76} uri={girlIdentity&&stylePup?.girlImage?stylePup.girlImage:undefined}/>
-   <View style={{flex:1,gap:8,minWidth:0}}><T numberOfLines={1} style={s.identityName}>{g.guestName}</T><View style={s.choices}><T style={s.badge}>Lv {guestLevel(g)}</T><T style={s.badge}>{g.xp} XP</T></View>{puppyCopy?.bound?<View style={{alignSelf:'flex-start',maxWidth:'100%',borderWidth:1,borderColor:C.gold,borderRadius:999,backgroundColor:C.dark?'rgba(10,12,18,0.94)':'#FFFFFF',paddingHorizontal:10,paddingVertical:5}}><T style={{fontSize:12,lineHeight:16,fontWeight:'700',color:C.text}}><GameIcon name="fa-lock" size={11}/> {transferText(null,puppyCopy)}</T></View>:null}{(betaMode||webMode)?<T style={s.identityStatus}>{connected?'Connected to Pup Account':'Check your cloud connection'}</T>:null}</View>
+   <View style={{flex:1,gap:8,minWidth:0}}><T numberOfLines={1} style={s.identityName}>{g.guestName}</T><View style={s.choices}><T style={s.badge}>Lv {guestLevel(g)}</T><T style={s.badge}>{g.xp} XP</T></View>{puppyCopy?.bound?<View style={{alignSelf:'flex-start',maxWidth:'100%',borderWidth:1,borderColor:C.gold,borderRadius:999,backgroundColor:C.dark?'rgba(10,12,18,0.94)':'#FFFFFF',paddingHorizontal:10,paddingVertical:5}}><T style={{fontSize:12,lineHeight:16,fontWeight:'700',color:C.text}}><GameIcon name="fa-lock" size={11}/> {transferText(null,puppyCopy)}</T></View>:null}{(betaMode||webMode)?<T style={s.identityStatus}>{connected?'Connected to Paw ID':'Check your cloud connection'}</T>:null}</View>
   </View>
   <View style={s.searchBox}><TextInput accessibilityLabel="Find a setting" placeholder="Search settings" placeholderTextColor={C.muted} value={searchTerm} onChangeText={updateSearch} style={s.input}/>{searchTerm?<Action onPress={()=>updateSearch('')}>Clear Search</Action>:null}</View>
   {search&&!sections.some(matches)?<T accessibilityRole="status" muted>No settings match your search.</T>:null}

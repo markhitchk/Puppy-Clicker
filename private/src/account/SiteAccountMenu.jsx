@@ -21,7 +21,7 @@ function discordAvatar(account){
  }catch{return null;}
 }
 
-/** Only a verified Pup Account can be represented by the account button. */
+/** Only a verified Paw ID can be represented by the account button. */
 export function ProfileAvatar({account,className=""}){
  const [failed,setFailed]=useState(false);
  const src=account?.avatarUrl||discordAvatar(account);

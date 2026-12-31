@@ -39,21 +39,21 @@ for(const width of [360,768,1280,1920]){
   expect(errors).toEqual([]);
  });
 }
-test("account display name is editable with authenticated Pup Account",async({page})=>{
+test("account display name is editable with authenticated Paw ID",async({page})=>{
  await page.goto("/account");
  await page.getByRole("button",{name:"Edit name"}).click();
  await page.getByLabel("Display name").fill("Puppy Tester");
  await page.getByRole("button",{name:"Save display name"}).click();
- await expect(page.getByText("Display name saved to your Pup Account.")).toBeVisible();
+ await expect(page.getByText("Display name saved to your Paw ID.")).toBeVisible();
  await expect(page.getByRole("heading",{name:"Puppy Tester"})).toBeVisible();
 });
 
-test("verified web Pup Account opens Puppy Exchange without Android native signing",async({page})=>{
+test("verified web Paw ID opens Puppy Exchange without Android native signing",async({page})=>{
  await page.setViewportSize({width:1280,height:850});
  await page.goto("/play");
  await page.getByText("More game modes",{exact:true}).click();
  await page.getByRole("button",{name:"Exchange",exact:true}).click();
  await expect(page.getByText("🎁 Puppy Exchange")).toBeVisible();
  await expect(page.getByText("PUP-TEST-WEBB-GAME")).toBeVisible();
- await expect(page.getByText("Verify or reconnect your Pup Account before using Puppy Exchange.")).toHaveCount(0);
+ await expect(page.getByText("Verify or reconnect your Paw ID before using Puppy Exchange.")).toHaveCount(0);
 });

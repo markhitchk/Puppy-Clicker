@@ -39,7 +39,7 @@ const humanize=value=>String(value||'Activity').replace(/_/g,' ').toLowerCase().
 export function friendlyError(code){
  if(AUTH_ERRORS[code])return AUTH_ERRORS[code].user;
  return ({PUP_SIGNIN_INVALID:'Wrong username or password.',
- PUP_AUTH_REQUIRED:'A valid signed-in Pup Account session was required.',
+ PUP_AUTH_REQUIRED:'A valid signed-in Paw ID session was required.',
  CLOUD_SAVE_CONFLICT:'The cloud save revision changed before this request completed. Refresh to obtain the latest save.',
  PUP_USERNAME_TAKEN:'That username is already registered.',PUP_USERNAME_INVALID:'The username format was not valid.',
  PUP_PASSWORD_COMPLEXITY_REQUIRED:'The password did not meet the account requirements.',
@@ -68,7 +68,7 @@ export function presentAuditEvent(event){
 }
 export function presentActivityEvent(event){
  const parts=[];
- if(event.provider)parts.push(event.provider==='discord'?'Discord':'Pup username');
+ if(event.provider)parts.push(event.provider==='discord'?'Discord':'Paw ID username');
  if(event.error_code)parts.push(friendlyError(event.error_code));
  if(event.path)parts.push(event.path);
  return {title:titles[event.event_code]||humanize(event.event_code),

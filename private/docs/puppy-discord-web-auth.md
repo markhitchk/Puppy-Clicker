@@ -33,12 +33,12 @@ or its redirects.
 - The Edge Function requires normal Supabase service environment variables
   and uses Discord's public PKCE code exchange, identical to Android. No
   Discord client secret is placed in the browser.
-- For new Discord sign-in, an **existing active Pup Account** must already be
+- For new Discord sign-in, an **existing active Paw ID** must already be
   linked to the Discord identity using the Android app. Web sign-in does
   **not** create a new PupEye player or grant second-device authority.
 - Existing ARC Raiders Supabase sessions are rejected by the website,
   and old browser saves are left unchanged.
-- Pup username/password is verified against the existing private
+- Paw ID username/password is verified against the existing private
   `pup_credential_links` mapping; generic email auth is not a substitute.
 
 ## Security notes
