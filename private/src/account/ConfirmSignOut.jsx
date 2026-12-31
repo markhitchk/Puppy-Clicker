@@ -25,7 +25,7 @@ export default function ConfirmSignOut({open,busy=false,error="",onCancel,onConf
   onClick={event=>{if(event.target===event.currentTarget&&!busy)onCancel();}}>
   <div className="pup-signout-icon" aria-hidden="true"><i className="fas fa-paw"/></div>
   <h2 id={title}>Sign out of Puppy Clicker?</h2>
-  <p id={description}>You'll need to sign in again to access your Pup Account and saved puppy progress.</p>
+  <p id={description}>You'll need to sign in again to access your Paw ID and saved puppy progress.</p>
   {error?<p className="pup-signout-error" role="alert">{error}</p>:null}
   <div className="pup-signout-actions">
    <button ref={cancelRef} className="pup-signout-cancel" type="button" disabled={busy} onClick={onCancel}>Stay signed in</button>

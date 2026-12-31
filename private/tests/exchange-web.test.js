@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {requestWebPuppyExchange} from "../src/game/web/exchangeClient.js";
 import {normalizePupFriendCode,isValidPupFriendCode} from "../src/game/src/components/pupFriendCode.js";
 
-test("web Exchange invokes protected function using Pup Account client",async()=>{
+test("web Exchange invokes protected function using Paw ID client",async()=>{
  let invocation;
  const client={functions:{invoke:async(name,options)=>{
   invocation={name,options};return {data:{profile:{friendCode:"PUP-HARLEYTG-DEV"}},error:null};

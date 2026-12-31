@@ -60,9 +60,9 @@ export function useAccountOnboarding({enabled,account,activateAccount}){
   try{
    const s=current.current;if(s.setupComplete||s.setupStep>=5)return;
    if(s.setupStep===1){
-    if(account?.status!=='VERIFIED'){setProblem('Sign in to your Pup Account before continuing.');return;}
-    if(account.legalAccepted!==true){setProblem('Accept the Terms of Use and Privacy Policy in your Pup Account first.');return;}
-    if(!await activateAccount(account)){setProblem('Unable to load your Pup Account cloud save. Check your connection and try again.');return;}
+    if(account?.status!=='VERIFIED'){setProblem('Sign in to your Paw ID before continuing.');return;}
+    if(account.legalAccepted!==true){setProblem('Accept the Terms of Use and Privacy Policy in your Paw ID first.');return;}
+    if(!await activateAccount(account)){setProblem('Unable to load your Paw ID cloud save. Check your connection and try again.');return;}
    }
    if(s.setupStep===2&&!validBirthday(s.birthdayMonth,s.birthdayDay)){setProblem('Choose both a valid month and day, or skip birthday.');return;}
    await persist({setupStep:s.setupStep+1,...(s.setupStep===3?{privacyConsentVersion:5}:{})});
@@ -87,10 +87,10 @@ export function useAccountOnboarding({enabled,account,activateAccount}){
   working.current=true;setBusy(true);setProblem('');
   try{
    await queue.current;
-   if(!await activateAccount(account)){setProblem('Unable to verify your Pup Account cloud save. Please retry.');return;}
+   if(!await activateAccount(account)){setProblem('Unable to verify your Paw ID cloud save. Please retry.');return;}
    await native().finishSetup(key);
    const done={...current.current,setupComplete:true};current.current=done;setSetup(done);
-  }catch{setProblem('Pup Account verification or setup could not complete. Please retry.');}
+  }catch{setProblem('Paw ID verification or setup could not complete. Please retry.');}
   finally{working.current=false;setBusy(false);}
  },[ready,account,activateAccount]);
  return {setup,ready,busy,problem,reload,update,next,back,review,finish};

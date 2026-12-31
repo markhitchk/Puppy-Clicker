@@ -249,12 +249,12 @@ test("per-type confirmation copy and RecoveryPage wiring",()=>{
  assert.match(page,/emailLinkMessage\(result\.type\)/);
  // Stay-signed-in screen must refresh after the callback arms it.
  assert.match(page,/setPendingChoice\(pendingSessionChoice\(\)\)/);
- assert.match(page,/different Pup Account/);
+ assert.match(page,/different Paw ID/);
  assert.match(page,/sign out instead/);
  // Expired/used copy; no more same-browser requirement.
  assert.match(page,/expired or already been used/);
  assert.doesNotMatch(page,/in the same browser/);
- // Pup Account gate unchanged: session alone never grants access.
+ // Paw ID gate unchanged: session alone never grants access.
  assert.match(page,/await verifyPuppySession\(client\)/);
  const callback=read("../src/game/web/recoveryCallback.js");
  assert.match(callback,/client\.auth\.verifyOtp\(\{token_hash:tokenHash,type:verifyType\}\)/);

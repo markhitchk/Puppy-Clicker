@@ -20,7 +20,7 @@ import {syncPlayerPreferences} from "../../storage/preferenceSync.js";
 import {loadWebPreferences,saveWebPreferences} from "./preferences.js";
 // Demo/guest progress preview for the sign-in page: shows what is saved
 // on this device so creating an account never feels like losing it.
-// Demo progress stays separate from the Pup Account (it is not merged,
+// Demo progress stays separate from the Paw ID (it is not merged,
 // which would let demo Treats inflate a real account).
 function guestPreview(){
  try{
@@ -37,17 +37,17 @@ export const useWebAccount=()=>useContext(C);
 const text={color:"#f5fcff",fontSize:14};
 
 const GUEST_PAGES={
- "/play":{label:"PLAY",title:"Play Puppy Clicker",why:"The full game saves to your Pup Account, so sign in to keep your puppies, Treats and progress. Just looking? The demo needs no account.",links:[["/demo","Try the free demo"],["/pupdex","Meet the puppies"]]},
+ "/play":{label:"PLAY",title:"Play Puppy Clicker",why:"The full game saves to your Paw ID, so sign in to keep your puppies, Treats and progress. Just looking? The demo needs no account.",links:[["/demo","Try the free demo"],["/pupdex","Meet the puppies"]]},
  "/leaderboard":{label:"LEADERBOARD",title:"Leaderboard",why:"Rankings are opt-in: only players who chose to appear are listed, with just their public name and game stats. Sign in to choose whether you appear on the board.",links:[["/pupdex","Meet the puppies"],["/help?topic=parental","How ranking privacy works"]]},
  "/chat":{label:"COMMUNITY CHAT",title:"Community Chat",why:"Chat is for signed-in players. Messages are screened by PupEye before they publish, staff can review and remove messages, and chat is not end-to-end encrypted — never share personal information.",links:[["/pupeye","How PupEye keeps chat safer"],["/legal/terms","Community terms"]]},
- "/account/inventory":{label:"INVENTORY",title:"Your Inventory",why:"Your puppies and items belong to your Pup Account, so sign in to see them.",links:[["/pupdex","Browse the PupDex"]]},
+ "/account/inventory":{label:"INVENTORY",title:"Your Inventory",why:"Your puppies and items belong to your Paw ID, so sign in to see them.",links:[["/pupdex","Browse the PupDex"]]},
  "/pupeye/status":{label:"PUPEYE STATUS",title:"Your PupEye Status",why:"PupEye status is private to your account, so sign in to check your own standing. There is no public player lookup.",links:[["/pupeye","About PupEye"]]},
- "/account":{label:"PUP ACCOUNT",title:"Pup Account",why:"One Pup Account for your puppies, rewards and linked progress across the website and Android.",links:[["/recovery","Forgot your login?"]]},
- "/register":{label:"PUP ACCOUNT",title:"Create your Pup Account",why:"One Pup Account for your puppies, rewards and linked progress across the website and Android.",links:[["/demo","Try the demo first"]]},
+ "/account":{label:"PAW ID",title:"Paw ID",why:"One Paw ID for your puppies, rewards and linked progress across the website and Android.",links:[["/recovery","Forgot your login?"]]},
+ "/register":{label:"PAW ID",title:"Create your Paw ID",why:"One Paw ID for your puppies, rewards and linked progress across the website and Android.",links:[["/demo","Try the demo first"]]},
 };
 export default function WebAccountGate({children,guestFallback=null,compact=false,guestTitle=null,guestWhy=null,guestLinks=null,loadingStage=null}){
  const recovery=globalThis.location?.pathname==="/recovery";
- const guestBase=GUEST_PAGES[globalThis.location?.pathname]||{label:"PUP ACCOUNT",title:"Pup Account",why:"This page belongs to your Pup Account, so sign in to continue.",links:[["/help","Help & Support"]]};
+ const guestBase=GUEST_PAGES[globalThis.location?.pathname]||{label:"PAW ID",title:"Paw ID",why:"This page belongs to your Paw ID, so sign in to continue.",links:[["/help","Help & Support"]]};
  const guestPage={...guestBase,title:guestTitle||guestBase.title,why:guestWhy||guestBase.why,links:guestLinks||guestBase.links};
  const [user,setUser]=useState(null),[pupAccount,setPupAccount]=useState(null);
  // Player Cache v2: account-synced preferences reconcile once per
@@ -247,7 +247,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   // Password managers sometimes fill native inputs before React updates its state.
   const enteredLogin=String(fields?.get('username')??login).trim();
   const enteredPassword=String(fields?.get('password')??password);
-  if(!enteredLogin||!enteredPassword){setError("Enter your Pup username and password.");setErrorCode("");return;}
+  if(!enteredLogin||!enteredPassword){setError("Enter your Paw ID username and password.");setErrorCode("");return;}
   setBusy(true);setError("");setErrorCode("");setSessionEnded(false);
   try{
    clearPendingDiscord();
@@ -269,13 +269,13 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   try{
    clearPendingDiscord();
    // Same gates as password sign-in: provisional-public token, the
-   // Stay-signed-in choice screen, and server Pup Account verification.
+   // Stay-signed-in choice screen, and server Paw ID verification.
    const account=await signInWithPupPasskey(client,verifyPuppySession);
    const {data}=await client.auth.getUser();
    if(data?.user){setUser(data.user);setPupAccount(account);setPendingChoice(pendingSessionChoice());}
   }catch(e){
    const code=typeof e?.message==="string"?e.message:"";
-   // Passkey ceremony errors get passkey wording; Pup Account
+   // Passkey ceremony errors get passkey wording; Paw ID
    // verification failures keep the shared auth catalog wording.
    const message=e?.passkeyCode?passkeyErrorMessage(e):puppyAuthMessage(e);
    setError(message);setErrorCode(code);
@@ -318,21 +318,21 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  // the token is provisional tab-only until confirm applies it.
  if(user&&pupAccount&&(pendingChoice||doneInfo)&&pupAccount.status!=="BANNED"&&pupAccount.status!=="REVIEW")
   return <div className="pup-auth-page" data-testid="pup-auth-page">
-  <aside className="pup-auth-intro" aria-label="Welcome to Pup Account">
+  <aside className="pup-auth-intro" aria-label="Welcome to Paw ID">
    <a className="pup-auth-home pup-link-button" href="/"><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Puppy Clicker Home</a>
    <div className="pup-auth-intro-body">
     <img className="pup-auth-intro-logo" src="/assets/logos/puppy_clicker.png" alt="" />
-    <p className="pup-auth-eyebrow">PUPPY CLICKER · PUP ACCOUNT</p>
-    <h1>{recovery?"Recover your Pup Account":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
-    <p>One Pup Account for your puppies, rewards and linked progress across the website and Android.</p>
+    <p className="pup-auth-eyebrow">PUPPY CLICKER · PAW ID</p>
+    <h1>{recovery?"Recover your Paw ID":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
+    <p>Paw ID (formerly Pup Account) is your one account for Pup Clinker, Puppy Clicker and Kitty Clicker. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress.</p>
     <div className="pup-auth-benefits"><span><i className="fas fa-paw" aria-hidden="true"/> Your puppy collection</span><span><i className="fas fa-lock" aria-hidden="true"/> Verified account protection</span><span><i className="fas fa-cloud" aria-hidden="true"/> Linked cloud progress</span></div>
-    {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Pup Account keeps its own progress.</p>:null;})()}
+    {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Paw ID keeps its own progress.</p>:null;})()}
    </div>
    <p className="pup-auth-intro-foot">Harley's Studios · Puppy Clicker</p>
   </aside>
-  <section ref={panelRef} className="pup-auth-form" aria-label="Pup Account authentication" data-testid="pup-auth-form">
+  <section ref={panelRef} className="pup-auth-form" aria-label="Paw ID authentication" data-testid="pup-auth-form">
    <Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{height:85,width:110,alignSelf:"center"}}/>
-   <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · PUP ACCOUNT</Text>
+   <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · PAW ID</Text>
    {doneInfo
     ?<SignedInDone username={pupAccount.username} choice={doneInfo.choice} expiresAt={doneInfo.expiresAt}
       startLabel={doneInfo.context==="recovery"?"Continue":"Start playing"}
@@ -357,22 +357,22 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   {authPopup}
  </div>;
  if(!user||!pupAccount)return <div className="pup-auth-page" data-testid="pup-auth-page">
-  <aside className="pup-auth-intro" aria-label="Welcome to Pup Account">
+  <aside className="pup-auth-intro" aria-label="Welcome to Paw ID">
    <a className="pup-auth-home pup-link-button" href="/"><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Puppy Clicker Home</a>
    <div className="pup-auth-intro-body">
     <img className="pup-auth-intro-logo" src="/assets/logos/puppy_clicker.png" alt="" />
-    <p className="pup-auth-eyebrow">PUPPY CLICKER · PUP ACCOUNT</p>
-    <h1>{recovery?"Recover your Pup Account":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
-    <p>One Pup Account for your puppies, rewards and linked progress across the website and Android.</p>
+    <p className="pup-auth-eyebrow">PUPPY CLICKER · PAW ID</p>
+    <h1>{recovery?"Recover your Paw ID":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
+    <p>One Paw ID for your puppies, rewards and linked progress across the website and Android.</p>
     <div className="pup-auth-benefits"><span><i className="fas fa-paw" aria-hidden="true"/> Your puppy collection</span><span><i className="fas fa-lock" aria-hidden="true"/> Verified account protection</span><span><i className="fas fa-cloud" aria-hidden="true"/> Linked cloud progress</span></div>
-    {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Pup Account keeps its own progress.</p>:null;})()}
+    {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Paw ID keeps its own progress.</p>:null;})()}
    </div>
    <p className="pup-auth-intro-foot">Harley's Studios · Puppy Clicker</p>
   </aside>
-  <section ref={panelRef} className="pup-auth-form" aria-label="Pup Account authentication" data-testid="pup-auth-form">
+  <section ref={panelRef} className="pup-auth-form" aria-label="Paw ID authentication" data-testid="pup-auth-form">
    <Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{height:85,width:110,alignSelf:"center"}}/>
    <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · {guestPage.label}</Text>
-   <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?<><GameIcon name="fa-lock" size={24}/> Recover your account</>:mode==="register"?<><GameIcon name="fa-dog" size={24}/> Create your Pup Account</>:<><GameIcon name="fa-dog" size={24}/> {guestPage.title}</>}</Text>
+   <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?<><GameIcon name="fa-lock" size={24}/> Recover your account</>:mode==="register"?<><GameIcon name="fa-dog" size={24}/> Create your Paw ID</>:<><GameIcon name="fa-dog" size={24}/> {guestPage.title}</>}</Text>
    {!recovery?<div className="pup-auth-guest-why"><p>{guestPage.why}</p><p>After signing in you will stay on this page.</p>{guestPage.links?.length?<p>{guestPage.links.map(([href,label])=><a key={href} className="pup-link-button" href={href}>{label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>)}</p>:null}</div>:null}
    {!recovery?<View style={{flexDirection:"row",backgroundColor:"#0d1e29",borderRadius:14,padding:4,gap:5}} accessibilityRole="tablist">
     <button type="button" role="tab" aria-selected={mode==="signin"}
@@ -387,15 +387,16 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </button>
    </View>:null}
    <AuthStepBar step={1} labels={recovery?["1 · Recover","2 · Verify","3 · Session"]:undefined}/>
+   <p className="pup-auth-small">Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress.</p>
    {(mode==="signin"||recovery)?<>
     <Text style={{...text,color:"#bcd1df",textAlign:"center"}}>{recovery
-     ?"Use the Discord account already linked to your Pup Account. Ownership is verified before recovery."
-     :"Sign in using the same Pup Account you use on Android. Your linked progress is preserved."}</Text>
+     ?"Use the Discord account already linked to your Paw ID. Ownership is verified before recovery."
+     :"Sign in using the same Paw ID (formerly Pup Account) you use on Android. Your linked progress is preserved."}</Text>
     {!recovery?<form className="pup-signin-form" autoComplete="on" onSubmit={event=>{event.preventDefault();void loginPup(new FormData(event.currentTarget));}}>
-     <label htmlFor="pup-login-username">Pup username</label>
+     <label htmlFor="pup-login-username">Paw ID username</label>
      <input id="pup-login-username" type="text" name="username" autoComplete="username"
       autoCapitalize="none" autoCorrect="off" spellCheck="false" required
-      placeholder="Pup Account username" value={login} onChange={event=>setLogin(event.target.value)} onInput={event=>setLogin(event.currentTarget.value)}
+      placeholder="Paw ID username" value={login} onChange={event=>setLogin(event.target.value)} onInput={event=>setLogin(event.currentTarget.value)}
       disabled={busy||!client}/>
      <label htmlFor="pup-login-password">Password</label>
      <PasswordField id="pup-login-password" visibilityLabel="login password" name="password" autoComplete="current-password"
@@ -418,8 +419,8 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
       ?<p className="pup-auth-small">Use a passkey you added in Account → Security on puppy-clicker.vercel.app — fingerprint, face, PIN or security key, no password to type.</p>
       :<p className="pup-auth-small">{passkeySupportMessage(passkeySupport)}</p>}
     </>:null}
-    {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Pup Account. Verification codes are coming soon and are skipped for now — after recovering you'll choose how long to stay signed in.</p>:null}
-    {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Pup Accounts have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
+    {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Paw ID. Verification codes are coming soon and are skipped for now — after recovering you'll choose how long to stay signed in.</p>:null}
+    {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Paw IDs have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
     {!!error&&!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
     {!!error&&!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
@@ -427,9 +428,9 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      No access to Discord or your password? Use the <a className="pup-link-button" href="/recovery">full recovery page</a> for verified-email reset links and manual staff review, or the Android app's Settings → Support. Support requires independent proof of ownership.
     </Text>:null}
     <a className="pup-link-button" href={recovery?"/account":"/recovery"}>
-     {recovery?<><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Pup Account sign-in</>:"Forgot your username or password? Recover account"}
+     {recovery?<><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Paw ID sign-in</>:"Forgot your username or password? Recover account"}
     </a>
-    <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Pup Account verification protects your identity and cloud progress on web and Android.</Text>
+    <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Paw ID verification protects your identity and cloud progress on web and Android.</Text>
    </>:<>
    <WebRegister onAuthenticated={(newUser,account)=>{
     setUser(newUser);setPupAccount(account);setError("");setPendingChoice(pendingSessionChoice());

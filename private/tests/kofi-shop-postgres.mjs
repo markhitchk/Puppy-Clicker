@@ -32,6 +32,7 @@ const dev=await makeAccount('dev_one',{treats:0,unlocked_puppies:['classic'],
 await q("insert into puppy_exchange.pup_exchange_transfer_policy(puppy_id) values('v2_fox'),('v2_biscuit'),('classic')");
 
 await db.exec(await file('../supabase/migrations/20261230120000_pup_kofi_shop.sql'));
+await db.exec(await file('../supabase/migrations/20261231010000_paw_id_rename.sql'));
 // Backfill: pre-existing fox is tradeable, not bound.
 assert.deepEqual(await one(
  "select jsonb_build_object('bound',bound_copy,'tradeable',tradeable_copy) from puppy_web.pup_puppy_copies where account_uuid=$1 and puppy_id='v2_fox'",
@@ -46,7 +47,7 @@ let seq=0;
 const order=(over={})=>one('select public.pup_kofi_process_order($1)',[JSON.stringify({
  message_id:'msg-'+(++seq),kofi_transaction_id:'tx-'+seq,type:'Shop Order',
  amount:'3.00',currency:'USD',from_name:'Buyer',email:'buyer@example.test',
- message:'Pup Account: buyer_one',timestamp:new Date().toISOString(),
+ message:'Paw ID: buyer_one',timestamp:new Date().toISOString(),
  verification_token:'test-token-1234567890',
  shop_items:[{direct_link_code:'code-jar',quantity:1}],...over})]);
 const vals=async(account)=>(await one(
@@ -58,7 +59,8 @@ await assert.rejects(order({verification_token:'wrong-token-123456'}),/KOFI_TOKE
 assert.equal(await one('select count(*)::int from puppy_web.pup_kofi_orders'),0);
 
 // Pack grant: spendable Treats only, lifetime untouched, panel alert.
-let result=await order();
+// Legacy pre-rename delivery label still resolves to the same account.
+let result=await order({message:'Pup Account: buyer_one'});
 assert.equal(result.status,'granted');
 let v=await vals(buyer.account);
 assert.equal(v.treats,5100); assert.equal(v.lifetime_treats,1000);
@@ -69,14 +71,14 @@ assert.equal(await one(
 // Duplicate delivery: no double grant.
 result=await one('select public.pup_kofi_process_order($1)',[JSON.stringify({
  message_id:'msg-2',kofi_transaction_id:'tx-2',type:'Shop Order',amount:'3.00',
- currency:'USD',message:'Pup Account: buyer_one',
+ currency:'USD',message:'Paw ID: buyer_one',
  verification_token:'test-token-1234567890',
  shop_items:[{direct_link_code:'code-jar',quantity:1}]})]);
 assert.equal(result.status,'duplicate');
 assert.equal((await vals(buyer.account)).treats,5100);
 
 // Own tradeable fox, buy rare fox: bound copy added alongside.
-result=await order({amount:'5.00',message:'Pup Account: buyer_one\nPuppy: Fox',
+result=await order({amount:'5.00',message:'Paw ID: buyer_one\nPuppy: Fox',
  shop_items:[{direct_link_code:'code-rare',quantity:1}]});
 assert.equal(result.status,'granted');
 assert.deepEqual(await one(
@@ -84,16 +86,16 @@ assert.deepEqual(await one(
  [buyer.account]),{bound:true,tradeable:true});
 // Double-buy converts to Pup Coins.
 const coinsBefore=(await vals(buyer.account)).pup_coins_v7;
-result=await order({amount:'5.00',message:'Pup Account: buyer_one\nPuppy: Fox',
+result=await order({amount:'5.00',message:'Paw ID: buyer_one\nPuppy: Fox',
  shop_items:[{direct_link_code:'code-rare',quantity:1}]});
 assert.equal(result.status,'granted');
 assert.equal((await vals(buyer.account)).pup_coins_v7,coinsBefore+60);
 
 // Rarity mismatch + typo username queue pending, grant nothing.
-result=await order({amount:'3.00',message:'Pup Account: buyer_one\nPuppy: Fox',
+result=await order({amount:'3.00',message:'Paw ID: buyer_one\nPuppy: Fox',
  shop_items:[{direct_link_code:'code-common',quantity:1}]});
 assert.deepEqual([result.status,result.reason],['pending','rarity_mismatch']);
-result=await order({message:'Pup Account: buyer_typo'});
+result=await order({message:'Paw ID: buyer_typo'});
 assert.deepEqual([result.status,result.reason],['pending','username_not_found']);
 // Admin fulfills the typo order to the exact account.
 const pendingId=await one(
@@ -103,7 +105,7 @@ result=await one('select public.pup_kofi_admin_fulfill($1,$2,$3,null)',
 assert.equal(result.status,'granted');
 
 // Buy bound-only biscuit for friend (gift purchase binds to recipient).
-result=await order({message:'Pup Account: friend_one\nPuppy: Biscuit',
+result=await order({message:'Paw ID: friend_one\nPuppy: Biscuit',
  shop_items:[{direct_link_code:'code-common',quantity:1}]});
 assert.equal(result.status,'granted');
 assert.ok((await vals(friend.account)).unlocked_puppies.includes('v2_biscuit'));

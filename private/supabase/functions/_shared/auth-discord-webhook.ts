@@ -56,7 +56,7 @@ function cleanText(value:unknown,max=40):string|null{
 }
 
 // Profile picture, same priority as the website (api/_lib/publicAvatar.js):
-// Pup Account avatar (direct URL, else storage path), then Discord avatar,
+// Paw ID avatar (direct URL, else storage path), then Discord avatar,
 // then the site logo. The validator mirrors private/src/lib/avatarUrl.js;
 // it is duplicated here because the Edge bundle cannot import private/src.
 export function normalizeAvatarUrl(value:unknown):string|null{
@@ -460,7 +460,7 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
      }
     }
    }catch{/* Account enrichment is optional. */}
-   // Profile picture fallback: Discord avatar when the Pup Account has
+   // Profile picture fallback: Discord avatar when the Paw ID has
    // none. Optional and best-effort; the embed falls back to the site logo.
    try{
     if(!n.avatarUrl&&n.discordUserId&&n.accountId&&db&&typeof db.from==='function'){

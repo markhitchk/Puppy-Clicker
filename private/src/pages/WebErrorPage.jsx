@@ -3,11 +3,11 @@ import WebError from "../components/WebError.jsx";
 
 export const WEB_ERROR_CATALOG=Object.freeze({
  400:{title:"Invalid request",subtitle:"That request couldn't be understood.",help:"Check the website address and try again."},
- 401:{title:"Sign-in required",subtitle:"Your Pup Account session is needed.",help:"Sign in to continue with your saved puppies."},
+ 401:{title:"Sign-in required",subtitle:"Your Paw ID session is needed.",help:"Sign in to continue with your saved puppies."},
  403:{title:"Access unavailable",subtitle:"This page isn't available to your account.",help:"Check your account status or contact Puppy Clicker support."},
  404:{title:"Page not found",subtitle:"This puppy wandered off the map.",help:"The address may have changed or the page may no longer exist."},
  408:{title:"Request timed out",subtitle:"That took longer than expected.",help:"Check your connection and try again."},
- 409:{title:"Progress needs attention",subtitle:"Your protected cloud progress couldn't be opened yet.",help:"Refresh progress or check your Pup Account connection. No save data was deleted."},
+ 409:{title:"Progress needs attention",subtitle:"Your protected cloud progress couldn't be opened yet.",help:"Refresh progress or check your Paw ID connection. No save data was deleted."},
  429:{title:"Too many requests",subtitle:"You've reached a temporary request limit.",help:"Try again later; repeated requests won't help."},
  500:{title:"Something went wrong",subtitle:"Puppy Clicker couldn't load this page.",help:"Please retry. Your protected account and progress haven't been reset."},
  502:{title:"Service unavailable",subtitle:"A service did not respond correctly.",help:"Please retry after checking your internet connection."},

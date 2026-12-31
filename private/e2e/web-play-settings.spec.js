@@ -73,9 +73,9 @@ test('website settings save browser preferences across cloud actions and reload'
 test('website settings display real cloud state and browser notification support',async({page})=>{
  await page.goto('/play');
  await page.getByTestId('desktop-navigation').getByRole('button',{name:'Settings',exact:true}).click();
- await page.getByRole('button',{name:'Pup Account & cloud save',exact:true}).click();
+ await page.getByRole('button',{name:'Paw ID & cloud save',exact:true}).click();
  await expect(page.getByText('Cloud progress is connected.',{exact:true})).toBeVisible();
- await expect(page.getByRole('link',{name:'Manage Pup Account'})).toHaveAttribute('href','/account');
+ await expect(page.getByRole('link',{name:'Manage Paw ID'})).toHaveAttribute('href','/account');
  await page.getByRole('button',{name:'Notifications',exact:true}).click();
  await expect(page.getByText('Reminders run while this website is open.',{exact:true})).toBeVisible();
  await page.screenshot({path:'/tmp/website-settings.png'});

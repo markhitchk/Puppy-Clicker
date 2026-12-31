@@ -37,7 +37,7 @@ test('admin nav keeps all 17 destinations grouped',()=>{
  assert.match(admin,/badge:statsLoaded\.bans\?activeBans:undefined/);
  assert.doesNotMatch(admin,/pendingCount/);
  // All five stats kept, errors stat still jumps to activity/errors
- for(const label of ["Registered Pup Accounts","Active restrictions","Accounts online","Browser sessions online","Errors in 24 hours"])
+ for(const label of ["Registered Paw IDs","Active restrictions","Accounts online","Browser sessions online","Errors in 24 hours"])
   assert.ok(admin.includes(`label="${label}"`),label);
  assert.match(admin,/navigate\("activity","errors"\)/);
 });

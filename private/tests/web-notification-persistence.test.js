@@ -55,7 +55,7 @@ test('cleared reminders do not regenerate at next check or refresh',()=>{
  assert.ok(!game.notificationInbox.some(n=>n.id===reminder.id));
 });
 
-test('hidden notifications do not leak across Pup Account identities',()=>{
+test('hidden notifications do not leak across Paw ID identities',()=>{
  const cache=storage();
  saveNotificationUiAction(accountA,{type:'clearReadNotifications'},[{...notices[0],read:true}],cache);
  assert.equal(applyNotificationUiState(snapshot(),readNotificationUiState(accountB,cache)).notificationInbox.length,3);

@@ -99,7 +99,7 @@ export default function RewardsPage(){
   {state.loading?<section className="portal-card"><p role="status">Loading your rewards…</p></section>:
    state.signedOut?<section className="portal-card rewards-signed-out">
     <h2><i className="fas fa-paw" aria-hidden="true"/> Sign in to see your rewards</h2>
-    <p>Rewards HQ shows the inbox and history for your Pup Account. Rewards can include puppies, Treats, upgrade tickets and event gifts — pending claims wait here until you claim them in the game.</p>
+    <p>Rewards HQ shows the inbox and history for your Paw ID. Rewards can include puppies, Treats, upgrade tickets and event gifts — pending claims wait here until you claim them in the game.</p>
     <p><a className="cta cta-primary" href="/account">Sign in</a> <a className="cta cta-secondary" href="/register">Create account</a></p>
     <p>After signing in, come back to Rewards HQ to see anything waiting for you. <a href="/help?topic=rewards">How rewards and Puppy Codes work</a></p>
    </section>:

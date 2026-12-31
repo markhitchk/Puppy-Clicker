@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-test('Pup Account sign-in password can be shown, hidden and submitted through the same native input',async({page})=>{
+test('Paw ID sign-in password can be shown, hidden and submitted through the same native input',async({page})=>{
  await page.goto('/account?signedout=1');
  const password=page.locator('#pup-login-password');
  await expect(password).toHaveAttribute('type','password');
@@ -19,7 +19,7 @@ test('Pup Account sign-in password can be shown, hidden and submitted through th
 
 test('registration exposes individual show and hide controls for password and confirmation',async({page})=>{
  await page.goto('/register?signedout=1');
- await expect(page.getByRole('form',{name:'Create Pup Account'})).toBeVisible();
+ await expect(page.getByRole('form',{name:'Create Paw ID'})).toBeVisible();
  const pass=page.locator('#reg-pass');
  const confirmation=page.locator('#reg-confirm');
  await pass.fill('StrongExample123!');

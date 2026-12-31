@@ -28,7 +28,7 @@ test('public modal has dark surface, rounded close control, two-column portrait 
 });
 
 test('public page does not imply ownership and uses app for authenticated puppy selection',()=>{
- assert.ok(details.includes('Ownership and unlock status are checked in your Pup Account'));
+ assert.ok(details.includes('Ownership and unlock status are checked in your Paw ID'));
  assert.ok(details.includes('href="/play"'));
  assert.ok(details.includes('Retry Art'));
  assert.ok(component.includes('onDismiss'));

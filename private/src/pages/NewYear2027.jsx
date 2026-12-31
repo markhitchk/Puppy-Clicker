@@ -68,7 +68,7 @@ export default function NewYear2027() {
       setClaimState("error");
       setClaimError(
         error?.message === "SIGN_IN_REQUIRED"
-          ? "Sign in with your Pup Account to claim."
+          ? "Sign in with your Paw ID to claim."
           : error?.message === "NEW_YEAR_CLAIM_CLOSED"
             ? "The drop is not open in your timezone right now."
             : "The claim could not reach the server yet — try again shortly. Nothing is lost.");

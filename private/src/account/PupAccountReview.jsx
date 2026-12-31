@@ -20,7 +20,7 @@ export default function PupAccountReview({account,onRefresh,onSignOut}){
    <div className="pup-banned-symbol" aria-hidden="true"><i className="fas fa-magnifying-glass"/></div>
    <p className="pup-banned-eyebrow">PUPPY CLICKER · ACCOUNT STANDING</p>
    <h1 id="pup-review-title">Account Under Review</h1>
-   <p className="pup-banned-player">Pup Account <strong>@{username}</strong></p>
+   <p className="pup-banned-player">Paw ID <strong>@{username}</strong></p>
    <p className="pup-banned-description">PupEye flagged this account for a Support review, so gameplay and protected account actions are paused until a moderator checks it. This is not a ban, and your puppies and progress are safe.</p>
    <dl className="pup-banned-details">
     <div><dt>Status</dt><dd>Under review</dd></div>

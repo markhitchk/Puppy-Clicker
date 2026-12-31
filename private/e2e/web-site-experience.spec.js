@@ -33,7 +33,7 @@ test("friendly error routes render their own codes and recovery links",async({pa
  for(const code of [400,401,403,429,500,503]){
   await page.goto("/error/"+code);
   await expect(page.getByLabel("Error "+code)).toBeVisible();
-  await expect(page.getByRole("link",{name:"Pup Account"})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Paw ID"})).toBeVisible();
  }
 });
 
@@ -45,7 +45,7 @@ test("account login exposes username and current-password autofill fields",async
  await expect(password).toBeVisible();
  await username.fill("PupPlayer");
  await password.fill("example-only-no-login");
- await expect(page.getByRole("button",{name:"Sign in to Pup Account"})).toBeEnabled();
+ await expect(page.getByRole("button",{name:"Sign in to Paw ID"})).toBeEnabled();
  await page.getByRole("tab",{name:"Create Account"}).click();
  await expect(page.locator('input[name="new-password"][autocomplete="new-password"]')).toBeVisible();
 });

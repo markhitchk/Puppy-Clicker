@@ -100,7 +100,7 @@ export default function WebAdventCalendar({game,act,clock,readOnly,guest=false})
    onClick={()=>{claimsBeforeAll.current=claims.length;setClaimingAll(true);setMessage('Opening '+available+' gifts…');act({type:'claimAdventAll'});}}>
    {claimingAll?'Claiming…':<><i className="fas fa-gift" aria-hidden="true"/> Claim all {available} gifts</>}
   </button>}
-  {readOnly&&<p className="pup-advent-note">{guest?(phase==="active"?"The event is open. Doors unlock at midnight UTC, which may be the evening before in your local time. Sign in to open ready doors and claim rewards from game notifications.":"Sign in to collect your gifts when the event opens."):"Connect your Pup Account cloud save to collect gifts."}</p>}
+  {readOnly&&<p className="pup-advent-note">{guest?(phase==="active"?"The event is open. Doors unlock at midnight UTC, which may be the evening before in your local time. Sign in to open ready doors and claim rewards from game notifications.":"Sign in to collect your gifts when the event opens."):"Connect your Paw ID cloud save to collect gifts."}</p>}
   <div className="pup-advent-grid">
    {ADVENT_REWARDS.map(r=>{
     const state=adventDoorState(r,claims,now);

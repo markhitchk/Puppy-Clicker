@@ -1,11 +1,11 @@
 import {test,expect} from "@playwright/test";
 
-test("signed-out visitors can play /play?=demo without Pup Account login",async({page})=>{
+test("signed-out visitors can play /play?=demo without Paw ID login",async({page})=>{
  // The fixture's signedout flag simulates a visitor without a Supabase session.
  await page.goto("/play?=demo&signedout=1");
  await expect(page.getByRole("heading",{name:"Puppy Clicker · Play Demo"})).toBeVisible();
  await expect(page.locator('[data-testid="home-play-demo"]')).toBeVisible();
- await expect(page.getByRole("button",{name:"Sign in to Pup Account"})).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"Sign in to Paw ID"})).toHaveCount(0);
  const treats=page.locator(".home-play-demo__wallet-item").first().locator("strong");
  await expect(treats).toHaveText("20");
  await page.getByRole("button",{name:/Tap Buddy to earn \d+ demo Treats/}).click();
@@ -37,7 +37,7 @@ test("signed-in visitors never see the demo and are redirected to protected /pla
 
 test("signed-out /play without the demo query remains account-gated",async({page})=>{
  await page.goto("/play?signedout=1");
- await expect(page.getByRole("button",{name:"Sign in to Pup Account"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Sign in to Paw ID"})).toBeVisible();
  await expect(page.locator('[data-testid="home-play-demo"]')).toHaveCount(0);
 });
 test("/play?=demo link opens the demo",async({page})=>{

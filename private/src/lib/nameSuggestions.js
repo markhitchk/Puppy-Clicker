@@ -1,4 +1,4 @@
-// Safe, client-side suggestions. Nothing is written to a Pup Account or
+// Safe, client-side suggestions. Nothing is written to a Paw ID or
 // cloud puppy save until the player explicitly submits the relevant form.
 const adjectives=['Sunny','Cozy','Merry','Lucky','Cloudy','Sparkly','Gentle','Golden','Bouncy','Clever','Happy','Tiny','Dreamy','Fuzzy','Bright','Starry','Sweet','Cheery','Jolly','Peppy','Velvet','Moonlit'];
 const handles=['Paw','Pup','Snoot','Tail','Biscuit','Buddy','Mochi','Paws','Corgi','Scout','Poodle','Wag','Noodle','Fluff','Zoomie','Waffle'];

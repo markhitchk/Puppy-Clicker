@@ -1,6 +1,6 @@
 import roster from '../../src/data/roster.js';
 // E2E-only Supabase shim. Production imports the real authenticated Supabase client.
-// Emulates the live Kotlin-format Pup Account row, not the legacy web save RPC.
+// Emulates the live Kotlin-format Paw ID row, not the legacy web save RPC.
 const user={id:"e2e-puppy-clicker-user",email:"tester@example.invalid",user_metadata:{full_name:"Test Player"}};
 const pup={id:"6c7998ba-e1cd-4dbb-98f6-001022334455",username:"TestPlayer",displayName:"Test Player",discordUserId:"1547290000000000001"};
 const key="puppy_test_authoritative_kotlin_save_v1";

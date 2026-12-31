@@ -21,16 +21,16 @@ export function buildAltReviewEmail(notice){
   const count = accounts.length;
   const ipCount = Math.max(1, Number(evidence.registrationIpCount) || Number(evidence.ipCount) || 1);
   const recipient = notice.recipientUsername || accounts[0]?.username || "Player";
-  const subject = "Puppy Clicker | Pup Account Review — Are these " + count + " accounts separate players?";
+  const subject = "Puppy Clicker | Paw ID Review — Are these " + count + " accounts separate players?";
   const issued = "This account review was issued by PupEye, Puppy Clicker's anti-cheat system.";
-  const intro = "We saw " + count + " Pup Accounts registered via " + ipCount +
+  const intro = "We saw " + count + " Paw IDs registered via " + ipCount +
     " IP address" + (ipCount === 1 ? "" : "es") +
     (evidence.sharedNetwork ? ", and one of those addresses appears to be under a school or shared network IP address" : "") +
     ". Puppy Clicker Support would like to know if these are " + count +
     " separate users, or alt accounts owned by the same player, which violates our account rules.";
   const sharedNote = "We understand friends, classmates, and family members often share school or household computers and networks, so a shared IP address alone does not prove these are alt accounts. That is why we are asking instead of assuming. No action has been taken and the accounts remain active.";
   const separate = "Reply confirming each username belongs to a different person, and we will close this review.";
-  const alt = "Alt accounts are not accepted in Puppy Clicker. Each player may only have one Pup Account. " +
+  const alt = "Alt accounts are not accepted in Puppy Clicker. Each player may only have one Paw ID. " +
     "If one person owns more than one of these accounts, reply with the main username to keep and the alt username to remove.";
   const safety = "Please include only the usernames in your reply. Never send your password or Parental PIN — Support will never ask for them. A parent or guardian is welcome to reply instead.";
   const contacts = "Official contacts only: Discord " + ALT_REVIEW_DISCORD + " · Email " + ALT_REVIEW_EMAIL;
@@ -65,7 +65,7 @@ export function buildAltReviewEmail(notice){
     ' <a href="' + ALT_REVIEW_DISCORD + '" style="display:inline-block;color:#00e5ff;padding:12px 6px;text-decoration:none;font-weight:bold">Discord Support</a>';
   const html = enforcementEmailShell({
     title: subject,
-    eyebrow: "PUP ACCOUNT · PUPEYE ANTI-CHEAT",
+    eyebrow: "PAW ID · PUPEYE ANTI-CHEAT",
     bodyHtml,
   });
   return {subject, text, html, contactEmail: notice.contactEmail || null, type: "alt-review"};

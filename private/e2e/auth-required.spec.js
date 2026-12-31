@@ -5,10 +5,10 @@ async function mockDiscordAuthorization(page){
   route.fulfill({status:200,contentType:"text/html",
    body:"<html><body>Puppy Discord OAuth Test</body></html>"}));
 }
-test("signed-out visitors see Pup Account, not ARC Raiders authentication",async({page})=>{
+test("signed-out visitors see Paw ID, not ARC Raiders authentication",async({page})=>{
  await page.goto("/play?signedout=1");
  await expect(page.getByRole("button",{name:"Sign in with Discord"})).toBeVisible();
- await expect(page.getByRole("button",{name:"Sign in to Pup Account"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Sign in to Paw ID"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Tap Buddy to earn Treats"})).toHaveCount(0);
 });
 test("Android browser OAuth uses Puppy Clicker HTTPS callback and PKCE",async({page})=>{
@@ -38,37 +38,37 @@ test("desktop signs into the website directly without Android mobile handoff",as
  expect(url.searchParams.get("redirect_uri")).not.toMatch(/^discord-/);
 });
 
-test("public home is available without Pup Account login",async({page})=>{
+test("public home is available without Paw ID login",async({page})=>{
  await page.goto("/");
  await expect(page.getByRole("heading",{name:/Tap. Care. Collect./})).toBeVisible();
  await expect(page.getByRole("link",{name:"🐶 Play Puppy Clicker"})).toBeVisible();
- await expect(page.getByRole("link",{name:"Manage Pup Account"})).toBeVisible();
+ await expect(page.getByRole("link",{name:"Manage Paw ID"})).toBeVisible();
 });
-test("account management requires the existing verified Pup Account",async({page})=>{
+test("account management requires the existing verified Paw ID",async({page})=>{
  await page.goto("/account?signedout=1");
- await expect(page.getByRole("button",{name:"Sign in to Pup Account"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Sign in to Paw ID"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Sign in with Discord"})).toBeVisible();
  await expect(page.getByText("Your account",{exact:true})).toHaveCount(0);
 });
 
 
-test("Pup Account sign-in and registration share one screen on account and play",async({page})=>{
+test("Paw ID sign-in and registration share one screen on account and play",async({page})=>{
  for(const route of ["/account?signedout=1","/play?signedout=1"]){
   await page.goto(route);
   const signIn=page.getByRole("tab",{name:"Sign In"});
   const create=page.getByRole("tab",{name:"Create Account"});
   await expect(signIn).toHaveAttribute("aria-selected","true");
   await expect(create).toBeVisible();
-  await expect(page.getByRole("button",{name:"Sign in to Pup Account"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Sign in to Paw ID"})).toBeVisible();
   await create.click();
   await expect(create).toHaveAttribute("aria-selected","true");
   await expect(page.getByRole("button",{name:"Register with Discord"})).toBeVisible();
-  await expect(page.getByRole("form",{name:"Create Pup Account"})).toBeVisible();
+  await expect(page.getByRole("form",{name:"Create Paw ID"})).toBeVisible();
   await expect(page.getByLabel("Confirm password")).toBeVisible();
   await expect(page.getByRole("button",{name:"Sign in with Discord"})).toHaveCount(0);
   await signIn.click();
   await expect(signIn).toHaveAttribute("aria-selected","true");
-  await expect(page.getByRole("button",{name:"Sign in to Pup Account"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Sign in to Paw ID"})).toBeVisible();
  }
 });
 
@@ -76,8 +76,8 @@ test("register bookmarks and account links open the same create-account tab",asy
  for(const route of ["/register?signedout=1","/account?mode=register&signedout=1"]){
   await page.goto(route);
   await expect(page.getByRole("tab",{name:"Create Account"})).toHaveAttribute("aria-selected","true");
-  await expect(page.getByRole("form",{name:"Create Pup Account"})).toBeVisible();
+  await expect(page.getByRole("form",{name:"Create Paw ID"})).toBeVisible();
   await page.getByRole("tab",{name:"Sign In"}).click();
-  await expect(page.getByRole("button",{name:"Sign in to Pup Account"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Sign in to Paw ID"})).toBeVisible();
  }
 });

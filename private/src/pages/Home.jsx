@@ -27,10 +27,10 @@ export default function Home({christmasDecor=false,newYearDecor=false}){
     <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> {tr("heroLabel")}</p>
     <h1>{tr("heroLine1")}<br/><span>{tr("heroLine2")}</span></h1>
     <p className="hero-lede">{tr("heroIntro")}</p>
-    <div className="hero-actions"><a className="cta cta-primary" href="/play"><i className="fas fa-dog" aria-hidden="true"/> {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Pup Account</a></div>
+    <div className="hero-actions"><a className="cta cta-primary" href="/play"><i className="fas fa-dog" aria-hidden="true"/> {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Paw ID</a></div>
     {newYearDecor?<p className="pup-ny-chip-row"><NewYearEventChip/></p>:christmasDecor&&<p className="pup-xmas-chip-row"><ChristmasEventChip/></p>}
-    <p className="hero-note">Demo needs no account. Play uses your Pup Account so progress is saved.</p>
-    <p className="hero-note">Already play on Android? Use your existing Pup Account to access your linked cloud progression. Gameplay access depends on your account's verified save.</p>
+    <p className="hero-note">Demo needs no account. Play uses your Paw ID so progress is saved.</p>
+    <p className="hero-note">Already play on Android? Use your existing Paw ID to access your linked cloud progression. Gameplay access depends on your account's verified save.</p>
    </div>
    <div className="hero-art">
     {newYearDecor?<NewYearLightsArc className="pup-ny-hero-arc"/>:christmasDecor&&<ChristmasLightsArc className="pup-xmas-hero-arc"/>}
@@ -67,15 +67,15 @@ export default function Home({christmasDecor=false,newYearDecor=false}){
   <section className="home-section split-cta">
    <div className="home-account-copy">
     <p className="eyebrow">YOUR GAME · YOUR ACCOUNT</p>
-    <h2>Manage your Pup Account</h2>
-    <p>Sign in with a Pup username or the Puppy Clicker Discord login, check your account, and update your display name without opening the game.</p>
+    <h2>Manage your Paw ID</h2>
+    <p>Sign in with a Paw ID username or the Puppy Clicker Discord login, check your account, and update your display name without opening the game.</p>
     <div className="home-account-actions">
      <a href="/account" className="cta cta-secondary">Open Account Management</a>
-     <a href="/account?mode=register" className="cta cta-primary">Create Pup Account</a>
+     <a href="/account?mode=register" className="cta cta-primary">Create Paw ID</a>
     </div>
-    <a href="/recovery" className="home-account-recovery pup-link-button">Forgot your login? Recover your Pup Account</a>
+    <a href="/recovery" className="home-account-recovery pup-link-button">Forgot your login? Recover your Paw ID</a>
    </div>
-   <div className="account-preview"><span aria-hidden="true"><i className="fas fa-paw"/></span><strong>Pup Account</strong><p>Verified login · Linked progress · Account settings</p></div>
+   <div className="account-preview"><span aria-hidden="true"><i className="fas fa-paw"/></span><strong>Paw ID</strong><p>Verified login · Linked progress · Account settings</p></div>
   </section>
  </div>;
 }

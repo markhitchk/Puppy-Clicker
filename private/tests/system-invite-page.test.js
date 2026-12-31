@@ -22,6 +22,6 @@ test('/invite/system is the official @system QR landing page',()=>{
  assert.match(page,/No friend request is sent automatically/);
  assert.match(read('../middleware.js'),/"\/invite\/system"/);
  assert.equal(pagePreviewFor('/invite/system').title,"🐾 @system’s Invite to Puppy Clicker");
- assert.equal(pagePreviewFor('/invite/system').description,"Join @system in Puppy Clicker! Collect adorable puppies, earn Treats and grow your pack. Create your free Pup Account to get started.");
+ assert.equal(pagePreviewFor('/invite/system').description,"Join @system in Puppy Clicker! Collect adorable puppies, earn Treats and grow your pack. Create your free Paw ID to get started.");
  assert.equal(pagePreviewFor('/invite/system/').url,'https://puppy-clicker.vercel.app/invite/system');
 });

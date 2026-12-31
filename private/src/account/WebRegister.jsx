@@ -24,7 +24,7 @@ const passwordRules=value=>[
  {label:"Special character",passed:[...value].some(character=>PASSWORD_SYMBOLS.has(character))}
 ];
 
-// Reused inside the same Pup Account sign-in / registration panel on
+// Reused inside the same Paw ID sign-in / registration panel on
 // /account, /register (legacy link), and the signed-out /play gate.
 export default function WebRegister({onAuthenticated,onSignIn,onError}){
  const [username,setUsername]=useState("");
@@ -50,7 +50,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
  const [errorPopup,setErrorPopup]=useState(null);
  // Register messages stay inline in this form. They are deliberately NOT
  // forwarded to the account gate: the gate turns its error state into a
- // "Pup Account verification could not complete" dialog, which is wrong
+ // "Paw ID verification could not complete" dialog, which is wrong
  // for form validation such as mismatched passwords.
  const [inviteCheck,setInviteCheck]=useState(()=>inviteCode?"checking":"none");
  const [inviterName,setInviterName]=useState("");
@@ -123,7 +123,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    }
    setRegistered(true);
    setPassword("");setConfirm("");
-   setMessage("Pup Account created. You can now sign in with this username and password. Pup Accounts have one session at a time — signing in on another device or browser ends the session here."
+   setMessage("Paw ID created. You can now sign in with this username and password. Paw IDs have one session at a time — signing in on another device or browser ends the session here."
     +(contactEmail.trim()&&!(result.access_token&&result.refresh_token)
      ?" After signing in, verify your email from Account recovery so it can receive password-reset links.":""));
    if(result.access_token&&result.refresh_token){
@@ -161,10 +161,10 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
   }finally{setBusy(false);}
  }
  return <div className="account-auth-register android-auth-register">
-  <p className="account-auth-description">Create a new Pup Account to play on the web. Already play on Android? Use <strong>Sign In</strong> to keep your existing account and cloud progress. Both legal policies require acceptance.</p>
+  <p className="account-auth-description">Create a new Paw ID to play on the web. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. Already play on Android? Use <strong>Sign In</strong> to keep your existing account and cloud progress. Both legal policies require acceptance.</p>
   {discordSignup?<DiscordSignupForm signup={discordSignup} onAuthenticated={onAuthenticated} onSignIn={onSignIn}/>:<>
-  <form className="profile-form" onSubmit={register} aria-label="Create Pup Account" autoComplete="on" noValidate>
-   <label htmlFor="reg-name">Pup username</label>
+  <form className="profile-form" onSubmit={register} aria-label="Create Paw ID" autoComplete="on" noValidate>
+   <label htmlFor="reg-name">Paw ID username</label>
    <input id="reg-name" type="text" name="username" autoComplete="username" required minLength={3} maxLength={20}
     pattern="[A-Za-z0-9_-]{3,20}" value={username} onChange={e=>setUsername(e.target.value)}
     disabled={busy||registered} spellCheck="false" autoCapitalize="none" autoCorrect="off"/>

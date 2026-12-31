@@ -32,20 +32,20 @@ export function emailLinkVerifyType(type){
   ?EMAIL_LINK_VERIFY_TYPES[type]:null;
 }
 // Player-facing confirmation per link type, shown on /recovery once
-// the Pup Account session has been verified there.
+// the Paw ID session has been verified there.
 export function emailLinkMessage(type){
  switch(type){
   case 'email_change':
-   return 'Email verified. This address can now receive password-reset links for your Pup Account.';
+   return 'Email verified. This address can now receive password-reset links for your Paw ID.';
   case 'signup':
-   return "Email verified. You're signed in to your Pup Account.";
+   return "Email verified. You're signed in to your Paw ID.";
   case 'invite':
-   return "Invite verified. You're signed in — if this email is not linked to a Pup Account yet, create your Pup Account to finish joining.";
+   return "Invite verified. You're signed in — if this email is not linked to a Paw ID yet, create your Paw ID to finish joining.";
   case 'magiclink':
   case 'email':
-   return "Email link verified. You're signed in to your Pup Account.";
+   return "Email link verified. You're signed in to your Paw ID.";
   default:
-   return 'Email link verified. You can change the password for your linked Pup Account below.';
+   return 'Email link verified. You can change the password for your linked Paw ID below.';
  }
 }
 const TOKEN_PATTERN=/^[A-Za-z0-9._~-]{8,1024}$/;
@@ -90,7 +90,7 @@ export function completeRecoveryCallback(client){
   // Provisional-public: token tab-only until the dedicated
   // "Stay signed in for" screen confirms a choice. This is the same
   // protection every other sign-in path gets; a Supabase session on
-  // its own never grants Pup Account access (RecoveryPage still runs
+  // its own never grants Paw ID access (RecoveryPage still runs
   // verifyPuppySession before showing anything account-bound).
   setPublicSessionMode(true);
   markPendingSessionChoice('recovery');

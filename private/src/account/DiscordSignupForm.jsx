@@ -66,7 +66,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     return;
    }
    clearPendingSessionChoice();setPublicSessionMode(wasPublic);
-   setMessage("Pup Account created. Select Sign in with Discord to finish connecting. Pup Accounts have one session at a time — signing in on another device or browser ends the session here.");
+   setMessage("Paw ID created. Select Sign in with Discord to finish connecting. Paw IDs have one session at a time — signing in on another device or browser ends the session here.");
   }catch(e){
    clearPendingSessionChoice();setPublicSessionMode(wasPublic);
    const code=typeof e?.message==="string"?e.message:"";
@@ -92,16 +92,16 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     <small>@{profile.username}</small>
    </div>
   </div>
-  <p>Complete your Pup Account registration. Your Discord identity will be securely linked to this new account. Existing accounts are never replaced.</p>
+  <p>Complete your Paw ID registration. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. Your Discord identity will be securely linked to this new account. Existing accounts are never replaced.</p>
   <form className="profile-form" onSubmit={register}>
-   <label htmlFor="discord-signup-username">Pup Account username</label>
+   <label htmlFor="discord-signup-username">Paw ID username</label>
    <input id="discord-signup-username" type="text" name="username" autoComplete="username" value={username}
     minLength={3} maxLength={20} pattern="[A-Za-z0-9_-]{3,20}" required
     onChange={e=>setUsername(e.target.value)} disabled={busy||registered}
     autoCapitalize="none" autoCorrect="off" spellCheck="false"/>
    <button type="button" className="account-auth-text-button" disabled={busy||registered}
     onClick={()=>{try{setUsername(suggestUsername(username));setMessage('');setMessageCode('');}catch{setMessage('Secure name suggestions are not available in this browser.');setMessageCode('');}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
-   <p className="account-security-note">Discord sign-in does not require a password. You can add a Pup Account password later under Account Management.</p>
+   <p className="account-security-note">Discord sign-in does not require a password. You can add a Paw ID password later under Account Management.</p>
    <div className="discord-signup-email">
     <strong>Discord email</strong>
     {profile.email?<>
@@ -128,7 +128,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     <span>I acknowledge the <a className="pup-link-button" href={PRIVACY} target="_blank" rel="noopener noreferrer">Privacy Policy</a>, including processing my Discord account information.</span>
    </label>
    <button className="pup-signin-submit" type="submit"
-    disabled={busy||registered||!client}>{busy?"Creating Pup Account…":registered?"Account created":"Continue"}</button>
+    disabled={busy||registered||!client}>{busy?"Creating Paw ID…":registered?"Account created":"Continue"}</button>
    <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — sign-in verification codes are coming soon and are skipped for now. Registering with Discord also turns on Discord DM verification codes when verification arrives.</p>
   </form>
   {message?<p role={messageCode?"alert":"status"} className="portal-message">{message}</p>:null}

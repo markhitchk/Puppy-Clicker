@@ -112,7 +112,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
  return <section className={'pup-inventory '+(origin==='play'?'pup-inventory-play':'pup-inventory-account')}
   aria-label="Puppy Clicker Inventory" data-testid="pup-inventory">
   <header className="pup-inventory-heading">
-   <div><p className="pup-inventory-eyebrow"><i className="fas fa-suitcase" aria-hidden="true"/> PUP ACCOUNT COLLECTION</p>
+   <div><p className="pup-inventory-eyebrow"><i className="fas fa-suitcase" aria-hidden="true"/> PAW ID COLLECTION</p>
     {origin!=='play'?<h1>Inventory</h1>:null}<p>Your owned puppies, items and balances from your protected game progress.</p>
    </div>
    <div className="pup-inventory-actions">
@@ -136,7 +136,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
    {selected==='puppies'?<>
     <div className="pup-inventory-section-head">
      <div><h2><i className="fas fa-dog" aria-hidden="true"/> Puppy collection</h2>
-      <p>Only puppies owned by this Pup Account. Switch puppies in the game Roster.</p>
+      <p>Only puppies owned by this Paw ID. Switch puppies in the game Roster.</p>
      </div>
      <div className="pup-inventory-filter-controls">
       <label className="pup-inventory-search">Search puppies
@@ -226,7 +226,7 @@ export default function InventoryScreen({game,origin='account',onBack,updatedAt,
   <footer className="pup-inventory-footer">
    <span><i className="fas fa-lock" aria-hidden="true"/> Read-only inventory · Your protected cloud save remains the source of truth.</span>
    {safeDate?<span>Last server save: {safeDate}</span>:null}
-   <span className="pup-inventory-shortcuts"><a className="pup-link-button" href="/play">Open game</a><a className="pup-link-button" href="/account">Pup Account</a></span>
+   <span className="pup-inventory-shortcuts"><a className="pup-link-button" href="/play">Open game</a><a className="pup-link-button" href="/account">Paw ID</a></span>
   </footer>
   {inspectedPuppy&&<InventoryPuppyDetails key={inspectedPuppy.id} puppy={inspectedPuppy}
    name={puppyDisplay(inspectedPuppy,game)}
@@ -261,7 +261,7 @@ export function AccountInventoryPage(){
  },[client,pupAccount?.id,request]);
  return <div className="pup-inventory-account-wrap" data-testid="account-inventory-page">
   {result.game?<InventoryScreen game={result.game} origin="account" updatedAt={result.updatedAt} onRefresh={()=>setRequest(n=>n+1)} refreshing={result.loading}/>:
-  <section className="pup-inventory-status" role="status"><p className="pup-inventory-eyebrow"><i className="fas fa-suitcase" aria-hidden="true"/> PUP ACCOUNT COLLECTION</p><h1>Inventory</h1>
+  <section className="pup-inventory-status" role="status"><p className="pup-inventory-eyebrow"><i className="fas fa-suitcase" aria-hidden="true"/> PAW ID COLLECTION</p><h1>Inventory</h1>
    <p>{result.loading?'Loading your verified inventory…':result.error}</p>
    {!result.loading?<div className="pup-inventory-actions"><button type="button" className="pup-inventory-button primary" onClick={()=>setRequest(n=>n+1)}>Try again</button><a href="/account" className="pup-inventory-button"><i className="fas fa-arrow-left" aria-hidden="true"/> Back to account</a></div>:null}
   </section>}

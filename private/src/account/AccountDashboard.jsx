@@ -207,7 +207,7 @@ function AccountDashboard(){
  useEffect(()=>{
   const url=new URL(globalThis.location.href);
   if(url.searchParams.get("discord")!=="linked")return;
-  setDiscordLinkMessage("Discord connected to your existing Pup Account. Your game progress and Friend Code are unchanged.");
+  setDiscordLinkMessage("Discord connected to your existing Paw ID. Your game progress and Friend Code are unchanged.");
   url.searchParams.delete("discord");
   globalThis.history.replaceState(globalThis.history.state,"",url.pathname+url.search+url.hash);
  },[]);
@@ -260,7 +260,7 @@ function AccountDashboard(){
    if(error||!data?.updated)throw Error("ACCOUNT_UPDATE_FAILED");
    setProfile(old=>({...old,displayName:data.displayName||name}));
    setDisplayName(data.displayName||name);setEditing(false);
-   setStatus("Display name saved to your Pup Account.");
+   setStatus("Display name saved to your Paw ID.");
     window.dispatchEvent(new Event(PUP_ACCOUNT_CHANGED));
   }catch{setStatus("Unable to save your display name. Please try again.");}
   finally{setSaving(false);}
@@ -317,7 +317,7 @@ function AccountDashboard(){
    if(linked.error||linked.data?.updated!==true)
     throw Error(linked.data?.error||"CREDENTIAL_LINK_FAILED");
    setProfile(old=>({...old,username,passwordLoginEnabled:true}));
-   setCredentialMessage("Username and password login are now enabled for this Pup Account.");
+   setCredentialMessage("Username and password login are now enabled for this Paw ID.");
     window.dispatchEvent(new Event(PUP_ACCOUNT_CHANGED));
    setStatus("");
   }catch{
@@ -377,7 +377,7 @@ function AccountDashboard(){
  const shareInvite=async()=>{
   if(!inviteUrl)return;
   if(typeof navigator.share==="function"){
-   try{await navigator.share({title:"@"+profile.username+"’s Invite to Puppy Clicker",text:"Join my pack in Puppy Clicker! Create a free Pup Account.",url:inviteUrl});return;}
+   try{await navigator.share({title:"@"+profile.username+"’s Invite to Puppy Clicker",text:"Join my pack in Puppy Clicker! Create a free Paw ID.",url:inviteUrl});return;}
    catch(error){if(error?.name==="AbortError")return;}
   }
   await shareFriendCode();
@@ -388,9 +388,9 @@ function AccountDashboard(){
  </div>;
  const connected=profile.discordUserId?"Connected":"Not connected";
  const standing=profile.status==="VERIFIED"||!profile.status?"Verified":profile.status;
- const connection=profile.webOnly===true?"Website Pup Account (not linked to Android)":
-   profile.linkedFromPlay===true?"Linked to Android Pup Account":
-  profile.linkedFromPlay===false?"Pup Account · Android connection unavailable":"Checking Android connection…";
+ const connection=profile.webOnly===true?"Website Paw ID (not linked to Android)":
+   profile.linkedFromPlay===true?"Linked to Android Paw ID":
+  profile.linkedFromPlay===false?"Paw ID · Android connection unavailable":"Checking Android connection…";
  const gameplay=profile.gameplayWritable===true?"Enabled":
   profile.gameplayWritable===false?"Unavailable":"Checking…";
  const cloudLabel=cloud.loading?"Checking protected cloud save…":
@@ -406,10 +406,10 @@ function AccountDashboard(){
  const pupeyeChip=profile.pupeyeWeb?.mode==="server-verified"?"PupEye active":"PupEye checking";
  const askSignOut=()=>{setSignOutError("");setConfirmSignOut(true);};
  return <div className="account-content account-bc">
-  <div className="account-heading"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUP ACCOUNT</p><h1>Your account</h1><p>View your verified Puppy Clicker identity, profile picture and Android-linked account details. Only your signed-in account is shown.</p></div>
+  <div className="account-heading"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PAW ID</p><h1>Your account</h1><p>View your verified Paw ID identity, profile picture and Android-linked account details. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. Only your signed-in account is shown.</p></div>
   <div className="account-layout">
    <aside className="account-rail">
-    <section className="portal-card account-profile-card" aria-label="Pup Account profile">
+    <section className="portal-card account-profile-card" aria-label="Paw ID profile">
      <ProfileAvatar account={profile} className="profile-avatar-large account-profile-avatar"/>
      <h2>{profile.displayName||profile.username}</h2>
      <p className="account-profile-handle">@{profile.username} · {roleLabel}</p>
@@ -481,7 +481,7 @@ function AccountDashboard(){
      subtitle={cloudLabel+(cloud.updatedAt?" · last update "+new Date(cloud.updatedAt).toLocaleString():"")}
      tag={cloud.exists===true?"Saved":cloud.loading?"Checking":null}
      {...sectionState("cloud-progress")}>
-     <p>Your website and Android game use the same protected Pup Account save when linked. No backend credentials or private save identifiers are displayed.</p>
+     <p>Your website and Android game use the same protected Paw ID save when linked. No backend credentials or private save identifiers are displayed.</p>
      <p className="cloud-status" role="status">{cloudLabel}</p>
      {cloud.updatedAt?<p className="cloud-updated">Last cloud update: {new Date(cloud.updatedAt).toLocaleString()}</p>:null}
      <a href="/play" className="cta cta-primary stretch"><i className="fas fa-paw" aria-hidden="true"/> Continue playing</a>
@@ -525,23 +525,23 @@ function AccountDashboard(){
      {...sectionState("discord-account")}>
      {profile.discordUserId?<>
       <p><strong>Connected</strong> — {profile.discordProfile?.displayName||profile.discordProfile?.username||"Discord user"}.</p>
-      <p className="account-security-note">Discord signs you in to this same Pup Account. Your Pup username and password remain available if enabled.</p>
+      <p className="account-security-note">Discord signs you in to this same Paw ID. Your Paw ID username and password remain available if enabled.</p>
      </>:<>
-      <p>Link Discord to your existing Pup Account. Your puppies, cloud save, rewards, Friend Code and password login stay with this account.</p>
+      <p>Link Discord to your existing Paw ID. Your puppies, cloud save, rewards, Friend Code and password login stay with this account.</p>
       <button type="button" className="cta cta-primary stretch" onClick={()=>void linkDiscord()} disabled={discordLinkBusy}>
        <img src={DISCORD_ICON_URL} alt="" width="22" height="22" style={{verticalAlign:"middle",marginRight:8}}/>
        {discordLinkBusy?"Connecting to Discord…":"Link Discord account"}
       </button>
-      <p className="account-security-note">Authorize Puppy Clicker's Discord application. A Discord account linked to another Pup Account cannot be transferred here.</p>
+      <p className="account-security-note">Authorize Puppy Clicker's Discord application. A Discord account linked to another Paw ID cannot be transferred here.</p>
      </>}
      {discordLinkMessage?<p className="portal-message" role="status">{discordLinkMessage}</p>:null}
     </AccountSection>
     <AccountSection id="account-security" icon="fa-lock" title="Username & password login"
      subtitle={profile.passwordLoginEnabled===true?"Password login enabled":"Password login not enabled yet"}
      {...sectionState("account-security")}>
-     <p>{profile.passwordLoginEnabled===true?"Password login is enabled for your Pup Account. You can change your password here.":"Add a username and password to the Pup Account you're already signed into with Discord. Your cloud progress, Friend Code, and game ownership are preserved."}</p>
+     <p>{profile.passwordLoginEnabled===true?"Password login is enabled for your Paw ID. You can change your password here.":"Add a username and password to the Paw ID you're already signed into with Discord. Your cloud progress, Friend Code, and game ownership are preserved."}</p>
      <form className="profile-form account-credentials" onSubmit={saveCredentials} autoComplete="on">
-      <label htmlFor="pupCredentialUsername">Pup Account username</label>
+      <label htmlFor="pupCredentialUsername">Paw ID username</label>
       <input id="pupCredentialUsername" type="text" minLength={3} maxLength={20}
        spellCheck="false" autoCapitalize="none" autoCorrect="off" required
        value={credentialUsername} onChange={e=>setCredentialUsername(e.target.value)}
@@ -566,7 +566,7 @@ function AccountDashboard(){
      {credentialMessage?<p className="portal-message" role="status">{credentialMessage}</p>:null}
      <p className="account-security-note">Use a unique password. Sign-in details are sent to Supabase Auth over HTTPS and are not stored in the website's source code or local preferences.</p>
      <h3><i className="fas fa-fingerprint" aria-hidden="true"/> Passkeys</h3>
-     <p>Sign in with your fingerprint, face, PIN or a security key instead of typing a password. Passkeys only work at <strong>puppy-clicker.vercel.app</strong>, and each one belongs to this Pup Account. Your password and Discord sign-in keep working either way.</p>
+     <p>Sign in with your fingerprint, face, PIN or a security key instead of typing a password. Passkeys only work at <strong>puppy-clicker.vercel.app</strong>, and each one belongs to this Paw ID. Your password and Discord sign-in keep working either way.</p>
      {passkeys===null
       ?<p className="account-security-note">Checking your passkeys…</p>
       :passkeys.length
@@ -577,7 +577,7 @@ function AccountDashboard(){
          <button type="button" className="account-auth-text-button" disabled={passkeyBusy}
           onClick={()=>void removePasskey(passkey.id)}>Remove</button>
         </div>)}</div>
-       :<p className="account-security-note">No passkeys yet for this Pup Account.</p>}
+       :<p className="account-security-note">No passkeys yet for this Paw ID.</p>}
      <button type="button" className="cta cta-primary stretch" disabled={passkeyBusy||!passkeySupport.supported}
       onClick={()=>void addPasskey()}>
       {passkeyBusy?"Waiting for passkey…":"Add a passkey on this device"}
@@ -594,7 +594,7 @@ function AccountDashboard(){
      <div className="pup-security-methods">
       <div className="pup-security-method"><div><strong>Discord DM</strong>
        <p>{profile.discordUserId
-        ?"Discord is linked to your Pup Account — DM codes will be on automatically."
+        ?"Discord is linked to your Paw ID — DM codes will be on automatically."
         :"Link Discord above to turn Discord DM codes on. Creating an account with Discord does this too."}</p></div>
        <span className={"pup-session-tag"+(profile.discordUserId?"":" warn")}>{profile.discordUserId?"Ready":"Not linked"}</span></div>
       <div className="pup-security-method"><div><strong>Email</strong>
@@ -630,7 +630,7 @@ function AccountDashboard(){
       onChanged={(parentalSettings,parentalPinSet)=>setProfile(old=>({...old,parentalSettings,parentalPinSet}))}/>
     </AccountSection>
     <p className="account-group-label">PupEye &amp; staff</p>
-    <nav className="portal-card account-shortcut-card" aria-label="Pup Account shortcuts">
+    <nav className="portal-card account-shortcut-card" aria-label="Paw ID shortcuts">
      <a className="account-link-row account-link-row-flat" href="/pupeye/status">
       <span className="account-section-icon"><i className="fas fa-eye" aria-hidden="true"/></span>
       <span className="account-section-text"><strong>Check my PupEye status</strong><small>Server protection {profile.pupeyeWeb?.mode==="server-verified"?"active":"checking"}</small></span>

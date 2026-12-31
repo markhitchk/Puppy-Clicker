@@ -24,7 +24,7 @@ export default function PuppyStartupScreen({phase='loading',retry,busy=false,iss
     <Text accessibilityLabel={'Error code '+safe.code} selectable style={s.code}>{safe.code}</Text>
     <Text style={s.recovery}>{safe.recovery}</Text>
    </View>:null}
-   {!failed?<ActivityIndicator accessibilityLabel="Loading Pup Account" size="large" color={C.accent}/>:null}
+   {!failed?<ActivityIndicator accessibilityLabel="Loading Paw ID" size="large" color={C.accent}/>:null}
    {failed?<View style={s.actions}>
     <Pressable accessibilityRole="button" accessibilityLabel="Retry startup" disabled={busy||!retry}
      onPress={retry} style={[s.button,(busy||!retry)&&{opacity:.55}]}>

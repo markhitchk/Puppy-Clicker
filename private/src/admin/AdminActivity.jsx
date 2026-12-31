@@ -15,13 +15,13 @@ export default function AdminActivity({activity,filter,onFilter,loading=false}){
    <div className="pup-admin-table-wrap"><table className="pup-admin-table">
     <thead><tr><th>Account</th><th>Device & browser</th><th>Connection</th><th>Page</th><th>Last seen</th></tr></thead>
     <tbody>{sessions.map(s=>{const device=describeDevice(s.user_agent);return <tr key={s.id}>
-     <td><strong>{s.accountName||'Visitor'}</strong><small>{s.account_uuid?'Registered Pup Account':'Not signed in'}</small></td>
+     <td><strong>{s.accountName||'Visitor'}</strong><small>{s.account_uuid?'Registered Paw ID':'Not signed in'}</small></td>
      <td><strong>{device.device}</strong><small>{device.browser}</small></td>
      <td><span className={'pup-admin-status '+(sessionIsOnline(s)?'':'neutral')}>{sessionIsOnline(s)?'Active now':'Offline'}</span><small>{s.ip_address||'IP unavailable'}</small></td>
      <td>{s.path}</td><td>{formatTime(s.last_seen_at)}</td>
     </tr>;})}</tbody></table></div>
    {!sessions.length?<p className="pup-admin-empty">No matching website connections recorded in the last 24 hours.</p>:null}
-   <p className="pup-admin-note">Shows up to 150 recent browser sessions. Device names are inferred from the browser. Visitors appear here without creating Pup Accounts.</p>
+   <p className="pup-admin-note">Shows up to 150 recent browser sessions. Device names are inferred from the browser. Visitors appear here without creating Paw IDs.</p>
   </section>
   <section className="pup-admin-panel" style={{order:filter==='errors'?0:1}} aria-busy={loading}>
    <div className="pup-admin-section-heading"><h2>{filter==='errors'?'Errors in the last 24 hours':'Sign-ins, registrations & errors'}</h2>
@@ -42,7 +42,7 @@ export default function AdminActivity({activity,filter,onFilter,loading=false}){
    <p className="pup-admin-note">Up to 200 recent matching events. Passwords and tokens are never stored. Browser crash rows keep a short sanitized error message so staff can see what broke.</p>
   </section>
   <section className="pup-admin-panel" style={{order:2}}><h2>Linked Android devices</h2>
-   <p className="pup-admin-note">Existing devices linked to registered Pup Accounts. These records are read only; Android last-seen times do not establish an active website connection.</p>
+   <p className="pup-admin-note">Existing devices linked to registered Paw IDs. These records are read only; Android last-seen times do not establish an active website connection.</p>
    <div className="pup-admin-device-grid">{(activity.androidDevices||[]).filter(d=>matches(d.accountName,d.device_model,d.platform)).map(d=><article className="pup-admin-device" key={d.id}>
     <strong>{d.device_model||'Android device'}</strong><span>{d.accountName}</span>
     <small>{d.platform||'Android'}{d.app_version?' · App '+d.app_version:''}</small>

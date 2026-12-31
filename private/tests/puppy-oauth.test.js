@@ -19,7 +19,7 @@ test("the website cannot silently use the ARC Raiders shared Discord provider",(
  assert.doesNotMatch(helper,/requestPuppyRelay/);
  assert.match(gate,/verifyPuppySession/);
 });
-test("private Pup Account link is RLS-protected and binds an authenticated user",()=>{
+test("private Paw ID link is RLS-protected and binds an authenticated user",()=>{
  const sql=source("supabase/migrations/20261028095500_pup_web_auth_links.sql");
  assert.match(sql,/alter table public\.pup_web_auth_links enable row level security/);
  assert.match(sql,/auth_user_id uuid not null unique/);

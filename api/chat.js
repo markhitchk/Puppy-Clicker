@@ -21,7 +21,7 @@ const makeDb=()=>{
 };
 
 // Website presence is recorded only for a *verified* Supabase Auth identity
-// linked to an existing Pup Account. Never trust browser-supplied account IDs.
+// linked to an existing Paw ID. Never trust browser-supplied account IDs.
 async function presenceHandler(req,res){
   if(req.method!=="POST"){
     res.setHeader("Allow","POST");

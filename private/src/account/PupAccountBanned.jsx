@@ -16,7 +16,7 @@ export default function PupAccountBanned({account}){
   <WebError variant="banned" eyebrow="PUPPY CLICKER · ACCOUNT STANDING"
    title={temporary?"Account Suspended":"Account Banned"}
    >
-   <p className="pup-banned-player">Pup Account <strong>@{username}</strong></p>
+   <p className="pup-banned-player">Paw ID <strong>@{username}</strong></p>
    <p className="pup-banned-description">Your account is still signed in, but access to Puppy Clicker gameplay and protected account actions is {temporary?"paused until this suspension ends":"permanently restricted"}.</p>
    <dl className="pup-banned-details">
     <div><dt>Reason</dt><dd>{ban.reason||"Account restricted by Puppy Clicker moderation."}</dd></div>

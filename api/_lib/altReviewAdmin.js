@@ -207,7 +207,7 @@ export async function altReviewAction(db,actor,body,audit){
         .map(a=>({
           player_uuid:a.playerUuid,created_by_player_uuid:actor.player.id,
           kind:"developer",title:"Alt accounts are not accepted",
-          body:"PupEye flagged linked Pup Accounts for review. Each player may only have one Pup Account. " +
+          body:"PupEye flagged linked Paw IDs for review. Each player may only have one Paw ID. " +
             "If these accounts belong to separate people who share a school or household network, contact support " +
             "on Discord (discord.gg/HcZweHchbv) or email harleytg.hq@gmail.com so we can close the review. " +
             "Never send your password or Parental PIN.",

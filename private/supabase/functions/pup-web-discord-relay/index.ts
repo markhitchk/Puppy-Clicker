@@ -1,6 +1,6 @@
 // Puppy Clicker web <-> Android Discord authorization-code relay.
 // Never returns a code without the original browser's 256-bit poll secret.
-// Neither this endpoint nor the mobile app authorizes a Pup Account by itself.
+// Neither this endpoint nor the mobile app authorizes a Paw ID by itself.
 import {createClient} from "npm:@supabase/supabase-js@2.117.1";
 const SUPABASE_URL=Deno.env.get("SUPABASE_URL");
 const SERVICE_KEY=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

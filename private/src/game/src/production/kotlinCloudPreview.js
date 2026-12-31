@@ -4,7 +4,7 @@ import {applyOfflineCare} from '../engine/careDecay.js';
 import {validAuthoritativeWheel} from '../engine/wheelV6.js';
 
 // Read-only compatibility projection. It must never be uploaded as a Kotlin
-// Pup Account save: unknown Kotlin fields, PupEye signatures, and entitlement
+// Paw ID save: unknown Kotlin fields, PupEye signatures, and entitlement
 // records must remain authoritative on the server.
 export function projectKotlinCloudSave(raw,username=''){
  if(typeof raw!=='string'||raw.length>1100000)throw new Error('INVALID_CLOUD_SAVE');
@@ -130,7 +130,7 @@ export function projectKotlinCloudSave(raw,username=''){
  g.onboardingComplete=true;
  g.onboardingStep=5;
  // Internal legacy presentation field only; it is never a guest identity.
- g.guestName=typeof username==='string'&&username?username:'Pup Account';
+ g.guestName=typeof username==='string'&&username?username:'Paw ID';
  // Suppress mutating offline-care restoration during read-only projection.
  g.lastActiveAt=Date.now();
  const projected=sanitizeGame(g);

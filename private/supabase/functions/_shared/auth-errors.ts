@@ -20,7 +20,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "ACCOUNT_NOT_ACTIVE": {
   "category": "account",
   "plain": "Account not active",
-  "support": "The Pup Account or player record is not in active status (blocked, under review, or otherwise inactive). Check pup_accounts status.",
+  "support": "The Paw ID or player record is not in active status (blocked, under review, or otherwise inactive). Check pup_accounts status.",
   "user": "This account is not active."
  },
  "ACTION_INVALID": {
@@ -522,7 +522,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "EXCHANGE_ACCOUNT_UNAVAILABLE": {
   "category": "server",
   "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
-  "user": "Pup Account link mismatch."
+  "user": "Paw ID link mismatch."
  },
  "EXCHANGE_ACTION_INVALID": {
   "category": "user",
@@ -572,7 +572,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "EXCHANGE_LOGIN_REQUIRED": {
   "category": "account",
   "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
-  "user": "Sign in to your Pup Account."
+  "user": "Sign in to your Paw ID."
  },
  "EXCHANGE_METHOD_INVALID": {
   "category": "user",
@@ -672,7 +672,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "EXCHANGE_WEB_SESSION_REQUIRED": {
   "category": "user",
   "support": "Puppy Exchange request failed. Check the exchange state in the admin/activity view if the user says it looked wrong.",
-  "user": "Sign in to your Pup Account."
+  "user": "Sign in to your Paw ID."
  },
  "FAIRPLAY_CASE_INVALID": {
   "category": "user",
@@ -1001,7 +1001,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "KOFI_RECIPIENT_REQUIRED": {
   "category": "user",
   "support": "Order has no resolved recipient account yet.",
-  "user": "Pick the Pup Account to deliver this order to first."
+  "user": "Pick the Paw ID to deliver this order to first."
  },
  "KOFI_REVOKE_REASON_REQUIRED": {
   "category": "user",
@@ -1015,8 +1015,8 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  },
  "KOFI_USERNAME_REQUIRED": {
   "category": "user",
-  "support": "Manual fulfillment needs the recipient Pup username.",
-  "user": "Enter the Pup username to deliver this order to."
+  "support": "Manual fulfillment needs the recipient Paw ID username.",
+  "user": "Enter the Paw ID username to deliver this order to."
  },
  "KOFI_WEBHOOK_UNAVAILABLE": {
   "category": "server",
@@ -1115,7 +1115,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "MIGRATION_SAME_ACCOUNT": {
   "category": "user",
   "plain": "Migration same account",
-  "support": "Source and target resolved to the same Pup Account.",
+  "support": "Source and target resolved to the same Paw ID.",
   "user": "The old and new accounts are the same account."
  },
  "MIGRATION_SOURCE_INVALID": {
@@ -1127,7 +1127,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "MIGRATION_SOURCE_NOT_FOUND": {
   "category": "account",
   "plain": "Migration source not found",
-  "support": "No Pup Account matches the source username or friend code.",
+  "support": "No Paw ID matches the source username or friend code.",
   "user": "That old account was not found."
  },
  "MIGRATION_STATE_INVALID": {
@@ -1145,7 +1145,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "MIGRATION_TARGET_NOT_FOUND": {
   "category": "account",
   "plain": "Migration target not found",
-  "support": "No Pup Account matches the target username.",
+  "support": "No Paw ID matches the target username.",
   "user": "That new account was not found."
  },
  "MIGRATION_UNAVAILABLE": {
@@ -1242,8 +1242,8 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "PRIVACY_ACCOUNT_REQUIRED": {
   "category": "account",
   "plain": "Account required",
-  "support": "The privacy action needs a linked Pup Account.",
-  "user": "A Pup Account is required for privacy requests."
+  "support": "The privacy action needs a linked Paw ID.",
+  "user": "A Paw ID is required for privacy requests."
  },
  "PRIVACY_AUTH_REQUIRED": {
   "category": "account",
@@ -1405,13 +1405,13 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "PUP_ACCOUNT_AUTH_LINK_CONFLICT": {
   "category": "account",
   "support": "Login is tied to a different account. Linking conflict, needs manual review.",
-  "user": "This sign-in is tied to a different Pup Account. Contact support; no data was changed."
+  "user": "This sign-in is tied to a different Paw ID. Contact support; no data was changed."
  },
  "PUP_ACCOUNT_BLOCKED": {
   "category": "account",
   "plain": "This account is blocked",
   "support": "This account is blocked. Check enforcement/ban status before helping further.",
-  "user": "Your Pup Account is restricted. Keep this session signed in and open your account to view the ban notice."
+  "user": "Your Paw ID is restricted. Keep this session signed in and open your account to view the ban notice."
  },
  "PUP_ACCOUNT_DETAILS_UNAVAILABLE": {
   "category": "server",
@@ -1420,14 +1420,14 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  },
  "PUP_ACCOUNT_DISCORD_ALREADY_LINKED": {
   "category": "account",
-  "plain": "That Discord account is already linked to a Pup account",
-  "support": "That Discord account is already linked to a Pup account.",
-  "user": "Your Pup Account already has a Discord account linked. No changes were made."
+  "plain": "That Discord account is already linked to a Paw ID",
+  "support": "That Discord account is already linked to a Paw ID.",
+  "user": "Your Paw ID already has a Discord account linked. No changes were made."
  },
  "PUP_ACCOUNT_IDENTITY_CONFLICT": {
   "category": "account",
   "support": "Login is tied to a different account. Identity conflict, needs manual review.",
-  "user": "This sign-in is tied to a different Pup Account. Contact support; no data was changed."
+  "user": "This sign-in is tied to a different Paw ID. Contact support; no data was changed."
  },
  "PUP_ACCOUNT_LEGAL_REQUIRED": {
   "category": "account",
@@ -1441,12 +1441,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
    "label": "Account recovery"
   },
   "support": "Discord identity matches an older player record that is not linked yet. Direct them to account recovery.",
-  "user": "This Discord identity belongs to a previous player record. Use account recovery to link the original Pup Account; a new account cannot claim its data."
+  "user": "This Discord identity belongs to a previous player record. Use account recovery to link the original Paw ID; a new account cannot claim its data."
  },
  "PUP_ACCOUNT_LINK_UNAVAILABLE": {
   "category": "server",
   "support": "Account linking is unavailable on the server. Check the pup-web-auth logs.",
-  "user": "This Pup Account is not ready for Discord linking. Refresh the account page and retry."
+  "user": "This Paw ID is not ready for Discord linking. Refresh the account page and retry."
  },
  "PUP_ACCOUNT_LOOKUP_FAILED": {
   "category": "server",
@@ -1456,24 +1456,24 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "PUP_ACCOUNT_NOT_AVAILABLE": {
   "category": "account",
   "support": "Account is not available for web login (missing or not set up). Needs a manual look.",
-  "user": "Your Pup Account is unavailable. Contact Puppy Clicker support."
+  "user": "Your Paw ID is unavailable. Contact Puppy Clicker support."
  },
  "PUP_ACCOUNT_ON_OTHER_DEVICE": {
   "category": "account",
   "plain": "Account registered to another device",
-  "support": "The Discord identity is bound to a Pup Account on a different active installation. The player must complete a device transfer.",
-  "user": "This Discord Pup Account is already registered to another active Puppy Clicker device. Device transfer is required."
+  "support": "The Discord identity is bound to a Paw ID on a different active installation. The player must complete a device transfer.",
+  "user": "This Discord Paw ID is already registered to another active Puppy Clicker device. Device transfer is required."
  },
  "PUP_ACCOUNT_REQUIRED": {
   "category": "account",
-  "plain": "Pup Account required",
+  "plain": "Paw ID required",
   "support": "The web session has no pup_web_auth_links row. Have them sign in again.",
-  "user": "Your session is not linked to a verified Pup Account."
+  "user": "Your session is not linked to a verified Paw ID."
  },
  "PUP_ACCOUNT_REVIEW_REQUIRED": {
   "category": "account",
   "support": "Account status is review. The user sees the review notice when they sign in; clear or escalate from the admin review queue.",
-  "user": "Your Pup Account is under review. PupEye needs Support to review it before you can play. If it has been more than a day, contact support."
+  "user": "Your Paw ID is under review. PupEye needs Support to review it before you can play. If it has been more than a day, contact support."
  },
  "PUP_ACCOUNT_SESSION_REQUIRED": {
   "category": "account",
@@ -1482,7 +1482,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
    "label": "Go to sign in"
   },
   "support": "Session missing or expired. Ask them to log in again.",
-  "user": "Sign in to your existing Pup Account before linking Discord. Your progress was not changed."
+  "user": "Sign in to your existing Paw ID before linking Discord. Your progress was not changed."
  },
  "PUP_ACCOUNT_UPDATE_FAILED": {
   "category": "server",
@@ -1501,7 +1501,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
    "label": "Go to sign in"
   },
   "support": "Session missing or expired. Ask them to log in again.",
-  "user": "Sign in to your Pup Account to continue."
+  "user": "Sign in to your Paw ID to continue."
  },
  "PUP_BACKEND_NOT_CONFIGURED": {
   "category": "server",
@@ -1549,7 +1549,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "PUP_CREDENTIAL_ALREADY_LINKED": {
   "category": "account",
   "support": "Account already has credentials linked; a second password setup was attempted.",
-  "user": "This Pup Account already has a password login."
+  "user": "This Paw ID already has a password login."
  },
  "PUP_CREDENTIAL_EMAIL_MISSING": {
   "category": "account",
@@ -1578,9 +1578,9 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  },
  "PUP_DISCORD_ALREADY_LINKED": {
   "category": "account",
-  "plain": "That Discord account is already linked to a Pup account",
-  "support": "That Discord account is already linked to a Pup account.",
-  "user": "This Discord account is already linked to another Pup Account. Sign in with the original account or contact support; no data was changed."
+  "plain": "That Discord account is already linked to a Paw ID",
+  "support": "That Discord account is already linked to a Paw ID.",
+  "user": "This Discord account is already linked to another Paw ID. Sign in with the original account or contact support; no data was changed."
  },
  "PUP_DISCORD_EMAIL_UNAVAILABLE": {
   "category": "account",
@@ -1595,7 +1595,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "PUP_DISCORD_LINK_UNAVAILABLE": {
   "category": "server",
   "support": "Discord linking failed on the server side. Check the pup-web-auth logs.",
-  "user": "Discord linking is temporarily unavailable. Your existing Pup Account and progress are unchanged."
+  "user": "Discord linking is temporarily unavailable. Your existing Paw ID and progress are unchanged."
  },
  "PUP_DISCORD_PROFILE_FAILED": {
   "category": "server",
@@ -1828,7 +1828,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "PUP_SIGNUP_UNAVAILABLE": {
   "category": "server",
   "support": "Signup is down on the server side right now. Check the pup-web-auth logs.",
-  "user": "Pup Account registration is temporarily unavailable."
+  "user": "Paw ID registration is temporarily unavailable."
  },
  "PUP_TAP_RATE_LIMIT": {
   "category": "account",
@@ -1850,7 +1850,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   },
   "plain": "That username is already registered",
   "support": "That username is already registered. If it is theirs, they should log in instead of signing up.",
-  "user": "That Pup Account username is already registered."
+  "user": "That Paw ID username is already registered."
  },
  "PUP_WEB_ACCOUNT_SETUP_FAILED": {
   "category": "server",
@@ -1860,12 +1860,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
  "PUP_WEB_AUTH_LINK_CONFLICT": {
   "category": "account",
   "support": "Login is tied to a different account. Linking conflict, needs manual review.",
-  "user": "This sign-in is tied to a different Pup Account. Contact support; no data was changed."
+  "user": "This sign-in is tied to a different Paw ID. Contact support; no data was changed."
  },
  "PUP_WEB_AUTH_UNAVAILABLE": {
   "category": "server",
   "support": "The auth function itself failed (this is the catch-all code, so the real exception is only in the server logs). Open Supabase, Edge Functions, pup-web-auth, Logs, and look at this exact time.",
-  "user": "Pup Account sign-in is temporarily unavailable. Try again shortly."
+  "user": "Paw ID sign-in is temporarily unavailable. Try again shortly."
  },
  "PUP_WEB_ORIGIN_NOT_ALLOWED": {
   "category": "user",
@@ -1911,7 +1911,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "user",
   "plain": "No registered account",
   "support": "The target player never registered a web account.",
-  "user": "This player does not have a registered Pup Account."
+  "user": "This player does not have a registered Paw ID."
  },
  "RELAY_CONSUMED": {
   "category": "account",
@@ -2043,7 +2043,7 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "account",
   "plain": "Sign-in required",
   "support": "The API request had no valid session token.",
-  "user": "Sign in to your Pup Account to continue."
+  "user": "Sign in to your Paw ID to continue."
  },
  "STAFF_ACCESS_REQUIRED": {
   "category": "account",

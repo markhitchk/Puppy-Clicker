@@ -42,19 +42,19 @@ import {
 export const PUP_LOADING_SCREENS = {
   // Site / account
   home:     { eyebrow: "PUPPY CLICKER", title: "Loading Puppy Clicker…", detail: "Getting the site ready for you.",
-              steps: ["Pup Account", "Site content"] },
-  account:  { eyebrow: "PUP ACCOUNT", title: "Verifying your Pup Account", detail: "Checking your secure sign-in and account status.",
+              steps: ["Paw ID", "Site content"] },
+  account:  { eyebrow: "PAW ID", title: "Verifying your Paw ID", detail: "Checking your secure sign-in and account status.",
               steps: ["Secure sign-in", "Account status"],
               stepText: ["Checking your secure sign-in…", "Checking your account status…"] },
   callback: { eyebrow: "SECURE SIGN-IN", title: "Completing sign-in", detail: "Confirming your identity with Puppy Clicker.",
-              steps: ["Identity confirmed", "Pup Account linked"] },
+              steps: ["Identity confirmed", "Paw ID linked"] },
   admin:    { eyebrow: "PUPPY CLICKER · STAFF CONSOLE", title: "Loading Administration", detail: "Verifying staff permissions and loading the staff console.",
               steps: ["Staff permissions", "Console data", "Stats"],
               stepText: ["Verifying staff permissions…", "Loading console data…", "Loading stats…"] },
   // Game screens — each one loads (and reports) separately
   play:     { eyebrow: "PUPPY CLICKER", title: "Getting your puppy world ready", detail: "Preparing your puppies, rewards and game settings.",
-              steps: ["Pup Account", "Saved puppies", "Rewards", "Settings"],
-              stepText: ["Verifying your Pup Account…", "Loading your saved puppies…", "Loading rewards…", "Getting your settings ready…"] },
+              steps: ["Paw ID", "Saved puppies", "Rewards", "Settings"],
+              stepText: ["Verifying your Paw ID…", "Loading your saved puppies…", "Loading rewards…", "Getting your settings ready…"] },
   progress: { eyebrow: "CLOUD PROGRESS", title: "Loading your saved puppies", detail: "Verifying protected progress before gameplay begins.",
               steps: ["Cloud save found", "Progress verified", "Puppies restored"] },
   puppies:  { eyebrow: "PUPPIES", title: "Loading your puppies…", detail: "Fetching your collection and the latest puppies.",
@@ -79,15 +79,15 @@ export const PUP_LOADING_SCREENS = {
   chat:     { eyebrow: "CHAT", title: "Loading chat…", detail: "Connecting you to the pack.",
               steps: ["Connection", "Recent messages"] },
   settings: { eyebrow: "SETTINGS", title: "Loading settings…", detail: "Fetching your preferences.",
-              steps: ["Preferences", "Pup Account"] },
+              steps: ["Preferences", "Paw ID"] },
   // Site pages
-  redeem:   { eyebrow: "REDEEM", title: "Loading Redeem…", detail: "Checking your Pup Account.",
-              steps: ["Pup Account", "Redeem status"] },
+  redeem:   { eyebrow: "REDEEM", title: "Loading Redeem…", detail: "Checking your Paw ID.",
+              steps: ["Paw ID", "Redeem status"] },
   donate:   { eyebrow: "DONATE", title: "Loading Donate…", detail: "Preparing the donation panel.",
-              steps: ["Pup Account", "Donation panel"] },
+              steps: ["Paw ID", "Donation panel"] },
   christmas:{ eyebrow: "CHRISTMAS", title: "Loading Christmas…", detail: "Hanging the decorations.",
               steps: ["Advent calendar", "Your gifts"] },
-  saving:   { eyebrow: "PUP ACCOUNT", title: "Saving…", detail: "Keeping your progress safe. Don't close this tab." },
+  saving:   { eyebrow: "PAW ID", title: "Saving…", detail: "Keeping your progress safe. Don't close this tab." },
   page:     { eyebrow: "PUPPY CLICKER", title: "Loading…", detail: "One moment while this page gets ready." },
 };
 // Legacy stage names still resolve to their screen.
@@ -112,7 +112,7 @@ export default function WebLoading({
   error = null,       // catalog entry {code,title,message,recovery,supportRef}
   attempt = 1,        // verbose: which try this is (retries)
   onRetry,            // shows Try Again when error is set
-  footnote = "Protected Pup Account · Your progress stays safe",
+  footnote = "Protected Paw ID · Your progress stays safe",
 }) {
   const content = PUP_LOADING_SCREENS[screen || stage] || PUP_LOADING_SCREENS.play;
   const words = {

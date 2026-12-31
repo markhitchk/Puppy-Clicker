@@ -46,7 +46,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
  const [offerKind,setOfferKind]=useState('gift'),[selected,setSelected]=useState([]);
  const [counterIds,setCounterIds]=useState([]);
  const [recipientOfferId,setRecipientOfferId]=useState(null);
- // The website already passed the authoritative Pup Account gate. Legal
+ // The website already passed the authoritative Paw ID gate. Legal
  // consent and active-installation standing are rechecked by the server; web
  // never pretends to have the Android signed native module.
  const verified=account?.status==='VERIFIED'&&
@@ -54,7 +54,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
  const bridge=NativeModules.PuppyBetaAccount;
  const request=useCallback(async(operation,fields={})=>{
   if(!verified)
-   throw Object.assign(new Error('Pup Account verification required'),{code:'EXCHANGE_LOGIN_REQUIRED'});
+   throw Object.assign(new Error('Paw ID verification required'),{code:'EXCHANGE_LOGIN_REQUIRED'});
   if(webRequest)return webRequest(operation,fields);
   if(!bridge?.exchangeAction)
    throw Object.assign(new Error('Exchange native bridge unavailable'),{code:'EXCHANGE_NATIVE_UNAVAILABLE'});
@@ -148,7 +148,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
  };
  const finishOffer=(offer,op)=>{
   const message=op==='confirm'
-   ?'Confirm this exchange? The server will atomically update both Pup Accounts. Never retry after an uncertain response without refreshing.'
+   ?'Confirm this exchange? The server will atomically update both Paw IDs. Never retry after an uncertain response without refreshing.'
    :op==='cancel'?'Cancel your pending offer?':'Decline this incoming offer?';
   confirmExchange('Trade Hub',message,()=>void run(op,{offerId:offer.id},
    op==='confirm'?'Exchange confirmed. Cloud rosters will synchronize.':'Offer updated.'));
@@ -183,7 +183,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
   </View>;
  };
  const offerCard=(o)=><View key={o.id} style={styles.offer}>
-   <Text style={styles.bold}>{o.incoming?'From':'To'} {o.peer?.name||'Pup Account'} · {o.kind==='gift'?<><GameIcon name="fa-gift" size={14}/> Gift</>:<><GameIcon name="fa-arrow-right-arrow-left" size={14}/> Trade</>}</Text>
+   <Text style={styles.bold}>{o.incoming?'From':'To'} {o.peer?.name||'Paw ID'} · {o.kind==='gift'?<><GameIcon name="fa-gift" size={14}/> Gift</>:<><GameIcon name="fa-arrow-right-arrow-left" size={14}/> Trade</>}</Text>
    <Text style={styles.muted}>Status: {o.state.replaceAll('_',' ')}</Text>
    <Text style={styles.body}>Sender offers: {details(o.offered)}</Text>
    {o.kind==='trade'?<Text style={styles.body}>Recipient offers: {details(o.requested)}</Text>:null}
@@ -212,7 +212,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
    {button(<><GameIcon name="fa-arrow-left" size={14}/> Back</>,onBack,false,true)}
   </View>
   {panel(<>
-   <Text style={styles.bold}>{data.profile?.username||'Pup Account'}</Text>
+   <Text style={styles.bold}>{data.profile?.username||'Paw ID'}</Text>
    <Text style={styles.muted}>YOUR FRIEND CODE</Text>
    <Text selectable style={styles.friendCode}>{data.profile?.friendCode||'Checking…'}</Text>
    <View style={styles.actions}>
@@ -348,7 +348,7 @@ export default function PuppyExchangeScreen({game,registry,onBack,onRefresh,acco
     <Text style={styles.muted}>No completed or closed offers yet.</Text>:null}
   </>):null}
   {busy?<ActivityIndicator color="#73CFE7"/>:null}
-  <Text style={styles.footer}>Only verified Pup Accounts may connect. Server-approved transfer policy (with an account-bound gift-only owner exception), account standing, and atomic cloud receipts govern every gift and trade.</Text>
+  <Text style={styles.footer}>Only verified Paw IDs may connect. Server-approved transfer policy (with an account-bound gift-only owner exception), account standing, and atomic cloud receipts govern every gift and trade.</Text>
  </View>;
 }
 const styles=StyleSheet.create({

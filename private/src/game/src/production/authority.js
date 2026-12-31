@@ -1,5 +1,5 @@
 // Production-only handoff policy. The former local guest save is NEVER treated
-// as a verified Pup Account, even if it has the correct game economy fields.
+// as a verified Paw ID, even if it has the correct game economy fields.
 export const KOTLIN_PACKAGE='com.harleytg.puppyclicker';
 export const PRODUCTION_FUNCTION_URL=
  'https://damcmyqusdxucwozkoeh.supabase.co/functions/v1/pup-account';
@@ -20,18 +20,18 @@ export function classifyOriginalInstall(probe){
   return {status:'DISCORD_REAUTH_REQUIRED',canPlay:false,
    message:'No original PupEye backend session is available. Secure Discord/device reauthorization is required.'};
  return {status:'LEGACY_IDENTITY_PRESENT',canPlay:false,
-  message:'Original Kotlin save and device keys were detected. Checking the live Pup Account without modifying either save.'};
+  message:'Original Kotlin save and device keys were detected. Checking the live Paw ID without modifying either save.'};
 }
 export function classifyVerifiedAccount(value){
  if(value?.verified!==true||typeof value?.accountId!=='string'||!value.accountId||
  typeof value?.username!=='string'||!value.username)
   return {status:'ACCOUNT_NOT_VERIFIED',canPlay:false,
-   message:'Pup Account was not verified by the authoritative server.'};
+   message:'Paw ID was not verified by the authoritative server.'};
  if(value.cloudSaveExists!==true||!Number.isSafeInteger(value.cloudRevision)||value.cloudRevision<1)
   return {status:'CLOUD_RESTORE_REQUIRED',canPlay:false,
    message:'The account was verified, but an authoritative cloud save must be recovered before gameplay.'};
  return {status:'SERVER_ACCOUNT_CONFIRMED',canPlay:false,
-  message:'Pup Account and cloud revision verified. Progression migration and signed game transactions must be completed before gameplay unlocks.'};
+  message:'Paw ID and cloud revision verified. Progression migration and signed game transactions must be completed before gameplay unlocks.'};
 }
 // This policy intentionally does not authorize local gameplay. A signed,
 // revision-aware native gameplay service must replace the guest engine first.

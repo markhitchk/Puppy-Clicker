@@ -15,7 +15,7 @@ import {normalizeParentalSettings,setParentalSettings as setEngineParentalSettin
 import {initPlayerCache} from '../../../storage/playerCacheWeb.js';
 import {recordGameplayFailure} from './gameplayOutbox.js';
 
-// The browser is now a Pup Account companion, not a separate economy.
+// The browser is now a Paw ID companion, not a separate economy.
 // Never read or write puppy_web_saves, never forge a PupEye signed envelope.
 const LIVE_ACTIONS=new Set([
  "casinoRecoverLegacy","tap","care","purchase","ticket","accessory","equip","exchange","skill","skillRespec",
@@ -35,7 +35,7 @@ const LOCAL_ACTIONS=new Set([
 const freshView=name=>{
  const game=freshGame();
  game.onboardingComplete=true;game.onboardingStep=5;
- game.guestName=String(name||"Pup Account").slice(0,24);
+ game.guestName=String(name||"Paw ID").slice(0,24);
  return game;
 };
 const normalizeIntent=action=>Object.fromEntries(

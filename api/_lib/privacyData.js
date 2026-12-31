@@ -353,7 +353,7 @@ export const ERASURE_STEPS = Object.freeze([
   // Installations referenced by retained ban targets are kept (deleting
   // one would cascade-delete the ban target); see api/admin.js.
   { key: 'pupeyeInstallations', label: 'PupEye installations', action: 'delete' },
-  { key: 'account', label: 'Pup Account', action: 'delete' },
+  { key: 'account', label: 'Paw ID', action: 'delete' },
   { key: 'player', label: 'PupEye player', action: 'delete' },
   { key: 'authUser', label: 'Sign-in (auth) user', action: 'delete' },
 ].map((step) => Object.freeze(step)));

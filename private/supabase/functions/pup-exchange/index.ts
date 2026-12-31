@@ -35,19 +35,19 @@ async function identity(admin:any,session:any){
     .select("account_uuid").eq("installation_uuid",session.installation.id)
     .gt("expires_at",new Date().toISOString()).maybeSingle();
   requireOk(linked.error);
-  if(!linked.data)throw new HttpError(401,"EXCHANGE_LOGIN_REQUIRED","Sign in to your Pup Account.");
+  if(!linked.data)throw new HttpError(401,"EXCHANGE_LOGIN_REQUIRED","Sign in to your Paw ID.");
   const owner=await admin.from("pup_accounts").select("*")
     .eq("id",linked.data.account_uuid).maybeSingle();
   requireOk(owner.error);account=owner.data;
  }
  if(!account||account.status!=="active"||!consent(account))
-   throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Pup Account verification is required.");
+   throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Paw ID verification is required.");
  if(account.is_protected===true)
    throw new HttpError(403,"SYSTEM_ACCOUNT_PROTECTED","This is an official Puppy Clicker account and it is protected.");
  const player=await admin.from("pupeye_players").select("*")
    .eq("id",account.player_uuid).single();
  requireOk(player.error);
- if(player.data.status!=="active")throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Pup Account is unavailable.");
+ if(player.data.status!=="active")throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Paw ID is unavailable.");
  const installation=await admin.from("pupeye_installations").select("*")
    .eq("id",account.active_installation_uuid).maybeSingle();
  requireOk(installation.error);
@@ -61,7 +61,7 @@ async function identity(admin:any,session:any){
  return {account,player:player.data};
 }
 // Web sessions never impersonate Android installations or create signed envelopes.
-// They map a verified Supabase user to the same authoritative Pup Account
+// They map a verified Supabase user to the same authoritative Paw ID
 // and pass through the existing identity/standing/ownership checks.
 const WEB_ORIGINS=new Set([
  "https://puppy-clicker.vercel.app",
@@ -84,28 +84,28 @@ async function identityFromWebSession(admin:any,req:Request){
  }
  const bearer=req.headers.get("authorization")||"";
  if(!/^Bearer\s+\S+$/.test(bearer))
-  throw new HttpError(401,"EXCHANGE_WEB_SESSION_REQUIRED","Sign in to your Pup Account.");
+  throw new HttpError(401,"EXCHANGE_WEB_SESSION_REQUIRED","Sign in to your Paw ID.");
  // getUser(token) checks the signature, expiry and current Auth user on the server.
  const {data:session,error:authError}=await admin.auth.getUser(bearer.replace(/^Bearer\s+/,""));
  if(authError||!session?.user||session.user.is_anonymous)
-  throw new HttpError(401,"EXCHANGE_WEB_SESSION_REQUIRED","Sign in to your Pup Account.");
+  throw new HttpError(401,"EXCHANGE_WEB_SESSION_REQUIRED","Sign in to your Paw ID.");
  const link=await admin.from("pup_web_auth_links").select("account_uuid")
   .eq("auth_user_id",session.user.id).maybeSingle();
  requireOk(link.error);
  if(!link.data)
-  throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Link your existing Pup Account.");
+  throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Link your existing Paw ID.");
  const owner=await admin.from("pup_accounts")
   .select("id,player_uuid,active_installation_uuid")
   .eq("id",link.data.account_uuid).maybeSingle();
  requireOk(owner.error);
  if(!owner.data?.player_uuid||!owner.data?.active_installation_uuid)
-  throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Pup Account ownership is unavailable.");
+  throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Paw ID ownership is unavailable.");
  const verified=await identity(admin,{
   player:{id:owner.data.player_uuid},
   installation:{id:owner.data.active_installation_uuid}
  });
  if(verified.account.id!==link.data.account_uuid)
-  throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Pup Account link mismatch.");
+  throw new HttpError(403,"EXCHANGE_ACCOUNT_UNAVAILABLE","Paw ID link mismatch.");
  return verified;
 }
 

@@ -1,4 +1,4 @@
-// Passkey (WebAuthn) sign-in for Pup Accounts, via Supabase Auth's
+// Passkey (WebAuthn) sign-in for Paw IDs, via Supabase Auth's
 // experimental passkey API (@supabase/supabase-js >= 2.105; the client
 // opt-in lives in lib/supabase.js).
 //
@@ -34,7 +34,7 @@ export function passkeySupportMessage(support){
  if(support?.reason==="wrong-origin")
   return "Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.";
  if(support?.reason==="unsupported")
-  return "This browser does not support passkeys. Use your Pup username and password, or Discord, instead.";
+  return "This browser does not support passkeys. Use your Paw ID username and password, or Discord, instead.";
  return "";
 }
 
@@ -49,19 +49,19 @@ export function passkeySupportMessage(support){
 // IDs, or raw payloads) so a player can report exactly what their
 // device said; server-code messages stay clean.
 const PASSKEY_MESSAGES={
- passkey_disabled:"Passkey sign-in is not turned on for Puppy Clicker yet. Use your Pup username and password, or Discord, instead.",
- webauthn_credential_not_found:"No passkey for this Pup Account was found on this device. Sign in with your password or Discord, then add a passkey in Account → Security.",
- webauthn_credential_exists:"This device already has a passkey for your Pup Account.",
+ passkey_disabled:"Passkey sign-in is not turned on for Puppy Clicker yet. Use your Paw ID username and password, or Discord, instead.",
+ webauthn_credential_not_found:"No passkey for this Paw ID was found on this device. Sign in with your password or Discord, then add a passkey in Account → Security.",
+ webauthn_credential_exists:"This device already has a passkey for your Paw ID.",
  webauthn_challenge_expired:"That passkey request expired. Try again.",
  webauthn_challenge_not_found:"That passkey request expired. Try again.",
  webauthn_verification_failed:"That passkey could not be verified. Try again, or sign in with your password or Discord.",
- too_many_passkeys:"This Pup Account already has the maximum number of passkeys. Remove one below before adding another.",
+ too_many_passkeys:"This Paw ID already has the maximum number of passkeys. Remove one below before adding another.",
  email_not_confirmed:"This account's email is not confirmed, so passkeys are unavailable for it. Use your password or Discord, or contact support.",
  phone_not_confirmed:"This account's phone is not confirmed, so passkeys are unavailable for it. Use your password or Discord, or contact support.",
- user_banned:"This Pup Account is restricted. Sign in with your password or Discord to view your account standing.",
+ user_banned:"This Paw ID is restricted. Sign in with your password or Discord to view your account standing.",
  NotAllowedError:"Passkey sign-in was cancelled, or no passkey for Puppy Clicker was found on this device. Try again, or use your password or Discord.",
  AbortError:"Passkey sign-in was cancelled. Try again, or use your password or Discord.",
- InvalidStateError:"This device already has a passkey for your Pup Account.",
+ InvalidStateError:"This device already has a passkey for your Paw ID.",
  SecurityError:"Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.",
  ConstraintError:"This device could not create a passkey that meets Puppy Clicker's requirements. Make sure a fingerprint, face, or PIN screen lock is set up, then try again in an up-to-date Chrome.",
  NotSupportedError:"This browser or device does not support the kind of passkey Puppy Clicker needs. Try an up-to-date Chrome, or use your password or Discord.",
@@ -70,17 +70,17 @@ const PASSKEY_MESSAGES={
  ERROR_CEREMONY_ABORTED:"Passkey sign-in was cancelled. Try again, or use your password or Discord.",
  ERROR_INVALID_DOMAIN:"Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.",
  ERROR_INVALID_RP_ID:"Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.",
- ERROR_INVALID_USER_ID_LENGTH:"Something is wrong with this Pup Account's passkey setup. Use your password or Discord, or contact support.",
+ ERROR_INVALID_USER_ID_LENGTH:"Something is wrong with this Paw ID's passkey setup. Use your password or Discord, or contact support.",
  ERROR_MALFORMED_PUBKEYCREDPARAMS:"Something is wrong with Puppy Clicker's passkey setup. Use your password or Discord, or contact support.",
  ERROR_AUTHENTICATOR_GENERAL_ERROR:"Your device could not finish creating the passkey. Try again, and if it keeps happening, update Chrome and Google Play services, or save the passkey to Google Password Manager.",
  ERROR_AUTHENTICATOR_MISSING_DISCOVERABLE_CREDENTIAL_SUPPORT:"This device or browser can't create the kind of passkey Puppy Clicker needs for sign-in. Try an up-to-date Chrome with Google Password Manager, or use your password or Discord.",
  ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT:"Puppy Clicker passkeys need fingerprint, face, or PIN verification. Set up a screen lock on this device, then try again.",
- ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED:"This device already has a passkey for your Pup Account.",
+ ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED:"This device already has a passkey for your Paw ID.",
  ERROR_AUTHENTICATOR_NO_SUPPORTED_PUBKEYCREDPARAMS_ALG:"This browser or device does not support the kind of passkey Puppy Clicker needs. Try an up-to-date Chrome, or use your password or Discord.",
  ERROR_AUTO_REGISTER_USER_VERIFICATION_FAILURE:"Your device could not verify you with fingerprint, face, or PIN. Try again, or use your password or Discord.",
  ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY:"Passkey sign-in was cancelled, or no passkey for Puppy Clicker was found on this device. Try again, or use your password or Discord.",
  PUP_PASSKEY_WRONG_ORIGIN:"Passkeys only work at puppy-clicker.vercel.app. Sign in there to use or add a passkey.",
- PUP_PASSKEY_UNSUPPORTED:"This browser does not support passkeys. Use your Pup username and password, or Discord, instead.",
+ PUP_PASSKEY_UNSUPPORTED:"This browser does not support passkeys. Use your Paw ID username and password, or Discord, instead.",
  PUP_PASSKEY_NO_SESSION:"Passkey sign-in did not create a session. Try again, or use your password or Discord."
 };
 // Only short identifier-shaped tokens may appear in the diagnostic
@@ -151,7 +151,7 @@ function requirePasskeySupport(support){
 // Sign in with a discoverable passkey, then run the exact same gates
 // as password/Discord sign-in: provisional-public token storage, the
 // pending "Stay signed in for" choice, and server verification of the
-// Pup Account link (verifySession). A Supabase session on its own
+// Paw ID link (verifySession). A Supabase session on its own
 // never grants access. On any failure or cancellation the pending
 // marker is cleared and the previous storage mode restored, so a
 // failed attempt cannot flip an existing session's storage mode.
@@ -178,7 +178,7 @@ export async function signInWithPupPasskey(client,verifySession,
  }
 }
 
-// Register a passkey for the already signed-in Pup Account
+// Register a passkey for the already signed-in Paw ID
 // (Account → Security). Returns the new passkey's metadata
 // ({id, friendly_name, created_at}).
 export async function registerPupPasskey(client,

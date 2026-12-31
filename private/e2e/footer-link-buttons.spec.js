@@ -69,7 +69,7 @@ test('policy has button-style Privacy Center and keeps real print control',async
 test('home recovery action is a button visually but remains a navigable link',async({page})=>{
  await page.setViewportSize({width:390,height:850});
  await page.goto('/');
- const recovery=page.getByRole('link',{name:'Forgot your login? Recover your Pup Account'});
+ const recovery=page.getByRole('link',{name:'Forgot your login? Recover your Paw ID'});
  await expect(recovery).toHaveClass(/pup-link-button/);
  await expect(recovery).toHaveAttribute('href','/recovery');
  await expect(recovery).toHaveCSS('display','flex');

@@ -172,7 +172,7 @@ export default function GameInventoryScreen({game,registry,account}){
  const counts={puppies:ownedIds.length,accessories:accessories.length,tickets:RARITIES.reduce((n,r)=>n+numeric(game.ticketInventory?.[r]),0),upgrades:purchasedUpgrades.length,wallet:4};
  const inspectedPuppy=detailsId?knownPuppies.find(p=>p.id===detailsId):null;
  return <View testID="pup-inventory" style={s.root}>
-  <Text style={s.eyebrow}><GameIcon name="fa-suitcase" size={11}/> PUP ACCOUNT COLLECTION</Text>
+  <Text style={s.eyebrow}><GameIcon name="fa-suitcase" size={11}/> PAW ID COLLECTION</Text>
   <Text style={s.mutedText}>Your owned puppies, items and balances from your protected game progress.</Text>
   <View style={s.stats} accessibilityLabel="Inventory totals">
    {[['fa-dog','Puppies',ownedIds.length],['fa-ribbon','Accessories',accessories.length],['fa-ticket','Tickets',counts.tickets],['fa-arrow-up','Upgrade types',purchasedUpgrades.length]].map(([icon,label,value])=>
@@ -186,7 +186,7 @@ export default function GameInventoryScreen({game,registry,account}){
   </View>
   {selected==='puppies'?<>
    <Text style={s.sectionTitle}><GameIcon name="fa-dog" size={16}/> Puppy collection</Text>
-   <Text style={s.mutedText}>Only puppies owned by this Pup Account. Switch puppies in the game Roster.</Text>
+   <Text style={s.mutedText}>Only puppies owned by this Paw ID. Switch puppies in the game Roster.</Text>
    <TextInput accessibilityLabel="Search inventory puppies" placeholder="Name or asset ID…" placeholderTextColor={C.muted}
     value={search} onChangeText={setSearch} maxLength={64} style={s.search}/>
    <FilterSelect label="Rarity" value={rarityFilter} onSelect={setRarityFilter}

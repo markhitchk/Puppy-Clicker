@@ -42,10 +42,10 @@ export default function RedeemPage(){
    <h1>Redeem a Puppy Code</h1>
    <p>Enter a Puppy Code and its rewards land in your Reward Inbox, ready to claim in the game. Each code works once per account.</p>
   </div>
-  {checking?<section className="portal-card"><p role="status">Checking your Pup Account session…</p></section>:
+  {checking?<section className="portal-card"><p role="status">Checking your Paw ID session…</p></section>:
    !signedIn?<section className="portal-card">
     <h2><i className="fas fa-paw" aria-hidden="true"/> Sign in to redeem</h2>
-    <p>Puppy Codes are tied to your Pup Account, so sign in first. Your rewards are saved to your account inbox.</p>
+    <p>Puppy Codes are tied to your Paw ID, so sign in first. Your rewards are saved to your account inbox.</p>
     <p>Codes look like <code>PUP-XXXX-2026</code>. After signing in, return to this page and paste your code — extra spaces and lowercase are cleaned up for you.</p>
     <p><a className="cta cta-primary" href="/account">Sign in</a> <a className="cta cta-secondary" href="/register">Create account</a></p>
     <p>Not sure where your code came from? <a href="/help?topic=rewards">Where Puppy Codes come from</a></p>

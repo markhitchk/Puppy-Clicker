@@ -135,7 +135,7 @@ async function finishPuppyDiscordCallback(client){
   throw new Error("DISCORD_LOGIN_EXPIRED");
  if(!/^[A-Za-z0-9_-]{8,2048}$/.test(code||""))
   throw new Error("DISCORD_CODE_INVALID");
- // Linking never exchanges a magic login link or changes Pup Account ownership.
+ // Linking never exchanges a magic login link or changes Paw ID ownership.
  if(pending.mode==="link"){
   const {data:userData,error:userError}=await client.auth.getUser();
   if(userError||!userData?.user||userData.user.id!==pending.authUserId)
@@ -176,7 +176,7 @@ async function finishPuppyDiscordCallback(client){
 // Signed-in pages used to invoke the status function once per component
 // (gate, header menu, banner, account page) on top of a separate network
 // getUser() validation, which stacked into a 10+ second "Verifying your
-// Pup Account" hang. One verification is shared per access token for a
+// Paw ID" hang. One verification is shared per access token for a
 // short window; a new sign-in always carries a new token, so it can never
 // serve a previous session's result. Standing is still re-checked against
 // the server within 30s, and every gameplay/account mutation continues to
@@ -222,23 +222,23 @@ export function puppyAuthMessage(error){
   DISCORD_LOGIN_CANCELLED:"Discord sign-in was cancelled. Choose Continue with Puppy Clicker Discord to try again.",
   DISCORD_LOGIN_STATE_INVALID:"This sign-in link does not match this browser. Start Discord sign-in again here; keep the same browser open.",
   DISCORD_LOGIN_EXPIRED:"Discord sign-in expired. Start sign-in again and complete it within five minutes.",
-  PUP_ACCOUNT_LINK_REQUIRED:"This Discord identity belongs to a previous player record. Use account recovery to link the original Pup Account; a new account cannot claim its data.",
-  PUP_DISCORD_ALREADY_LINKED:"This Discord account is already linked to another Pup Account. Sign in with the original account or contact support; no data was changed.",
-  PUP_ACCOUNT_DISCORD_ALREADY_LINKED:"Your Pup Account already has a Discord account linked. No changes were made.",
-  PUP_ACCOUNT_LINK_UNAVAILABLE:"This Pup Account is not ready for Discord linking. Refresh the account page and retry.",
-  PUP_DISCORD_LINK_UNAVAILABLE:"Discord linking is temporarily unavailable. Your existing Pup Account and progress are unchanged.",
-  PUP_ACCOUNT_SESSION_REQUIRED:"Sign in to your existing Pup Account before linking Discord. Your progress was not changed.",
+  PUP_ACCOUNT_LINK_REQUIRED:"This Discord identity belongs to a previous player record. Use account recovery to link the original Paw ID; a new account cannot claim its data.",
+  PUP_DISCORD_ALREADY_LINKED:"This Discord account is already linked to another Paw ID. Sign in with the original account or contact support; no data was changed.",
+  PUP_ACCOUNT_DISCORD_ALREADY_LINKED:"Your Paw ID already has a Discord account linked. No changes were made.",
+  PUP_ACCOUNT_LINK_UNAVAILABLE:"This Paw ID is not ready for Discord linking. Refresh the account page and retry.",
+  PUP_DISCORD_LINK_UNAVAILABLE:"Discord linking is temporarily unavailable. Your existing Paw ID and progress are unchanged.",
+  PUP_ACCOUNT_SESSION_REQUIRED:"Sign in to your existing Paw ID before linking Discord. Your progress was not changed.",
   PUP_DISCORD_SIGNUP_EXPIRED:"Discord registration expired. Choose Create Account and reconnect Discord to start again.",
   PUP_DISCORD_EMAIL_UNAVAILABLE:"Discord did not supply a verified email address. Uncheck Import Discord email and continue.",
   PUP_DISCORD_PROFILE_SYNC_FAILED:"Discord profile sync is temporarily unavailable. Retry sign-in.",
   PUP_ACCOUNT_LEGAL_REQUIRED:"Open Puppy Clicker on Android and accept the current terms and privacy policy, then retry here.",
   PUP_OWNER_DEVICE_UNAVAILABLE:"Your Android PupEye owner installation is unavailable. Open the registered Android app or use account recovery.",
-  PUP_ACCOUNT_BLOCKED:"Your Pup Account is restricted. Keep this session signed in and open your account to view the ban notice.",
-  PUP_ACCOUNT_NOT_AVAILABLE:"Your Pup Account is unavailable. Contact Puppy Clicker support.",
+  PUP_ACCOUNT_BLOCKED:"Your Paw ID is restricted. Keep this session signed in and open your account to view the ban notice.",
+  PUP_ACCOUNT_NOT_AVAILABLE:"Your Paw ID is unavailable. Contact Puppy Clicker support.",
   PUP_WEB_ORIGIN_NOT_ALLOWED:"Sign in at https://puppy-clicker.vercel.app. This website address is not approved for Discord sign-in.",
-  PUP_USERNAME_TAKEN:"That Pup Account username is already registered.",
+  PUP_USERNAME_TAKEN:"That Paw ID username is already registered.",
   PUP_SIGNUP_RATE_LIMIT:"Too many registrations right now. Try again later.",
-  PUP_SIGNUP_UNAVAILABLE:"Pup Account registration is temporarily unavailable.",
+  PUP_SIGNUP_UNAVAILABLE:"Paw ID registration is temporarily unavailable.",
   PUP_PASSWORD_COMPLEXITY_REQUIRED:"Password must contain an uppercase letter, a lowercase letter, a number and a special character (8–128 characters).",
   PUP_CONTACT_EMAIL_INVALID:"Enter a valid optional support contact email.",
   PUP_LEGAL_ACCEPTANCE_REQUIRED:"Accept both legal documents to register.",
@@ -246,7 +246,7 @@ export function puppyAuthMessage(error){
   PUP_USERNAME_INVALID:"Username must contain 3–20 letters, digits, underscores or hyphens.",
   PUP_SIGNIN_INVALID:"Wrong username or password.",
   PUP_WEB_SESSION_INVALID:"The sign-in session could not be saved. Allow website storage and start sign-in again in the same browser."
- })[code]||"Pup Account verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support.";
+ })[code]||"Paw ID verification could not complete. Retry sign-in in this browser. If it keeps failing, use Account recovery or contact support.";
 }
 export async function signInPupUsername(client,login,password){
  // Provisional-public until the dedicated "Stay signed in for" screen

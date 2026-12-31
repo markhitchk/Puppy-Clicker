@@ -12,7 +12,7 @@ const displayTime=value=>{
  return date.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
 };
 const FEATURES=[
- {icon:"fa-user-lock",title:"Verified Pup Accounts",text:"Protected game requests are linked to your signed-in Pup Account. A browser cannot claim another player's identity by supplying a username."},
+ {icon:"fa-user-lock",title:"Verified Paw IDs",text:"Protected game requests are linked to your signed-in Paw ID. A browser cannot claim another player's identity by supplying a username."},
  {icon:"fa-paw",title:"Fair-play tap checks",text:"The game server enforces tap spacing and validates rewards before saving. Excessively fast requests can be rejected without awarding Treats."},
  {icon:"fa-chart-line",title:"Suspicious activity review",text:"PupEye tracks unusual sustained tap volume and repeated rate violations. Browser timing summaries are only supporting clues, never proof by themselves."},
  {icon:"fa-shield-halved",title:"Protected cloud progress",text:"Gameplay uses server-checked cloud saves and checks for conflicting or repeated transactions to help prevent duplicated rewards."},
@@ -25,7 +25,7 @@ const QUESTIONS=[
  {q:"What if I use accessibility features?",a:"Input tools can create unusual timing patterns. PupEye treats browser-reported timing as untrusted evidence, and staff can dismiss cases or remove a temporary tap hold. Do not assume a warning proves cheating."},
  {q:"What information does PupEye Web keep?",a:"The web fair-play system records account-linked server tap counts, rate-limit anomalies, review decisions and limited combined timing summaries. Review cases are scheduled for deletion after 90 days. It does not upload raw cursor coordinates or raw click timestamps for this feature."},
  {q:"Is PupEye on Android the same system?",a:"They share Puppy Clicker's account and gameplay protections, but browser checks cannot prove a genuine Android install the way the Android protections can. Android installation and save-integrity protections are separate."},
- {q:"How do I check my own status?",a:"Sign in to your Pup Account, then open PupEye Status. It shows your server-verified account standing, browser gameplay access and active fair-play warning or temporary hold. Internal investigation evidence remains private."}
+ {q:"How do I check my own status?",a:"Sign in to your Paw ID, then open PupEye Status. It shows your server-verified account standing, browser gameplay access and active fair-play warning or temporary hold. Internal investigation evidence remains private."}
 ];
 function PageCrumbs({current}){
  return <nav className="pupeye-crumbs" aria-label="Breadcrumb">
@@ -54,13 +54,13 @@ export function PupEyeOverview(){
    <div className="pupeye-hero-copy">
     <p className="pupeye-eyebrow">PUPPY CLICKER · ACCOUNT AND GAMEPLAY PROTECTION</p>
     <h1><PupEyeBrand label="PupEye Anticheat"/></h1>
-    <p className="pupeye-lead">A watchful guardian for fair gameplay and safer Pup Accounts.</p>
+    <p className="pupeye-lead">A watchful guardian for fair gameplay and safer Paw IDs.</p>
     <p>PupEye protects Puppy Clicker's browser game through verified accounts, gameplay rules enforced by the server, rate limits and fair-play signals staff can review. Its job is to protect the puppies, players and the game economy while leaving room to correct mistakes.</p>
     <div className="pupeye-actions">
      <a className="pupeye-button pupeye-button--primary" href="/pupeye/status"><i className="fas fa-eye" aria-hidden="true"/> Check my PupEye status</a>
-     <a className="pupeye-button pupeye-button--quiet" href="/account">Manage Pup Account</a>
+     <a className="pupeye-button pupeye-button--quiet" href="/account">Manage Paw ID</a>
     </div>
-    <small className="pupeye-footnote">Sign-in required: the status page checks only your own verified Pup Account, so you will be asked to sign in first. No public player lookup is provided.</small>
+    <small className="pupeye-footnote">Sign-in required: the status page checks only your own verified Paw ID, so you will be asked to sign in first. No public player lookup is provided.</small>
    </div>
    <div className="pupeye-hero-art" aria-hidden="true">
     <div className="pupeye-hero-halo"/>
@@ -96,7 +96,7 @@ export function PupEyeOverview(){
    </details>)}</div>
   </section>
   <section className="pupeye-final-cta">
-   <div><h2>Check on your Pup Account</h2><p>Find out whether your account is verified, if web gameplay is available and whether PupEye has an active warning or temporary tap hold. You will need to sign in to your Pup Account first.</p>
+   <div><h2>Check on your Paw ID</h2><p>Find out whether your account is verified, if web gameplay is available and whether PupEye has an active warning or temporary tap hold. You will need to sign in to your Paw ID first.</p>
    <p>Think a warning, hold or ban is wrong? Appeal through <a className="pup-link-button" href="/help">Help &amp; Support</a>, or use <a className="pup-link-button" href="/recovery">account recovery</a> if you cannot sign in.</p></div>
    <a className="pupeye-button pupeye-button--primary" href="/pupeye/status">View my status</a>
   </section>
@@ -175,7 +175,7 @@ export function PupEyeAccountStatus(){
   {problem?<div className="pupeye-error" role="alert">{problem}</div>:null}
   {banned?<section className="pupeye-sanction" aria-labelledby="pupeye-sanction-title">
    <h2 id="pupeye-sanction-title">Account restriction in effect</h2>
-   <p>Your Pup Account remains signed in, but gameplay is blocked by a separate moderation action. This is different from a temporary PupEye tap hold.</p>
+   <p>Your Paw ID remains signed in, but gameplay is blocked by a separate moderation action. This is different from a temporary PupEye tap hold.</p>
    <dl>
     <div><dt>Reason</dt><dd>{ban.reason||"An account moderation restriction is active."}</dd></div>
     <div><dt>Public ban ID</dt><dd>{ban.id||"Not available"}</dd></div>
@@ -184,7 +184,7 @@ export function PupEyeAccountStatus(){
    </dl>
    <p>Contact official Puppy Clicker support if you believe this restriction is incorrect: start with <a className="pup-link-button" href="/help">Help &amp; Support</a>, or <a className="pup-link-button" href="/recovery">account recovery</a> if you cannot sign in.</p>
   </section>:null}
-  <section className="pupeye-status-account" aria-label="Your Pup Account">
+  <section className="pupeye-status-account" aria-label="Your Paw ID">
    <ProfileAvatar account={pupAccount} className="pupeye-status-account__avatar"/>
    <div className="pupeye-status-account__info">
     <strong>{displayName}</strong>
@@ -221,7 +221,7 @@ export function PupEyeAccountStatus(){
   <nav className="pupeye-status-next" aria-label="Next steps">
    <h2>Next steps</h2>
    <div className="pupeye-status-next__rows">
-    <a href="/account"><i className="fas fa-user" aria-hidden="true"/><span>My Pup Account</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>
+    <a href="/account"><i className="fas fa-user" aria-hidden="true"/><span>My Paw ID</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>
     <a href="/help"><i className="fas fa-circle-question" aria-hidden="true"/><span>Help &amp; appeals</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>
     <a href="/recovery"><i className="fas fa-key" aria-hidden="true"/><span>Account recovery</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>
     <a href="/legal/privacy"><i className="fas fa-file-contract" aria-hidden="true"/><span>Privacy Policy</span><i className="fas fa-chevron-right pupeye-status-next__chev" aria-hidden="true"/></a>

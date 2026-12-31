@@ -67,8 +67,8 @@ test("middleware returns personalized invite HTML and preserves signup applicati
   const normalHtml=await normal.text();
   // Plain /account visits get the page's own metadata (not the generic
   // homepage tags), with the signup application markup intact.
-  assert.match(normalHtml,/<title>Pup Account \| Puppy Clicker<\/title>/);
-  assert.match(normalHtml,/og:title" content="Pup Account \| Puppy Clicker"/);
+  assert.match(normalHtml,/<title>Paw ID \| Puppy Clicker<\/title>/);
+  assert.match(normalHtml,/og:title" content="Paw ID \| Puppy Clicker"/);
   assert.match(normalHtml,/rel="canonical" href="https:\/\/puppy-clicker\.vercel\.app\/account"/);
   assert.match(normalHtml,/script type="module"/);
   assert.equal(normal.headers.get("X-Robots-Tag"),null);

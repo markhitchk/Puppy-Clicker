@@ -11,7 +11,7 @@ const accountId='11111111-1111-4111-8111-111111111111';
 const giftId='aaaa1111-2222-4333-8444-555555555555';
 const gift={
  id:giftId,kind:'developer',title:'A puppy has joined your collection 🐾',
- body:'v2_rory was granted to your Pup Account by Puppy Clicker staff.',
+ body:'v2_rory was granted to your Paw ID by Puppy Clicker staff.',
  createdAt:'2026-11-02T20:14:06.093Z',read:false
 };
 const local={

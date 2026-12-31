@@ -1,6 +1,6 @@
 import {client} from "./supabase.js";
 export async function pupWebApi(body){
- if(!client)throw Error("Pup Account connection unavailable");
+ if(!client)throw Error("Paw ID connection unavailable");
  const {data,error}=await client.auth.getSession();
  const token=data?.session?.access_token;
  if(error||!token)throw Error("SIGN_IN_REQUIRED");
@@ -19,7 +19,7 @@ export const avatarForAccount=async account=>{
  catch{return account;}
 };
 export async function pupRewardsApi(body){
- if(!client)throw Error("Pup Account connection unavailable");
+ if(!client)throw Error("Paw ID connection unavailable");
  const {data,error}=await client.auth.getSession();
  const token=data?.session?.access_token;
  if(error||!token)throw Error("SIGN_IN_REQUIRED");

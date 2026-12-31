@@ -10,7 +10,7 @@ export default function SystemInvitePage(){
    <img className="system-invite-logo" src="/assets/logos/puppy_clicker.png" alt="Puppy Clicker logo" width="146" height="146"/>
    <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> YOU'RE INVITED</p>
    <h1>Join Puppy Clicker</h1>
-   <p className="system-invite-lede">Tap for Treats, collect puppies and care for them — free in your browser, same Pup Account everywhere.</p>
+   <p className="system-invite-lede">Tap for Treats, collect puppies and care for them — free in your browser, same Paw ID everywhere.</p>
    <div className="portal-card system-invite-card">
     <img className="system-invite-avatar" src="/assets/logos/puppy_clicker.png" alt="System profile picture" width="54" height="54"/>
     <div>
@@ -18,7 +18,7 @@ export default function SystemInvitePage(){
      <p className="system-invite-meta">Invited by <strong>@system</strong> · invite applied automatically when you register</p>
     </div>
    </div>
-   <a className="cta cta-primary system-invite-cta" href="/account?mode=register&invite=system">Create my Pup Account</a>
+   <a className="cta cta-primary system-invite-cta" href="/account?mode=register&invite=system">Create my Paw ID</a>
    <div className="system-invite-secondary">
     <a className="cta cta-secondary" href="/demo">Try the demo</a>
     <a className="cta cta-secondary" href="/account">I already have an account</a>

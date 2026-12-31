@@ -132,7 +132,7 @@ export default function BrowserSettings(){
   setSaveBlocked(false);
   setUndoPrefs(prefs);
   setPrefs(updated);
-  setMessage('Saved on this browser. Your Pup Account progress is unchanged.');
+  setMessage('Saved on this browser. Your Paw ID progress is unchanged.');
  };
  const askNotifications=async()=>{
   if(typeof Notification==='undefined'||typeof Notification.requestPermission!=='function')return;
@@ -159,7 +159,7 @@ export default function BrowserSettings(){
  const changeWinterTheme=value=>{
   let next=updateWebPreference(prefs,'seasonalTheme',value?'winter':'default');
   next=updateWebPreference(next,'winterSnow',value);
-  applyPrefs(next,'Saved on this browser. Your Pup Account progress is unchanged.');
+  applyPrefs(next,'Saved on this browser. Your Paw ID progress is unchanged.');
  };
  const resetSection=(keys,msg)=>{
   const next={...prefs};
@@ -246,7 +246,7 @@ export default function BrowserSettings(){
  };
  return <div className="browser-settings-page">
   <header className="browser-settings-intro"><div><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · WEB</p><h1>Browser Settings</h1>
-   <p>Customize this browser without changing your Pup Account, balances, or cloud saves. Everything on this page is this-browser-only unless it says Pup Account.</p></div>
+   <p>Customize this browser without changing your Paw ID, balances, or cloud saves. Everything on this page is this-browser-only unless it says Paw ID.</p></div>
    <LanguagePicker/></header>
   <div className="browser-settings-toolbar" role="search" aria-label="Find browser settings">
    <label htmlFor="browser-settings-search">Find a setting
@@ -272,7 +272,7 @@ export default function BrowserSettings(){
   {account===null?<div className="browser-settings-audience">
     <p><i className="fas fa-user-lock" aria-hidden="true"/> <strong>You're browsing as a guest.</strong> These settings live only in this browser, and reward &amp; event reminders stay locked until you sign in.</p>
     <div className="browser-settings-transfer">
-     <a className="pup-link-button" href="/account?mode=register"><i className="fas fa-user-plus" aria-hidden="true"/> Create a Pup Account</a>
+     <a className="pup-link-button" href="/account?mode=register"><i className="fas fa-user-plus" aria-hidden="true"/> Create a Paw ID</a>
      <a className="pup-link-button" href="/account"><i className="fas fa-right-to-bracket" aria-hidden="true"/> Sign in</a>
      <a className="pup-link-button" href="/demo"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a>
     </div>
@@ -281,7 +281,7 @@ export default function BrowserSettings(){
     <p><i className="fas fa-circle-user" aria-hidden="true"/> <strong>Signed in as {account.displayName?.trim()||account.username||'Pup Member'}</strong> <span>@{account.username} · {({DEVELOPER:'Developer',ADMIN:'Administrator',SUPPORT:'Support',PUP_MEMBER:'Pup Member',GUEST:'Guest'})[account.guildRole]||'Player'}</span></p>
     <p className="browser-settings-detail">Account-only settings are unlocked below — reward and event reminder choices are saved in this browser.</p>
     <div className="browser-settings-transfer">
-     <a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> View Pup Account</a>
+     <a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> View Paw ID</a>
      {["SUPPORT","ADMIN","DEVELOPER"].includes(account.guildRole)?<a className="pup-link-button" href="/account/support"><i className="fas fa-headset" aria-hidden="true"/> Support Panel</a>:null}
      {["ADMIN","DEVELOPER"].includes(account.guildRole)?<a className="pup-link-button" href="/account/admin"><i className="fas fa-shield-halved" aria-hidden="true"/> Administration</a>:null}
     </div>
@@ -364,7 +364,7 @@ export default function BrowserSettings(){
     <p>Browser notification permission: <strong>{permission==='granted'?'Allowed':permission==='denied'?'Blocked':permission==='unsupported'?'Unavailable':'Not requested'}</strong></p>
     {permission==='default'?<button type="button" className="browser-settings-action" onClick={askNotifications}>Request notification permission</button>:null}
     {permission==='denied'?<p className="browser-settings-detail">Use your browser's website permissions to unblock notifications.</p>:null}
-    {account===null?<p className="browser-settings-detail"><i className="fas fa-lock" aria-hidden="true"/> Reward and event reminders are for signed-in players — sign in to your Pup Account to use them. Your saved choices are kept for when you sign in.</p>:<>
+    {account===null?<p className="browser-settings-detail"><i className="fas fa-lock" aria-hidden="true"/> Reward and event reminders are for signed-in players — sign in to your Paw ID to use them. Your saved choices are kept for when you sign in.</p>:<>
     <BrowserOption label="Daily reward reminders" checked={prefs.dailyRewardNotifications} onChange={value=>change('dailyRewardNotifications',value)}/>
     <BrowserOption label="Game event reminders" checked={prefs.gameEventNotifications} onChange={value=>change('gameEventNotifications',value)}/>
     </>}
@@ -376,7 +376,7 @@ export default function BrowserSettings(){
     {sectionReset(['dailyRewardNotifications','gameEventNotifications'],'Notification preferences reset.')}
    </section>
    <section className="browser-settings-panel" aria-labelledby="browser-storage" hidden={!matches(categoryKeywords[5])}><h2 id="browser-storage"><i className="fas fa-floppy-disk" aria-hidden="true"/> Browser storage & privacy</h2>
-    <p>Local preferences are separate from your Pup Account cloud save. Saved login sessions use AES-GCM encryption in supported browsers, with a non-exportable key in IndexedDB. This reduces exposure from local-storage copies but does not prevent malicious website scripts from accessing active sessions.</p>
+    <p>Local preferences are separate from your Paw ID cloud save. Saved login sessions use AES-GCM encryption in supported browsers, with a non-exportable key in IndexedDB. This reduces exposure from local-storage copies but does not prevent malicious website scripts from accessing active sessions.</p>
      <p className="browser-settings-detail">If encrypted storage is blocked, login sessions are memory-only and may expire when you close or reload this tab. Pending gameplay actions may also be stored in IndexedDB until Supabase confirms them.</p>
     {storage?<p className="browser-settings-detail">Estimated site storage used: {size(storage.usage)}. Browser-reported origin quota: {size(storage.quota)} (this is a limit, not free device space).</p>:null}
     <p className="browser-settings-detail">Never clear website data while gameplay is still syncing. This page does not delete your queued actions.</p>
@@ -403,7 +403,7 @@ export default function BrowserSettings(){
      }}>Confirm reset</button><button className="browser-settings-action secondary" onClick={()=>setConfirmReset(false)}>Cancel</button>
     </div>}
     <CookiePrivacySettings/>
-    <nav className="browser-settings-links" aria-label="Related pages"><a className="pup-link-button" href="/play"><i className="fas fa-paw" aria-hidden="true"/> Play</a><a className="pup-link-button" href="/demo"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a><a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> Pup Account</a><a className="pup-link-button" href="/legal/privacy">Privacy policy</a></nav>
+    <nav className="browser-settings-links" aria-label="Related pages"><a className="pup-link-button" href="/play"><i className="fas fa-paw" aria-hidden="true"/> Play</a><a className="pup-link-button" href="/demo"><i className="fas fa-gamepad" aria-hidden="true"/> Guest demo</a><a className="pup-link-button" href="/account"><i className="fas fa-user" aria-hidden="true"/> Paw ID</a><a className="pup-link-button" href="/legal/privacy">Privacy policy</a></nav>
    </section>
   </div>
   {message?<p className="browser-settings-feedback" role="status">{message}</p>:null}

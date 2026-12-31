@@ -250,7 +250,7 @@ async function audit(db, actor, target, action, detail={}) {
 }
 async function users(db,query) {
   const q=safeSearch(query);
-  // Pup Account membership, not Pupeye installation registration or username,
+  // Paw ID membership, not Pupeye installation registration or username,
   // defines what belongs in the Web Account administration directory.
   const accounts=ensure(await db.from("pup_accounts")
     .select("id,player_uuid,discord_user_id,username,display_name,status,contact_email,created_at,updated_at,profile_avatar_url,profile_avatar_path,is_protected")
@@ -263,7 +263,7 @@ async function users(db,query) {
   const byPlayer=new Map(players.map(p=>[p.id,p]));
   const filtered=filterRegisteredAccountDirectory(accounts,players,q,100);
   // Network telemetry is optional and has a separate migration; its absence
-  // must never hide registered Pup Accounts or expose installation identities.
+  // must never hide registered Paw IDs or expose installation identities.
   let network=[];
   const accountIds=filtered.map(a=>a.id);
   let joined=accountIds.length?await db.from("pup_registration_sources")
@@ -811,7 +811,7 @@ export async function action(db,actor,body) {
     const target=ensure(await db.from("pupeye_players").select("id,guild_role,status")
       .eq("id",id).maybeSingle());
     if (!target || target.status !== "active") throw new AdminError(409,"TARGET_NOT_ACTIVE");
-    // Staff roles belong to verified Pup Accounts, not orphaned local player rows.
+    // Staff roles belong to verified Paw IDs, not orphaned local player rows.
     const linked=ensure(await db.from("pup_accounts")
       .select("id,is_protected").eq("player_uuid",id).maybeSingle());
     if (!linked) throw new AdminError(409,"REGISTERED_PUP_ACCOUNT_REQUIRED");

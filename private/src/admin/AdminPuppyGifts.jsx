@@ -76,7 +76,7 @@ export default function AdminPuppyGifts({request:adminRequest,role}){
   <p className="pup-admin-note">Send one puppy, ticket or currency reward to a registered player through an audited gift notification. Their collection updates only when they claim it. Restricted gifts require HarleyTG’s verified account. No friendship connection is necessary for staff-issued gifts.</p>
   {loading?<p role="status">Loading gifting options…</p>:null}
   <form className="pup-admin-gift-form" onSubmit={gift}>
-   <label htmlFor="gift-player">Recipient Pup Account</label>
+   <label htmlFor="gift-player">Recipient Paw ID</label>
    <select id="gift-player" value={playerId} onChange={e=>setPlayerId(e.target.value)} required>
     {users.map(user=><option key={user.id} value={user.id}>@{user.username} · {user.friendCode||"No friend code"}</option>)}
    </select>

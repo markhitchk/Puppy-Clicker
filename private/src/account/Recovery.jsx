@@ -25,7 +25,7 @@ export default function RecoveryPage(){
   setBusy(true);setResult("");setComplete(false);
   let passwordUpdated=false;
   try{
-   // Server verifies this session's Pup Account and reserved username.
+   // Server verifies this session's Paw ID and reserved username.
    // This flow never accepts an arbitrary player ID or Discord ID.
    const check=await client.functions.invoke("pup-web-auth",{
     body:{action:"credential-check",username}
@@ -47,7 +47,7 @@ export default function RecoveryPage(){
     throw new Error("PUP_RECOVERY_LINK_FAILED");
 
    setComplete(true);
-   setResult("Password login updated. You can now sign in with your Pup Account username.");
+   setResult("Password login updated. You can now sign in with your Paw ID username.");
   }catch{
    setResult(passwordUpdated
     ?"Your password was updated, but the username-login link could not be confirmed. Your Discord access remains available; contact Support if username sign-in fails."
@@ -58,15 +58,16 @@ export default function RecoveryPage(){
  };
  return <div className="recovery-content">
   <div className="recovery-intro">
-   <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUP ACCOUNT SECURITY</p>
-   <h1>Recover your Pup Account</h1>
+   <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PAW ID SECURITY</p>
+   <h1>Recover your Paw ID</h1>
+   <p>Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress.</p>
    <p>Your identity has been verified. You can recover your username and create a new password without replacing your Android account or losing your cloud save.</p>
   </div>
   <div className="recovery-grid">
    <section className="portal-card recovery-main" aria-label="Recover account credentials">
-    <div className="recovery-verified"><span aria-hidden="true"><i className="fas fa-check"/></span><div><strong>Verified account</strong><small>Connected to the same protected Pup Account identity</small></div></div>
-    <h2><i className="fas fa-user" aria-hidden="true"/> Your Pup username</h2>
-    <div className="recovery-username" aria-label="Recovered Pup Account username">{username}</div>
+    <div className="recovery-verified"><span aria-hidden="true"><i className="fas fa-check"/></span><div><strong>Verified account</strong><small>Connected to the same protected Paw ID identity</small></div></div>
+    <h2><i className="fas fa-user" aria-hidden="true"/> Your Paw ID username</h2>
+    <div className="recovery-username" aria-label="Recovered Paw ID username">{username}</div>
     <p>This is your current login username. You can use it to sign in on the website or Android app after configuring your password.</p>
     <div className="portal-divider"/>
     <h2><i className="fas fa-key" aria-hidden="true"/> Reset your password</h2>
@@ -85,11 +86,11 @@ export default function RecoveryPage(){
    </section>
    <aside className="portal-stack">
     <section className="portal-card"><h3><i className="fas fa-shield-halved" aria-hidden="true"/> What stays protected?</h3>
-     <p>Recovering your login does not create another Pup Account or reset your saved puppies, inventory, Treats, XP, Friend Code, or Android ownership.</p>
+     <p>Recovering your login does not create another Paw ID or reset your saved puppies, inventory, Treats, XP, Friend Code, or Android ownership.</p>
      <p>Discord sign-in remains available as long as that connection is linked and your account is in good standing.</p>
     </section>
     <section className="portal-card"><h3>Wrong account?</h3>
-     <p>Only reset credentials for your own signed-in Pup Account. Sign out and select the correct linked Discord account if the username above is unexpected.</p>
+     <p>Only reset credentials for your own signed-in Paw ID. Sign out and select the correct linked Discord account if the username above is unexpected.</p>
      <button className="small-action" type="button" onClick={()=>void signOut()}>Sign out and switch account</button>
     </section>
     <section className="portal-card"><h3>Lost Discord and password?</h3>

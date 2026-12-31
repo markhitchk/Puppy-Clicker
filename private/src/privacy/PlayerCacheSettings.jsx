@@ -60,7 +60,7 @@ export default function PlayerCacheSettings({accountId=null,mockData=null}){
  const migration=data?.lastMigration;
  return <div className="browser-settings-diagnostics" data-testid="player-cache-diagnostics">
   <h3><i className="fas fa-database" aria-hidden="true"/> Player cache on this browser</h3>
-  <p className="browser-settings-detail">Cached on this browser only. Clearing a category never deletes your Pup Account, cloud progress, guest progress or queued actions.</p>
+  <p className="browser-settings-detail">Cached on this browser only. Clearing a category never deletes your Paw ID, cloud progress, guest progress or queued actions.</p>
   {!data?<p className="browser-settings-detail">Checking player cache…</p>:
    data.categories.length?data.categories.map(cat=>
     <div className="browser-settings-cache-row" key={cat.id}>

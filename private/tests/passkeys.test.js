@@ -49,7 +49,7 @@ test("passkeys are gated to the production origin and WebAuthn browsers",()=>{
 test("passkey error codes map to player-readable messages",()=>{
  const cases={
   passkey_disabled:/not turned on/,
-  webauthn_credential_not_found:/No passkey for this Pup Account/,
+  webauthn_credential_not_found:/No passkey for this Paw ID/,
   webauthn_credential_exists:/already has a passkey/,
   too_many_passkeys:/maximum number of passkeys/,
   email_not_confirmed:/email is not confirmed/,
@@ -269,7 +269,7 @@ test("client opt-in is web-only; UI is wired through the shared gates",()=>{
  assert.match(dashboard,/listPupPasskeys\(client\)/);
  assert.match(dashboard,/deletePupPasskey\(client,passkeyId\)/);
  assert.match(dashboard,/Add a passkey on this device/);
- // Registration re-checks the session owns this Pup Account first.
+ // Registration re-checks the session owns this Paw ID first.
  assert.match(dashboard,/checked\.id!==pupAccount\.id/);
 });
 

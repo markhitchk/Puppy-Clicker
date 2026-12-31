@@ -1065,7 +1065,7 @@ function GachaScreen({g,act,state,registry,onBack,viewportHeight=0,account}){
     <View style={styles.gachaRevealCard}>
      <Txt style={styles.heading}><GameIcon name="fa-circle-info" size={16}/> Gacha Info</Txt>
      <Txt muted>Turn the machine with Treats or a Common Upgrade Ticket, then open your capsule. New unrestricted puppies are awarded before duplicates.</Txt>
-     <Txt muted>Special event, developer, Discord-role and Puppy Code puppies are excluded. Unlocks must be verified by the authoritative Pup Account service.</Txt>
+     <Txt muted>Special event, developer, Discord-role and Puppy Code puppies are excluded. Unlocks must be verified by the authoritative Paw ID service.</Txt>
      <Button onPress={()=>setShowInfo(false)}>Got it</Button>
     </View>
    </PuppyPointer>
@@ -1476,8 +1476,8 @@ function GameHelpScreen({onOpen,onStartGuide,onStartHunt}){
    </View>
   </View>
   <View style={styles.card}>
-   <Txt style={styles.heading}>Your Pup Account</Txt>
-   <Txt muted>Confirmed gameplay actions save to your signed-in Pup Account. Browser appearance preferences stay on this device. Check Website Settings if your save connection needs attention.</Txt>
+   <Txt style={styles.heading}>Your Paw ID</Txt>
+   <Txt muted>Confirmed gameplay actions save to your signed-in Paw ID. Browser appearance preferences stay on this device. Check Website Settings if your save connection needs attention.</Txt>
    <View style={styles.actions}>
     <Button secondary onPress={()=>onOpen('settings')}>Website Settings</Button>
    </View>
@@ -1788,7 +1788,7 @@ export function PuppyApp({betaMode=false}){
  if(!betaMode&&cloudState!=='LIVE_SYNCED'){
    if(cloudState==='LOADING')return <WebLoading key="progress" screen="progress"/>;
    const unavailable=cloudState==='NO_CLOUD_SAVE'
-    ?'No cloud save is available yet. If you play on Android, connect the existing Pup Account and sync your save first.'
+    ?'No cloud save is available yet. If you play on Android, connect the existing Paw ID and sync your save first.'
     :startupError?.code==='PUP_OWNER_DEVICE_UNAVAILABLE'
      ?'Your registered Android PupEye owner installation is unavailable. Open the Android app or use account recovery.'
      :'Cloud progress could not be verified. Check your connection and try again. Your save has not been replaced.';
@@ -1885,7 +1885,7 @@ export function PuppyApp({betaMode=false}){
   />:null}
     </View>
    </View>
-  <Modal visible={profileMenuOpen} transparent animationType="fade" onRequestClose={()=>setProfileMenuOpen(false)}><Pressable style={{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'flex-start',alignItems:'flex-end',padding:12,paddingTop:insets.top+52}} onPress={()=>setProfileMenuOpen(false)}><Pressable onPress={()=>{}} style={{width:260,maxWidth:'100%',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:14,padding:14,gap:12,boxShadow:C.glow}}><Txt style={{fontWeight:'800'}}>{account?.status==='VERIFIED'?(account?.email||account?.handle||'Pup Account'):'Not signed in'}</Txt>{account?.status!=='VERIFIED'?<Txt style={{color:C.warning||C.text,fontSize:12}}>No active save. Sign in with the Pup Account linked to your Android save to enable web gameplay.</Txt>:null}<Pressable accessibilityRole="button" accessibilityLabel={account?.status==='VERIFIED'?'Sign out':'Sign in'} onPress={()=>{setProfileMenuOpen(false);if(account?.status==='VERIFIED'){void webClient.auth.signOut().then(()=>refreshAccount());}else{openAccount('signin');}}}><Txt>{account?.status==='VERIFIED'?'Sign out':'Sign in'}</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>{setProfileMenuOpen(false);setSettingsOrigin('profile');setSecondary('settings');}}><Txt>Settings</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Backpack" onPress={()=>{setProfileMenuOpen(false);setSecondary('inventory');}}><Txt>Backpack</Txt></Pressable></Pressable></Pressable></Modal>
+  <Modal visible={profileMenuOpen} transparent animationType="fade" onRequestClose={()=>setProfileMenuOpen(false)}><Pressable style={{flex:1,backgroundColor:'rgba(0,0,0,0.45)',justifyContent:'flex-start',alignItems:'flex-end',padding:12,paddingTop:insets.top+52}} onPress={()=>setProfileMenuOpen(false)}><Pressable onPress={()=>{}} style={{width:260,maxWidth:'100%',backgroundColor:C.glass,borderColor:C.glassLine,borderWidth:1,borderRadius:14,padding:14,gap:12,boxShadow:C.glow}}><Txt style={{fontWeight:'800'}}>{account?.status==='VERIFIED'?(account?.email||account?.handle||'Paw ID'):'Not signed in'}</Txt>{account?.status!=='VERIFIED'?<Txt style={{color:C.warning||C.text,fontSize:12}}>No active save. Sign in with the Paw ID linked to your Android save to enable web gameplay.</Txt>:null}<Pressable accessibilityRole="button" accessibilityLabel={account?.status==='VERIFIED'?'Sign out':'Sign in'} onPress={()=>{setProfileMenuOpen(false);if(account?.status==='VERIFIED'){void webClient.auth.signOut().then(()=>refreshAccount());}else{openAccount('signin');}}}><Txt>{account?.status==='VERIFIED'?'Sign out':'Sign in'}</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>{setProfileMenuOpen(false);setSettingsOrigin('profile');setSecondary('settings');}}><Txt>Settings</Txt></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Backpack" onPress={()=>{setProfileMenuOpen(false);setSecondary('inventory');}}><Txt>Backpack</Txt></Pressable></Pressable></Pressable></Modal>
   <NotificationInbox visible={inboxOpen} g={inboxGame} act={act} onClose={()=>setInboxOpen(false)} onNavigate={openScreen} serverBacked={betaMode} syncStatus={syncStatus} claimNotice={state.notice} onRetrySync={retryPendingActions} hideDeveloperMessages={parentalSettings?.hideDonationMessages===true}/>
   {showPinPopup?<Modal visible transparent statusBarTranslucent navigationBarTranslucent animationType={saved.reducedMotion?'none':'fade'} onRequestClose={()=>dismissPinPopup(false)}>
    <PuppyPointer enabled={saved.puppyPointerEnabled} style={styles.gachaModalScreen}>

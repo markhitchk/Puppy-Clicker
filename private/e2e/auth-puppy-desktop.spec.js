@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 
 const discordIcon="https://www.svgrepo.com/show/353655/discord-icon.svg";
 
-test.describe("desktop website Pup Account pages",()=>{
+test.describe("desktop website Paw ID pages",()=>{
  test.use({viewport:{width:1440,height:900}});
  test.beforeEach(async({page})=>{
   await page.route(discordIcon,route=>route.fulfill({contentType:'image/svg+xml',
@@ -13,7 +13,7 @@ test.describe("desktop website Pup Account pages",()=>{
   await page.goto("/account?signedout");
   const auth=page.getByTestId("pup-auth-page");
   await expect(auth).toBeVisible();
-  await expect(page.getByRole("complementary",{name:"Welcome to Pup Account"})).toBeVisible();
+  await expect(page.getByRole("complementary",{name:"Welcome to Paw ID"})).toBeVisible();
   const form=page.getByTestId("pup-auth-form");
   await expect(form).toBeVisible();
   await expect(form.getByRole("tab",{name:"Sign In"})).toBeVisible();

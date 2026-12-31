@@ -96,10 +96,10 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
   }
   if(mode==='signup'&&(!tos||!privacy)){setProblem('Accept both the Terms of Use and Privacy Policy.');return;}
   if(linkNative&&mode==='signup'&&state.status==='VERIFIED'&&username.trim().toLowerCase()!==String(state.username||'').toLowerCase()){
-   setProblem('Keep your existing Pup username when adding password sign-in.');return;
+   setProblem('Keep your existing Paw ID username when adding password sign-in.');return;
   }
   if(mode==='signin'&&(!login.trim()||!password)){
-   setProblem('Enter your Pup username and password.');return;
+   setProblem('Enter your Paw ID username and password.');return;
   }
   setBusy(true);setProblem('');setNotice('');
   try{
@@ -113,20 +113,20 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
   }catch(error){
    const code=String(error?.code||'').replace(/^BETA_/,'');
    const messages={
-    PUP_USERNAME_TAKEN:'That Pup username is already taken. Choose another.',
+    PUP_USERNAME_TAKEN:'That Paw ID username is already taken. Choose another.',
     PUP_EMAIL_UNVERIFIED:'Please verify your email, then sign in.',
     PUP_SIGNIN_INVALID:'Wrong username or password.',
-    PUP_SIGNUP_UNAVAILABLE:'Could not register Pup Account. You can sign in with Discord instead.',
+    PUP_SIGNUP_UNAVAILABLE:'Could not register Paw ID. You can sign in with Discord instead.',
     PUP_PASSWORD_SETUP_UNAVAILABLE:'Password registration is unavailable; Discord sign-in remains available.',
     PUP_PASSWORD_LOGIN_DISABLED:'Enable password authentication in Supabase Auth. No SMTP is needed.',
     PUP_LEGAL_ACCEPTANCE_REQUIRED:'Accept both required legal policies.',
     PUP_CONTACT_INVALID:'Enter a valid optional support contact email.',
-    PUP_CREDENTIAL_ALREADY_LINKED:'This Pup Account already has a password login.',
-    PUP_ACCOUNT_RECOVERY_REQUIRED:'Pup Account recovery is required. Contact Support.',
+    PUP_CREDENTIAL_ALREADY_LINKED:'This Paw ID already has a password login.',
+    PUP_ACCOUNT_RECOVERY_REQUIRED:'Paw ID recovery is required. Contact Support.',
     PUP_ACCOUNT_SWITCH_BLOCKED:'This beta installation is already linked to another account.',
     PUP_ACCOUNT_DEVICE_UNAVAILABLE:'The original PupEye installation is unavailable. Contact Support.'
    };
-   setProblem(messages[code]||authErrorUser(code)||'Pup Account authentication failed ('+code.slice(0,45)+'). Please retry.');
+   setProblem(messages[code]||authErrorUser(code)||'Paw ID authentication failed ('+code.slice(0,45)+'). Please retry.');
   }finally{setBusy(false);}
  },[busy,mode,username,email,login,password,tos,privacy,onVerified,linkNative]);
  const saveSupportContact=useCallback(async()=>{
@@ -170,28 +170,28 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
   <ScrollView contentContainerStyle={styles.content}>
    {!requiredAtStartup?<Pressable accessibilityRole="button" onPress={close} style={styles.secondary}><Text style={styles.secondaryText}>{onboarding?<><GameIcon name="fa-arrow-left" size={14}/> Back to account setup</>:<><GameIcon name="fa-arrow-left" size={14}/> Back to Puppy Clicker</>}</Text></Pressable>:null}
    <Text style={styles.logo}><GameIcon name="fa-dog" size={24}/> Puppy Clicker [Beta]</Text>
-   <Text style={styles.title}>{verified?'Pup Account connected':onboarding?'Set up Pup Account':'Sign in to Puppy Clicker'}</Text>
-   <Text style={styles.body}>{onboarding?'Use a Pup username and password, or connect Discord instead. A support email is optional.':'Pup Account is Puppy Clicker’s own login system. You can use credentials or Discord, without replacing your Play app.'}</Text>
+   <Text style={styles.title}>{verified?'Paw ID connected':onboarding?'Set up Paw ID':'Sign in to Puppy Clicker'}</Text>
+   <Text style={styles.body}>{onboarding?'Use a Paw ID username and password, or connect Discord instead. A support email is optional.':'Paw ID (formerly Pup Account) is the shared login for Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. You can use credentials or Discord, without replacing your Play app.'}</Text>
    <View style={styles.card}>
-    <Text style={styles.label}>PUP ACCOUNT</Text>
+    <Text style={styles.label}>PAW ID</Text>
     <Text style={styles.value}>{verified?'Connected':state.status==='DEVICE_TRANSFER_REQUIRED'?'DEVICE TRANSFER REQUIRED':'Sign-in required'}</Text>
-    {verified?<><Text style={styles.body}>Pup Account: @{state.username}</Text>
+    {verified?<><Text style={styles.body}>Paw ID: @{state.username}</Text>
       <Text style={styles.body}>Discord: {state.guildRole?'Connected':'Optional'}</Text>
       {!onboarding&&!requiredAtStartup?<Text style={styles.body}>Cloud save: {state.cloudSaveExists?'Found':'Not found'}</Text>:null}
-      {state.linkedFromPlay?<Text style={styles.body}>Connected to your original Pup Account. Signed progression, shop, rewards, and casino actions synchronize with Play. Your Play installation remains active.</Text>:null}</>:
-      <Text style={styles.body}>Sign in with your Pup Account or Discord. PupEye requires a verified account; no guest save is substituted.</Text>}
+      {state.linkedFromPlay?<Text style={styles.body}>Connected to your original Paw ID. Signed progression, shop, rewards, and casino actions synchronize with Play. Your Play installation remains active.</Text>:null}</>:
+      <Text style={styles.body}>Sign in with your Paw ID or Discord. PupEye requires a verified account; no guest save is substituted.</Text>}
    </View>
    {problem?<View style={styles.error}><Text accessibilityRole="alert" style={styles.body}>{problem}</Text></View>:null}
    {notice?<View style={styles.card}><Text accessibilityRole="alert" style={styles.body}>{notice}</Text></View>:null}
    {busy?<ActivityIndicator color="#85D4FF" accessibilityLabel="Checking Discord and PupEye"/>:null}
-   {verified&&!consentNeeded&&onboarding?<Pressable accessibilityRole="button" style={styles.button} onPress={close}><Text style={styles.buttonText}>Use this Pup Account</Text></Pressable>:null}
+   {verified&&!consentNeeded&&onboarding?<Pressable accessibilityRole="button" style={styles.button} onPress={close}><Text style={styles.buttonText}>Use this Paw ID</Text></Pressable>:null}
    {verified&&!consentNeeded&&!linkNative?<View style={styles.card}><Text style={styles.cardTitle}>Support contact (optional)</Text><Text style={styles.body}>Staff may reply manually using a developer or support member's personal email address. This address is not verified or used for account access.</Text><TextInput accessibilityLabel="Support contact email" autoCapitalize="none" keyboardType="email-address" value={contactEmail} onChangeText={setContactEmail} placeholder="Optional contact email" placeholderTextColor="#8AA1AF" style={styles.input}/><Pressable accessibilityRole="button" accessibilityLabel="Save support contact" style={styles.secondary} disabled={busy} onPress={()=>void saveSupportContact()}><Text style={styles.secondaryText}>Save support contact</Text></Pressable></View>:null}
    {verified&&!consentNeeded&&!state.guildRole?<Pressable accessibilityRole="button" accessibilityLabel="Link Discord (optional)" disabled={busy} style={styles.secondary} onPress={()=>void signin()}>
     <Text style={styles.secondaryText}>Link Discord (optional)</Text>
    </Pressable>:null}
-   {verified&&!consentNeeded&&!linkNative?<Pressable accessibilityRole="button" accessibilityLabel="Add Pup Account password login" disabled={busy} style={styles.secondary}
+   {verified&&!consentNeeded&&!linkNative?<Pressable accessibilityRole="button" accessibilityLabel="Add Paw ID password login" disabled={busy} style={styles.secondary}
     onPress={()=>{setUsername(state.username||'');setLinkNative(true);setMode('signup');setNotice('');setProblem('');}}>
-    <Text style={styles.secondaryText}>Add username/password sign-in to this Pup Account</Text>
+    <Text style={styles.secondaryText}>Add username/password sign-in to this Paw ID</Text>
    </Pressable>:null}
    {consentNeeded?<>{agreements}<Pressable accessibilityRole="button" accessibilityLabel="Accept both policies" disabled={!tos||!privacy||busy} style={styles.button} onPress={()=>void consent()}><Text style={styles.buttonText}>Accept and continue</Text></Pressable></>:null}
    {(!verified||linkNative)?<>
@@ -203,41 +203,41 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
       <Text style={[styles.modeText,mode===item&&styles.modeSelectedText]}>{item==='signin'?'Sign in':item==='signup'?'Create account':'Discord'}</Text>
      </Pressable>)}
     </View>:<Pressable accessibilityRole="button" style={styles.secondary} onPress={()=>{setLinkNative(false);setPassword('');setProblem('');}}>
-     <Text style={styles.secondaryText}><GameIcon name="fa-arrow-left" size={14}/> Back to your Pup Account</Text>
+     <Text style={styles.secondaryText}><GameIcon name="fa-arrow-left" size={14}/> Back to your Paw ID</Text>
     </Pressable>}
     {mode!=='discord'?<View style={styles.card}>
-     <Text style={styles.cardTitle}>{linkNative?'Add username/password sign-in':mode==='signup'?'Create a Pup Account':'Sign in to your Pup Account'}</Text>
-     {linkNative?<Text style={styles.body}>Link sign-in to your existing Discord Pup Account @{state.username}. Your puppies, Treats, and XP stay on the same account.</Text>:null}
+     <Text style={styles.cardTitle}>{linkNative?'Add username/password sign-in':mode==='signup'?'Create a Paw ID':'Sign in to your Paw ID'}</Text>
+     {linkNative?<Text style={styles.body}>Link sign-in to your existing Discord Paw ID @{state.username}. Your puppies, Treats, and XP stay on the same account.</Text>:null}
      {mode==='signup'?<>
       <Text style={styles.label}>USERNAME</Text>
-      <TextInput accessibilityLabel="Pup username" autoCapitalize="none" autoCorrect={false}
+      <TextInput accessibilityLabel="Paw ID username" autoCapitalize="none" autoCorrect={false}
        placeholder="3–20 letters, numbers, _ or -" placeholderTextColor="#8AA1AF"
        maxLength={20} editable={!linkNative} value={username} onChangeText={setUsername} style={styles.input}/>
       <Text style={styles.label}>SUPPORT CONTACT EMAIL (OPTIONAL)</Text>
-      <TextInput accessibilityLabel="Pup email" autoCapitalize="none" autoCorrect={false}
+      <TextInput accessibilityLabel="Paw ID email" autoCapitalize="none" autoCorrect={false}
        keyboardType="email-address" autoComplete="email" placeholder="Not used for sign-in or verification"
        placeholderTextColor="#8AA1AF" value={email} onChangeText={setEmail} style={styles.input}/>
      </>:<>
-      <Text style={styles.label}>PUP USERNAME</Text>
-      <TextInput accessibilityLabel="Pup username" autoCapitalize="none" autoCorrect={false}
-       placeholder="Pup username" placeholderTextColor="#8AA1AF"
+      <Text style={styles.label}>PAW ID USERNAME</Text>
+      <TextInput accessibilityLabel="Paw ID username" autoCapitalize="none" autoCorrect={false}
+       placeholder="Paw ID username" placeholderTextColor="#8AA1AF"
        value={login} onChangeText={setLogin} style={styles.input}/>
      </>}
      <Text style={styles.label}>PASSWORD</Text>
-     <TextInput accessibilityLabel="Pup password" secureTextEntry autoCapitalize="none"
+     <TextInput accessibilityLabel="Paw ID password" secureTextEntry autoCapitalize="none"
       autoCorrect={false} autoComplete={mode==='signup'?'new-password':'current-password'}
       placeholder={mode==='signup'?'At least 8 characters':'Password'} placeholderTextColor="#8AA1AF"
       value={password} onChangeText={setPassword} style={styles.input}/>
      {mode==='signup'?agreements:null}
-     <Pressable accessibilityRole="button" accessibilityLabel={linkNative?'Add password to Pup Account':mode==='signup'?'Create Pup Account':'Sign in with Pup Account'}
+     <Pressable accessibilityRole="button" accessibilityLabel={linkNative?'Add password to Paw ID':mode==='signup'?'Create Paw ID':'Sign in with Paw ID'}
       disabled={busy} style={[styles.button,busy&&styles.disabled]} onPress={()=>void submit()}>
-      <Text style={styles.buttonText}>{linkNative?'Add password to Pup Account':mode==='signup'?'Create Pup Account':'Sign in with Pup Account'}</Text>
+      <Text style={styles.buttonText}>{linkNative?'Add password to Paw ID':mode==='signup'?'Create Paw ID':'Sign in with Paw ID'}</Text>
      </Pressable>
      {mode==='signup'?<Text style={styles.body}>No verification email or SMTP is required. Contact email is optional and used only for support; password is handled by Supabase Auth.</Text>:null}
      {mode==='signup'&&!linkNative?<Pressable accessibilityRole="button" accessibilityLabel="I already use Discord" onPress={()=>{setMode('discord');setProblem('');setPassword('');}}>
       <Text style={styles.secondaryText}>Already use Discord? Sign in with Discord first, then add a password to your existing account.</Text>
      </Pressable>:null}
-    </View>:<Pressable accessibilityRole="button" accessibilityLabel="Connect Discord to Pup Account"
+    </View>:<Pressable accessibilityRole="button" accessibilityLabel="Connect Discord to Paw ID"
      disabled={busy} style={[styles.button,busy&&styles.disabled]} onPress={()=>void signin()}>
      <Text style={styles.buttonText}>Connect with Discord</Text>
     </Pressable>}
@@ -252,7 +252,7 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
    </Pressable>
    {!onboarding?<View style={styles.card}>
     <Text style={styles.cardTitle}>Live beta status</Text>
-    <Text style={styles.body}>Your Pup Account uses signed gameplay transactions and the same cloud save as Play. Keep your Play installation installed.</Text>
+    <Text style={styles.body}>Your Paw ID uses signed gameplay transactions and the same cloud save as Play. Keep your Play installation installed.</Text>
     <Text style={styles.body}>Live: Treats, XP, shop purchases, daily rewards, Gacha, and server-settled casino games. Unsupported redeem codes and restricted entitlement grants remain disabled.</Text>
     <Text style={styles.body}>If Android asks which app should receive Discord authorization, choose Puppy Clicker [Beta].</Text>
    </View>:null}

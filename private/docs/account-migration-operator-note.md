@@ -1,6 +1,6 @@
 # Account Migration — operator note (admin-only v1)
 
-Staff-only transfer of an old Pup Account into a surviving account.
+Staff-only transfer of an old Paw ID into a surviving account.
 Admin → Migrations (`/account/admin/migrations`). No player self-service.
 
 ## Run one

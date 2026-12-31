@@ -43,8 +43,8 @@ const RIGHTS=[
   esNext:'Detenemos ese uso salvo que exista una razón legal más fuerte, que te explicaremos.'},
  {type:'erase',icon:'fa-trash-can',
   en:'Request account and data erasure',es:'Solicitar eliminación de cuenta y datos',
-  enWhat:'Ask us to delete your account and personal data.',
-  esWhat:'Pídenos eliminar tu cuenta y tus datos personales.',
+  enWhat:'Ask us to delete your Paw ID and personal data. Deleting your Paw ID removes the account and progress for Pup Clinker, Puppy Clicker and Kitty Clicker.',
+  esWhat:'Pídenos eliminar tu Paw ID y tus datos personales. Eliminar tu Paw ID elimina la cuenta y el progreso de Pup Clinker, Puppy Clicker y Kitty Clicker.',
   enNext:'We verify it is you, preview exactly what would be deleted or kept, then erase. Some records may be kept where the law requires.',
   esNext:'Verificamos tu identidad, revisamos qué se eliminaría o conservaría y luego borramos. Algunos registros pueden conservarse si la ley lo exige.'}
 ];
@@ -75,7 +75,7 @@ const TERMINAL=['completed','denied','cancelled','failed'];
 const words={
  en:{title:'Privacy Center',intro:'Your data, your choices. See what Puppy Clicker holds about you, download a copy, change your consent, or ask us to fix, limit, or delete your data — in plain language, no account needed to ask by email.',
   login:'Sign in to see your data summary, download a copy, and submit or track privacy requests.',
-  signIn:'Sign in to Pup Account',requests:'Your privacy requests',newRequest:'Submit a privacy request',
+  signIn:'Sign in with Paw ID',requests:'Your privacy requests',newRequest:'Submit a privacy request',
   choose:'Choose your request',note:'Additional details (optional)',submit:'Send request',
   sent:'Your request was received. This does not automatically delete your account or data.',
   empty:'No privacy requests yet.',deadline:'Response target',notice:'Privacy notices & links',
@@ -85,7 +85,7 @@ const words={
   error:'Unable to load requests. Try again or contact us by email.',loading:'Loading privacy information…',
   reload:'Refresh',signedOut:'You can read privacy information without signing in.',
   status:'Status',submitted:'Submitted',warning:'Do not include passwords, login tokens or private keys.',
-  eraseWarning:'This requests review of deletion across the website and Android. It does not immediately remove your cloud save. Paid Ko-fi items are account-bound and will be deleted with your account — erasing does not refund them.',
+  eraseWarning:'Deleting your Paw ID removes the account and progress for Pup Clinker, Puppy Clicker and Kitty Clicker. This form requests a staff review of that deletion — it does not immediately remove your cloud save. Paid Ko-fi items are account-bound and will be deleted with your Paw ID — erasing does not refund them. Some records may be kept where the law requires.',
   onlyNecessary:'Essential storage protects sign-in, security and gameplay syncing. Optional browser customization is controlled through cookie preferences. No analytics cookies are used, and the advertising script loads only if you open the optional Ads viewer.',
   cookies:'Manage cookie choices',
   contactTitle:'Contact us about privacy',contactIntro:'Questions or a privacy request? Email us — you do not need an account to make a request by email, and email requests work the same as requests sent here.',
@@ -123,7 +123,7 @@ const words={
   error:'No se pudieron cargar las solicitudes. Vuelve a intentarlo o escríbenos por correo.',loading:'Cargando información…',
   reload:'Actualizar',signedOut:'Puedes leer la información de privacidad sin iniciar sesión.',
   status:'Estado',submitted:'Enviado',warning:'No incluyas contraseñas, tokens ni claves privadas.',
-  eraseWarning:'Solicita una revisión de eliminación en web y Android. No borra inmediatamente tu partida en la nube.',
+  eraseWarning:'Eliminar tu Paw ID elimina la cuenta y el progreso de Pup Clinker, Puppy Clicker y Kitty Clicker. Este formulario solicita una revisión de esa eliminación; no borra inmediatamente tu partida en la nube. Los artículos pagados de Ko-fi están vinculados a la cuenta y se eliminarán con tu Paw ID, sin reembolso.',
   onlyNecessary:'El almacenamiento esencial protege la sesión, la seguridad y la sincronización. La personalización opcional se controla en las preferencias de cookies. No se usan cookies analíticas, y el script publicitario solo se carga si abres el visor de anuncios opcional.',
   cookies:'Administrar cookies',
   contactTitle:'Contacto de privacidad',contactIntro:'¿Dudas o una solicitud de privacidad? Escríbenos por correo: no necesitas una cuenta para hacer una solicitud por correo, y funciona igual que las enviadas aquí.',

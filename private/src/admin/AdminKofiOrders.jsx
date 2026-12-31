@@ -57,7 +57,7 @@ export default function AdminKofiOrders({request,role}){
    <h2><i className="fas fa-bag-shopping" aria-hidden="true"/> Ko-fi orders</h2>
    <span className="pup-admin-status">{data.pendingCount} pending</span>
   </div>
-  <p className="pup-admin-note">Pending orders were paid but not delivered — fix the Pup Account
+  <p className="pup-admin-note">Pending orders were paid but not delivered — fix the Paw ID
    username or puppy name and fulfill. Never guess an account. Buyer email is shown only for
    manual delivery and refund matching. The Ko-fi verification token lives in Supabase Vault
    and is never entered or shown here.</p>
@@ -92,7 +92,7 @@ export default function AdminKofiOrders({request,role}){
     </p>
     <p className="pup-admin-note">Buyer: {order.buyer_name||"—"}
      {order.buyer_email?" · "+order.buyer_email:""}
-     {order.recipient_username?" · Pup Account @"+order.recipient_username:""}
+     {order.recipient_username?" · Paw ID @"+order.recipient_username:""}
      {order.puppy_id?" · Puppy "+order.puppy_id:""}</p>
     {order.message?<p className="pup-admin-note">Message: {order.message}</p>:null}
     {summaryText(order.grant_summary)?
@@ -108,7 +108,7 @@ export default function AdminKofiOrders({request,role}){
       result=>result.status==="granted"
        ?"Order delivered. The player got a notifications-panel alert."
        :"Still pending: "+(result.reason||result.status));}}>
-     <label>Pup Account username or friend code
+     <label>Paw ID username or friend code
       <input required maxLength={64} value={form.username} disabled={busy}
        onChange={e=>setForm(order,"username",e.target.value)}
        placeholder="exact_username"/>

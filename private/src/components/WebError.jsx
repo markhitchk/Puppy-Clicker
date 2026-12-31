@@ -13,7 +13,7 @@ export const WEB_ERROR_VARIANTS=Object.freeze([
 ]);
 
 // Mark, 2026-12-19: exactly ONE button on every error screen — site Home.
-// No Try Again / Pup Account / recovery / copy buttons anywhere.
+// No Try Again / Paw ID / recovery / copy buttons anywhere.
 // One exception (Mark, 2026-12-28): the sitewide VPN screen is its own
 // error (giant "VPN", never 403) and its one button is Check again,
 // because Home is blocked too and Back to Home would loop.

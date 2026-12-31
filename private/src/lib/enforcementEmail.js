@@ -28,10 +28,10 @@ export function enforcementEmailShell({title,eyebrow,bodyHtml}){
 export const ENFORCEMENT_SITE=SITE;
 export function buildEnforcementEmail(notice){
  const suspension=notice.type==='suspension',status=suspension?'Suspended':'Banned';
- const subject='Puppy Clicker | Pup Account '+(suspension?'Suspension':'Ban')+' Notice';
+ const subject='Puppy Clicker | Paw ID '+(suspension?'Suspension':'Ban')+' Notice';
  const name=notice.displayName||notice.username||'Player';
  const rows=[['Display name',name],['Username','@'+String(notice.username||'').replace(/^@/, '')],
-  ['Pup Account ID',notice.accountId||'Not available'],['Recorded reason',notice.reason||'Not provided'],
+  ['Account ID',notice.accountId||'Not available'],['Recorded reason',notice.reason||'Not provided'],
   ['Restriction ends',dateLabel(notice.expiresAt)]];
  const intro='Your Puppy Clicker account has been '+status.toLowerCase()+'.';
  const review='If you would like your account restored, you may reply to request a review. Reinstatement is not guaranteed.';
@@ -40,7 +40,7 @@ export function buildEnforcementEmail(notice){
  const text=['Hello '+name+',',intro,'Account status: '+status,...rows.map(([k,v])=>k+': '+v),
   review,deletion,optional,"Puppy Clicker Administration | Harley's Studios",SITE].join('\n\n');
  const rowHtml=rows.map(([k,v])=>'<tr><td style="padding:10px 0;border-bottom:1px solid #315466;color:#b5d0df;font-size:13px">'+escapeHtml(k)+'<br><strong style="color:#effbff;font-size:15px;overflow-wrap:anywhere">'+escapeHtml(v)+'</strong></td></tr>').join('');
- const bodyHtml='<h1 style="font-size:26px;margin:0 0 15px;color:#effbff">Account '+status.toLowerCase()+'</h1><p>Hello '+escapeHtml(name)+',</p><p>'+intro+'</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#152f3e;border:1px solid #315466;border-radius:14px"><tr><td style="padding:16px"><strong style="color:#00e5ff;font-size:12px">PUP ACCOUNT DETAILS</strong><p style="padding:10px;border-radius:8px;background:'+(suspension?'#40351d;color:#ffd166':'#482630;color:#ffd1d6')+';font-weight:bold">'+status.toUpperCase()+'</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0">'+rowHtml+'</table></td></tr></table><h2 style="font-size:19px;color:#effbff">Account options</h2>'+emailCard('Request account review',review)+emailCard('Request account deletion',deletion)+'<p style="color:#b5d0df;font-size:13px">'+optional+'</p><p>Regards,<br><strong>Puppy Clicker Administration</strong><br>Harley&#39;s Studios</p><a href="'+SITE+'" style="display:inline-block;background:#00e5ff;color:#07141b;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Visit Puppy Clicker</a>';
- const html=enforcementEmailShell({title:subject,eyebrow:'PUP ACCOUNT · ADMINISTRATION',bodyHtml});
+ const bodyHtml='<h1 style="font-size:26px;margin:0 0 15px;color:#effbff">Account '+status.toLowerCase()+'</h1><p>Hello '+escapeHtml(name)+',</p><p>'+intro+'</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#152f3e;border:1px solid #315466;border-radius:14px"><tr><td style="padding:16px"><strong style="color:#00e5ff;font-size:12px">PAW ID DETAILS</strong><p style="padding:10px;border-radius:8px;background:'+(suspension?'#40351d;color:#ffd166':'#482630;color:#ffd1d6')+';font-weight:bold">'+status.toUpperCase()+'</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0">'+rowHtml+'</table></td></tr></table><h2 style="font-size:19px;color:#effbff">Account options</h2>'+emailCard('Request account review',review)+emailCard('Request account deletion',deletion)+'<p style="color:#b5d0df;font-size:13px">'+optional+'</p><p>Regards,<br><strong>Puppy Clicker Administration</strong><br>Harley&#39;s Studios</p><a href="'+SITE+'" style="display:inline-block;background:#00e5ff;color:#07141b;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Visit Puppy Clicker</a>';
+ const html=enforcementEmailShell({title:subject,eyebrow:'PAW ID · ADMINISTRATION',bodyHtml});
  return {subject,text,html};
 }

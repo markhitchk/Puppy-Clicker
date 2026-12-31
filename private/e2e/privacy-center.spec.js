@@ -4,7 +4,7 @@ test('signed-out visitors can read privacy information but not submit a request'
  await page.goto('/account/privacy?signedout=1');
  await expect(page.getByRole('heading',{name:/privacy & data/i})).toBeVisible();
  await expect(page.getByRole('link',{name:'Full privacy policy'})).toHaveAttribute('href','/legal/privacy');
- await expect(page.getByRole('link',{name:'Sign in to Pup Account'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Sign in to Paw ID'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Send request'})).toHaveCount(0);
 });
 

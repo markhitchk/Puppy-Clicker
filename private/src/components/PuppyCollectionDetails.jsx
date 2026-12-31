@@ -82,7 +82,7 @@ export default function PuppyCollectionDetails({area='pupdex',puppy,name,origina
       </div>
       {artFailed&&<button type="button" className="meet-detail-retry" onClick={()=>{setArtVersion(v=>v+1);setArtFailed(false);}}><i className="fas fa-rotate-right" aria-hidden="true"/> Retry Art</button>}
       {copyStatus&&<p className="meet-detail-copy-status" role="status">{copyStatus}</p>}
-      {!caps.gameActions&&<p className="meet-detail-disclaimer">{inventory?'Inventory is read-only. Use the game Roster to switch puppies or update favorites.':'Public roster preview. Ownership and unlock status are checked in your Pup Account when playing.'}</p>}
+      {!caps.gameActions&&<p className="meet-detail-disclaimer">{inventory?'Inventory is read-only. Use the game Roster to switch puppies or update favorites.':'Public roster preview. Ownership and unlock status are checked in your Paw ID when playing.'}</p>}
       <div className="meet-detail-main-actions">
        {(caps.canFavorite||area==='pupdex')&&typeof onFavorite==='function'&&<button type="button" className={'meet-detail-favorite'+(favorite?' is-favorite':'')} aria-pressed={favorite} aria-label={favorite?'Remove puppy from favorites':'Add puppy to favorites'} onClick={()=>onFavorite()}><FavoriteHeart favorite={favorite}/><span className="meet-detail-favorite-label">{favorite?'Favorited':'Favorite'}</span><span className="meet-detail-favorite-hint">{favorite?'Tap to remove':'Add to favorites'}</span></button>}
        {caps.canUse&&typeof onUse==='function'&&<button type="button" className="meet-detail-primary" onClick={()=>setStage('use')}>Use Puppy</button>}
