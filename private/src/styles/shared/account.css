@@ -690,3 +690,19 @@ html[data-puppy-theme="light"] .parental-choice{background:#eaf4fa;color:var(--s
 .pup-auth-pawid-logo{width:150px;height:auto;object-fit:contain;margin-top:26px}
 .pup-auth-form-pawid-logo{width:120px;height:auto;object-fit:contain;align-self:center}
 .account-pawid-logo{width:130px;height:auto;object-fit:contain;display:block;margin-bottom:10px}
+
+/* Design C: clean-divider Paw ID logo lockup. */
+.pawid-lockup{display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,26px);align-self:center;max-width:100%}
+.pawid-lockup img{height:clamp(76px,22vw,104px);width:auto;max-width:40%;object-fit:contain}
+.pawid-lockup-divider{flex:none;width:1px;height:clamp(64px,18vw,88px);background:linear-gradient(180deg,transparent,rgba(0,229,255,.85),transparent);box-shadow:0 0 12px rgba(0,229,255,.45)}
+.pawid-lockup--intro{justify-content:flex-start;align-self:flex-start;margin:0 0 24px}
+.pawid-lockup--intro img{height:92px}
+.pawid-lockup--heading{justify-content:flex-start;align-self:flex-start;margin-bottom:14px}
+.pawid-lockup--heading img{height:84px}
+.pup-auth-subtext{color:#a9c3d4;font-size:15px;line-height:1.55;text-align:center;margin:0}
+.pup-auth-footrow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#8fa3b0;font-size:13px}
+.pup-auth-footrow .pup-link-button{color:#00cfff;font-weight:800}
+.pup-auth-form .pup-discord-blurple{border:1px solid #2c4252;background:#0d1e29;color:#eaf7ff}
+.pup-auth-form .pup-discord-blurple:hover:not(:disabled){border-color:#5865f2;background:rgba(88,101,242,.14)}
+.pup-auth-form .pup-discord-blurple .pup-discord-login-icon{color:#8b9cf9}
+.pup-auth-footrow .pup-link-button{border:0;background:transparent;box-shadow:none;padding:6px 2px;min-height:0}

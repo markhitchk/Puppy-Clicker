@@ -1,5 +1,5 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from "react";
-import {View,Text,Image} from "react-native";
+import {View,Text} from "react-native";
 import WebLoading from "../../components/WebLoading.jsx";
 import PupAccountBanned from "../../account/PupAccountBanned.jsx";
 import PupAccountReview from "../../account/PupAccountReview.jsx";
@@ -9,7 +9,7 @@ import PasswordField from "../../account/PasswordField.jsx";
 import GameIcon from "../src/components/GameIcon.jsx";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp,requestPuppyAuth,applySessionChoice} from "./puppyOAuth.js";
-import {AuthStepBar,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,PasskeyButton,AuthOrDivider} from "../../account/AuthFlow.jsx";
+import {AuthStepBar,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,PasskeyButton,AuthOrDivider,PawIdLogoLockup} from "../../account/AuthFlow.jsx";
 import {currentPasskeySupport,passkeySupportMessage,passkeyErrorMessage,signInWithPupPasskey} from "../../lib/passkeys.js";
 import {startSignupEmailVerification,emailVerificationCanResend} from "../../lib/emailVerification.js";
 import {getActivitySessionId} from "../../lib/webActivity.js";
@@ -321,20 +321,16 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   <aside className="pup-auth-intro" aria-label="Welcome to Paw ID">
    <a className="pup-auth-home pup-link-button" href="/"><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Puppy Clicker Home</a>
    <div className="pup-auth-intro-body">
-    <img className="pup-auth-intro-logo" src="/assets/logos/puppy_clicker.png" alt="" />
-    <p className="pup-auth-eyebrow">PUPPY CLICKER · PAW ID</p>
+    <PawIdLogoLockup className="pawid-lockup--intro"/>
     <h1>{recovery?"Recover your Paw ID":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
     <p>Paw ID (formerly Pup Account) is your one account for Pup Clinker, Puppy Clicker and Kitty Tap. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.</p>
     <div className="pup-auth-benefits"><span><i className="fas fa-paw" aria-hidden="true"/> Your puppy collection</span><span><i className="fas fa-lock" aria-hidden="true"/> Verified account protection</span><span><i className="fas fa-cloud" aria-hidden="true"/> Linked cloud progress</span></div>
-    <img className="pup-auth-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
     {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Paw ID keeps its own progress.</p>:null;})()}
    </div>
    <p className="pup-auth-intro-foot">Harley's Studios · Puppy Clicker</p>
   </aside>
   <section ref={panelRef} className="pup-auth-form" aria-label="Paw ID authentication" data-testid="pup-auth-form">
-   <Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{height:85,width:110,alignSelf:"center"}}/>
-   <img className="pup-auth-form-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
-   <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · PAW ID</Text>
+   <PawIdLogoLockup/>
    {doneInfo
     ?<SignedInDone username={pupAccount.username} choice={doneInfo.choice} expiresAt={doneInfo.expiresAt}
       startLabel={doneInfo.context==="recovery"?"Continue":"Start playing"}
@@ -362,22 +358,20 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   <aside className="pup-auth-intro" aria-label="Welcome to Paw ID">
    <a className="pup-auth-home pup-link-button" href="/"><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Puppy Clicker Home</a>
    <div className="pup-auth-intro-body">
-    <img className="pup-auth-intro-logo" src="/assets/logos/puppy_clicker.png" alt="" />
-    <p className="pup-auth-eyebrow">PUPPY CLICKER · PAW ID</p>
+    <PawIdLogoLockup className="pawid-lockup--intro"/>
     <h1>{recovery?"Recover your Paw ID":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
     <p>One Paw ID for your puppies, rewards and linked progress across the website and Android.</p>
     <div className="pup-auth-benefits"><span><i className="fas fa-paw" aria-hidden="true"/> Your puppy collection</span><span><i className="fas fa-lock" aria-hidden="true"/> Verified account protection</span><span><i className="fas fa-cloud" aria-hidden="true"/> Linked cloud progress</span></div>
-    <img className="pup-auth-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
     {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Paw ID keeps its own progress.</p>:null;})()}
    </div>
    <p className="pup-auth-intro-foot">Harley's Studios · Puppy Clicker</p>
   </aside>
   <section ref={panelRef} className="pup-auth-form" aria-label="Paw ID authentication" data-testid="pup-auth-form">
-   <Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{height:85,width:110,alignSelf:"center"}}/>
-   <img className="pup-auth-form-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
-   <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · {guestPage.label}</Text>
-   <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?<><GameIcon name="fa-lock" size={24}/> Recover your account</>:mode==="register"?<><GameIcon name="fa-dog" size={24}/> Create your Paw ID</>:<><GameIcon name="fa-dog" size={24}/> {guestPage.title}</>}</Text>
-   {!recovery?<div className="pup-auth-guest-why"><p>{guestPage.why}</p><p>After signing in you will stay on this page.</p>{guestPage.links?.length?<p>{guestPage.links.map(([href,label])=><a key={href} className="pup-link-button" href={href}>{label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>)}</p>:null}</div>:null}
+   <PawIdLogoLockup/>
+   <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?<><GameIcon name="fa-lock" size={24}/> Recover your account</>:mode==="register"?"Create your Paw ID":guestPage.title==="Paw ID"?"Sign in with Paw ID":<><GameIcon name="fa-dog" size={24}/> {guestPage.title}</>}</Text>
+   {!recovery?(guestPage.title==="Paw ID"||mode==="register"
+    ?<p className="pup-auth-subtext">One account across Pup Clinker, Puppy Clicker &amp; Kitty Tap</p>
+    :<div className="pup-auth-guest-why"><p>{guestPage.why}</p><p>After signing in you will stay on this page.</p>{guestPage.links?.length?<p>{guestPage.links.map(([href,label])=><a key={href} className="pup-link-button" href={href}>{label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>)}</p>:null}</div>):null}
    {!recovery?<View style={{flexDirection:"row",backgroundColor:"#0d1e29",borderRadius:14,padding:4,gap:5}} accessibilityRole="tablist">
     <button type="button" role="tab" aria-selected={mode==="signin"}
      disabled={busy} onClick={()=>chooseMode("signin")}
@@ -391,7 +385,6 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </button>
    </View>:null}
    <AuthStepBar step={1} labels={recovery?["1 · Recover","2 · Verify","3 · Session"]:undefined}/>
-   <p className="pup-auth-small">Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.</p>
    {(mode==="signin"||recovery)?<>
     <Text style={{...text,color:"#bcd1df",textAlign:"center"}}>{recovery
      ?"Use the Discord account already linked to your Paw ID. Ownership is verified before recovery."
@@ -407,14 +400,11 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
       required placeholder="Password" value={password} onChange={event=>setPassword(event.target.value)} onInput={event=>setPassword(event.currentTarget.value)}
       disabled={busy||!client}/>
      <button className="pup-signin-submit" type="submit" disabled={busy||!client}>
-      {busy?"Verifying…":"Continue"}
+      {busy?"Verifying…":"Sign In"}
      </button>
-     <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — verification is coming soon and is skipped for now.</p>
+     <p className="pup-auth-small">Sign In goes straight to <strong>Stay signed in</strong> — verification is coming soon and is skipped for now.</p>
     </form>:null}
     {!recovery?<AuthOrDivider/>:null}
-    <DiscordButton disabled={busy||!client} onClick={()=>void loginDiscord()}>
-     {busy?"Opening Discord…":recovery?"Recover with linked Discord":"Sign in with Discord"}
-    </DiscordButton>
     {!recovery?<>
      <PasskeyButton disabled={busy||!client||!passkeySupport.supported} onClick={()=>void loginPasskey()}>
       {busy?"Waiting for passkey…":"Sign in with a passkey"}
@@ -423,6 +413,9 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
       ?<p className="pup-auth-small">Use a passkey you added in Account → Security on puppy-clicker.vercel.app — fingerprint, face, PIN or security key, no password to type.</p>
       :<p className="pup-auth-small">{passkeySupportMessage(passkeySupport)}</p>}
     </>:null}
+    <DiscordButton disabled={busy||!client} onClick={()=>void loginDiscord()}>
+     {busy?"Opening Discord…":recovery?"Recover with linked Discord":"Sign in with Discord"}
+    </DiscordButton>
     {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Paw ID. Verification codes are coming soon and are skipped for now — after recovering you'll choose how long to stay signed in.</p>:null}
     {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Paw IDs have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
@@ -431,9 +424,13 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     {recovery?<Text style={{...text,fontSize:12,color:"#bbccdc",lineHeight:20}}>
      No access to Discord or your password? Use the <a className="pup-link-button" href="/recovery">full recovery page</a> for verified-email reset links and manual staff review, or the Android app's Settings → Support. Support requires independent proof of ownership.
     </Text>:null}
-    <a className="pup-link-button" href={recovery?"/account":"/recovery"}>
-     {recovery?<><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Paw ID sign-in</>:"Forgot your username or password? Recover account"}
-    </a>
+    <div className="pup-auth-footrow">
+     <a className="pup-link-button" href={recovery?"/account":"/recovery"}>
+      {recovery?<><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Paw ID sign-in</>:"Forgot your login?"}
+     </a>
+     <span aria-hidden="true">|</span>
+     <span>Formerly Pup Account</span>
+    </div>
     <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Paw ID verification protects your identity and cloud progress on web and Android.</Text>
    </>:<>
    <WebRegister onAuthenticated={(newUser,account)=>{

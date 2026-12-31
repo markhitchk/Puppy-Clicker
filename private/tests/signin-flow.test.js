@@ -34,7 +34,7 @@ test("stepped flow: Continue skips disabled verify to dedicated Stay screen",()=
  const gate=read("../src/game/web/AccountGate.jsx");
  const flow=read("../src/account/AuthFlow.jsx");
  assert.match(gate,/AuthStepBar step=\{1\}/);
- assert.match(gate,/Continue goes straight to/);
+ assert.match(gate,/Sign In goes straight to/);
  assert.match(gate,/verification is coming soon and is skipped for now/);
  assert.match(flow,/1 · Sign in/);
  assert.match(flow,/2 · Verify/);

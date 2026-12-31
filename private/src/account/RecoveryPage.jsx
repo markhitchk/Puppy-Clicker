@@ -2,7 +2,7 @@ import PasswordField from "./PasswordField.jsx";
 import React,{useEffect,useState} from "react";
 import {client} from "../lib/supabase.js";
 import {beginPuppyDiscord,verifyPuppySession,applySessionChoice,puppyAuthMessage} from "../game/web/puppyOAuth.js";
-import {AuthStepBar,StaySignedInScreen,SignedInDone,DiscordButton} from "./AuthFlow.jsx";
+import {AuthStepBar,StaySignedInScreen,SignedInDone,DiscordButton,PawIdLogoLockup} from "./AuthFlow.jsx";
 import {pendingSessionChoice,clearPendingSessionChoice,rememberedSessionChoice,setPublicSessionMode} from "../lib/sessionDuration.js";
 
 import {completeRecoveryCallback,emailLinkMessage} from "../game/web/recoveryCallback.js";
@@ -223,8 +223,7 @@ export default function RecoveryPage(){
  };
  return <div className="account-content recovery-content">
   <div className="account-heading">
-   <img className="account-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
-   <p className="eyebrow"><i className="fas fa-lock" aria-hidden="true"/> PAW ID · SECURE RECOVERY</p>
+   <PawIdLogoLockup className="pawid-lockup--heading"/>
    <h1>Recover your Paw ID</h1>
    <p>Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.</p>
    <p>Restore account access without creating a new player or losing your linked Android game progress.</p>

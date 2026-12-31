@@ -6,6 +6,16 @@ import {SESSION_CHOICES,normalizeSessionChoice} from "../lib/sessionDuration.js"
 // screen, the signed-in summary, the shared auth error pop-up and the
 // blurple Discord button. Approved renders: signin-renders/flow-*.html.
 
+// Clean-divider logo lockup (design C): Puppy Clicker and Paw ID
+// side by side at the same height, split by a thin cyan divider.
+export function PawIdLogoLockup({className=""}){
+ return <div className={"pawid-lockup "+className}>
+  <img className="pawid-lockup-game" src="/assets/logos/puppy_clicker.png" alt="Puppy Clicker" />
+  <span className="pawid-lockup-divider" aria-hidden="true"/>
+  <img className="pawid-lockup-pawid" src="/assets/logos/paw_id.svg" alt="Paw ID" />
+ </div>;
+}
+
 export function AuthStepBar({step=1,labels=["1 · Sign in","2 · Verify","3 · Session"]}){
  return <div className="pup-auth-steps" aria-label={"Step "+step+" of "+labels.length}>
   {labels.map((label,index)=>{
