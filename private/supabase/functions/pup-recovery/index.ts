@@ -3,9 +3,10 @@ import {createClient} from "npm:@supabase/supabase-js@2.117.1";
 // Manual intake is intentionally separate from sign-in and account recovery
 // authorization. A submitted form never updates credentials, Discord links,
 // Android installation ownership or cloud-save records.
+// Shared Paw ID recovery intake: both games' production origins only.
 const ORIGINS=new Set([
- "https://puppy-clicker.vercel.app","http://localhost:5173",
- "http://127.0.0.1:4173"
+ "https://puppy-clicker.vercel.app","https://kittytap.vercel.app",
+ "http://localhost:5173","http://127.0.0.1:4173"
 ]);
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME=/^[A-Za-z0-9_-]{3,20}$/;

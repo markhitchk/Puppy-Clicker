@@ -20,13 +20,18 @@ export const PUPPY_WEB_REDIRECT_URI =
   "https://puppy-clicker.vercel.app/auth/discord/callback";
 // Preserve the Android relay callback for any already-started sessions.
 // Only exact, preapproved website origins may supply browser OAuth codes.
+// Paw ID is shared across games: Kitty Tap authenticates against this
+// same function, so its exact production origin/callback are allowlisted
+// alongside Puppy Clicker's. No wildcards or preview domains.
 const ALLOWED_DISCORD_REDIRECTS = new Set([
   PUPPY_WEB_REDIRECT_URI,
+  "https://kittytap.vercel.app/auth/discord/callback",
   "discord-1547982688898777118:/authorize/callback",
   "http://localhost:5173/auth/discord/callback",
   "http://127.0.0.1:4173/auth/discord/callback"
 ]);
 const SAFE_ORIGINS = new Set(["https://puppy-clicker.vercel.app",
+  "https://kittytap.vercel.app",
   "http://127.0.0.1:4173","http://localhost:5173"]);
 const json=(status,body,origin)=>new Response(JSON.stringify(body),{
  status,headers:{"content-type":"application/json","cache-control":"no-store",
