@@ -171,7 +171,7 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
    {!requiredAtStartup?<Pressable accessibilityRole="button" onPress={close} style={styles.secondary}><Text style={styles.secondaryText}>{onboarding?<><GameIcon name="fa-arrow-left" size={14}/> Back to account setup</>:<><GameIcon name="fa-arrow-left" size={14}/> Back to Puppy Clicker</>}</Text></Pressable>:null}
    <Text style={styles.logo}><GameIcon name="fa-dog" size={24}/> Puppy Clicker [Beta]</Text>
    <Text style={styles.title}>{verified?'Paw ID connected':onboarding?'Set up Paw ID':'Sign in to Puppy Clicker'}</Text>
-   <Text style={styles.body}>{onboarding?'Use a Paw ID username and password, or connect Discord instead. A support email is optional.':'Paw ID (formerly Pup Account) is the shared login for Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. You can use credentials or Discord, without replacing your Play app.'}</Text>
+   <Text style={styles.body}>{onboarding?'Use a Paw ID username and password, or connect Discord instead. A support email is optional.':'Paw ID (formerly Pup Account) is the shared login for Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress. You can use credentials or Discord, without replacing your Play app.'}</Text>
    <View style={styles.card}>
     <Text style={styles.label}>PAW ID</Text>
     <Text style={styles.value}>{verified?'Connected':state.status==='DEVICE_TRANSFER_REQUIRED'?'DEVICE TRANSFER REQUIRED':'Sign-in required'}</Text>

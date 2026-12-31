@@ -92,7 +92,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     <small>@{profile.username}</small>
    </div>
   </div>
-  <p>Complete your Paw ID registration. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. Your Discord identity will be securely linked to this new account. Existing accounts are never replaced.</p>
+  <p>Complete your Paw ID registration. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress. Your Discord identity will be securely linked to this new account. Existing accounts are never replaced.</p>
   <form className="profile-form" onSubmit={register}>
    <label htmlFor="discord-signup-username">Paw ID username</label>
    <input id="discord-signup-username" type="text" name="username" autoComplete="username" value={username}

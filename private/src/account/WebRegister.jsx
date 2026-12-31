@@ -161,7 +161,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
   }finally{setBusy(false);}
  }
  return <div className="account-auth-register android-auth-register">
-  <p className="account-auth-description">Create a new Paw ID to play on the web. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. Already play on Android? Use <strong>Sign In</strong> to keep your existing account and cloud progress. Both legal policies require acceptance.</p>
+  <p className="account-auth-description">Create a new Paw ID to play on the web. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress. Already play on Android? Use <strong>Sign In</strong> to keep your existing account and cloud progress. Both legal policies require acceptance.</p>
   {discordSignup?<DiscordSignupForm signup={discordSignup} onAuthenticated={onAuthenticated} onSignIn={onSignIn}/>:<>
   <form className="profile-form" onSubmit={register} aria-label="Create Paw ID" autoComplete="on" noValidate>
    <label htmlFor="reg-name">Paw ID username</label>

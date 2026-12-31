@@ -68,7 +68,7 @@ export default function AccountOnboarding({flow,account,notifications,onConnect}
      {legalLinks}<T muted style={[styles.small,{textAlign:'center'}]}>Puppy Clicker is in active development. Features and balance may change.</T>
     </View>:null}
     {step===1?<>
-     <T muted style={styles.small}>Choose a Paw ID username and password, or sign in with Discord. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. Email is optional and used only for manual support contact. Both legal policies require separate acceptance.</T>
+     <T muted style={styles.small}>Choose a Paw ID username and password, or sign in with Discord. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress. Email is optional and used only for manual support contact. Both legal policies require separate acceptance.</T>
      <Card>
       <View style={styles.row}><Image source={({uri:"/assets/logos/puppy_clicker.png"})} accessibilityLabel="Paw ID" resizeMode="contain" style={styles.featureIcon}/><View style={{flex:1}}><T style={styles.cardTitle}>Paw ID</T><T muted style={styles.small}>{connected?'@'+account.username:'The game’s own account system'}</T></View><T style={styles.badge}>{connected?'CONNECTED':'PAW ID'}</T></View>
       <T muted style={styles.small}>{connected?'Your Paw ID is connected and protected by PupEye.':'Register or sign in using only your Paw ID username and password. Your progression is stored securely in the cloud.'}</T>

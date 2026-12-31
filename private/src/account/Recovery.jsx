@@ -60,7 +60,7 @@ export default function RecoveryPage(){
   <div className="recovery-intro">
    <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PAW ID SECURITY</p>
    <h1>Recover your Paw ID</h1>
-   <p>Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress.</p>
+   <p>Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.</p>
    <p>Your identity has been verified. You can recover your username and create a new password without replacing your Android account or losing your cloud save.</p>
   </div>
   <div className="recovery-grid">

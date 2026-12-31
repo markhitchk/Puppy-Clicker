@@ -324,7 +324,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <img className="pup-auth-intro-logo" src="/assets/logos/puppy_clicker.png" alt="" />
     <p className="pup-auth-eyebrow">PUPPY CLICKER · PAW ID</p>
     <h1>{recovery?"Recover your Paw ID":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
-    <p>Paw ID (formerly Pup Account) is your one account for Pup Clinker, Puppy Clicker and Kitty Clicker. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress.</p>
+    <p>Paw ID (formerly Pup Account) is your one account for Pup Clinker, Puppy Clicker and Kitty Tap. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.</p>
     <div className="pup-auth-benefits"><span><i className="fas fa-paw" aria-hidden="true"/> Your puppy collection</span><span><i className="fas fa-lock" aria-hidden="true"/> Verified account protection</span><span><i className="fas fa-cloud" aria-hidden="true"/> Linked cloud progress</span></div>
     <img className="pup-auth-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
     {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Paw ID keeps its own progress.</p>:null;})()}
@@ -391,7 +391,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </button>
    </View>:null}
    <AuthStepBar step={1} labels={recovery?["1 · Recover","2 · Verify","3 · Session"]:undefined}/>
-   <p className="pup-auth-small">Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress.</p>
+   <p className="pup-auth-small">Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.</p>
    {(mode==="signin"||recovery)?<>
     <Text style={{...text,color:"#bcd1df",textAlign:"center"}}>{recovery
      ?"Use the Discord account already linked to your Paw ID. Ownership is verified before recovery."

@@ -12,14 +12,14 @@ const SUMMARIES={
   "We handle account, game, security and website-activity information to run Puppy Clicker, protect accounts, and answer support and privacy requests.",
   "Leaderboard participation is opt-in. Community chat is screened and is not end-to-end encrypted.",
   "Website activity records are kept for a limited time — the policy below gives the periods — and you can use the Privacy Center to exercise your privacy rights.",
-  "Asking for erasure starts a reviewed process; it does not delete your account automatically, and some records may be kept where the law allows or requires it. Deleting your Paw ID removes the account and progress for Pup Clinker, Puppy Clicker and Kitty Clicker."],
+  "Asking for erasure starts a reviewed process; it does not delete your account automatically, and some records may be kept where the law allows or requires it. Deleting your Paw ID removes your account and its linked cloud progress for Pup Clinker and Puppy Clicker. It does not delete saves stored only on your device, or separate Kitty Tap progress."],
  terms:[
-  "Keep your Paw ID sign-in details secure. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress.",
+  "Keep your Paw ID sign-in details secure. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.",
   "Play fair: PupEye protects the game economy, and suspicious transactions may be rejected.",
   "Chat is screened and is not end-to-end encrypted. Be kind, and do not share personal information — yours or anyone else's.",
   "If you are below the age where you can consent to online services where you live, a parent or guardian must agree and supervise.",
   "Donations are voluntary and grant no items, currency or advantages. Treats are virtual, with no cash value and no real-money prizes.",
-  "Use the Privacy Center for data requests. Erasure is reviewed and does not instantly delete your account. Deleting your Paw ID removes the account and progress for Pup Clinker, Puppy Clicker and Kitty Clicker."]
+  "Use the Privacy Center for data requests. Erasure is reviewed and does not instantly delete your account. Deleting your Paw ID removes your account and its linked cloud progress for Pup Clinker and Puppy Clicker. It does not delete saves stored only on your device, or separate Kitty Tap progress."]
 };
 const EFFECTIVE_DATE={privacy:"Effective December 28, 2026 · Version 3",terms:"Effective December 6, 2026 · Version 2"};
 const WHAT_CHANGED={

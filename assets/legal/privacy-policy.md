@@ -159,7 +159,7 @@ Local Puppy Clicker information remains on the device until it is:
 
 Exported backup files remain wherever the user chooses to save them until the user deletes them.
 
-Server-side PupEye/account records may remain while needed to protect the player's account, prevent save or transaction replay, resolve device migrations, or handle Support review. Deleting your Paw ID removes the account and progress for Pup Clinker, Puppy Clicker and Kitty Clicker. Account deletion is staff-reviewed; server records are removed or anonymized where they are no longer required for security or legal purposes, and some records may be retained where the law requires.
+Server-side PupEye/account records may remain while needed to protect the player's account, prevent save or transaction replay, resolve device migrations, or handle Support review. Deleting your Paw ID removes your account and its linked cloud progress for Pup Clinker and Puppy Clicker. It does not delete saves stored only on your device, or separate Kitty Tap progress. Account deletion is staff-reviewed; server records are removed or anonymized where they are no longer required for security or legal purposes, and some records may be retained where the law requires.
 
 ## 11. Children and Age-Sensitive Features
 
