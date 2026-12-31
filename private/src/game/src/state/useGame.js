@@ -73,7 +73,7 @@ export function useGame(){
  const refreshFairplay=useCallback(async()=>{
   try{
    if(!client||!pupAccount?.id)return;
-   const {data,error}=await client.functions.invoke("pup-web-auth",{
+   const {data,error}=await client.functions.invoke("paw-id-auth",{
     body:{action:"fairplay-status"},timeout:10000
    });
    if(!error&&data?.fairplay)applyFairplay(data.fairplay);
@@ -134,7 +134,7 @@ export function useGame(){
    if(!alive||busy||document.visibilityState==='hidden')return;
    busy=true;
    try{
-    const {data,error}=await client.functions.invoke('pup-web-auth',{
+    const {data,error}=await client.functions.invoke('paw-id-auth',{
      body:{action:'notifications-read'},timeout:15000
     });
     if(!alive||error||!Array.isArray(data?.notifications))return;
@@ -171,7 +171,7 @@ export function useGame(){
   const superseded=()=>request!==generation.current||draining.current||pending.current>0||revision.current!==startedRevision;
   setSyncStatus(old=>({...old,state:"LOADING",errorCode:null}));
   try{
-   const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"cloud-save-read"},timeout:15000});
+   const {data,error}=await client.functions.invoke("paw-id-auth",{body:{action:"cloud-save-read"},timeout:15000});
    if(error||!data?.verified||data.account?.id!==pupAccount.id)
     throw new Error(error?await functionError(error):"PUP_ACCOUNT_VERIFICATION_FAILED");
    applyParental(data.account);
@@ -212,7 +212,7 @@ export function useGame(){
  // Replies with missing receipts are never acknowledged, even after a timeout.
  const refreshForConflict=useCallback(async()=>{
   try{
-   const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"cloud-save-read"},timeout:15000});
+   const {data,error}=await client.functions.invoke("paw-id-auth",{body:{action:"cloud-save-read"},timeout:15000});
    if(error||!data?.verified||data.account?.id!==pupAccount.id||!data.cloud?.exists)return false;
    applyParental(data.account);
    // The server snapshot is authoritative even when its revision is lower
@@ -262,7 +262,7 @@ export function useGame(){
     }
     setSyncStatus({state:"SAVING",revision:revision.current,errorCode:null});
     try{
-     const {data,error}=await client.functions.invoke("pup-web-auth",{
+     const {data,error}=await client.functions.invoke("paw-id-auth",{
       body:{action:"gameplay",operationId:op.id,expectedRevision:revision.current,intent:op.intent},headers:{"x-pup-path":globalThis.location?.pathname||"/play"},timeout:15000
      });
      if(error||!data?.saved||!data.cloud?.exists||data.operationId!==op.id)
@@ -420,7 +420,7 @@ export function useGame(){
     if(request&&hasSystemNotices){
      // Preserve Mark All Read → Clear Read ordering on both browser and server.
      notificationQueue.current=notificationQueue.current.catch(()=>{}).then(async()=>{
-      const {data,error}=await client.functions.invoke('pup-web-auth',{body:request,timeout:15000});
+      const {data,error}=await client.functions.invoke('paw-id-auth',{body:request,timeout:15000});
       if(error||data?.updated!==true)throw new Error('PUP_NOTIFICATIONS_UPDATE_FAILED');
       void notificationSyncRef.current?.();
      }).catch(()=>{
@@ -447,7 +447,7 @@ export function useGame(){
     const advisory=summarizeTapRegularity(samples);
     if(advisory){
      lastAdvisoryAt.current=now;
-     void client.functions.invoke("pup-web-auth",{
+     void client.functions.invoke("paw-id-auth",{
       body:{action:"fairplay-signal",...advisory},timeout:10000
      }).then(({data,error})=>{
       if(!error&&data?.fairplay)applyFairplay(data.fairplay);
@@ -546,7 +546,7 @@ export function useGame(){
  const updateAccountName=useCallback(async name=>{
   const displayName=String(name||"").trim().slice(0,24);
   if(displayName.length<2)throw Error("Display name must be at least 2 characters");
-  const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"account-update",displayName}});
+  const {data,error}=await client.functions.invoke("paw-id-auth",{body:{action:"account-update",displayName}});
   if(error||!data?.updated)throw Error("PUP_ACCOUNT_UPDATE_FAILED");
   dispatch({type:"hydrate",game:decorateGame({...latest.current.game,guestName:data.displayName}),now:Date.now(),readOnly:true});
   return true;
@@ -560,7 +560,7 @@ export function useGame(){
   if(settings!==undefined)body.settings=settings;
   if(pin)body.pin=pin;
   if(newPin)body.newPin=newPin;
-  const {data,error}=await client.functions.invoke("pup-web-auth",{body});
+  const {data,error}=await client.functions.invoke("paw-id-auth",{body});
   if(error||!data?.verified)throw new Error(error?await functionError(error):"PARENTAL_SETTINGS_UPDATE_FAILED");
   const normalized=normalizeParentalSettings(data.parentalSettings);
   setParentalSettingsState(normalized);

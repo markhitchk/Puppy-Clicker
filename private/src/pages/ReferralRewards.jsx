@@ -7,7 +7,7 @@ export default function ReferralRewards({client,accountId}){
  async function refresh(){
   const id=++active.current;setLoading(true);setFailed(false);
   try{
-   const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"referral-status"}});
+   const {data,error}=await client.functions.invoke("paw-id-auth",{body:{action:"referral-status"}});
    if(error||!data?.referrals)throw Error("REFERRAL_STATUS");
    if(active.current===id)setSummary(data.referrals);
   }catch{if(active.current===id){setSummary(null);setFailed(true);}}

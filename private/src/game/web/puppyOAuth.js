@@ -9,7 +9,7 @@ import {AUTH_ERRORS,authErrorHelp} from './auth-errors.js';
 export const PUPPY_DISCORD_CLIENT_ID="1547982688898777118";
 export const PUPPY_DISCORD_REDIRECT_URI="https://puppy-clicker.vercel.app/auth/discord/callback";
 export const PUPPY_ANDROID_DISCORD_REDIRECT_URI="discord-1547982688898777118:/authorize/callback";
-const AUTH_URL=puppyService.url+"/functions/v1/pup-web-auth";
+const AUTH_URL=puppyService.url+"/functions/v1/paw-id-auth";
 const PUBLISHABLE_KEY=puppyService.key;
 const PENDING_KEY="puppy-web-discord-pkce-pending-v3";
 const SIGNUP_KEY="puppy-web-discord-signup-v1";

@@ -118,7 +118,7 @@ export function PupEyeAccountStatus(){
   try{
    // The Edge Function resolves the account from this browser's authenticated
    // session. No account ID, username or private score is sent from the page.
-   const {data,error}=await client.functions.invoke("pup-web-auth",{
+   const {data,error}=await client.functions.invoke("paw-id-auth",{
     body:{action:"fairplay-status"}
    });
    if(error||!data?.fairplay||

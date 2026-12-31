@@ -27,7 +27,7 @@ export default function RecoveryPage(){
   try{
    // Server verifies this session's Paw ID and reserved username.
    // This flow never accepts an arbitrary player ID or Discord ID.
-   const check=await client.functions.invoke("pup-web-auth",{
+   const check=await client.functions.invoke("paw-id-auth",{
     body:{action:"credential-check",username}
    });
    if(check.error||check.data?.available!==true)
@@ -40,7 +40,7 @@ export default function RecoveryPage(){
    passwordUpdated=true;
 
    // Link password login to the same pre-existing account, never a new save.
-   const link=await client.functions.invoke("pup-web-auth",{
+   const link=await client.functions.invoke("paw-id-auth",{
     body:{action:"credential-link",username}
    });
    if(link.error||link.data?.updated!==true)

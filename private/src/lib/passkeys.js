@@ -1,4 +1,4 @@
-// Puppy Clicker passkeys via the custom paw-id-passkey Edge
+// Puppy Clicker passkeys via the unified paw-id-auth Edge
 // Function -- the same verifier Kitty Tap uses (Mark approved
 // moving Puppy Clicker onto it 2026-12-31).
 //
@@ -23,7 +23,7 @@ import {getActivitySessionId} from "./webActivity.js";
 
 export const PASSKEY_ORIGIN="https://puppy-clicker.vercel.app";
 export const PASSKEY_RP_ID="puppy-clicker.vercel.app";
-const PASSKEY_URL=puppyService.url+"/functions/v1/paw-id-passkey";
+const PASSKEY_URL=puppyService.url+"/functions/v1/paw-id-auth";
 
 async function passkeyRequest(action,payload={},accessToken=null){
  let response;

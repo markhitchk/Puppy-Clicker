@@ -213,7 +213,7 @@ test("passkey sign-in: options, ceremony, token_hash, Paw ID verification",async
   assert.deepEqual(calls,["auth-options","auth-verify",
    ["verifyOtp",{token_hash:"hash1",type:"magiclink"},true,"signin"],
    ["verify",true,{force:true}]]);
-  assert.ok(fetches.every(([url])=>url.endsWith("/functions/v1/paw-id-passkey")));
+  assert.ok(fetches.every(([url])=>url.endsWith("/functions/v1/paw-id-auth")));
   assert.equal(pendingSessionChoice().context,"signin");
  });
 });
@@ -390,7 +390,7 @@ test("verifier SQL + function enforce the security invariants",()=>{
  assert.match(sql,/default 'kittytap\.vercel\.app'/); // old Kitty fn keeps working pre-redeploy
  assert.match(sql,/revoke all on public\.paw_id_passkeys from public,anon,authenticated/);
  assert.match(sql,/revoke all on public\.paw_id_passkey_challenges from public,anon,authenticated/);
- const fn=read("../supabase/functions/paw-id-passkey/index.ts");
+ const fn=read("../supabase/functions/paw-id-auth/passkey.ts");
  // Both sites allowlisted; RP derived from Origin, never the body.
  assert.match(fn,/"https:\/\/puppy-clicker\.vercel\.app":\{rpId:"puppy-clicker\.vercel\.app"/);
  assert.match(fn,/"https:\/\/kittytap\.vercel\.app":\{rpId:"kittytap\.vercel\.app"/);
@@ -411,22 +411,27 @@ test("verifier SQL + function enforce the security invariants",()=>{
  assert.match(fn,/ORIGIN_NOT_ALLOWED/);
 });
 
-// The paw-id-passkey function is a single dashboard-pasted file and
-// cannot be imported in Node (npm:/jsr: specifiers, Deno env), so
-// its self-contained #auth-log notify block is extracted between its
-// markers and exercised directly with a stubbed admin client.
+// passkey.ts cannot be imported in Node (npm:/jsr: specifiers, Deno
+// env), so its #auth-log notify block is extracted between markers
+// and exercised with a stubbed admin client plus the REAL shared
+// notify module (_shared/auth-discord-webhook.ts) it now imports.
 import vm from "node:vm";
+const hook=await import("../supabase/functions/_shared/auth-discord-webhook.ts");
 function loadNotifyBlock(admin){
- const fn=read("../supabase/functions/paw-id-passkey/index.ts");
+ const fn=read("../supabase/functions/paw-id-auth/passkey.ts");
  const start=fn.indexOf("// --- #auth-log notify");
  const end=fn.indexOf("// --- end #auth-log notify ---");
  assert.ok(start>=0&&end>start,"notify block markers present");
  const block=fn.slice(start,end);
- const sandbox={admin,console:{error(){}},browserSessionId:req=>{
+ const sandbox={admin,console:{error(){},log(){}},
+  clientIp:hook.clientIp,notifyAuthEvent:hook.notifyAuthEvent,
+  pupAvatarUrl:hook.pupAvatarUrl,siteForOrigin:hook.siteForOrigin,
+  summarizeUserAgent:hook.summarizeUserAgent,
+  browserSessionId:req=>{
   const sid=req.headers.get("x-pup-session-id")||"";
   return /^[0-9a-f-]{36}$/i.test(sid)?sid:null;}};
  return vm.runInNewContext(
-  block+";({schedulePasskeyAuthNotify,passkeyAuthPayload})",sandbox);
+  block+";({schedulePasskeyAuthNotify})",sandbox);
 }
 const KITTY={rpId:"kittytap.vercel.app",origin:"https://kittytap.vercel.app",
  source:"kitty",name:"Kitty Tap",defaultName:"Kitty Tap passkey",
@@ -489,7 +494,7 @@ test("passkey auth-log notify: known-credential failure posts, notify errors nev
  const embed=admin.rpcCalls[0][1].p_payload.embeds[0];
  assert.equal(embed.description.split("\n")[0],
   "**Site:** Puppy Clicker · puppy-clicker.vercel.app · **Method:** Passkey · **Status:** Failed");
- assert.match(embed.description,/Passkey verification failed/);
+ assert.match(embed.description,/Passkey sign-in invalid \(PASSKEY_SIGNIN_INVALID\)/);
  assert.equal(embed.author.icon_url,PUPPY.logo);
  // Enrichment failure still posts the basic embed.
  const admin2=notifyAdmin({enrichThrows:true});
@@ -499,11 +504,11 @@ test("passkey auth-log notify: known-credential failure posts, notify errors nev
   username:"harleytg"});
  assert.equal(admin2.rpcCalls.length,1);
  assert.match(admin2.rpcCalls[0][1].p_payload.embeds[0].description,
-  /Possible cloned passkey/);
+  /PASSKEY_SIGNIN_INVALID/);
 });
 
 test("passkey notify wiring: only known-credential auth-verify outcomes post",()=>{
- const fn=read("../supabase/functions/paw-id-passkey/index.ts");
+ const fn=read("../supabase/functions/paw-id-auth/passkey.ts");
  const authVerify=fn.slice(fn.indexOf('body.action==="auth-verify"'),
   fn.indexOf('body.action==="register-options"'));
  // Unknown credential / expired challenge stay silent (spam surface):
@@ -528,7 +533,8 @@ test("passkey notify wiring: only known-credential auth-verify outcomes post",()
   const section=next>0?rest.slice(0,next):rest;
   assert.doesNotMatch(section,/schedulePasskeyAuthNotify\(\{site/,action);
  }
- // Same Vault RPC as pup-web-auth; webhook URL never in the file.
- assert.match(fn,/admin\.rpc\("pup_web_notify_auth_discord"/);
+ // Shared notify module (same Vault RPC); webhook URL never in file.
+ assert.match(fn,/from "..\/_shared\/auth-discord-webhook\.ts"/);
+ assert.match(fn,/notifyAuthEvent\(n,\{db:admin\}\)/);
  assert.doesNotMatch(fn,/discord\.com\/api\/webhooks/);
 });

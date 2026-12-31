@@ -48,7 +48,7 @@ export async function syncPlayerPreferences({client,cache,publicMode,
  if(publicMode??isPublicSessionMode())return {status:'skipped-public'};
  if(!canPersistCustomization())return {status:'skipped-consent'};
  try{
-  const {data,error}=await client.functions.invoke('pup-web-auth',
+  const {data,error}=await client.functions.invoke('paw-id-auth',
    {body:{action:'preferences-read'}});
   if(error||!data?.verified)return {status:'unavailable'};
   const localAt=localUpdatedAt(cache);

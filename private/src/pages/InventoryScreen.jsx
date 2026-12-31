@@ -244,7 +244,7 @@ export function AccountInventoryPage(){
   const load=async()=>{
    try{
     if(!client||!pupAccount?.id)throw new Error('ACCOUNT_REQUIRED');
-    const {data,error}=await client.functions.invoke('pup-web-auth',{body:{action:'cloud-save-read'},timeout:15000});
+    const {data,error}=await client.functions.invoke('paw-id-auth',{body:{action:'cloud-save-read'},timeout:15000});
     if(error||data?.verified!==true||data.account?.id!==pupAccount.id)throw new Error('CLOUD_READ_FAILED');
     if(!data.cloud?.exists){
      if(active)setResult({loading:false,game:null,updatedAt:null,error:'No linked cloud game save was found. Sync your Puppy Clicker progress on Android first.'});

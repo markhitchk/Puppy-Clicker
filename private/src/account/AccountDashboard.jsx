@@ -237,7 +237,7 @@ function AccountDashboard(){
    return;
   }
   try{
-   const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"cloud-save-read"}});
+   const {data,error}=await client.functions.invoke("paw-id-auth",{body:{action:"cloud-save-read"}});
    if(error||!data?.verified)throw Error("CLOUD_CHECK_FAILED");
    setCloud({loading:false,exists:data.cloud?.exists===true,
     updatedAt:data.cloud?.updatedAt||null});
@@ -257,7 +257,7 @@ function AccountDashboard(){
   }
   setSaving(true);setStatus("");
   try{
-   const {data,error}=await client.functions.invoke("pup-web-auth",{body:{action:"account-update",displayName:name}});
+   const {data,error}=await client.functions.invoke("paw-id-auth",{body:{action:"account-update",displayName:name}});
    if(error||!data?.updated)throw Error("ACCOUNT_UPDATE_FAILED");
    setProfile(old=>({...old,displayName:data.displayName||name}));
    setDisplayName(data.displayName||name);setEditing(false);
@@ -305,14 +305,14 @@ function AccountDashboard(){
   try{
    // Confirm the session owns this account and the username is available
    // before Supabase Auth changes the signed-in user's own password.
-   const check=await client.functions.invoke("pup-web-auth",{
+   const check=await client.functions.invoke("paw-id-auth",{
     body:{action:"credential-check",username}
    });
    if(check.error||check.data?.available!==true)
     throw Error(check.data?.error||"CREDENTIAL_CHECK_FAILED");
    const updated=await client.auth.updateUser({password});
    if(updated.error)throw Error("PASSWORD_UPDATE_FAILED");
-   const linked=await client.functions.invoke("pup-web-auth",{
+   const linked=await client.functions.invoke("paw-id-auth",{
     body:{action:"credential-link",username}
    });
    if(linked.error||linked.data?.updated!==true)

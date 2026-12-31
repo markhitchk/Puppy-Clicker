@@ -7,7 +7,7 @@ import {puppyService} from './supabaseConfig.js';
 import {authStorage} from '../account/authStoragePlatform';
 // These are browser-safe *publishable* credentials, never service-role secrets.
 const {url,key}=puppyService;
-// Passkey sign-in/registration use the custom paw-id-passkey
+// Passkey sign-in/registration use the custom paw-id-auth
 // verifier (see lib/passkeys.js), shared with Kitty Tap. Supabase's
 // experimental passkey API is still opted into on web only, solely
 // to list/remove old Supabase-native Puppy Clicker passkeys, which

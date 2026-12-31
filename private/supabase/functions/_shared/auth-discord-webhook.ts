@@ -391,9 +391,9 @@ async function postViaFetch(target:string,payload:unknown,fetchImpl:typeof fetch
    body:JSON.stringify(payload),signal:AbortSignal.timeout(timeoutMs),redirect:'error'});
   if(!result.ok){
    const body=(await result.text().catch(()=>'' )).slice(0,1500);
-   console.error('discord webhook: HTTP '+result.status+' response: '+(body||'(empty body)'));
-  }
- }catch(e){console.error('discord webhook: network error: '+(e instanceof Error?e.message:String(e)));}
+   console.error('auth-log notify: fetch failed HTTP '+result.status+' response: '+(body||'(empty body)'));
+  }else console.log('auth-log notify: posted via fetch HTTP '+result.status);
+ }catch(e){console.error('auth-log notify: fetch network error: '+(e instanceof Error?e.message:String(e)));}
 }
 // The webhook URL lives in Supabase Vault as AUTH_WEBHOOK. The service-role
 // client calls public.pup_web_notify_auth_discord, a SECURITY DEFINER
@@ -403,12 +403,15 @@ async function postViaFetch(target:string,payload:unknown,fetchImpl:typeof fetch
 async function postViaVault(db:any,payload:unknown):Promise<boolean>{
  try{
   const {data,error}=await db.rpc('pup_web_notify_auth_discord',{p_payload:payload});
-  if(error){console.error('discord webhook: vault notify error: '+error.message);return false;}
-  if(data&&data.queued===false)
-   console.error('discord webhook: vault notify not queued: '+(data.reason||'unknown'));
+  if(error){console.error('auth-log notify: vault RPC error: '+error.message);return false;}
+  if(data&&data.queued===false){
+   console.error('auth-log notify: vault RPC not queued: '+(data.reason||'unknown'));
+   return false;
+  }
+  console.log('auth-log notify: queued via vault RPC');
   return true;
  }catch(e){
-  console.error('discord webhook: vault notify error: '+(e instanceof Error?e.message:String(e)));
+  console.error('auth-log notify: vault RPC error: '+(e instanceof Error?e.message:String(e)));
   return false;
  }
 }
@@ -417,7 +420,7 @@ export async function deliverDiscordPayload(payload:unknown,
  if(webhookUrl){await postViaFetch(webhookUrl,payload,fetchImpl,timeoutMs);return;}
  if(db&&typeof db.rpc==='function'&&await postViaVault(db,payload))return;
  const target=readWebhookSecret();
- if(!target){console.error('discord webhook: AUTH_WEBHOOK not set');return;}
+ if(!target){console.error('auth-log notify: no delivery path (vault RPC unavailable and AUTH_WEBHOOK not set)');return;}
  await postViaFetch(target,payload,fetchImpl,timeoutMs);
 }
 export async function notifyAuthEvent(n:AuthNotification,opts:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number,db?:any}={}){
@@ -452,12 +455,20 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
   locationFetchImpl?:typeof fetch,locationTimeoutMs?:number}={}){
  try{
   const body=await req.json();
-  if(!AUTH_ACTIONS.has(body?.action))return null;
+  if(!AUTH_ACTIONS.has(body?.action)){
+   console.log('auth-log notify: skipped, action not notifiable: '+
+    (typeof body?.action==='string'?body.action:'(none)'));
+   return null;
+  }
   const payload=await response.clone().json().catch(()=>({}));
   const claimed=body.action==='password-login'?body.login:
    ['register','discord-register'].includes(body.action)?body.username:null;
   const n=authNotificationFor(body.action,response.status,payload,typeof claimed==='string'?claimed:null,clientIp(req));
-  if(!n)return null;
+  if(!n){
+   console.log('auth-log notify: skipped, no notification for action '+
+    body.action+' status '+response.status);
+   return null;
+  }
   n.site=siteForOrigin(req.headers.get('origin'));
   n.device=summarizeUserAgent(req.headers.get('user-agent'));
   if(typeof context.signinDetail==='string'&&SIGNIN_DETAIL_TEXT[context.signinDetail])
@@ -548,7 +559,12 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
         timeoutMs:options.locationTimeoutMs});
    }catch{n.location=null;}
    await notifyAuthEvent(n,{...options,db:effDb});
-  })();
+   console.log('auth-log notify: done site='+(n.site?.id||'unknown')+
+    ' method='+n.provider+' status='+n.status);
+  })().catch(e=>console.error('auth-log notify: background task failed: '+
+   (e instanceof Error?e.message:String(e))));
+  console.log('auth-log notify: scheduled site='+n.site.id+
+   ' method='+n.provider+' status='+n.status);
   runInBackground(task);
   return {task};
  }catch{
