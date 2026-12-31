@@ -326,12 +326,14 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <h1>{recovery?"Recover your Paw ID":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
     <p>Paw ID (formerly Pup Account) is your one account for Pup Clinker, Puppy Clicker and Kitty Clicker. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress.</p>
     <div className="pup-auth-benefits"><span><i className="fas fa-paw" aria-hidden="true"/> Your puppy collection</span><span><i className="fas fa-lock" aria-hidden="true"/> Verified account protection</span><span><i className="fas fa-cloud" aria-hidden="true"/> Linked cloud progress</span></div>
+    <img className="pup-auth-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
     {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Paw ID keeps its own progress.</p>:null;})()}
    </div>
    <p className="pup-auth-intro-foot">Harley's Studios · Puppy Clicker</p>
   </aside>
   <section ref={panelRef} className="pup-auth-form" aria-label="Paw ID authentication" data-testid="pup-auth-form">
    <Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{height:85,width:110,alignSelf:"center"}}/>
+   <img className="pup-auth-form-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
    <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · PAW ID</Text>
    {doneInfo
     ?<SignedInDone username={pupAccount.username} choice={doneInfo.choice} expiresAt={doneInfo.expiresAt}
@@ -365,12 +367,14 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <h1>{recovery?"Recover your Paw ID":mode==="register"?"Your puppy journey starts here.":"Sign in to your puppy world."}</h1>
     <p>One Paw ID for your puppies, rewards and linked progress across the website and Android.</p>
     <div className="pup-auth-benefits"><span><i className="fas fa-paw" aria-hidden="true"/> Your puppy collection</span><span><i className="fas fa-lock" aria-hidden="true"/> Verified account protection</span><span><i className="fas fa-cloud" aria-hidden="true"/> Linked cloud progress</span></div>
+    <img className="pup-auth-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
     {(()=>{const preview=guestPreview();return preview?<p className="pup-auth-intro-foot"><i className="fas fa-gamepad" aria-hidden="true"/> Demo progress on this device: {preview.treats.toLocaleString("en-US")} Treats · {preview.puppies} puppies · {preview.taps.toLocaleString("en-US")} taps. It stays saved here in the demo; your Paw ID keeps its own progress.</p>:null;})()}
    </div>
    <p className="pup-auth-intro-foot">Harley's Studios · Puppy Clicker</p>
   </aside>
   <section ref={panelRef} className="pup-auth-form" aria-label="Paw ID authentication" data-testid="pup-auth-form">
    <Image source={{uri:"/assets/logos/puppy_clicker.png"}} resizeMode="contain" style={{height:85,width:110,alignSelf:"center"}}/>
+   <img className="pup-auth-form-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" />
    <Text style={{...text,fontSize:11,color:"#00e5ff",fontWeight:"900",textAlign:"center"}}>PUPPY CLICKER · {guestPage.label}</Text>
    <Text accessibilityRole="header" style={{fontSize:27,fontWeight:"900",color:"#fff",textAlign:"center"}}>{recovery?<><GameIcon name="fa-lock" size={24}/> Recover your account</>:mode==="register"?<><GameIcon name="fa-dog" size={24}/> Create your Paw ID</>:<><GameIcon name="fa-dog" size={24}/> {guestPage.title}</>}</Text>
    {!recovery?<div className="pup-auth-guest-why"><p>{guestPage.why}</p><p>After signing in you will stay on this page.</p>{guestPage.links?.length?<p>{guestPage.links.map(([href,label])=><a key={href} className="pup-link-button" href={href}>{label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>)}</p>:null}</div>:null}

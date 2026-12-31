@@ -406,7 +406,7 @@ function AccountDashboard(){
  const pupeyeChip=profile.pupeyeWeb?.mode==="server-verified"?"PupEye active":"PupEye checking";
  const askSignOut=()=>{setSignOutError("");setConfirmSignOut(true);};
  return <div className="account-content account-bc">
-  <div className="account-heading"><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PAW ID</p><h1>Your account</h1><p>View your verified Paw ID identity, profile picture and Android-linked account details. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. Only your signed-in account is shown.</p></div>
+  <div className="account-heading"><img className="account-pawid-logo" src="/assets/logos/paw_id.svg" alt="Paw ID" /><p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PAW ID</p><h1>Your account</h1><p>View your verified Paw ID identity, profile picture and Android-linked account details. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Clicker — each game keeps its own progress. Only your signed-in account is shown.</p></div>
   <div className="account-layout">
    <aside className="account-rail">
     <section className="portal-card account-profile-card" aria-label="Paw ID profile">

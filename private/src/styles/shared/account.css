@@ -687,3 +687,6 @@ html[data-puppy-theme="light"] .parental-choice{background:#eaf4fa;color:var(--s
 .kofi-store-puppies summary{cursor:pointer;padding:6px 0;font-weight:800;color:#8ce9ff;text-transform:capitalize}
 .kofi-store-puppies p{margin:4px 0 0;line-height:1.55;overflow-wrap:anywhere}
 .kofi-store-buy{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 16px;border-radius:12px;font-weight:900;text-decoration:none}
+.pup-auth-pawid-logo{width:150px;height:auto;object-fit:contain;margin-top:26px}
+.pup-auth-form-pawid-logo{width:120px;height:auto;object-fit:contain;align-self:center}
+.account-pawid-logo{width:130px;height:auto;object-fit:contain;display:block;margin-bottom:10px}
