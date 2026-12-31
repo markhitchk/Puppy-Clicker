@@ -1,4 +1,4 @@
-import {useEffect} from "react";
+import {useEffect,useRef,useState} from "react";
 import MeetPuppies from "./MeetPuppies.jsx";
 import {portraitSources} from "../game/web/portraitSources.js";
 import WebLoading from "../components/WebLoading.jsx";
@@ -12,6 +12,40 @@ function TryDemoLink(){
  const {t:tr}=useLanguage();
  const access=useDemoAccess();
  return access==="guest"?<a className="cta cta-secondary" href="/demo"><i className="fas fa-gamepad" aria-hidden="true"/> {tr("heroDemo")}</a>:null;
+}
+function PlayKittyTapLink(){
+ const [open,setOpen]=useState(false);
+ const linkRef=useRef(null),stayRef=useRef(null),dialogRef=useRef(null);
+ useEffect(()=>{if(open)stayRef.current?.focus();},[open]);
+ const close=()=>{setOpen(false);linkRef.current?.focus();};
+ const onClick=event=>{
+  // Keep the real href for ctrl/cmd/middle-click, new-tab and no-JS use;
+  // only a plain left-click gets the leaving confirmation.
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();setOpen(true);
+ };
+ const onKeyDown=event=>{
+  if(event.key==="Escape"){event.preventDefault();close();return;}
+  if(event.key!=="Tab")return;
+  const focusable=dialogRef.current?.querySelectorAll("button,a[href]");
+  if(!focusable?.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ };
+ return <>
+  <a ref={linkRef} className="cta cta-kitty" href="https://kittytap.vercel.app/" onClick={onClick}><i className="fas fa-cat" aria-hidden="true"/> Play Kitty Tap →</a>
+  {open?<div className="leaving-backdrop" onClick={event=>{if(event.target===event.currentTarget)close();}} onKeyDown={onKeyDown}>
+   <section ref={dialogRef} className="leaving-dialog" role="dialog" aria-modal="true" aria-labelledby="leaving-kitty-title" aria-describedby="leaving-kitty-body">
+    <h2 id="leaving-kitty-title">Leave Puppy Clicker?</h2>
+    <p id="leaving-kitty-body">You're heading to Kitty Tap (kittytap.vercel.app). Your Paw ID works there too — progress is separate.</p>
+    <div className="leaving-actions">
+     <button ref={stayRef} type="button" className="cta cta-secondary" onClick={close}>Stay here</button>
+     <a className="cta cta-kitty" href="https://kittytap.vercel.app/"><i className="fas fa-cat" aria-hidden="true"/> Go to Kitty Tap →</a>
+    </div>
+   </section>
+  </div>:null}
+ </>;
 }
 export function DemoPage({christmasDecor=false,newYearDecor=false}){
  const access=useDemoAccess();
@@ -27,7 +61,7 @@ export default function Home({christmasDecor=false,newYearDecor=false}){
     <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> {tr("heroLabel")}</p>
     <h1>{tr("heroLine1")}<br/><span>{tr("heroLine2")}</span></h1>
     <p className="hero-lede">{tr("heroIntro")}</p>
-    <div className="hero-actions"><a className="cta cta-primary" href="/play"><i className="fas fa-dog" aria-hidden="true"/> {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Paw ID</a><a className="cta cta-kitty" href="https://kittytap.vercel.app/"><i className="fas fa-cat" aria-hidden="true"/> Play Kitty Tap →</a></div>
+    <div className="hero-actions"><a className="cta cta-primary" href="/play"><i className="fas fa-dog" aria-hidden="true"/> {tr("heroPlay")}</a><TryDemoLink/><a className="cta cta-secondary" href="/account">Manage Paw ID</a><PlayKittyTapLink/></div>
     {newYearDecor?<p className="pup-ny-chip-row"><NewYearEventChip/></p>:christmasDecor&&<p className="pup-xmas-chip-row"><ChristmasEventChip/></p>}
     <p className="hero-note">Demo needs no account. Play uses your Paw ID so progress is saved.</p>
     <p className="hero-note">Already play on Android? Use your existing Paw ID to access your linked cloud progression. Gameplay access depends on your account's verified save.</p>

@@ -94,3 +94,12 @@ html button.puppy-webapp-banner-close{
  font-size:24px;font-weight:500;line-height:1;text-align:center;padding-bottom:2px;
  cursor:pointer;
 }
+
+/* Leaving confirmation for the home cross-game hero button (Home.jsx). */
+.leaving-backdrop{position:fixed;inset:0;z-index:11700;background:rgba(3,8,17,.85);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.leaving-dialog{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:22px;color:#f4f9fc;background:linear-gradient(160deg,rgba(23,16,41,.98),rgba(12,18,29,.98));border:1px solid rgba(249,168,212,.5);border-radius:18px;box-shadow:0 15px 48px rgba(0,0,0,.5)}
+.leaving-dialog h2{font-size:21px;margin:0 0 8px;color:#fff}
+.leaving-dialog p{margin:0;color:#e0ebf5;font-size:14px;line-height:1.55}
+.leaving-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.leaving-actions .cta{flex:1 1 150px}
+.leaving-dialog .cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
