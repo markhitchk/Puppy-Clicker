@@ -1201,6 +1201,84 @@ export const AUTH_ERRORS={
   "support": "Parental Settings changes need the account's Parental PIN. Ask the parent to enter it; there is no bypass.",
   "user": "Enter the Parental PIN to change Parental Settings."
  },
+ "PASSKEY_ACCOUNT_NOT_AVAILABLE": {
+  "category": "account",
+  "plain": "Passkey account not available",
+  "support": "Paw ID status is not active/blocked/review or account missing. Check pup_accounts status.",
+  "user": "This Paw ID is unavailable. Contact Puppy Clicker support."
+ },
+ "PASSKEY_ACTION_INVALID": {
+  "category": "user",
+  "plain": "Passkey action invalid",
+  "support": "Unknown paw-id-passkey action sent by client.",
+  "user": "That passkey action is not valid. Refresh and try again."
+ },
+ "PASSKEY_ALREADY_REGISTERED": {
+  "category": "user",
+  "plain": "Passkey already registered",
+  "support": "Credential ID already exists in paw_id_passkeys.",
+  "user": "This device already has a Puppy Clicker passkey for your Paw ID."
+ },
+ "PASSKEY_AUTH_REQUIRED": {
+  "category": "account",
+  "plain": "Passkey sign-in required",
+  "support": "Register/list/remove called without a valid Paw ID bearer session.",
+  "user": "Sign in to your Paw ID first, then add a Puppy Clicker passkey."
+ },
+ "PASSKEY_CHALLENGE_EXPIRED": {
+  "category": "user",
+  "plain": "Passkey challenge expired",
+  "support": "Challenge missing, used, expired, or bound to another user or RP.",
+  "user": "That passkey request expired. Try again."
+ },
+ "PASSKEY_LEGAL_REQUIRED": {
+  "category": "account",
+  "plain": "Passkey legal acceptance required",
+  "support": "Terms/privacy not accepted on the Paw ID.",
+  "user": "Open Puppy Clicker on Android and accept the current terms and privacy policy, then retry here."
+ },
+ "PASSKEY_LIMIT_REACHED": {
+  "category": "user",
+  "plain": "Passkey limit reached",
+  "support": "Account already has the maximum passkeys for this site.",
+  "user": "This Paw ID already has the maximum number of Puppy Clicker passkeys. Remove one before adding another."
+ },
+ "PASSKEY_NOT_FOUND": {
+  "category": "user",
+  "plain": "Passkey not found",
+  "support": "Remove targeted a passkey not owned by the caller.",
+  "user": "That passkey was already removed."
+ },
+ "PASSKEY_RATE_LIMIT": {
+  "category": "user",
+  "plain": "Passkey rate limit",
+  "support": "Too many challenge requests from one IP hash in 10 minutes.",
+  "user": "Too many passkey attempts right now. Wait a few minutes, or use your password or Discord."
+ },
+ "PASSKEY_REGISTER_INVALID": {
+  "category": "user",
+  "plain": "Passkey registration invalid",
+  "support": "WebAuthn registration verification failed (origin/RP/challenge/UV).",
+  "user": "That passkey could not be added. Try again, or keep using your password or Discord."
+ },
+ "PASSKEY_REQUEST_INVALID": {
+  "category": "user",
+  "plain": "Passkey request invalid",
+  "support": "Malformed paw-id-passkey request body.",
+  "user": "That passkey request was not valid. Refresh and try again."
+ },
+ "PASSKEY_SIGNIN_INVALID": {
+  "category": "user",
+  "plain": "Passkey sign-in invalid",
+  "support": "Unknown credential, verification failure, counter clone signal, or protected account. Indistinguishable by design.",
+  "user": "No Puppy Clicker passkey for this Paw ID was found, or it could not be verified. Sign in with your password or Discord, then add a new passkey in Account → Security."
+ },
+ "PASSKEY_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Passkey unavailable",
+  "support": "paw-id-passkey function or its tables are unavailable; check function logs and migration 20261231050000.",
+  "user": "Puppy Clicker passkeys are temporarily unavailable. Try again, or use your password or Discord."
+ },
  "PLAYER_IDENTITY_CONFLICT": {
   "category": "account",
   "plain": "Player identity conflict",

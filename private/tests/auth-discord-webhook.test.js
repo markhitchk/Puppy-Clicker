@@ -29,7 +29,9 @@ test('successful registration, login and failed login send clean Discord embeds'
   assert.equal(embed.title,undefined,'render D has no embed title');
   assert.equal(embed.thumbnail,undefined,'render D has no thumbnail');
   assert.equal(embed.footer,undefined,'no account row means no footer');
-  assert.ok(desc(embed).startsWith('**Method:** '));
+  // No Origin header in these requests: site is honestly Unknown,
+  // never guessed, and the Site segment leads the first line.
+  assert.ok(desc(embed).startsWith('**Site:** Unknown · **Method:** '),desc(embed));
   assert.ok(desc(embed).includes('**Status:** '+(outcome==='success'?'Success':'Failed')));
   assert.ok(desc(embed).includes('**Method:** '+(event==='registration'?'Registration':'Password')));
   assert.ok(desc(embed).includes('**IP:** [||'+publicIp+'||]'));
@@ -421,7 +423,7 @@ test('render D slim layout: one-line author header, grouped lines, footer',()=>{
  assert.equal(embed.author.icon_url,LOGO);
  assert.equal(embed.footer.text,'Account: Active \u00B7 Created: 2026-09-30');
  assert.deepEqual(desc(embed).split('\n'),[
-  '**Method:** Password \u00B7 **Status:** Success',
+  '**Site:** Puppy Clicker \u00B7 puppy-clicker.vercel.app \u00B7 **Method:** Password \u00B7 **Status:** Success',
   '**Device:** Chrome/Android \u00B7 **Account origin:** Android',
   '**Location:** California, United States',
   '**IP:** [||'+publicIp+'||] \u00B7 **Session:** 3ff874c2',
@@ -587,4 +589,75 @@ test('summarizeUserAgent: Windows sign-in never reads as Android',()=>{
  assert.ok(desc(embed).includes(
   '**Device:** Chrome/Windows \u00B7 **Account origin:** Android'));
  assert.doesNotMatch(desc(embed),/\*\*Platform:\*\*/);
+});
+
+test('site data: Origin decides Puppy vs Kitty branding, never the body',async()=>{
+ const cases=[
+  ['https://puppy-clicker.vercel.app','**Site:** Puppy Clicker · puppy-clicker.vercel.app',
+   'https://puppy-clicker.vercel.app',LOGO],
+  ['https://kittytap.vercel.app','**Site:** Kitty Tap · kittytap.vercel.app',
+   'https://kittytap.vercel.app',
+   'https://kittytap.vercel.app/assets/logos/kitty_clicker.png'],
+  ['http://localhost:5173','**Site:** Local dev · localhost:5173',
+   'https://puppy-clicker.vercel.app',LOGO],
+  ['http://127.0.0.1:4173','**Site:** Local dev · 127.0.0.1:4173',
+   'https://puppy-clicker.vercel.app',LOGO],
+  // A spoofed/unknown origin is labelled Unknown; its host text is
+  // never echoed into the embed.
+  ['https://evil.example','**Site:** Unknown',
+   'https://puppy-clicker.vercel.app',LOGO]
+ ];
+ for(const [origin,siteLine,url,icon] of cases){
+  const {calls,fetchImpl}=capture();
+  // Body claims the other site: must be ignored.
+  const result=await hook.notifyAuthResponse(
+   authReq({action:'password-login',login:'NewPup',password:'never-log',
+    site:'kittytap.vercel.app',origin:'https://kittytap.vercel.app'},
+    {origin,'x-forwarded-for':publicIp}),
+   new Response(JSON.stringify({access_token:'access-secret'}),{status:200}),
+   {},{},{fetchImpl,webhookUrl:'https://example.invalid/hook',
+    locationLookup:stubLocation});
+  await result.task;
+  assert.equal(calls.length,1,origin);
+  const embed=calls[0].body.embeds[0];
+  assert.ok(desc(embed).split('\n')[0].startsWith(siteLine+' · **Method:** Password'),
+   origin+': '+desc(embed).split('\n')[0]);
+  assert.equal(embed.author.url,url,origin);
+  assert.equal(embed.author.icon_url,icon,origin);
+  assert.doesNotMatch(JSON.stringify(calls[0].body),/evil\.example/);
+ }
+ assert.equal(hook.siteForOrigin(null).id,'unknown');
+ assert.equal(hook.siteForOrigin(undefined).name,'Unknown');
+ assert.equal(hook.siteForOrigin('https://kittytap.vercel.app.evil.example').id,
+  'unknown','suffix lookalikes are not Kitty Tap');
+});
+
+test('passkey provider renders Method: Passkey with site branding',()=>{
+ const embed=hook.discordPayload({event:'login',status:'success',
+  provider:'passkey',site:hook.KITTY_SITE,ip:publicIp,
+  timestamp:new Date().toISOString(),username:'harleytg'}).embeds[0];
+ assert.equal(desc(embed).split('\n')[0],
+  '**Site:** Kitty Tap · kittytap.vercel.app · **Method:** Passkey · **Status:** Success');
+ assert.equal(embed.author.url,'https://kittytap.vercel.app');
+ assert.equal(embed.author.icon_url,
+  'https://kittytap.vercel.app/assets/logos/kitty_clicker.png');
+ const failed=hook.discordPayload({event:'login',status:'failure',
+  provider:'passkey',site:hook.PUPPY_SITE,ip:publicIp,
+  timestamp:new Date().toISOString(),username:'harleytg',
+  reason:'PASSKEY_SIGNIN_INVALID',httpStatus:401}).embeds[0];
+ assert.ok(desc(failed).includes('**Method:** Passkey'));
+ assert.equal(failed.author.icon_url,LOGO);
+});
+
+test('outage summary carries the site that is failing',()=>{
+ const kitty=hook.discordOutagePayload('PUP_WEB_AUTH_UNAVAILABLE',10,
+  hook.KITTY_SITE).embeds[0];
+ assert.ok(desc(kitty).startsWith('**Site:** Kitty Tap · kittytap.vercel.app\n'));
+ assert.equal(kitty.author.url,'https://kittytap.vercel.app');
+ assert.equal(kitty.author.icon_url,
+  'https://kittytap.vercel.app/assets/logos/kitty_clicker.png');
+ const puppy=hook.discordOutagePayload('PUP_WEB_AUTH_UNAVAILABLE',10).embeds[0];
+ assert.ok(desc(puppy).startsWith(
+  '**Site:** Puppy Clicker · puppy-clicker.vercel.app\n'));
+ assert.equal(puppy.author.icon_url,LOGO);
 });

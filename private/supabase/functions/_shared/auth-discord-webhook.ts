@@ -2,11 +2,22 @@ import {isIP} from 'node:net';
 import {AUTH_ERRORS} from './auth-errors.ts';
 
 export type IpLocation={region:string|null,country:string|null};
+// Which site/app the sign-in happened on, derived ONLY from the
+// request Origin header (never the body, which a client could spoof
+// to mislabel the staff log). Paw ID is shared: Puppy Clicker and
+// Kitty Tap authenticate against the same pup-web-auth function, so
+// without this the #auth-log post cannot say where the player signed
+// in. Unknown/missing origins (non-browser clients; pup-web-auth
+// 403s them before any auth action runs) are labelled Unknown
+// rather than guessed from the user-agent.
+export type AuthSite={id:'puppy'|'kitty'|'dev'|'unknown',name:string,
+ domain:string|null,url:string,logo:string};
 export type AuthNotification={
  event:'registration'|'login';
  status:'success'|'failure';
  username:string|null;
- provider:'password'|'discord_oauth'|'registration';
+ provider:'password'|'discord_oauth'|'registration'|'passkey';
+ site?:AuthSite|null;
  ip:string|null;
  timestamp:string;
  reason?:string|null;
@@ -47,6 +58,28 @@ export function errorPlain(code:string|null,server:boolean):string|null{
 }
 const SITE_URL='https://puppy-clicker.vercel.app';
 const SITE_LOGO=SITE_URL+'/assets/logos/puppy_clicker.png';
+export const PUPPY_SITE:AuthSite={id:'puppy',name:'Puppy Clicker',
+ domain:'puppy-clicker.vercel.app',url:SITE_URL,logo:SITE_LOGO};
+export const KITTY_SITE:AuthSite={id:'kitty',name:'Kitty Tap',
+ domain:'kittytap.vercel.app',url:'https://kittytap.vercel.app',
+ logo:'https://kittytap.vercel.app/assets/logos/kitty_clicker.png'};
+const UNKNOWN_SITE:AuthSite={id:'unknown',name:'Unknown',domain:null,
+ url:SITE_URL,logo:SITE_LOGO};
+// Exact production origins only, mirroring pup-web-auth SAFE_ORIGINS
+// (plus its localhost dev origins). Any other Origin value is not
+// echoed into the embed: an arbitrary host string is attacker-chosen
+// text and must not reach Discord markdown.
+export function siteForOrigin(origin:string|null|undefined):AuthSite{
+ if(origin==='https://puppy-clicker.vercel.app')return PUPPY_SITE;
+ if(origin==='https://kittytap.vercel.app')return KITTY_SITE;
+ const dev=/^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.exec(origin||'');
+ if(dev)return {id:'dev',name:'Local dev',
+  domain:dev[1]+(dev[2]||''),url:SITE_URL,logo:SITE_LOGO};
+ return UNKNOWN_SITE;
+}
+export function siteLabel(site:AuthSite):string{
+ return site.name+(site.domain?' \u00B7 '+site.domain:'');
+}
 const SHORT_TEXT=/^[A-Za-z0-9_ .-]{1,40}$/;
 const DISCORD_ID=/^\d{5,25}$/;
 function cleanText(value:unknown,max=40):string|null{
@@ -285,7 +318,11 @@ export function discordPayload(n:AuthNotification){
  let authorName=title+' \u2014 '+identity;
  if(authorName.length>256)authorName=authorName.slice(0,255).trimEnd()+'\u2026';
  const method=n.provider==='password'?'Password'
-  :n.provider==='discord_oauth'?'Discord':'Registration';
+  :n.provider==='discord_oauth'?'Discord'
+  :n.provider==='passkey'?'Passkey':'Registration';
+ // Direct callers that predate site data keep the Puppy Clicker
+ // branding; notifyAuthResponse always sets n.site from Origin.
+ const site=n.site||PUPPY_SITE;
  const status=server?'Server error':n.status==='success'?'Success':'Failed';
  // Compact grouped description lines, not embed fields: Discord mobile
  // stacks fields full-width, which made every post huge. Lines stay
@@ -295,7 +332,8 @@ export function discordPayload(n:AuthNotification){
   const kept=parts.filter(Boolean);
   if(kept.length)lines.push(kept.join(' \u00B7 '));
  };
- join(['**Method:** '+method,'**Status:** '+status]);
+ join(['**Site:** '+siteLabel(site),'**Method:** '+method,
+  '**Status:** '+status]);
  if(n.status==='failure'){
   const code=n.reason||'UNKNOWN';
   const meaning=errorMeaning(n.reason||null,server);
@@ -341,8 +379,8 @@ export function discordPayload(n:AuthNotification){
   color:n.status==='success'?0x22C55E:server?0xF97316:0xEF4444,
   description:lines.join('\n').slice(0,4096),timestamp:n.timestamp,
   ...(footerParts.length?{footer:{text:footerParts.join(' \u00B7 ')}}:{}),
-  author:{name:authorName,url:SITE_URL,
-   icon_url:normalizeAvatarUrl(n.avatarUrl)||SITE_LOGO}}]};
+  author:{name:authorName,url:site.url,
+   icon_url:normalizeAvatarUrl(n.avatarUrl)||site.logo}}]};
 }
 function readWebhookSecret(){
  try{return Deno.env.get('AUTH_WEBHOOK')?.trim()||'';}catch{return '';}
@@ -385,10 +423,12 @@ export async function deliverDiscordPayload(payload:unknown,
 export async function notifyAuthEvent(n:AuthNotification,opts:{fetchImpl?:typeof fetch,webhookUrl?:string,timeoutMs?:number,db?:any}={}){
  await deliverDiscordPayload(discordPayload(n),opts);
 }
-export function discordOutagePayload(code:string,count:number){
+export function discordOutagePayload(code:string,count:number,
+ site:AuthSite=PUPPY_SITE){
  const info=AUTH_ERRORS[code];
  const guidance=info?info.support:'Server-side failure.';
  const description=[
+  '**Site:** '+siteLabel(site),
   'Repeated server errors are being grouped into this summary.',
   ('**Error:** Server error ('+code+') \u2014 '+guidance).slice(0,1024),
   '**Failures:** '+count+' in the last 10 minutes \u00B7 '+
@@ -397,7 +437,7 @@ export function discordOutagePayload(code:string,count:number){
  return {allowed_mentions:{parse:[]},embeds:[{
   color:0xDC2626,
   description,timestamp:new Date().toISOString(),
-  author:{name:'\u26A0\uFE0F Possible outage',icon_url:SITE_LOGO,url:SITE_URL}}]};
+  author:{name:'\u26A0\uFE0F Possible outage',icon_url:site.logo,url:site.url}}]};
 }
 function runInBackground(task:Promise<unknown>){
  try{
@@ -418,6 +458,7 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
    ['register','discord-register'].includes(body.action)?body.username:null;
   const n=authNotificationFor(body.action,response.status,payload,typeof claimed==='string'?claimed:null,clientIp(req));
   if(!n)return null;
+  n.site=siteForOrigin(req.headers.get('origin'));
   n.device=summarizeUserAgent(req.headers.get('user-agent'));
   if(typeof context.signinDetail==='string'&&SIGNIN_DETAIL_TEXT[context.signinDetail])
    n.supportDetail=SIGNIN_DETAIL_TEXT[context.signinDetail];
@@ -484,7 +525,8 @@ export async function notifyAuthResponse(req:Request,response:Response,db:any,co
    }
    if(outageCount>=3){
     if([9,24,49,99].includes(outageCount))
-     await deliverDiscordPayload(discordOutagePayload(n.reason,outageCount+1),
+     await deliverDiscordPayload(
+      discordOutagePayload(n.reason,outageCount+1,n.site||PUPPY_SITE),
       {...options,db:effDb});
     return;
    }

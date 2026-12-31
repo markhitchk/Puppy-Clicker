@@ -410,7 +410,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
       {busy?"Waiting for passkey…":"Sign in with a passkey"}
      </PasskeyButton>
      {passkeySupport.supported
-      ?<p className="pup-auth-small">Use a passkey you added in Account → Security on puppy-clicker.vercel.app — fingerprint, face, PIN or security key, no password to type.</p>
+      ?<p className="pup-auth-small">Use your Puppy Clicker passkey — fingerprint, face, PIN or security key, no password to type. Added one on Kitty Tap, or here before passkeys moved? Those can't sign in here: sign in with your password or Discord and add a Puppy Clicker passkey in Account → Security.</p>
       :<p className="pup-auth-small">{passkeySupportMessage(passkeySupport)}</p>}
     </>:null}
     <DiscordButton disabled={busy||!client} onClick={()=>void loginDiscord()}>

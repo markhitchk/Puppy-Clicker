@@ -327,9 +327,11 @@ function AccountDashboard(){
    setCredentialPassword("");setCredentialConfirmation("");setCredentialBusy(false);
   }
  };
- // Passkeys are bound to puppy-clicker.vercel.app (lib/passkeys.js):
- // listing/removing works from the signed-in session anywhere, adding
- // one needs the production domain and a WebAuthn-capable browser.
+ // Passkeys are per-site (lib/passkeys.js): Puppy Clicker and Kitty
+ // Tap passkeys both list here, labelled by site, plus old
+ // Supabase-native Puppy Clicker passkeys (legacy, no longer used
+ // for sign-in) so they can be removed. Adding one here creates a
+ // Puppy Clicker passkey and needs this production domain.
  const loadPasskeys=async()=>{
   try{setPasskeys(await listPupPasskeys(client));}
   catch{setPasskeys([]);}
@@ -349,18 +351,18 @@ function AccountDashboard(){
    if(checked.id!==pupAccount.id)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
    const created=await registerPupPasskey(client);
    await loadPasskeys();
-   setPasskeyMessage("Passkey added"+(created?.friendly_name?" ("+created.friendly_name+")":"")
-    +". Next time, choose “Sign in with a passkey” on the sign-in page.");
+   setPasskeyMessage("Puppy Clicker passkey added"+(created?.friendly_name?" ("+created.friendly_name+")":"")
+    +". Next time, choose “Sign in with a passkey” on the Puppy Clicker sign-in page.");
   }catch(error){
    setPasskeyMessage(error?.passkeyCode?passkeyErrorMessage(error):puppyAuthMessage(error));
   }finally{setPasskeyBusy(false);}
  };
- const removePasskey=async(passkeyId)=>{
+ const removePasskey=async(passkey)=>{
   if(passkeyBusy)return;
   setPasskeyBusy(true);setPasskeyMessage("");
   try{
-   await deletePupPasskey(client,passkeyId);
-   setPasskeys(old=>(old||[]).filter(p=>p.id!==passkeyId));
+   await deletePupPasskey(client,passkey);
+   setPasskeys(old=>(old||[]).filter(p=>!(p.id===passkey.id&&p.source===passkey.source)));
    setPasskeyMessage("Passkey removed. Your password and Discord sign-in are unchanged.");
   }catch(error){
    setPasskeyMessage(passkeyErrorMessage(error));
@@ -567,21 +569,21 @@ function AccountDashboard(){
      {credentialMessage?<p className="portal-message" role="status">{credentialMessage}</p>:null}
      <p className="account-security-note">Use a unique password. Sign-in details are sent to Supabase Auth over HTTPS and are not stored in the website's source code or local preferences.</p>
      <h3><i className="fas fa-fingerprint" aria-hidden="true"/> Passkeys</h3>
-     <p>Sign in with your fingerprint, face, PIN or a security key instead of typing a password. Passkeys only work at <strong>puppy-clicker.vercel.app</strong>, and each one belongs to this Paw ID. Your password and Discord sign-in keep working either way.</p>
+     <p>Passkeys are per-site: add a <strong>Puppy Clicker</strong> passkey here to sign in at puppy-clicker.vercel.app with fingerprint, face, PIN or a security key. Kitty Tap passkeys are separate and keep working at kittytap.vercel.app. Each passkey below belongs to this Paw ID and is labelled with its site. Passkeys added here before they moved are marked <strong>old</strong> — they no longer sign you in, so remove them and add a new Puppy Clicker passkey below. Your password and Discord sign-in keep working either way.</p>
      {passkeys===null
       ?<p className="account-security-note">Checking your passkeys…</p>
       :passkeys.length
-       ?<div className="pup-passkey-list">{passkeys.map(passkey=><div className="pup-passkey-row" key={passkey.id}>
+       ?<div className="pup-passkey-list">{passkeys.map(passkey=><div className="pup-passkey-row" key={(passkey.source||"puppy")+":"+passkey.id}>
          <div><strong>{passkey.friendly_name||"Passkey"}</strong>
-          <p>{passkey.created_at?"Added "+new Date(passkey.created_at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):"Added"}
+          <p>{(passkey.source==="legacy"?"Puppy Clicker · old passkey — no longer used for sign-in; remove it and add a new Puppy Clicker passkey below":passkey.source==="kitty"?"Kitty Tap · kittytap.vercel.app":"Puppy Clicker · puppy-clicker.vercel.app")+" · "}{passkey.created_at?"Added "+new Date(passkey.created_at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):"Added"}
            {passkey.last_used_at?" · Last used "+new Date(passkey.last_used_at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):" · Not used yet"}</p></div>
          <button type="button" className="account-auth-text-button" disabled={passkeyBusy}
-          onClick={()=>void removePasskey(passkey.id)}>Remove</button>
+          onClick={()=>void removePasskey(passkey)}>Remove</button>
         </div>)}</div>
        :<p className="account-security-note">No passkeys yet for this Paw ID.</p>}
      <button type="button" className="cta cta-primary stretch" disabled={passkeyBusy||!passkeySupport.supported}
       onClick={()=>void addPasskey()}>
-      {passkeyBusy?"Waiting for passkey…":"Add a passkey on this device"}
+      {passkeyBusy?"Waiting for passkey…":"Add a Puppy Clicker passkey on this device"}
      </button>
      {!passkeySupport.supported
       ?<p className="account-security-note">{passkeySupportMessage(passkeySupport)}</p>:null}
