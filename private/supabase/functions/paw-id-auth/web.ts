@@ -9,6 +9,7 @@
 // copies of pup-web-auth's, kept beside this file so the dashboard
 // bundle is self-contained apart from ../_shared imports.
 import {createClient} from "npm:@supabase/supabase-js@2.117.1";
+import {exchangeDiscordCodeForProfile,DiscordExchangeError} from "../_shared/discord-token-exchange.ts";
 import {crossPlay,CrossPlayError} from "./crossPlay.ts";
 import {newBetaKotlinSave} from "../_shared/beta-economy.ts";
 import {createHash} from "node:crypto";
@@ -1129,23 +1130,16 @@ export async function handleWebAuthRequest(req,auditContext){
     throw new PublicError(400,"DISCORD_REDIRECT_INVALID");
   const code=required(body.code,/^[\w-]{8,2048}$/,"DISCORD_CODE_INVALID");
   const verifier=required(body.verifier,/^[A-Za-z0-9_.~-]{43,128}$/,"DISCORD_PKCE_INVALID");
-  const form=new URLSearchParams({
-   client_id:PUPPY_DISCORD_CLIENT_ID,grant_type:"authorization_code",
-   code,redirect_uri:redirectUri,code_verifier:verifier
-  });
-  const exchanged=await fetch("https://discord.com/api/oauth2/token",{
-   method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-   body:form.toString()
-  });
-  if(!exchanged.ok)throw new PublicError(401,"PUP_DISCORD_EXCHANGE_FAILED");
-  const token=await exchanged.json();
-  if(typeof token.access_token!=="string")
-   throw new PublicError(401,"PUP_DISCORD_EXCHANGE_FAILED");
-  const response=await fetch("https://discord.com/api/v10/users/@me",{
-   headers:{Authorization:"Bearer "+token.access_token}
-  });
-  if(!response.ok)throw new PublicError(401,"PUP_DISCORD_PROFILE_FAILED");
-  const profile=await response.json();
+  // Optional DISCORD_CLIENT_SECRET + safe failure logging live in the helper.
+  let profile;
+  try{
+   profile=await exchangeDiscordCodeForProfile({
+    code,verifier,redirectUri,clientId:PUPPY_DISCORD_CLIENT_ID
+   });
+  }catch(e){
+   if(e instanceof DiscordExchangeError)throw new PublicError(e.status,e.code);
+   throw e;
+  }
   const discordId=required(profile.id,/^\d{15,22}$/,"DISCORD_ID_INVALID");
   if(linkingOwner){
    // Only identity data obtained from Discord's verified /users/@me response.

@@ -1696,10 +1696,15 @@ export const AUTH_ERRORS={
   "support": "Discord did not give an email for this user, and signup needs one. They may need to add/verify an email on Discord.",
   "user": "Discord did not supply a verified email address. Uncheck Import Discord email and continue."
  },
+ "PUP_DISCORD_CODE_EXPIRED": {
+  "category": "account",
+  "support": "Discord rejected the login code (invalid_grant): it expired, was already used, or the redirect URL did not match. Ask them to start Discord sign-in again.",
+  "user": "This Discord sign-in expired or was already used. Please try signing in again."
+ },
  "PUP_DISCORD_EXCHANGE_FAILED": {
   "category": "server",
-  "support": "Exchanging the Discord login code failed on the server. Check pup-web-auth logs; could be the Discord API or the app credentials.",
-  "user": "Discord sign-in could not finish. Try again shortly."
+  "support": "Exchanging the Discord login code failed on the server. Check the paw-id-auth logs for Discord's status and error. invalid_client (HTTP 502 here) means the server's Discord app credentials are wrong or OAuth2 Public Client is off for the Discord app.",
+  "user": "Discord sign-in could not finish. If this keeps happening, the server's Discord app credentials or the Public Client setting may be wrong; contact support."
  },
  "PUP_DISCORD_LINK_UNAVAILABLE": {
   "category": "server",
