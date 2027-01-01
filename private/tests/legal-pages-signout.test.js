@@ -12,13 +12,14 @@ test("website sign-out buttons show the same confirmation dialog",()=>{
  for(const path of [
   "src/account/SiteAccountMenu.jsx",
   "src/account/AccountDashboard.jsx",
-  "src/game/src/components/SettingsScreen.jsx",
-  "src/account/PupAccountBanned.jsx"
+  "src/game/src/components/SettingsScreen.jsx"
  ]){
   const source=read(path);
   assert.match(source,/import ConfirmSignOut from/);
   assert.match(source,/<ConfirmSignOut open=\{confirmSignOut\}/);
  }
+ // The banned page is a read-only notice with a single Home button.
+ assert.doesNotMatch(read("src/account/PupAccountBanned.jsx"),/ConfirmSignOut|Sign out/);
 });
 test("legal policies are bundled into styled website pages, not fetched as Markdown URLs",()=>{
  const reader=read("src/pages/LegalReader.jsx");

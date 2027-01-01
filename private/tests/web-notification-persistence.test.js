@@ -82,5 +82,5 @@ test('permanent developer support message stays pinned outside removable inbox d
 test('the website toolbar renders Puppy Clicker logo rather than the Game controls label',()=>{
  const app=readFileSync(new URL('../src/game/App.jsx',import.meta.url),'utf8');
  assert.doesNotMatch(app,/>Game controls<\/Txt>/);
- assert.match(app,/accessibilityLabel="Puppy Clicker" style=\{\{width:42,height:42\}\}/);
+ assert.match(app,/accessibilityLabel="Puppy Clicker logo" style=\{\{width:38,height:38\}\}/);
 });

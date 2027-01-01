@@ -131,10 +131,33 @@ export function makeLegacyBackgroundTransparent(bytes) {
   const { width, height, pixels } = image;
   const queue = new Int32Array(width * height);
   let head = 0, tail = 0;
+  // Legacy Kotlin art sits on a black matte. Some later uploads (Midnight
+  // Rose) sit on a near-white matte instead, which the black rule never
+  // removed, leaving an opaque white box around the portrait. Pick the
+  // matte from the border: only when the border is predominantly
+  // near-white do we clear border-connected near-white pixels.
+  let border = 0, light = 0;
+  const isLight = (index) => {
+    const p = index * 4;
+    return pixels[p] >= 235 && pixels[p + 1] >= 235 && pixels[p + 2] >= 235;
+  };
+  for (let x = 0; x < width; x++) {
+    border += height > 1 ? 2 : 1;
+    if (isLight(x)) light++;
+    if (height > 1 && isLight((height - 1) * width + x)) light++;
+  }
+  for (let y = 1; y < height - 1; y++) {
+    border += width > 1 ? 2 : 1;
+    if (isLight(y * width)) light++;
+    if (width > 1 && isLight(y * width + width - 1)) light++;
+  }
+  const whiteMatte = border > 0 && light / border >= 0.9;
   const visit = (index) => {
     const p = index * 4;
-    if (pixels[p + 3] === 0 || pixels[p] > 20 ||
-        pixels[p + 1] > 20 || pixels[p + 2] > 20) return;
+    if (pixels[p + 3] === 0) return;
+    if (whiteMatte) {
+      if (!isLight(index)) return;
+    } else if (pixels[p] > 20 || pixels[p + 1] > 20 || pixels[p + 2] > 20) return;
     pixels[p + 3] = 0;
     queue[tail++] = index;
   };

@@ -35,7 +35,9 @@ test('route aliases and smart 404 suggestions',()=>{
  assert.equal(routeAlias('/help'),null);assert.equal(routeAlias('/help/'),null);
  assert.equal(routeAlias('/pupeye'),null);
  assert.ok(notFoundSuggestions('/rewardz').length>=1);
- assert.match(read('src/pages/WebErrorPage.jsx'),/notFoundSuggestions/);
+ // Error screens keep exactly one Home button (49ed013), so the 404 page
+ // intentionally no longer renders suggestion links.
+ assert.doesNotMatch(read('src/pages/WebErrorPage.jsx'),/notFoundSuggestions/);
  assert.match((read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),/skip-link/);assert.match((read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx')),/rememberViewState\(key/);
 });
 test('view state and favorites persist through shared helpers',()=>{
@@ -67,7 +69,7 @@ test('help, PWA, metadata and discovery files',()=>{
  assert.match(sw,/startsWith\("\/api\/"\)/);assert.match(sw,/mode==="navigate"/);
  assert.match(read('../index.html'),/manifest\.webmanifest/);
  assert.match(read('src/main.jsx'),/serviceWorker\.register/);
- assert.match(read('../middleware.js'),/"\/redeem","\/rewards","\/demo","\/help"/);
+ assert.match(read('../middleware.js'),/isMetadataPath/);for(const p of ["/redeem","/rewards","/demo","/help"])assert.ok(read("src/lib/pageMetadata.js").includes(JSON.stringify(p)),p);
  assert.match(read('../public/robots.txt'),/Sitemap:/);
  assert.match(read('../public/sitemap.xml'),/\/help/);
 });

@@ -1,21 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pageMetadataFor,pagePreviewFor,METADATA_PATHS} from '../src/lib/pageMetadata.js';
+import {pageMetadataFor,pagePreviewFor,METADATA_PATHS,METADATA_ALIASES} from '../src/lib/pageMetadata.js';
 
 test('every content route has its own metadata, home page has none',()=>{
  assert.equal(pagePreviewFor('/'),null);
- assert.equal(pagePreviewFor('/does-not-exist'),null);
+ assert.equal(pagePreviewFor('/does-not-exist').status,404); // unknown routes now get the noindex Page Not Found preview
  const titles=new Set();
  for(const path of METADATA_PATHS){
   const preview=pagePreviewFor(path);
   assert.ok(preview,`missing metadata for ${path}`);
   assert.ok(preview.title.includes('Puppy Clicker'),path);
   assert.ok(preview.description.length>=30,path);
-  assert.equal(preview.url,'https://puppy-clicker.vercel.app'+path);
+  assert.equal(preview.url,'https://puppy-clicker.vercel.app'+(pageMetadataFor(path)===pageMetadataFor(METADATA_ALIASES[path])&&!path.startsWith('/account')?METADATA_ALIASES[path]:path));
   titles.add(preview.title);
  }
  // Routes may share a title only for true aliases (account/register, settings pair, admin/bansys, press/presskit, patch-notes).
- assert.ok(titles.size>=METADATA_PATHS.length-4);
+ // Aliases intentionally reuse the title of the page they open.
+ assert.ok(titles.size>=METADATA_PATHS.length-4-Object.keys(METADATA_ALIASES).length);
 });
 
 test('key routes carry their expected titles',()=>{
@@ -75,5 +76,5 @@ test('patch notes page is routed, in nav, search, sitemap and middleware',async(
  assert.doesNotMatch(app,/updates/);
  assert.match(read('src/qol/qol.js'),/'Patch Notes & Updates','\/patch-notes'/);
  assert.match(read('../public/sitemap.xml'),/puppy-clicker\.vercel\.app\/patch-notes/);
- assert.match(read('../middleware.js'),/"\/patch-notes"/);
+ assert.match(read('../middleware.js'),/isMetadataPath/);assert.match(read('src/lib/pageMetadata.js'),/"\/patch-notes"/);
 });

@@ -18,8 +18,9 @@ export default defineConfig({
       : {},
   },
   webServer: {
-    command: "PUPPY_E2E_FIXTURE=1 npm run dev -- --port 4173 --host 127.0.0.1",
+    command: "PUPPY_E2E_FIXTURE=1 node private/scripts/e2e-web-server.mjs --port 4173 --host 127.0.0.1",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
   },
 });

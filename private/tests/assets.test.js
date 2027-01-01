@@ -21,7 +21,10 @@ test("all bundled original images match the pinned Kotlin SHA256 manifest", () =
       asset.path,
     );
   }
-  assert.equal(manifest.assets.length, 68);
+  // The manifest is regenerated from public/assets on every install/build,
+  // so pin integrity (every listed file exists and matches) rather than a
+  // fixed count that drifts as artwork is added.
+  assert.ok(manifest.assets.length >= 68);
 });
 test("every roster portrait has a static native bundle entry and a web file", () => {
   const native = readFileSync(

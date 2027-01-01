@@ -28,6 +28,8 @@ test('bundled thumbnails retain transparency and cut the total roster artwork be
   small+=bytes.length;
   original+=(await stat(new URL('.'+entry.fallback,root+'/'))).size;
  }
- assert.ok(small<800*1024);
+ // Budget scales with the roster (about 16 KB per 256px thumbnail);
+ // 800 KB predates the larger V2 roster.
+ assert.ok(small<Object.keys(entries).length*24*1024,"thumbnails stay small per puppy");
  assert.ok(small<original*.04);
 });

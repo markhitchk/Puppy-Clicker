@@ -7,6 +7,11 @@ const SITE_URL="https://puppy-clicker.vercel.app";
 const LOGO=SITE_URL+"/assets/logos/puppy_clicker.png";
 
 const PAGES={
+ "/creator":{title:"Pup Creator Studio 🎨 | Puppy Clicker",description:"Design your own puppy in Puppy Clicker’s Pup Creator Studio. Choose real V1 or V2 roster templates, paint with layers and creative tools, export your artwork, and submit designs for review."},
+ "/creator/v1":{title:"Pup Creator Studio V1 🎨 | Puppy Clicker",description:"Design your own V1 puppy in Puppy Clicker’s Pup Creator Studio. Paint with layers and creative tools, export your artwork, and submit designs for review."},
+ "/creator/v2":{title:"Pup Creator Studio V2 🎨 | Puppy Clicker",description:"Design your own V2 puppy in Puppy Clicker’s Pup Creator Studio. Paint with layers and creative tools, export your artwork, and submit designs for review."},
+ "/transparency":{title:"Transparency | Puppy Clicker",description:"How Puppy Clicker handles safety, fairness, moderation and player trust at Harley's Studios."},
+ "/auth/discord/callback":{title:"Paw ID Sign-In | Puppy Clicker",description:"Finishing your Paw ID sign-in with Discord for Puppy Clicker.",noindex:true},
  "/play":{title:"Play Puppy Clicker 🐾 | Puppy Clicker",description:"Tap for Treats, earn Pup Coins, collect and care for V1 and V2 puppies, and grow your collection in the free Puppy Clicker web game."},
  "/pupdex":{title:"PupDex 🐾 | Puppy Clicker",description:"Browse the PupDex — the complete Puppy Clicker roster of V1 and V2 puppies. Check rarities and stats, track which puppies you own, and find the next pup to collect and care for."},
  "/newyear":{title:"New Year 2027 Paw Drop | Puppy Clicker",description:"Midnight comes to you: claim 2,027 Treats and the Countdown puppy at your local midnight, free 2027 Party Hat and Star Glasses, and the 7-paw Golden Paw Hunt."},
@@ -46,31 +51,55 @@ const SUPPORT_META={title:"Support Panel | Puppy Clicker",description:"Puppy Cli
 // the notifications panel, so they carry their own share metadata.
 const NOTIFICATIONS_META={title:"Notifications 🔔 | Puppy Clicker",description:"Open your Puppy Clicker notifications to claim gifts, puppies and rewards waiting for you, and catch up on system messages."};
 
+const ERROR_META={title:"Page Not Found | Puppy Clicker",description:"That Puppy Clicker page could not be found. Head home to tap for Treats and collect puppies.",noindex:true};
+// Legacy/shortcut aliases (qol.js routeAlias) canonicalize to their real page.
+export const METADATA_ALIASES=Object.freeze({"/puppies":"/pupdex","/puppy":"/pupdex","/roster":"/pupdex","/codes":"/redeem","/code":"/redeem","/reward":"/rewards","/browser-settings":"/settings","/browser/settings":"/settings","/signin":"/account","/sign-in":"/account","/login":"/account","/presskit":"/press","/shop":"/store","/policies":"/legal"});
+
+const cleanPath=pathname=>String(pathname??"").replace(/\/+$/,"")||"/";
 export function pageMetadataFor(pathname){
- const path=String(pathname??"").replace(/\/+$/,"")||"/";
+ const path=cleanPath(pathname);
  if(PAGES[path])return PAGES[path];
+ if(METADATA_ALIASES[path])return PAGES[METADATA_ALIASES[path]];
  if(path==="/account/admin"||path.startsWith("/account/admin/")||path==="/account/bansys/user")return ADMIN_META;
  if(path==="/account/support"||path.startsWith("/account/support/"))return SUPPORT_META;
  return null;
 }
 
-// Returns a puppySharePreview-shaped object, or null for the home page and
-// unknown routes (they keep the site-wide default metadata).
+// Every non-API page path gets server-served metadata: known routes their
+// own, unknown routes a noindex error preview. Files and well-known
+// endpoints are not pages and pass through untouched.
+export function isMetadataPath(pathname){
+ const path=cleanPath(pathname);
+ if(path.startsWith("/api/")||path.startsWith("/.well-known/"))return false;
+ const last=path.split("/").pop()||"";
+ if(last.includes("."))return false;
+ return true;
+}
+
+// Returns a puppySharePreview-shaped object, or null for the home page
+// (it keeps the site-wide default metadata). Unknown routes get a noindex
+// Page Not Found preview with HTTP 404.
 export function pagePreviewFor(pathname,search=""){
- const path=String(pathname??"").replace(/\/+$/,"")||"/";
+ const path=cleanPath(pathname);
+ if(path==="/")return null;
  const notifications=path==="/play"?new URLSearchParams(String(search??"")).get("notifications"):null;
- const meta=notifications===""||notifications==="1"?NOTIFICATIONS_META:pageMetadataFor(pathname);
- if(!meta)return null;
+ let meta=notifications===""||notifications==="1"?NOTIFICATIONS_META:pageMetadataFor(pathname);
+ let canonical=meta===NOTIFICATIONS_META||PAGES[path]?path:METADATA_ALIASES[path]||path,status=200;
+ if(!meta){
+  meta=ERROR_META;canonical=path;
+  status=/^\/(?:error\/)?(400|401|403|404|408|409|429|500|502|503|504)$/.test(path)?Number(path.split("/").pop()):404;
+ }
  return {
   title:meta.title,
   description:meta.description,
   image:LOGO,
   imageAlt:"Puppy Clicker game logo",
-  url:SITE_URL+path+(meta===NOTIFICATIONS_META?"?notifications":""),
+  url:SITE_URL+canonical+(meta===NOTIFICATIONS_META?"?notifications":""),
   card:"summary",
   imageWidth:null,
   imageHeight:null,
-  noindex:Boolean(meta.noindex)
+  noindex:Boolean(meta.noindex),
+  status
  };
 }
-export const METADATA_PATHS=Object.freeze([...Object.keys(PAGES),"/account/admin","/account/support","/account/bansys/user"]);
+export const METADATA_PATHS=Object.freeze([...Object.keys(PAGES),...Object.keys(METADATA_ALIASES),"/account/admin","/account/support","/account/bansys/user"]);

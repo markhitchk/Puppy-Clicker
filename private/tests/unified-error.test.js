@@ -41,7 +41,10 @@ test("every error variant shares the loader glass + full red offset pulse",()=>{
 
 test("exactly one button on every error screen: site Home (Mark)",()=>{
  // Shared component renders the single Home button; no retry/actions/copy.
- assert.equal((webError.match(/Back to Home/g)||[]).length,1);
+ assert.equal((webError.match(/\/> Back to Home<\/a>/g)||[]).length,1);
+ // VPN screen exception (Mark, 2026-12-28): its single button is Check again.
+ assert.equal((webError.match(/\/> Check again<\/button>/g)||[]).length,1);
+ assert.match(webError,/variant==="vpn"/);
  assert.match(webError,/href="\/" className="cta cta-primary web-error-home"/);
  assert.doesNotMatch(webError,/onRetry|web-loading-copy|Copy diagnostics|\{actions\}/);
  // Callers pass no extra actions/buttons/links.
@@ -56,9 +59,11 @@ test("exactly one button on every error screen: site Home (Mark)",()=>{
  assert.equal((restricted.match(/<a href=/g)||[]).length,1);
  assert.match(restricted,/href="\/" class="cta cta-primary"/);
  assert.doesNotMatch(restricted,/Paw ID|Try Again</);
- assert.equal((wall.match(/<a /g)||[]).length,1);
- assert.doesNotMatch(wall,/<button|Copy the game link/);
- assert.match(wall,/href="\/" style=\{styles\.button\}/);
+ // The in-app browser wall's single action is Copy link (40ebd7c): the
+ // visitor has to reopen the link in Chrome or Safari, so Home is no use.
+ assert.equal((wall.match(/<button/g)||[]).length,1);
+ assert.match(wall,/onClick=\{copyLink\}/);
+ assert.doesNotMatch(wall,/<a |Copy the game link/);
 });
 
 test("error screens fit below the header: no page scroll, header visible",()=>{
@@ -91,7 +96,7 @@ test("catalog shape: plain language, code chip vs giant code, support ref",()=>{
  // Only catalog-shaped codes display — never raw exceptions.
  assert.match(webError,/\^\[A-Za-z0-9_-\]\{1,64\}\$/);
  assert.match(errorPage,/WEB_ERROR_CATALOG/);
- assert.match(gate,/variant="auth"/);
+ assert.match(gate,/<AuthErrorPopup /);
  assert.match(gate,/puppyAuthMessage/);
 });
 
@@ -103,7 +108,7 @@ test("web only: native startup screen untouched by error restyle",()=>{
 
 test("error screens never show the site footer; normal pages keep it",()=>{
  // Error route: footer not rendered at all.
- assert.match(app,/page!=="play"&&page!=="error"&&<BrandFooter christmasDecor=\{christmasDecorOn\}\/>/);
+ assert.match(app,/page!=="play"&&page!=="error"&&<BrandFooter christmasDecor=\{christmasDecorOn\} newYearDecor=\{newYearDecorOn\}\/>/);
  // Modal/banned error surfaces on other routes hide it via :has().
  assert.match(layout,/body:has\(\.web-error-page,\.web-error-modal,\.pup-banned-wrap\) \.site-footer\{display:none!important\}/);
  // Footer still exists for normal pages.

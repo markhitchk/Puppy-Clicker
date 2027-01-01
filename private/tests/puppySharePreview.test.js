@@ -102,7 +102,7 @@ test("static HTML gets Open Graph, Twitter, canonical and SEO metadata for a pup
 });
 
 test("middleware serves preview metadata in HTML to all user agents",async()=>{
- assert.deepEqual(config.matcher,["/pupdex","/puppies","/account"]);
+ assert.ok(config.matcher.some(m=>m.includes("(?!assets/")),"middleware runs on page routes");
  const before=globalThis.fetch;
  let fetched=null;
  globalThis.fetch=async input=>{
@@ -121,7 +121,10 @@ test("middleware serves preview metadata in HTML to all user agents",async()=>{
   assert.match(body,/og:title" content="🌌 Aurora \| Puppy Clicker"/);
   assert.match(body,/og:image" content="https:\/\/puppy-clicker\.vercel\.app\/assets\/share\/v1_aurora-v4\.png"/);
   const generic=await middleware(new Request("https://puppy-clicker.vercel.app/pupdex"));
-  assert.equal(await generic.text(),html);
+  // Plain /pupdex now gets its own page metadata (per-page metadata for every route).
+  const genericBody=await generic.text();
+  assert.match(genericBody,/og:title" content="PupDex 🐾 \| Puppy Clicker"/);
+  assert.doesNotMatch(genericBody,/og:title" content="🌌 Aurora/);
   const head=await middleware(new Request("https://puppy-clicker.vercel.app/pupdex?pup=v1_aurora",{method:"HEAD"}));
   assert.equal(await head.text(),"");
  }finally{

@@ -1096,12 +1096,23 @@ export const LEGACY_V6_PUPPIES=Object.freeze([
     "id": "v2_shelly",
     "name": "Shelly",
     "emoji": "🐚",
-    "description": "Calm as a tide pool, happy as a splash.",
+    "description": "V2 ocean puppy with light-blue fur, dark-blue ears, and a seashell charm.",
     "redeemOnly": true,
     "group": "v2",
     "personality": "Calm as a tide pool, happy as a splash.",
     "funFact": "Collects seashells and names every single one",
     "favorite": "Beach mornings and bubble chasing"
+  },
+  {
+    "id": "v2_midnight_rose",
+    "name": "Midnight Rose",
+    "emoji": "🌹",
+    "description": "V2 puppy with a black hoodie, mask, pink accents, and a bow.",
+    "redeemOnly": true,
+    "group": "v2",
+    "personality": "Pink hood up, heart full.",
+    "funFact": "Made for one person only — and she knows who",
+    "favorite": "Roses at midnight"
   },
   {
     "id": "v2_discord_pup",

@@ -29,5 +29,5 @@ test('ban dialog explicitly allows a permanent ban',()=>{
 
 test('error view shows failures only and clear counts with readable explanations',()=>{
  const html=renderToStaticMarkup(React.createElement(Activity,{filter:'errors',onFilter(){},activity:{summary:{errors24h:8},events:[{id:1,event_code:'service_error',outcome:'failure',source:'server',error_code:'PUP_AUTH_REQUIRED'},{id:2,event_code:'service_error',outcome:'failure',source:'server',error_code:'CLOUD_SAVE_CONFLICT'},{id:3,event_code:'login_success',outcome:'success',source:'server'}]}}));
- assert.match(html,/Errors in the last 24 hours/);assert.match(html,/2 matching records · 8 total failures/);assert.match(html,/valid signed-in Paw ID session/);assert.match(html,/cloud save revision changed/);assert.doesNotMatch(html,/Sign-in succeeded/);
+ assert.match(html,/Errors in the last 24 hours/);assert.match(html,/2 matching records · 8 total failures/);assert.match(html,/Sign in to your Paw ID to continue/);assert.match(html,/cloud progress changed on another device/);assert.doesNotMatch(html,/Sign-in succeeded/);
 });

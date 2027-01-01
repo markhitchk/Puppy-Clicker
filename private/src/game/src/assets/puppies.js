@@ -101,6 +101,7 @@ export const PUPPY_IMAGES={
   v2_reindeer:({uri:"/assets/v2/v2_reindeer.png"}),
   v2_elf:({uri:"/assets/v2/v2_elf.png"}),
   v2_shelly:({uri:"/assets/v2/v2_shelly.png"}),
+  v2_midnight_rose:({uri:"/assets/v2/v2_midnight_rose.png"}),
   v2_discord_pup:({uri:"/assets/discord_rewards/v2_discord_pup.png"}),
   test_v1_crash_dummy:({uri:"/assets/test/v1_test_crash_dummy.png"}),
   test_v2_crash_dummy:({uri:"/assets/test/v2_test_crash_dummy.png"})
