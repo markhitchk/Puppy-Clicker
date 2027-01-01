@@ -15,8 +15,7 @@ import {createHash} from "node:crypto";
 import {offerDiscordRegistration,registerDiscordWebAccount} from "./discordRegistration.ts";
 import {sanitizeDiscordIdentity} from "./discordSignup.ts";
 import {auditAuthResponse} from "../_shared/web-activity.ts";
-import {clientIp,notifyAuthResponse,notifyAuthEvent,pupAvatarUrl,
- siteForOrigin,summarizeUserAgent} from "../_shared/auth-discord-webhook.ts";
+import {clientIp,notifyAuthResponse} from "../_shared/auth-discord-webhook.ts";
 import {DM_CHALLENGE_TTL_MS,DM_RATE_WINDOW_MS,DM_SIGNUP_TOKEN_TTL_MS,
  dmChallengeState,dmIpHash,dmRateLimitExceeded,dmStartResponse,
  dmSubjectHash,dmTokenHash,dmTokenMatches,newBrowserToken}
@@ -373,10 +372,10 @@ async function clearSessionsOnChange(req,account,token){
 }
 
 
-// --- Discord DM sign-in / create-account verification --------------------
-// Unauthenticated actions discord-dm-signin-start/status and
-// discord-dm-signup-start/status. The browser asks for a DM; the Paw
-// ID bot DMs the linked Discord account a "Yes, this is me" confirm
+// --- Discord DM create-account verification (verify-only) ---------------
+// Unauthenticated actions discord-dm-signup-start/status only.
+// Discord DM is verification-only: no DM sign-in action exists.
+// The browser asks for a DM; the Paw ID bot DMs the Discord account a "Yes, this is me" confirm
 // card (bot API via callPawBot, secret stays server-side); the
 // browser polls status bound to a one-time browser token whose hash
 // only is stored (paw_id_dm_signin_challenges, migration
@@ -394,14 +393,10 @@ async function clearSessionsOnChange(req,account,token){
 //
 // Confirming in Discord proves control of the Discord account; the
 // browser token proves this browser started the flow. Both are
-// required, the challenge is claimed atomically (single-use) before
-// any session/token is minted, and sign-in then runs the exact same
-// gates and magiclink mint as password/Discord/passkey sign-in.
+// required and the challenge is claimed atomically (single-use)
+// before the one-time signup link token is minted. No session is
+// ever minted from a Discord DM.
 const DM_TABLE="paw_id_dm_signin_challenges";
-const DM_ACCOUNT_COLUMNS=
- "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,updated_at,is_protected";
-// ilike treats _ as a wildcard; usernames may contain it literally.
-const escapeIlike=value=>value.replace(/[\\%_]/g,"\\$&");
 async function dmRateLimit(req,purpose,subject){
  const ipHash=dmIpHash(clientIp(req));
  const subjectHash=dmSubjectHash(purpose,subject);
@@ -497,8 +492,8 @@ async function claimDmChallenge(row){
 // Persist the DM verification on the account so Account/Security
 // shows "Verified via Discord DM" + date across sessions and both
 // sites (migration 20261231190000). Guarded on the still-linked
-// Discord ID; best-effort for sign-in/signup (never fail those),
-// the account-verify status path reports the persisted timestamp.
+// Discord ID; best-effort for signup (never fail it), the
+// account-verify status path reports the persisted timestamp.
 async function recordDiscordDmVerified(accountId,discordId,method,verifiedAt){
  const at=typeof verifiedAt==="string"&&Number.isFinite(Date.parse(verifiedAt))
   ?new Date(verifiedAt).toISOString():new Date().toISOString();
@@ -513,149 +508,6 @@ async function recordDiscordDmVerified(accountId,discordId,method,verifiedAt){
   return null;
  }
  return data.discord_dm_verified_at||at;
-}
-// #auth-log via the ONE shared notify module, Method "Discord DM".
-// Only confirmed-flow outcomes notify (success, and failures after a
-// real account's Discord user confirmed); start probes, decoys,
-// wrong tokens and expiries are an unauthenticated spam surface and
-// stay silent. Best-effort background, never delays sign-in.
-function scheduleDmAuthNotify({req,origin,status,reason=null,
- accountUuid=null,username=null}){
- const n={
-  event:"login",status,username:username||null,provider:"discord_dm",
-  site:siteForOrigin(origin),ip:clientIp(req),
-  timestamp:new Date().toISOString(),
-  reason:status==="failure"?(reason||"DISCORD_DM_SIGNIN_FAILED"):null,
-  serverError:status==="failure"&&
-   /UNAVAILABLE|FAILED/.test(reason||"DISCORD_DM_SIGNIN_FAILED"),
-  device:summarizeUserAgent(req.headers.get("user-agent")),
-  sessionId:(()=>{const sid=browserSessionId(req);
-   return sid?sid.slice(0,8):null;})()
- };
- const task=(async()=>{
-  try{
-   if(accountUuid)try{
-    const {data}=await admin.from("pup_accounts").select(
-     "username,display_name,discord_user_id,status,origin_platform,player_uuid,created_at,profile_avatar_url,profile_avatar_path,updated_at"
-    ).eq("id",accountUuid).maybeSingle();
-    if(data){
-     if(!n.username&&typeof data.username==="string")
-      n.username=data.username;
-     n.displayName=data.display_name;
-     n.discordUserId=/^\d{5,25}$/.test(data.discord_user_id||"")
-      ?data.discord_user_id:null;
-     n.accountStatus=data.status;
-     n.platform=data.origin_platform;
-     n.accountId=typeof data.player_uuid==="string"&&data.player_uuid
-      ?data.player_uuid:null;
-     n.accountCreatedAt=typeof data.created_at==="string"
-      ?data.created_at.slice(0,10):null;
-     n.avatarUrl=pupAvatarUrl(admin,data);
-    }
-   }catch{/* Enrichment is optional; post the basic embed anyway. */}
-   console.log("auth-log notify: scheduled site="+n.site.id+
-    " method=discord_dm status="+status);
-   await notifyAuthEvent(n,{db:admin});
-   console.log("auth-log notify: done site="+n.site.id+
-    " method=discord_dm status="+status);
-  }catch(e){
-   console.error("auth-log notify: discord_dm background task failed: "+
-    (e instanceof Error?e.message:String(e)));
-  }
- })();
- try{
-  const runtime=globalThis.EdgeRuntime;
-  if(typeof runtime?.waitUntil==="function")runtime.waitUntil(task);
-  else console.error("auth-log notify: EdgeRuntime.waitUntil unavailable, task may be dropped");
- }catch{/* Background task still runs; it never throws. */}
- return task;
-}
-async function discordDmSigninStart(req,body,origin){
- const username=typeof body.username==="string"?body.username.trim():"";
- if(!username||username.length>64)
-  throw new PublicError(400,"PUP_REQUEST_INVALID");
- const {ipHash,subjectHash}=await dmRateLimit(req,"signin",username);
- let account=null;
- if(/^[A-Za-z0-9_-]{3,20}$/.test(username)){
-  const {data,error}=await admin.from("pup_accounts")
-   .select(DM_ACCOUNT_COLUMNS)
-   .ilike("username",escapeIlike(username)).maybeSingle();
-  if(!error&&data&&/^\d{15,22}$/.test(data.discord_user_id||"")){
-   // Same sanctioned-tolerant gate as other sign-ins (banned/review
-   // accounts may sign in to see their standing); protected,
-   // unavailable or legal-incomplete accounts get a decoy, exactly
-   // like a nonexistent username.
-   try{data.sanction=await accountAllowed(data,true);account=data;}
-   catch{account=null;}
-  }
- }
- const botVerificationId=account
-  ?await startBotDm(account.discord_user_id,
-    ["website-signin","website"])
-  :null;
- return json(200,await createDmChallenge({purpose:"signin",
-  accountUuid:account?.id||null,
-  discordId:account?account.discord_user_id:null,
-  botVerificationId,ipHash,subjectHash,origin}),origin);
-}
-async function discordDmSigninStatus(req,body,origin,auditContext){
- const expired=()=>json(200,{status:"expired"},origin);
- const row=await loadDmChallenge(body,"signin");
- if(!row||dmChallengeState(row)!=="pending")return expired();
- if(!await botDmConfirmed(row))
-  return json(200,{status:"pending",expiresAt:row.expires_at},origin);
- // The linked Discord user confirmed AND this browser holds the
- // token. Claim before minting so a replay can never get a second
- // token_hash, even if minting then fails (user just restarts).
- if(!await claimDmChallenge(row))return expired();
- const fail=reason=>{
-  scheduleDmAuthNotify({req,origin,status:"failure",reason,
-   accountUuid:row.account_uuid});
-  return expired();
- };
- const {data:account,error:ae}=await admin.from("pup_accounts")
-  .select(DM_ACCOUNT_COLUMNS).eq("id",row.account_uuid).maybeSingle();
- // The link must still point at the Discord account that confirmed.
- if(ae||!account||account.discord_user_id!==row.discord_user_id)
-  return fail("DISCORD_DM_SIGNIN_FAILED");
- try{
-  account.sanction=await accountAllowed(account,true);
-  if(!account.sanction)await assertIpAllowed(req);
- }catch(e){
-  return fail(e instanceof PublicError?e.code:"DISCORD_DM_SIGNIN_FAILED");
- }
- let authId,hashed;
- try{
-  // Identical session mint to passkey auth-verify / Discord OAuth:
-  // linked Auth user -> magiclink token_hash for verifyOtp.
-  authId=await linkedAuthUser(account);
-  const {data:user,error:ue}=await admin.auth.admin.getUserById(authId);
-  if(ue||!user?.user?.email)
-   throw new PublicError(503,"PUP_WEB_ACCOUNT_SETUP_FAILED");
-  const {data:link,error:ge}=await admin.auth.admin.generateLink({
-   type:"magiclink",email:user.user.email});
-  hashed=link?.properties?.hashed_token;
-  if(ge||typeof hashed!=="string"||!hashed)
-   throw new PublicError(503,"PUP_WEB_SESSION_UNAVAILABLE");
- }catch(e){
-  return fail(e instanceof PublicError?e.code:"PUP_WEB_SESSION_UNAVAILABLE");
- }
- // One session per Paw ID: end older website sessions except this
- // browser's; the Auth trigger removes older Auth sessions on
- // verifyOtp, same as passkey/Discord sign-in.
- await endOtherWebSessions(account.id,browserSessionId(req));
- const session=await applySessionPolicy(req,account.id,authId,
-  parseSessionChoice(body.sessionChoice)||{public:false,days:30});
- if(auditContext){
-  auditContext.accountUuid=account.id;auditContext.authUserId=authId;
- }
- const discordDmVerifiedAt=await recordDiscordDmVerified(
-  account.id,account.discord_user_id,"signin");
- scheduleDmAuthNotify({req,origin,status:"success",
-  accountUuid:account.id,username:account.username});
- return json(200,{status:"confirmed",token_hash:hashed,
-  otp_type:"magiclink",session,
-  discordDmVerifiedAt:discordDmVerifiedAt||new Date().toISOString()},origin);
 }
 async function discordDmSignupStart(req,body,origin){
  // The bot can only DM by Discord user ID; a username cannot be
@@ -859,10 +711,9 @@ export async function handleWebAuthRequest(req,auditContext){
   const body=await req.json();
   if(!body||typeof body!=="object")throw new PublicError(400,"PUP_REQUEST_INVALID");
   if(body.action==="register")return await registerWebAccount(req,body,origin);
-  if(body.action==="discord-dm-signin-start")
-   return await discordDmSigninStart(req,body,origin);
-  if(body.action==="discord-dm-signin-status")
-   return await discordDmSigninStatus(req,body,origin,auditContext);
+  // Discord DM is verification-only: there are deliberately NO
+  // discord-dm-signin-* actions. Unknown actions fall through to the
+  // generic rejection below.
   if(body.action==="discord-dm-signup-start")
    return await discordDmSignupStart(req,body,origin);
   if(body.action==="discord-dm-signup-status")

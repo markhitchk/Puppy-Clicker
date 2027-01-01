@@ -19,7 +19,7 @@
 //
 // Deploy: Supabase dashboard -> Edge Functions -> new function
 // "paw-id-auth", Verify JWT OFF (register/password-login/
-// discord-exchange/discord-dm-signin-*/discord-dm-signup-*/
+// discord-exchange/discord-dm-signup-*/
 // auth-options/auth-verify are unauthenticated by
 // design; signed-in actions validate the bearer in code, same as
 // both predecessor functions). Files: this index.ts, web.ts,

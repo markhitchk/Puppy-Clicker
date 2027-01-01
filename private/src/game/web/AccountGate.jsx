@@ -10,7 +10,6 @@ import GameIcon from "../src/components/GameIcon.jsx";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp,requestPuppyAuth,applySessionChoice} from "./puppyOAuth.js";
 import {AuthStepBar,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,PasskeyButton,AuthOrDivider,PawIdLogoLockup} from "../../account/AuthFlow.jsx";
-import DiscordDmSignIn from "../../account/DiscordDmSignIn.jsx";
 import {currentPasskeySupport,passkeySupportMessage,passkeyErrorMessage,signInWithPupPasskey} from "../../lib/passkeys.js";
 import {startSignupEmailVerification,emailVerificationCanResend} from "../../lib/emailVerification.js";
 import {getActivitySessionId} from "../../lib/webActivity.js";
@@ -64,6 +63,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const panelRef=useRef(null);
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
  const [loadStep,setLoadStep]=useState(0);
+ const [dmVerify,setDmVerify]=useState({phase:"idle",message:""});
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[errorCode,setErrorCode]=useState("");
  const [sessionEnded,setSessionEnded]=useState(false);
  const [sessionChoice,setSessionChoice]=useState(()=>rememberedSessionChoice());
@@ -97,7 +97,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  )?"register":"signin");
  const chooseMode=next=>{
   if(busy||recovery)return;
-  setError("");setPassword("");
+  setError("");setPassword("");setDmVerify({phase:"idle",message:""});
   if(panelRef.current)panelRef.current.scrollTop=0;
   setMode(next);
  };
@@ -385,7 +385,8 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      Create Account
     </button>
    </View>:null}
-   <AuthStepBar step={1} labels={recovery?["1 · Recover","2 · Verify","3 · Session"]:undefined}/>
+   <AuthStepBar step={!recovery&&(dmVerify.phase==="waiting"||dmVerify.phase==="confirmed"||dmVerify.phase==="sending")?2:1} labels={recovery?["1 · Recover","2 · Verify","3 · Session"]:undefined}/>
+   {!recovery&&dmVerify.phase==="confirmed"&&dmVerify.message?<p className="portal-message" role="status">✓ {dmVerify.message}</p>:null}
    {(mode==="signin"||recovery)?<>
     <Text style={{...text,color:"#bcd1df",textAlign:"center"}}>{recovery
      ?"Use the Discord account already linked to your Paw ID. Ownership is verified before recovery."
@@ -417,7 +418,6 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <DiscordButton disabled={busy||!client} onClick={()=>void loginDiscord()}>
      {busy?"Opening Discord…":recovery?"Recover with linked Discord":"Sign in with Discord"}
     </DiscordButton>
-    {!recovery?<DiscordDmSignIn client={client} requestAuth={requestPuppyAuth} verifySession={verifyPuppySession} siteName="Puppy Clicker" initialUsername={login} onSignedIn={(newUser,account)=>{setUser(newUser);setPupAccount(account);setPendingChoice(pendingSessionChoice());}}/>:null}
     {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Paw ID. Verification codes are coming soon and are skipped for now — after recovering you'll choose how long to stay signed in.</p>:null}
     {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Paw IDs have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
@@ -435,7 +435,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </div>
     <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Paw ID verification protects your identity and cloud progress on web and Android.</Text>
    </>:<>
-   <WebRegister onAuthenticated={(newUser,account)=>{
+   <WebRegister onDmPhaseChange={(phase,message)=>setDmVerify({phase,message})} onAuthenticated={(newUser,account)=>{
     setUser(newUser);setPupAccount(account);setError("");setPendingChoice(pendingSessionChoice());
     if(account?.signupEmailVerification?.message)
      setEmailNotice(account.signupEmailVerification);

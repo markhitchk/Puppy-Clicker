@@ -1,5 +1,6 @@
-// Pure helpers for Discord DM sign-in / create-account verification
-// (actions discord-dm-signin-*, discord-dm-signup-* in web.ts).
+// Pure helpers for Discord DM create-account verification
+// (actions discord-dm-signup-* in web.ts). Verification-only:
+// there is no Discord DM sign-in.
 // No Deno/Supabase imports here so private/tests can unit-test the
 // anti-enumeration shapes, token binding and rate-limit decisions
 // under plain Node. The stateful handler lives in web.ts, which owns
@@ -24,14 +25,11 @@ import {Buffer} from "node:buffer";
 export const DM_CHALLENGE_TTL_MS=10*60*1000;
 export const DM_SIGNUP_TOKEN_TTL_MS=10*60*1000;
 export const DM_RATE_WINDOW_MS=10*60*1000;
-// Per-IP cap across both purposes; per-subject cap (username for
-// sign-in, Discord ID for signup) so one account cannot be DM-spammed
+// Per-IP cap; per-subject cap (Discord ID for signup) so one
+// account cannot be DM-spammed
 // from many IPs either. Decoy rows count too: probing is not free.
 export const DM_RATE_LIMITS={ip:5,subject:3};
 
-export const DM_SIGNIN_MESSAGE=
- "If that account has Discord linked, check your Discord DMs and tap "+
- "\u201cYes, this is me\u201d in the Paw ID bot message.";
 export const DM_SIGNUP_MESSAGE=
  "If that Discord ID can receive DMs from Paw ID, check your Discord "+
  "DMs and tap \u201cYes, this is me\u201d in the Paw ID bot message.";
@@ -75,7 +73,7 @@ export function dmRateLimitExceeded({ipCount,subjectCount}){
 // The one and only start-response shape, real or decoy.
 export function dmStartResponse({purpose,verificationId,browserToken,expiresAt}){
  return {verificationId,browserToken,expiresAt,
-  message:purpose==="signup"?DM_SIGNUP_MESSAGE:DM_SIGNIN_MESSAGE};
+  message:DM_SIGNUP_MESSAGE};
 }
 // Classify a challenge row for status: anything other than a live,
 // unused row is the generic "expired" (used rows included, so a

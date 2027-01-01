@@ -591,9 +591,10 @@ function AccountDashboard(){
      {passkeyMessage?<p className="portal-message" role="status">{passkeyMessage}</p>:null}
     </AccountSection>
     <AccountSection id="account-verification" icon="fa-shield-halved" title="Security — verification codes" headingId="account-verification-heading"
-     subtitle={(profile.discordDmVerifiedAt?"✓ Verified via Discord DM":profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.contactEmail||profile.recoveryEmail?"email ready":"email/SMS not set up")}
-     tag={profile.discordDmVerifiedAt?"✓ Verified":profile.discordUserId?"Discord DM ready":null} tagWarn={!profile.discordUserId}
+     subtitle={(profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.contactEmail||profile.recoveryEmail?"email ready":"email/SMS not set up")}
+     tag={profile.discordUserId?"Discord DM ready":null} tagWarn={!profile.discordUserId}
      {...sectionState("account-verification")}>
+     <h3>2 · Verify</h3>
      <p>Verify it's you with a Discord DM, or set up other methods for sign-in on Puppy Clicker.</p>
      <div className="pup-security-methods">
       <div className="pup-security-method"><div><strong>Discord DM</strong>
