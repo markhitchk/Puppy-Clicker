@@ -118,10 +118,12 @@ export default function RecoveryPage(){
   event.preventDefault();
   if(resetBusy||!account)return;
   if(newPassword.length<8||newPassword.length>128){
-   setResetMessage("Use a password between 8 and 128 characters.");return;
+   setResetMessage("Use a password between 8 and 128 characters.");
+   globalThis.document?.getElementById?.("recoverNewPassword")?.focus?.();return;
   }
   if(newPassword!==confirmPassword){
-   setResetMessage("Passwords must match.");return;
+   setResetMessage("Passwords must match. Re-type the confirmation so both passwords are the same.");
+   globalThis.document?.getElementById?.("recoverConfirmPassword")?.focus?.();return;
   }
   setResetBusy(true);setResetMessage("");
   try{
@@ -286,8 +288,12 @@ export default function RecoveryPage(){
         <label htmlFor="recoverConfirmPassword">Confirm new password</label>
         <PasswordField id="recoverConfirmPassword" visibilityLabel="recovery confirmation password" minLength={8} maxLength={128}
          required autoComplete="new-password" value={confirmPassword}
-         onChange={e=>setConfirmPassword(e.target.value)}/>
-        <button className="cta cta-primary stretch" type="submit" disabled={resetBusy}>
+         onChange={e=>setConfirmPassword(e.target.value)}
+         aria-describedby="recover-confirm-status"/>
+        <p id="recover-confirm-status" aria-live="polite">{confirmPassword&&newPassword?(confirmPassword===newPassword
+         ?<span className="pawid-field-ok"><i className="fas fa-check" aria-hidden="true"/> Passwords match.</span>
+         :<span className="pawid-field-error"><i className="fas fa-circle-exclamation" aria-hidden="true"/> Passwords do not match yet.</span>):null}</p>
+        <button className="cta cta-primary stretch" type="submit" disabled={resetBusy} aria-busy={resetBusy?"true":undefined}>
          {resetBusy?"Updating password…":"Reset Paw ID password"}
         </button>
        </form>:

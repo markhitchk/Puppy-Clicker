@@ -86,24 +86,29 @@ export default function DiscordDmVerify({client,requestAuth,linked,siteName,veri
    setMessage(dmVerifyErrorMessage(error?.message));
   }
  };
+ useEffect(()=>{
+  if(phase!=="waiting"||secondsLeft===null||secondsLeft>0)return;
+  clearTimers();setPhase("expired");
+  setMessage("That DM verification expired after 10 minutes. Send a new DM when you're ready.");
+ },[phase,secondsLeft]);
  const busy=phase==="sending"||phase==="waiting";
  return <div className="dm-verify">
   <p>The Paw ID bot will DM your linked Discord account a confirm button and a short code. Tap the button in Discord to prove this Paw ID is yours on {siteName}. The bot will never ask for your password.</p>
-  {verifiedAt&&phase!=="waiting"?<p className="portal-message" role="status">✓ Verified via Discord DM{formatDmVerifiedDate(verifiedAt)?" · "+formatDmVerifiedDate(verifiedAt):""}</p>:null}
+  {verifiedAt&&phase!=="waiting"?<p className="portal-message" role="status"><i className="fas fa-check" aria-hidden="true"/> Verified via Discord DM{formatDmVerifiedDate(verifiedAt)?" · "+formatDmVerifiedDate(verifiedAt):""}</p>:null}
   {!linked?<p className="account-security-note">Link your Discord account first (Discord account card above), then come back here to verify by DM.</p>:null}
   <button type="button" className="cta cta-primary stretch"
-   onClick={()=>void start()} disabled={!linked||busy}
+   onClick={()=>void start()} disabled={!linked||busy} aria-busy={phase==="sending"?"true":undefined}
    aria-label="Verify with Discord DM">
    <i className="fab fa-discord" aria-hidden="true"/>{" "}
    {phase==="sending"?"Sending DM…":
     phase==="waiting"?"Waiting for Discord…":
     phase==="confirmed"||verifiedAt?"Re-verify with Discord DM":
-    phase==="expired"||phase==="error"?"Try again":"Verify with Discord DM"}
+    phase==="expired"||phase==="error"?"Send a new DM":"Verify with Discord DM"}
   </button>
   <div aria-live="polite">
    {phase==="waiting"?<p className="portal-message" role="status">
     {message}{secondsLeft!==null?" Expires in "+formatDmVerifyCountdown(secondsLeft)+".":""}</p>:null}
-   {phase==="confirmed"?<p className="portal-message" role="status">✓ {message}</p>:null}
+   {phase==="confirmed"?<p className="portal-message" role="status"><i className="fas fa-check" aria-hidden="true"/> {message}</p>:null}
    {(phase==="expired"||phase==="error")&&message
     ?<p className="portal-message" role="alert">{message}</p>:null}
   </div>

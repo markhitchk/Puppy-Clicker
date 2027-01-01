@@ -78,6 +78,14 @@ export default function DiscordDmSignup({requestAuth,onVerified}){
    setPhase("error");setMessage(dmVerifyErrorMessage(error?.message));
   }
  };
+ // The countdown reaching zero ends the wait right away, so the
+ // player is not left watching "Waiting for Discord…" after the
+ // 10-minute DM has expired.
+ useEffect(()=>{
+  if(phase!=="waiting"||secondsLeft===null||secondsLeft>0)return;
+  clearTimers();setPhase("expired");
+  setMessage("That DM verification expired after 10 minutes. Send a new DM, or skip this optional step.");
+ },[phase,secondsLeft]);
  const busy=phase==="sending"||phase==="waiting";
  if(!open)return <button type="button" className="cta cta-secondary stretch"
   onClick={()=>setOpen(true)} aria-expanded={false}>
@@ -88,14 +96,17 @@ export default function DiscordDmSignup({requestAuth,onVerified}){
   <input id="dm-signup-discord-id" type="text" inputMode="numeric"
    autoComplete="off" spellCheck="false" placeholder="Discord user ID"
    value={discordId} onChange={e=>setDiscordId(e.target.value)}
+   aria-invalid={phase==="error"&&!/^\d{15,22}$/.test(discordId.trim())?"true":undefined}
+   onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();void start();}}}
    disabled={busy||phase==="confirmed"}/>
   <button type="button" className="cta cta-primary stretch"
    disabled={busy||phase==="confirmed"} onClick={()=>void start()}
+   aria-busy={phase==="sending"?"true":undefined}
    aria-label="Verify Discord via DM">
    <i className="fab fa-discord" aria-hidden="true"/>{" "}
    {phase==="sending"?"Sending DM…":phase==="waiting"?"Waiting for Discord…":
-    phase==="confirmed"?"✓ Verified via Discord DM":
-    phase==="expired"||phase==="error"?"Try again":"Verify Discord via DM"}
+    phase==="confirmed"?<><i className="fas fa-check" aria-hidden="true"/> Verified via Discord DM</>:
+    phase==="expired"||phase==="error"?"Send a new DM":"Verify Discord via DM"}
   </button>
   <div aria-live="polite">
    {phase==="waiting"?<p className="portal-message" role="status">{message}

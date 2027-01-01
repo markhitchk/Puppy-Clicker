@@ -62,7 +62,10 @@ test('create account offers optional Discord DM verify, normal signup still requ
 });
 test('persisted verified state shows on account page with re-verify',async()=>{
  const {formatDmVerifiedDate}=await import('../src/lib/discordDmVerify.js');
- assert.equal(formatDmVerifiedDate('2027-01-01T02:05:00Z'),'Jan 1, 2027');
+ // Pin the zone so the result does not depend on the machine running the test.
+ const previousTz=process.env.TZ;process.env.TZ='UTC';
+ try{assert.equal(formatDmVerifiedDate('2027-01-01T02:05:00Z'),'Jan 1, 2027, 2:05 AM');}
+ finally{if(previousTz===undefined)delete process.env.TZ;else process.env.TZ=previousTz;}
  assert.equal(formatDmVerifiedDate(null),'');
  assert.equal(formatDmVerifiedDate('junk'),'');
  assert.match(dashboard,/discordDmVerifiedAt/);
