@@ -51,13 +51,6 @@ function dedupeSessions(list){
 
 function AccountSessions({client,onSignOut}){
  const [sessions,setSessions]=useState(null);
- const [discordLinkRetry,setDiscordLinkRetry]=useState(()=>{
-  try{return globalThis.sessionStorage?.getItem("paw-id-discord-link-failed")==="1";}catch{return false;}
- });
- const dismissDiscordLinkRetry=()=>{
-  setDiscordLinkRetry(false);
-  try{globalThis.sessionStorage?.removeItem("paw-id-discord-link-failed");}catch{}
- };
  const [busy,setBusy]=useState("");
  const [message,setMessage]=useState("");
  const load=async()=>{
@@ -199,6 +192,13 @@ function AccountDashboard(){
  const [credentialMessage,setCredentialMessage]=useState("");
  const [discordLinkBusy,setDiscordLinkBusy]=useState(false);
  const [discordLinkMessage,setDiscordLinkMessage]=useState("");
+ const [discordLinkRetry,setDiscordLinkRetry]=useState(()=>{
+  try{return globalThis.sessionStorage?.getItem("paw-id-discord-link-failed")==="1";}catch{return false;}
+ });
+ const dismissDiscordLinkRetry=()=>{
+  setDiscordLinkRetry(false);
+  try{globalThis.sessionStorage?.removeItem("paw-id-discord-link-failed");}catch{}
+ };
  const [passkeys,setPasskeys]=useState(null);
  const [passkeyBusy,setPasskeyBusy]=useState(false);
  const [passkeyMessage,setPasskeyMessage]=useState("");

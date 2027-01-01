@@ -16,6 +16,13 @@ test("sign-up tells the player when the Discord DM link failed and offers a retr
  const dashboard=read("src/account/AccountDashboard.jsx");
  assert.match(dashboard,/discordLinkRetry&&!profile\.discordUserId/);
  assert.match(dashboard,/Link Discord account<\/strong> below to try again/);
+ // Regression (CRASH-20270101-0930-SFP3): the retry state must be declared
+ // in AccountDashboard, the component that renders it — not AccountSessions.
+ const dashboardFn=dashboard.slice(dashboard.indexOf("function AccountDashboard()"));
+ assert.match(dashboardFn,/const \[discordLinkRetry,setDiscordLinkRetry\]=useState/);
+ assert.match(dashboardFn,/const dismissDiscordLinkRetry=/);
+ const sessionsFn=dashboard.slice(dashboard.indexOf("function AccountSessions"),dashboard.indexOf("function AccountSection"));
+ assert.doesNotMatch(sessionsFn,/discordLinkRetry/);
 });
 
 test("sign-up validation errors are inline, announced, and move focus to the field",()=>{
