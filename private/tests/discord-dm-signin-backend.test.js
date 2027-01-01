@@ -150,3 +150,22 @@ test("migration: dedicated service-role-only challenge table",()=>{
   /revoke all on public\.paw_id_dm_signin_challenges from public, anon, authenticated/);
  assert.match(migration,/grant all on public\.paw_id_dm_signin_challenges to service_role/);
 });
+
+test("verified state persists on account for all DM purposes",()=>{
+ const web=readFileSync(new URL(
+  "../supabase/functions/paw-id-auth/web.ts",import.meta.url),"utf8");
+ const mig=readFileSync(new URL(
+  "../supabase/migrations/20261231190000_paw_id_discord_dm_verified.sql",
+  import.meta.url),"utf8");
+ assert.match(mig,/alter table puppy_accounts\.pup_accounts/);
+ assert.match(mig,/discord_dm_verified_at timestamptz/);
+ assert.match(mig,/create or replace view public\.pup_accounts/);
+ assert.match(mig,/create or replace view public\.paw_ids/);
+ assert.match(web,/async function recordDiscordDmVerified/);
+ assert.match(web,/recordDiscordDmVerified\(\s*account\.id,account\.discord_user_id,"signin"\)/);
+ assert.match(web,/recordDiscordDmVerified\(account\.id,discordId,"signup"\)/);
+ assert.match(web,/account\.discord_user_id,"account",verifiedAt\)/);
+ // status API exposes it only while the verified ID is still linked
+ assert.match(web,/discordDmVerifiedAt:account\.discord_user_id&&/);
+ assert.match(web,/discord_dm_verified_discord_user_id/);
+});

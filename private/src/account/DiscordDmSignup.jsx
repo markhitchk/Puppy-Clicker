@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from "react";
 import {dmVerifyErrorMessage,dmVerifyPollDelay,normalizeDmVerifyStatus,
- dmVerifySecondsLeft,formatDmVerifyCountdown} from "../lib/discordDmVerify.js";
+ dmVerifySecondsLeft,formatDmVerifyCountdown,formatDmVerifiedDate}
+ from "../lib/discordDmVerify.js";
 
 // Optional create-account step: prove control of a Discord account by
 // DM before signup, so it can be linked to the new Paw ID. The normal
@@ -31,7 +32,10 @@ export default function DiscordDmSignup({requestAuth,onVerified}){
     const status=normalizeDmVerifyStatus(data);
     if(status==="confirmed"){
      clearTimers();setPhase("confirmed");
-     setMessage("Discord verified — it will link to your new Paw ID when you finish creating your account.");
+     setMessage("Verified via Discord DM"+
+      (formatDmVerifiedDate(data.discordDmVerifiedAt)
+       ?" · "+formatDmVerifiedDate(data.discordDmVerifiedAt):"")+
+      " — it will link to your new Paw ID when you finish creating your account.");
      onVerified?.(data.discordDmToken||null);
      return;
     }
@@ -90,7 +94,7 @@ export default function DiscordDmSignup({requestAuth,onVerified}){
    aria-label="Verify Discord via DM">
    <i className="fab fa-discord" aria-hidden="true"/>{" "}
    {phase==="sending"?"Sending DM…":phase==="waiting"?"Waiting for Discord…":
-    phase==="confirmed"?"Discord verified ✓":
+    phase==="confirmed"?"✓ Verified via Discord DM":
     phase==="expired"||phase==="error"?"Try again":"Verify Discord via DM"}
   </button>
   <div aria-live="polite">

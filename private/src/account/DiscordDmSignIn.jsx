@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from "react";
 import {dmVerifyErrorMessage,dmVerifyPollDelay,normalizeDmVerifyStatus,
- dmVerifySecondsLeft,formatDmVerifyCountdown} from "../lib/discordDmVerify.js";
+ dmVerifySecondsLeft,formatDmVerifyCountdown,formatDmVerifiedDate}
+ from "../lib/discordDmVerify.js";
 import {setPublicSessionMode,isPublicSessionMode,markPendingSessionChoice,
  clearPendingSessionChoice} from "../lib/sessionDuration.js";
 
@@ -34,10 +35,16 @@ export default function DiscordDmSignIn({client,requestAuth,verifySession,siteNa
    const {error}=await client.auth.verifyOtp(
     {token_hash:data.token_hash,type:"magiclink"});
    if(error)throw new Error("PAW_BOT_UNAVAILABLE");
+   // Verified badge only after DM confirm (never pre-confirm, so
+   // unauthenticated probes learn nothing about the account).
+   setPhase("confirmed");
+   setMessage("Verified via Discord DM"+
+    (formatDmVerifiedDate(data.discordDmVerifiedAt)
+     ?" · "+formatDmVerifiedDate(data.discordDmVerifiedAt):"")+
+    " — signed in.");
    const account=await verifySession(client,{force:true});
    const {data:userData}=await client.auth.getUser();
    if(!userData?.user)throw new Error("PAW_BOT_UNAVAILABLE");
-   setPhase("confirmed");setMessage("Discord DM confirmed — signed in.");
    onSignedIn?.(userData.user,account);
   }catch(e){
    clearPendingSessionChoice();setPublicSessionMode(wasPublic);throw e;
@@ -102,7 +109,7 @@ export default function DiscordDmSignIn({client,requestAuth,verifySession,siteNa
    onClick={()=>void start()} aria-label="Sign in with Discord DM">
    <i className="fab fa-discord" aria-hidden="true"/>{" "}
    {phase==="sending"?"Sending DM…":phase==="waiting"?"Waiting for Discord…":
-    phase==="confirmed"?"Signed in ✓":
+    phase==="confirmed"?"✓ Verified via Discord DM":
     phase==="expired"||phase==="error"?"Try again":"Sign in with Discord DM"}
   </button>
   <div aria-live="polite">

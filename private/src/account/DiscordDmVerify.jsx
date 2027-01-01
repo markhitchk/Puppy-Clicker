@@ -1,15 +1,20 @@
 import React,{useEffect,useRef,useState} from "react";
 import {dmVerifyErrorMessage,dmVerifyPollDelay,normalizeDmVerifyStatus,
- dmVerifySecondsLeft,formatDmVerifyCountdown} from "../lib/discordDmVerify.js";
+ dmVerifySecondsLeft,formatDmVerifyCountdown,formatDmVerifiedDate}
+ from "../lib/discordDmVerify.js";
 
 // "Verify with Discord DM": paw-id-auth asks the Paw ID bot (server
 // to server) to DM the linked Discord account a confirm button +
 // code. The browser never sees the bot URL or secret, and the bot
 // never asks for a password.
-export default function DiscordDmVerify({client,requestAuth,linked,siteName}){
+export default function DiscordDmVerify({client,requestAuth,linked,siteName,verifiedAt:initialVerifiedAt}){
  const [phase,setPhase]=useState("idle"); // idle|sending|waiting|confirmed|expired|error
  const [message,setMessage]=useState("");
  const [expiresAt,setExpiresAt]=useState(null);
+ // Persisted on the Paw ID (status response); survives reloads and
+ // shows on both sites. A fresh confirm updates it in place.
+ const [verifiedAt,setVerifiedAt]=useState(initialVerifiedAt||null);
+ useEffect(()=>{setVerifiedAt(initialVerifiedAt||null);},[initialVerifiedAt]);
  const [secondsLeft,setSecondsLeft]=useState(null);
  const timers=useRef([]);
  const alive=useRef(true);
@@ -39,6 +44,7 @@ export default function DiscordDmVerify({client,requestAuth,linked,siteName}){
     const status=normalizeDmVerifyStatus(data);
     if(status==="confirmed"){
      clearTimers();setPhase("confirmed");
+     setVerifiedAt(data?.verifiedAt||new Date().toISOString());
      setMessage("Discord DM verified. This Paw ID and Discord account match.");
      return;
     }
@@ -83,6 +89,7 @@ export default function DiscordDmVerify({client,requestAuth,linked,siteName}){
  const busy=phase==="sending"||phase==="waiting";
  return <div className="dm-verify">
   <p>The Paw ID bot will DM your linked Discord account a confirm button and a short code. Tap the button in Discord to prove this Paw ID is yours on {siteName}. The bot will never ask for your password.</p>
+  {verifiedAt&&phase!=="waiting"?<p className="portal-message" role="status">✓ Verified via Discord DM{formatDmVerifiedDate(verifiedAt)?" · "+formatDmVerifiedDate(verifiedAt):""}</p>:null}
   {!linked?<p className="account-security-note">Link your Discord account first (Discord account card above), then come back here to verify by DM.</p>:null}
   <button type="button" className="cta cta-primary stretch"
    onClick={()=>void start()} disabled={!linked||busy}
@@ -90,7 +97,7 @@ export default function DiscordDmVerify({client,requestAuth,linked,siteName}){
    <i className="fab fa-discord" aria-hidden="true"/>{" "}
    {phase==="sending"?"Sending DM…":
     phase==="waiting"?"Waiting for Discord…":
-    phase==="confirmed"?"Verified ✓ — send again":
+    phase==="confirmed"||verifiedAt?"Re-verify with Discord DM":
     phase==="expired"||phase==="error"?"Try again":"Verify with Discord DM"}
   </button>
   <div aria-live="polite">

@@ -63,3 +63,22 @@ test('create account offers optional Discord DM verify, normal signup still requ
  assert.match(signup,/discord-dm-signup-start/);
  assert.match(signup,/no account is created|still required|skip/i);
 });
+test('persisted verified state shows on account page with re-verify',async()=>{
+ const {formatDmVerifiedDate}=await import('../src/lib/discordDmVerify.js');
+ assert.equal(formatDmVerifiedDate('2027-01-01T02:05:00Z'),'Jan 1, 2027');
+ assert.equal(formatDmVerifiedDate(null),'');
+ assert.equal(formatDmVerifiedDate('junk'),'');
+ assert.match(dashboard,/discordDmVerifiedAt/);
+ assert.match(dashboard,/✓ Verified via Discord DM/);
+ assert.match(card,/Verified via Discord DM/);
+ assert.match(card,/Re-verify with Discord DM/);
+ assert.match(card,/initialVerifiedAt/);
+});
+test('verified badge on sign-in and create-account after confirm only',()=>{
+ assert.match(signin,/Verified via Discord DM/);
+ assert.match(signin,/discordDmVerifiedAt/);
+ assert.match(signup,/Verified via Discord DM/);
+ assert.match(signup,/discordDmVerifiedAt/);
+ // pre-confirm copy stays generic (anti-enumeration)
+ assert.match(signin,/If that account has Discord linked/);
+});

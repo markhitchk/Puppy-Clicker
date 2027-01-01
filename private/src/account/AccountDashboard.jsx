@@ -591,8 +591,8 @@ function AccountDashboard(){
      {passkeyMessage?<p className="portal-message" role="status">{passkeyMessage}</p>:null}
     </AccountSection>
     <AccountSection id="account-verification" icon="fa-shield-halved" title="Security — verification codes" headingId="account-verification-heading"
-     subtitle={(profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.contactEmail||profile.recoveryEmail?"email ready":"email/SMS not set up")}
-     tag={profile.discordUserId?"Discord DM ready":null} tagWarn={!profile.discordUserId}
+     subtitle={(profile.discordDmVerifiedAt?"✓ Verified via Discord DM":profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.contactEmail||profile.recoveryEmail?"email ready":"email/SMS not set up")}
+     tag={profile.discordDmVerifiedAt?"✓ Verified":profile.discordUserId?"Discord DM ready":null} tagWarn={!profile.discordUserId}
      {...sectionState("account-verification")}>
      <p>Verify it's you with a Discord DM, or set up other methods for sign-in on Puppy Clicker.</p>
      <div className="pup-security-methods">
@@ -601,7 +601,7 @@ function AccountDashboard(){
         ?"Discord is linked to your Paw ID — verify by DM any time below."
         :"Link Discord above to verify by DM. Creating an account with Discord does this too."}</p></div>
        <span className={"pup-session-tag"+(profile.discordUserId?"":" warn")}>{profile.discordUserId?"Ready":"Not linked"}</span></div>
-      <DiscordDmVerify client={client} requestAuth={requestPuppyAuth} linked={!!profile.discordUserId} siteName="Puppy Clicker"/>
+      <DiscordDmVerify client={client} requestAuth={requestPuppyAuth} linked={!!profile.discordUserId} verifiedAt={profile.discordDmVerifiedAt||null} siteName="Puppy Clicker"/>
       <div className="pup-security-method"><div><strong>Email</strong>
        <p>{profile.contactEmail||profile.recoveryEmail
         ?"An email is on your account — email codes will use it when verification arrives."

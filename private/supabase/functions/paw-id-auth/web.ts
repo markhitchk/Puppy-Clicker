@@ -250,7 +250,7 @@ async function currentSession(req,allowSanctioned=false){
  if(le)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  if(!link)throw new PublicError(403,"PUP_ACCOUNT_SESSION_REQUIRED");
  const {data:account,error:ae}=await admin.from("pup_accounts").select(
-  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,contact_email,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,origin_platform,updated_at,parental_settings,parental_pin,is_protected"
+  "id,player_uuid,active_installation_uuid,discord_user_id,username,display_name,contact_email,status,terms_version,privacy_version,terms_accepted_at,privacy_accepted_at,origin_platform,updated_at,parental_settings,parental_pin,is_protected,discord_dm_verified_at,discord_dm_verified_method,discord_dm_verified_discord_user_id"
  ).eq("id",link.account_uuid).maybeSingle();
  if(ae)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
  const sanction=await accountAllowed(account,allowSanctioned);
@@ -494,6 +494,26 @@ async function claimDmChallenge(row){
   .select("id").maybeSingle();
  return !error&&!!data;
 }
+// Persist the DM verification on the account so Account/Security
+// shows "Verified via Discord DM" + date across sessions and both
+// sites (migration 20261231190000). Guarded on the still-linked
+// Discord ID; best-effort for sign-in/signup (never fail those),
+// the account-verify status path reports the persisted timestamp.
+async function recordDiscordDmVerified(accountId,discordId,method,verifiedAt){
+ const at=typeof verifiedAt==="string"&&Number.isFinite(Date.parse(verifiedAt))
+  ?new Date(verifiedAt).toISOString():new Date().toISOString();
+ const {data,error}=await admin.from("pup_accounts").update({
+  discord_dm_verified_at:at,
+  discord_dm_verified_method:method,
+  discord_dm_verified_discord_user_id:String(discordId)
+ }).eq("id",accountId).eq("discord_user_id",String(discordId))
+  .select("discord_dm_verified_at").maybeSingle();
+ if(error||!data){
+  console.error("discord dm verified persist failed method="+method);
+  return null;
+ }
+ return data.discord_dm_verified_at||at;
+}
 // #auth-log via the ONE shared notify module, Method "Discord DM".
 // Only confirmed-flow outcomes notify (success, and failures after a
 // real account's Discord user confirmed); start probes, decoys,
@@ -629,10 +649,13 @@ async function discordDmSigninStatus(req,body,origin,auditContext){
  if(auditContext){
   auditContext.accountUuid=account.id;auditContext.authUserId=authId;
  }
+ const discordDmVerifiedAt=await recordDiscordDmVerified(
+  account.id,account.discord_user_id,"signin");
  scheduleDmAuthNotify({req,origin,status:"success",
   accountUuid:account.id,username:account.username});
  return json(200,{status:"confirmed",token_hash:hashed,
-  otp_type:"magiclink",session},origin);
+  otp_type:"magiclink",session,
+  discordDmVerifiedAt:discordDmVerifiedAt||new Date().toISOString()},origin);
 }
 async function discordDmSignupStart(req,body,origin){
  // The bot can only DM by Discord user ID; a username cannot be
@@ -676,7 +699,8 @@ async function discordDmSignupStatus(req,body,origin){
   signup_token_expires_at:expiresAt
  }).eq("id",row.id);
  if(error)return expired();
- return json(200,{status:"confirmed",discordDmToken,expiresAt},origin);
+ return json(200,{status:"confirmed",discordDmToken,expiresAt,
+  discordDmVerifiedAt:new Date().toISOString()},origin);
 }
 // Validate an optional register discordDmToken BEFORE the account is
 // created, so a bad/expired/used token fails loudly instead of
@@ -747,6 +771,7 @@ async function redeemDiscordDmSignupToken(token,accountId){
   }
   done.push([table,column,value]);
  }
+ await recordDiscordDmVerified(account.id,discordId,"signup");
  return true;
 }
 
@@ -928,9 +953,15 @@ export async function handleWebAuthRequest(req,auditContext){
     // A verification only counts for the account that started it.
     if(String(data.discord_id)!==String(account.discord_user_id))
      throw new PublicError(403,"VERIFICATION_MISMATCH");
+    // Persist on confirm so the verified state survives reloads;
+    // polling again is idempotent (same bot verification).
+    let verifiedAt=data.verified_at||null;
+    if(String(data.status).toLowerCase()==="confirmed")
+     verifiedAt=await recordDiscordDmVerified(account.id,
+      account.discord_user_id,"account",verifiedAt)||verifiedAt;
     return json(200,{verificationId:data.verification_id,
      status:data.status,expiresAt:data.expires_at,
-     verifiedAt:data.verified_at||null},origin);
+     verifiedAt},origin);
    }
    if(body.action==="status"){
     const {account,user,sanction,sessionPolicy}=await currentSession(req,true);
@@ -983,6 +1014,15 @@ export async function handleWebAuthRequest(req,auditContext){
     id:account.id,username:account.username,
     displayName:account.display_name||account.username,
     discordUserId:account.discord_user_id||null,
+    // Only while the verified Discord ID is still the linked one.
+    discordDmVerifiedAt:account.discord_user_id&&
+     String(account.discord_dm_verified_discord_user_id||"")===
+      String(account.discord_user_id)
+     ?account.discord_dm_verified_at||null:null,
+    discordDmVerifiedMethod:account.discord_user_id&&
+     String(account.discord_dm_verified_discord_user_id||"")===
+      String(account.discord_user_id)
+     ?account.discord_dm_verified_method||null:null,
     friendCode:friendCodeForOrigin(player?.friend_code,origin),
     guildRole:player?.guild_role||null,
     status:"VERIFIED",

@@ -52,3 +52,12 @@ export function formatDmVerifyCountdown(seconds){
  const m=Math.floor(seconds/60),s=seconds%60;
  return m+":"+String(s).padStart(2,"0");
 }
+
+// "Dec 31, 2026" for the persisted verified timestamp; "" when the
+// account has no (parseable) DM verification on record.
+export function formatDmVerifiedDate(verifiedAt){
+ const t=Date.parse(verifiedAt||"");
+ if(!Number.isFinite(t))return "";
+ return new Date(t).toLocaleDateString("en-US",
+  {month:"short",day:"numeric",year:"numeric"});
+}
