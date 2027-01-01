@@ -58,6 +58,8 @@ export function formatDmVerifyCountdown(seconds){
 export function formatDmVerifiedDate(verifiedAt){
  const t=Date.parse(verifiedAt||"");
  if(!Number.isFinite(t))return "";
- return new Date(t).toLocaleDateString("en-US",
-  {month:"short",day:"numeric",year:"numeric"});
+ // Shown in the player's own time zone, with the time, so a DM
+ // confirmed late in the evening is not dated a day off.
+ return new Date(t).toLocaleString(undefined,
+  {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
 }

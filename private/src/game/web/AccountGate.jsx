@@ -75,6 +75,10 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  // the Stay-signed-in / done screens, never blocking either. Kept in
  // gate state because confirmSessionChoice refreshes pupAccount.
  const [emailNotice,setEmailNotice]=useState(null);
+ // Set when sign-up created the Paw ID but could not link the
+ // Discord account verified by DM (register returned discordLinked:false).
+ const [discordLinkFailed,setDiscordLinkFailed]=useState(false);
+ const [loginFieldErrors,setLoginFieldErrors]=useState({});
  const [emailResendBusy,setEmailResendBusy]=useState(false);
  const resendEmailVerification=async()=>{
   if(emailResendBusy||!emailNotice?.email)return;
@@ -247,7 +251,18 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   // Password managers sometimes fill native inputs before React updates its state.
   const enteredLogin=String(fields?.get('username')??login).trim();
   const enteredPassword=String(fields?.get('password')??password);
-  if(!enteredLogin||!enteredPassword){setError("Enter your Paw ID username and password.");setErrorCode("");return;}
+  if(!enteredLogin||!enteredPassword){
+   const missing={};
+   if(!enteredLogin)missing.username="Enter your Paw ID username.";
+   if(!enteredPassword)missing.password="Enter your password.";
+   setLoginFieldErrors(missing);
+   setError(!enteredLogin&&!enteredPassword?"Enter your Paw ID username and password to sign in."
+    :!enteredLogin?"Enter your Paw ID username to sign in.":"Enter your password to sign in.");
+   setErrorCode("");
+   globalThis.document?.getElementById?.(!enteredLogin?"pup-login-username":"pup-login-password")?.focus?.();
+   return;
+  }
+  setLoginFieldErrors({});
   setBusy(true);setError("");setErrorCode("");setSessionEnded(false);
   try{
    clearPendingDiscord();
@@ -259,8 +274,11 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    setError(puppyAuthMessage(e));setErrorCode(code);
    setErrorPopup({title:/_UNAVAILABLE$|_FAILED$/.test(code)?"Server error — please try again shortly":"Sign-in could not complete",
     message:puppyAuthMessage(e),code});
+   if(!/_UNAVAILABLE$|_FAILED$/.test(code))setTimeout(()=>globalThis.document?.getElementById?.("pup-login-password")?.focus?.(),0);
   }
-  finally{setBusy(false);setPassword("");}
+  finally{
+   setBusy(false);setPassword("");
+  }
  };
  const passkeySupport=currentPasskeySupport();
  const loginPasskey=async()=>{
@@ -345,6 +363,10 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
        onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setPublicSessionMode(false);void client.auth.signOut();}}>Sign out</button>
      </div>:null}
     </>}
+   {discordLinkFailed?<div className="pup-auth-email-notice pawid-discord-link-failed" role="alert">
+    <p className="pup-auth-small"><i className="fas fa-triangle-exclamation" aria-hidden="true"/> Your Paw ID was created, but the Discord account you verified by DM could not be linked.</p>
+    <a className="pup-link-button" href="/account#discord-account">Link Discord from your account</a>
+   </div>:null}
    {emailNotice?.message?<div className="pup-auth-email-notice" role="status">
     <p className="pup-auth-small"><i className="fas fa-envelope-open-text" aria-hidden="true"/> {emailNotice.message}</p>
     {emailVerificationCanResend(emailNotice)?<button type="button" className="pup-link-button"
@@ -389,18 +411,22 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <Text style={{...text,color:"#bcd1df",textAlign:"center"}}>{recovery
      ?"Use the Discord account already linked to your Paw ID. Ownership is verified before recovery."
      :"Sign in using the same Paw ID (formerly Pup Account) you use on Android. Your linked progress is preserved."}</Text>
-    {!recovery?<form className="pup-signin-form" autoComplete="on" onSubmit={event=>{event.preventDefault();void loginPup(new FormData(event.currentTarget));}}>
+    {!recovery?<form className="pup-signin-form" autoComplete="on" noValidate onSubmit={event=>{event.preventDefault();void loginPup(new FormData(event.currentTarget));}}>
      <label htmlFor="pup-login-username">Paw ID username</label>
      <input id="pup-login-username" type="text" name="username" autoComplete="username"
       autoCapitalize="none" autoCorrect="off" spellCheck="false" required
-      placeholder="Paw ID username" value={login} onChange={event=>setLogin(event.target.value)} onInput={event=>setLogin(event.currentTarget.value)}
+      placeholder="Paw ID username" value={login} onChange={event=>{setLogin(event.target.value);if(loginFieldErrors.username)setLoginFieldErrors(old=>({...old,username:""}));}} onInput={event=>setLogin(event.currentTarget.value)}
+      aria-invalid={loginFieldErrors.username?"true":undefined} aria-describedby={loginFieldErrors.username?"pup-login-username-error":undefined}
       disabled={busy||!client}/>
+     {loginFieldErrors.username?<p id="pup-login-username-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {loginFieldErrors.username}</p>:null}
      <label htmlFor="pup-login-password">Password</label>
      <PasswordField id="pup-login-password" visibilityLabel="login password" name="password" autoComplete="current-password"
-      required placeholder="Password" value={password} onChange={event=>setPassword(event.target.value)} onInput={event=>setPassword(event.currentTarget.value)}
+      required placeholder="Password" value={password} onChange={event=>{setPassword(event.target.value);if(loginFieldErrors.password)setLoginFieldErrors(old=>({...old,password:""}));}} onInput={event=>setPassword(event.currentTarget.value)}
+      aria-invalid={loginFieldErrors.password?"true":undefined} aria-describedby={loginFieldErrors.password?"pup-login-password-error":undefined}
       disabled={busy||!client}/>
-     <button className="pup-signin-submit" type="submit" disabled={busy||!client}>
-      {busy?"Verifying…":"Sign In"}
+     {loginFieldErrors.password?<p id="pup-login-password-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {loginFieldErrors.password}</p>:null}
+     <button className="pup-signin-submit" type="submit" disabled={busy||!client} aria-busy={busy?"true":undefined}>
+      {busy?<><i className="fas fa-spinner fa-spin" aria-hidden="true"/> Signing in…</>:"Sign In"}
      </button>
      <p className="pup-auth-small">Sign In goes straight to <strong>Stay signed in</strong> — verification is coming soon and is skipped for now.</p>
     </form>:null}
@@ -437,6 +463,10 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     setUser(newUser);setPupAccount(account);setError("");setPendingChoice(pendingSessionChoice());
     if(account?.signupEmailVerification?.message)
      setEmailNotice(account.signupEmailVerification);
+    if(account?.signupDiscordLinkFailed){
+     setDiscordLinkFailed(true);
+     try{globalThis.sessionStorage?.setItem("paw-id-discord-link-failed","1");}catch{}
+    }
     if(globalThis.location?.pathname==="/register")
      globalThis.history?.replaceState?.(globalThis.history.state,"","/account");
    }} onSignIn={()=>chooseMode("signin")}/></>}

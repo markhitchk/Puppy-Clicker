@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from "react";
+import React,{useEffect,useRef,useState} from "react";
 import {requestPuppyAuth,puppyAuthMessage,puppyAuthHelp,verifyPuppySession,
  beginPuppyDiscord,getPendingDiscordSignup} from "../game/web/puppyOAuth.js";
 import {getActivitySessionId} from "../lib/webActivity.js";
@@ -16,6 +16,10 @@ import {AuthErrorPopup,DiscordButton,AuthOrDivider} from "./AuthFlow.jsx";
 import {startSignupEmailVerification} from "../lib/emailVerification.js";
 
 // Mirror the Supabase Auth password policy before submitting a new account.
+export const DISCORD_LINK_FAILED_MESSAGE=
+ "Your Paw ID was created, but the Discord account you verified by DM could not be linked. "
+ +"You can link Discord from Account, in the Discord account card.";
+
 const PASSWORD_SYMBOLS=new Set(["!","@","#","$","%","^","&","*","(",")","_","+","-","=","[","]","{","}",";","'","\\",":","\"","|","<",">","?",",",".","/","`","~"]);
 const passwordRules=value=>[
  {label:"8–128 characters",passed:value.length>=8&&value.length<=128},
@@ -49,6 +53,20 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
  const [discordSignup]=useState(()=>getPendingDiscordSignup());
  const [discordBusy,setDiscordBusy]=useState(false);
  const [discordDmToken,setDiscordDmToken]=useState(null);
+ // Inline field errors: shown under the field they belong to, with
+ // focus moved there, instead of one message at the bottom of the form.
+ const [fieldErrors,setFieldErrors]=useState({});
+ const formRef=useRef(null);
+ const clearFieldError=key=>setFieldErrors(old=>old[key]?{...old,[key]:""}:old);
+ const showFieldErrors=errors=>{
+  setFieldErrors(errors);
+  const first=["username","password","confirm","email","terms"]
+   .find(key=>errors[key]);
+  const id={username:"reg-name",password:"reg-pass",confirm:"reg-confirm",
+   email:"reg-email",terms:"reg-terms"}[first];
+  const el=id?formRef.current?.querySelector("#"+id):null;
+  el?.focus?.();
+ };
  const [errorPopup,setErrorPopup]=useState(null);
  // Register messages stay inline in this form. They are deliberately NOT
  // forwarded to the account gate: the gate turns its error state into a
@@ -94,17 +112,26 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
   const name=String(fields.get("username")??username).trim();
   const enteredPassword=String(fields.get("new-password")??password);
   const enteredConfirm=String(fields.get("confirm-password")??confirm);
-  if(!/^[A-Za-z0-9_-]{3,20}$/.test(name)){
-   failWith("PUP_USERNAME_INVALID");return;
+  const errors={};
+  if(!name)errors.username="Choose a username for your Paw ID.";
+  else if(!/^[A-Za-z0-9_-]{3,20}$/.test(name))
+   errors.username=puppyAuthMessage("PUP_USERNAME_INVALID");
+  if(!enteredPassword)errors.password="Choose a password.";
+  else if(passwordRules(enteredPassword).some(rule=>!rule.passed))
+   errors.password=puppyAuthMessage("PUP_PASSWORD_COMPLEXITY_REQUIRED");
+  if(!enteredConfirm)errors.confirm="Type your password again to confirm it.";
+  else if(enteredPassword!==enteredConfirm)
+   errors.confirm="Passwords do not match. Re-type the confirmation so both passwords are the same.";
+  if(contactEmail.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim()))
+   errors.email=puppyAuthMessage("PUP_CONTACT_EMAIL_INVALID");
+  if(!terms||!privacy)
+   errors.terms=puppyAuthMessage("PUP_LEGAL_ACCEPTANCE_REQUIRED");
+  if(Object.values(errors).some(Boolean)){
+   showFieldErrors(errors);
+   failPlain("Please fix the highlighted fields, then continue.");
+   return;
   }
-  if(passwordRules(enteredPassword).some(rule=>!rule.passed)){
-   failWith("PUP_PASSWORD_COMPLEXITY_REQUIRED");return;
-  }
-  if(enteredPassword!==enteredConfirm){failPlain("Passwords do not match.");return;}
-  if(contactEmail.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())){
-   failWith("PUP_CONTACT_EMAIL_INVALID");return;
-  }
-  if(!terms||!privacy){failWith("PUP_LEGAL_ACCEPTANCE_REQUIRED");return;}
+  setFieldErrors({});
   setBusy(true);
   // Provisional-public until the dedicated "Stay signed in for" screen
   // after registration confirms a choice (token tab-only until then).
@@ -125,8 +152,10 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
     clearPendingSessionChoice();setPublicSessionMode(wasPublic);
    }
    setRegistered(true);
+   const discordLinkFailed=discordDmToken!==null&&result.discordLinked===false;
    setPassword("");setConfirm("");
    setMessage("Paw ID created. You can now sign in with this username and password. Paw IDs have one session at a time — signing in on another device or browser ends the session here."
+    +(discordLinkFailed?" "+DISCORD_LINK_FAILED_MESSAGE:"")
     +(contactEmail.trim()&&!(result.access_token&&result.refresh_token)
      ?" After signing in, verify your email from Account recovery so it can receive password-reset links.":""));
    if(result.access_token&&result.refresh_token){
@@ -146,7 +175,8 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
         client,contactEmail,{currentEmail:data.user.email,
          recoveryEmail:account.recoveryEmail});
        if(onAuthenticated)onAuthenticated(data.user,
-        {...account,signupEmailVerification});
+        {...account,signupEmailVerification,
+         signupDiscordLinkFailed:discordLinkFailed});
        else window.location.assign("/account");
       }
      }catch{
@@ -161,21 +191,30 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    setMessageCode(code);
    setErrorPopup({title:/_UNAVAILABLE$|_FAILED$/.test(code)?"Server error — please try again shortly":"Create account could not complete",
     message:puppyAuthMessage(error),code});
+   if(/USERNAME_TAKEN$/.test(code))showFieldErrors({username:"That username is already taken. Choose a different one."});
+   else if(code==="DISCORD_DM_TOKEN_INVALID")
+    failPlain(puppyAuthMessage(error)+" Your details are still filled in below.");
   }finally{setBusy(false);}
  }
  return <div className="account-auth-register android-auth-register">
   <p className="account-auth-description">Create a new Paw ID to play on the web. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress. Already play on Android? Use <strong>Sign In</strong> to keep your existing account and cloud progress. Both legal policies require acceptance.</p>
   {discordSignup?<DiscordSignupForm signup={discordSignup} onAuthenticated={onAuthenticated} onSignIn={onSignIn}/>:<>
-  <form className="profile-form" onSubmit={register} aria-label="Create Paw ID" autoComplete="on" noValidate>
+  <form ref={formRef} className="profile-form" onSubmit={register} aria-label="Create Paw ID" autoComplete="on" noValidate>
    <label htmlFor="reg-name">Paw ID username</label>
    <input id="reg-name" type="text" name="username" autoComplete="username" required minLength={3} maxLength={20}
-    pattern="[A-Za-z0-9_-]{3,20}" value={username} onChange={e=>setUsername(e.target.value)}
+    pattern="[A-Za-z0-9_-]{3,20}" value={username} onChange={e=>{setUsername(e.target.value);clearFieldError("username");}}
+    aria-invalid={fieldErrors.username?"true":undefined}
+    aria-describedby={"reg-name-hint"+(fieldErrors.username?" reg-name-error":"")}
     disabled={busy||registered} spellCheck="false" autoCapitalize="none" autoCorrect="off"/>
+   <p id="reg-name-hint" className="account-security-note">3–20 characters: letters, numbers, underscores or hyphens.</p>
+   {fieldErrors.username?<p id="reg-name-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {fieldErrors.username}</p>:null}
    <button className="account-auth-text-button" type="button" disabled={busy||registered}
-    onClick={()=>{try{setUsername(suggestUsername(username));setMessage("");setMessageCode("");}catch{failPlain("Secure name suggestions are not available in this browser.");}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
+    onClick={()=>{try{setUsername(suggestUsername(username));clearFieldError("username");setMessage("");setMessageCode("");}catch{failPlain("Secure name suggestions are not available in this browser.");}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
    <label htmlFor="reg-pass">Password</label>
    <PasswordField id="reg-pass" visibilityLabel="registration password" name="new-password" autoComplete="new-password" required minLength={8}
-    maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} onInput={e=>setPassword(e.currentTarget.value)} disabled={busy||registered}/>
+    maxLength={128} value={password} onChange={e=>{setPassword(e.target.value);clearFieldError("password");}} onInput={e=>{setPassword(e.currentTarget.value);clearFieldError("password");}} disabled={busy||registered}
+    aria-invalid={fieldErrors.password?"true":undefined} aria-describedby={fieldErrors.password?"reg-pass-error":undefined}/>
+   {fieldErrors.password?<p id="reg-pass-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {fieldErrors.password}</p>:null}
    <p className="account-security-note">Tap the password field to use Google Password Manager, Samsung Pass, Bitwarden, 1Password, or your browser's suggested strong password. You can also generate one here.</p>
    <button className="account-auth-text-button" type="button" disabled={busy||registered}
     onClick={()=>{try{const suggested=generateStrongPassword();setPassword(suggested);setConfirm(suggested);failPlain("Strong password generated. Save it in your password manager before completing registration.");}catch{failPlain("Secure password generation is unavailable in this browser.");}}}><i className="fas fa-lock" aria-hidden="true"/> Generate strong password</button>
@@ -187,24 +226,35 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    </div>
    <label htmlFor="reg-confirm">Confirm password</label>
    <PasswordField id="reg-confirm" visibilityLabel="registration confirmation password" name="confirm-password" autoComplete="new-password" required minLength={8}
-    maxLength={128} value={confirm} onChange={e=>setConfirm(e.target.value)} onInput={e=>setConfirm(e.currentTarget.value)} disabled={busy||registered}/>
+    maxLength={128} value={confirm} onChange={e=>{setConfirm(e.target.value);clearFieldError("confirm");}} onInput={e=>{setConfirm(e.currentTarget.value);clearFieldError("confirm");}} disabled={busy||registered}
+    aria-invalid={fieldErrors.confirm||(confirm&&password&&confirm!==password)?"true":undefined} aria-describedby="reg-confirm-status"/>
+   <p id="reg-confirm-status" aria-live="polite">{fieldErrors.confirm
+    ?<span className="pawid-field-error"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {fieldErrors.confirm}</span>
+    :confirm&&password?(confirm===password
+     ?<span className="pawid-field-ok"><i className="fas fa-check" aria-hidden="true"/> Passwords match.</span>
+     :<span className="pawid-field-error"><i className="fas fa-circle-exclamation" aria-hidden="true"/> Passwords do not match yet.</span>):null}</p>
    <label htmlFor="reg-email">Support contact &amp; recovery email (optional)</label>
    <input id="reg-email" type="email" name="email" autoComplete="email" maxLength={254}
-    value={contactEmail} onChange={e=>setContactEmail(e.target.value)} disabled={busy||registered}/>
+    value={contactEmail} onChange={e=>{setContactEmail(e.target.value);clearFieldError("email");}} disabled={busy||registered}
+    aria-invalid={fieldErrors.email?"true":undefined} aria-describedby={fieldErrors.email?"reg-email-error":undefined}/>
+   {fieldErrors.email?<p id="reg-email-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {fieldErrors.email}</p>:null}
    <p className="account-security-note">We will email this address a verification link after sign-up. Once verified, it can receive password-reset links; until then it is only a support contact.</p>
    {inviteCode&&<p className="account-security-note" role={inviteCheck==="invalid"?"alert":undefined}>{inviteCheck==="valid"?(inviterName.toLowerCase()==="system"?<><i className="fas fa-champagne-glasses" aria-hidden="true"/> You were invited by <strong>@system</strong>, the official Puppy Clicker account. This invite earns no referral rewards, and @system cannot see your account.</>:<><i className="fas fa-champagne-glasses" aria-hidden="true"/> You were invited by <strong>@{inviterName}</strong>. They can see your public username, signup date and referral reward status and may earn a gift when you qualify.</>):inviteCheck==="invalid"?<><i className="fas fa-triangle-exclamation" aria-hidden="true"/> This invite link does not match an active Puppy Clicker player, so no invite reward can be linked to it. You can still create your account.</>:"Invite link detected — checking it now…"}</p>}
     <JoinSourceFields idPrefix="pup-register" inviteCode={inviteCode} source={joinSource} onSourceChange={setJoinSource}
     details={joinDetails} onDetailsChange={setJoinDetails} disabled={busy||registered}/>
    <label className="account-auth-consent">
-    <input type="checkbox" required checked={terms} onChange={e=>setTerms(e.target.checked)} disabled={busy||registered}/>
+    <input id="reg-terms" type="checkbox" required checked={terms} onChange={e=>{setTerms(e.target.checked);clearFieldError("terms");}} disabled={busy||registered}
+     aria-invalid={fieldErrors.terms&&!terms?"true":undefined} aria-describedby={fieldErrors.terms?"reg-terms-error":undefined}/>
     <span>I agree to the <a className="pup-link-button" href="/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Use</a>.</span>
    </label>
    <label className="account-auth-consent">
-    <input type="checkbox" required checked={privacy} onChange={e=>setPrivacy(e.target.checked)} disabled={busy||registered}/>
+    <input id="reg-privacy" type="checkbox" required checked={privacy} onChange={e=>{setPrivacy(e.target.checked);clearFieldError("terms");}} disabled={busy||registered}
+     aria-invalid={fieldErrors.terms&&!privacy?"true":undefined} aria-describedby={fieldErrors.terms?"reg-terms-error":undefined}/>
     <span>I acknowledge the <a className="pup-link-button" href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>, including website connection and account security records.</span>
    </label>
-   <button className="pup-signin-submit" type="submit" disabled={busy||registered||!client}>
-    {busy?"Creating account…":registered?"Account created":"Continue"}
+   {fieldErrors.terms?<p id="reg-terms-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {fieldErrors.terms}</p>:null}
+   <button className="pup-signin-submit" type="submit" disabled={busy||registered||!client} aria-busy={busy?"true":undefined}>
+    {busy?<><i className="fas fa-spinner fa-spin" aria-hidden="true"/> Creating account…</>:registered?<><i className="fas fa-check" aria-hidden="true"/> Account created</>:"Continue"}
    </button>
    <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — sign-in verification codes are coming soon and are skipped for now.</p>
   </form>

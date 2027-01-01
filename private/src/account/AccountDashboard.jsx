@@ -51,6 +51,13 @@ function dedupeSessions(list){
 
 function AccountSessions({client,onSignOut}){
  const [sessions,setSessions]=useState(null);
+ const [discordLinkRetry,setDiscordLinkRetry]=useState(()=>{
+  try{return globalThis.sessionStorage?.getItem("paw-id-discord-link-failed")==="1";}catch{return false;}
+ });
+ const dismissDiscordLinkRetry=()=>{
+  setDiscordLinkRetry(false);
+  try{globalThis.sessionStorage?.removeItem("paw-id-discord-link-failed");}catch{}
+ };
  const [busy,setBusy]=useState("");
  const [message,setMessage]=useState("");
  const load=async()=>{
@@ -254,6 +261,7 @@ function AccountDashboard(){
   const name=displayName.trim();
   if(name.length<2||name.length>24||!/^[\p{L}\p{N} ._'’-]+$/u.test(name)){
    setStatus("Display name must be 2–24 characters, using letters, numbers, spaces or . _ ' -.");
+   globalThis.document?.getElementById?.("pupDisplayName")?.focus?.();
    return;
   }
   setSaving(true);setStatus("");
@@ -477,7 +485,7 @@ function AccountDashboard(){
      {editing?<form onSubmit={save} className="profile-form"><label htmlFor="pupDisplayName">Display name</label><input id="pupDisplayName" name="nickname" value={displayName} maxLength={24} onChange={e=>setDisplayName(e.target.value)} autoComplete="nickname"/>
       <button className="account-auth-text-button" type="button" disabled={saving}
        onClick={()=>{try{setDisplayName(suggestDisplayName(displayName));setStatus('');}catch{setStatus('Secure name suggestions are unavailable in this browser.');}}}><i className="fas fa-dice" aria-hidden="true"/> Suggest display name</button>
-      <div className="form-actions"><button className="cta cta-primary" disabled={saving} type="submit">{saving?"Saving…":"Save display name"}</button><button className="cta cta-secondary" type="button" onClick={()=>{setEditing(false);setDisplayName(profile.displayName||profile.username);}}>Cancel</button></div></form>:
+      <div className="form-actions"><button className="cta cta-primary" disabled={saving} aria-busy={saving?"true":undefined} type="submit">{saving?"Saving…":"Save display name"}</button><button className="cta cta-secondary" type="button" onClick={()=>{setEditing(false);setDisplayName(profile.displayName||profile.username);}}>Cancel</button></div></form>:
       <div className="profile-row"><span><small>Display name</small><strong>{profile.displayName||profile.username}</strong></span><button className="small-action" type="button" onClick={()=>setEditing(true)}>Edit name</button></div>}
      {status?<p className="portal-message" role="status">{status}</p>:null}
     </AccountSection>
@@ -527,6 +535,10 @@ function AccountDashboard(){
      subtitle={profile.discordUserId?"Connected · "+(profile.discordProfile?.username?"@"+profile.discordProfile.username:profile.discordProfile?.displayName||"Discord user"):"Not linked yet"}
      tag={profile.discordUserId?"Linked":null}
      {...sectionState("discord-account")}>
+     {discordLinkRetry&&!profile.discordUserId?<div className="portal-message pawid-discord-link-failed" role="alert">
+      <p><i className="fas fa-triangle-exclamation" aria-hidden="true"/> Your Paw ID was created, but the Discord account you verified by DM was not linked. Use <strong>Link Discord account</strong> below to try again.</p>
+      <button type="button" className="pup-link-button" onClick={dismissDiscordLinkRetry}>Dismiss</button>
+     </div>:null}
      {profile.discordUserId?<>
       <p><strong>Connected</strong> — {profile.discordProfile?.displayName||profile.discordProfile?.username||"Discord user"}.</p>
       <p className="account-security-note">Discord signs you in to this same Paw ID. Your Paw ID username and password remain available if enabled.</p>

@@ -710,3 +710,13 @@ html[data-puppy-theme="light"] .parental-choice{background:#eaf4fa;color:var(--s
 .dm-verify{display:grid;gap:10px;margin-top:10px}
 .dm-verify p{margin:0}
 .dm-verify .cta{min-height:48px}
+
+/* Paw ID UX pass: inline field errors, match hints, link-failure notice */
+.pawid-field-error{display:flex;align-items:flex-start;gap:6px;margin:4px 0 0;color:#ffb4ad;font-size:13px;line-height:1.4}
+.pawid-field-ok{display:flex;align-items:center;gap:6px;margin:4px 0 0;color:#9be7b0;font-size:13px;line-height:1.4}
+.profile-form input[aria-invalid="true"],.pup-signin-form input[aria-invalid="true"],.cat-signin-form input[aria-invalid="true"]{border-color:#ff8a80}
+.pawid-discord-link-failed{border:1px solid #e0a458;border-radius:12px;padding:10px 12px;margin:10px 0}
+.pawid-discord-link-failed p{margin:0 0 6px}
+.profile-form input,.pup-signin-form input,.cat-signin-form input,.dm-verify input{min-height:44px}
+.account-auth-consent input[type="checkbox"]{width:22px;height:22px;flex:0 0 auto}
+.pup-password-visibility,.cat-password-visibility{min-height:44px;min-width:44px}
