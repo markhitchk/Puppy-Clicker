@@ -482,6 +482,12 @@ export const AUTH_ERRORS={
   "support": "The Discord authorization code did not validate (expired or reused). Ask them to restart Discord sign-in.",
   "user": "Discord sign-in could not finish. Start sign-in again."
  },
+ "DISCORD_DM_TOKEN_INVALID": {
+  "category": "user",
+  "plain": "Discord DM verification expired or already used",
+  "support": "The optional Discord DM signup token was missing, invalid, expired (10 minutes) or already used. No account was created by this request. Ask the player to verify again or reload the page to skip the optional step.",
+  "user": "Your Discord DM verification has expired or was already used, and your account was not created. Reload the Create Account page, then verify with Discord again or skip this optional step."
+ },
  "DISCORD_GUILD_VERIFY_FAILED": {
   "category": "server",
   "plain": "Discord role check failed",
@@ -492,6 +498,12 @@ export const AUTH_ERRORS={
   "category": "account",
   "support": "Discord returned an invalid account id.",
   "user": "Discord sign-in could not finish. Start sign-in again."
+ },
+ "DISCORD_NOT_LINKED": {
+  "category": "account",
+  "plain": "Discord not linked",
+  "support": "The signed-in Paw ID has no linked Discord account. The player must link Discord before using Discord DM verification.",
+  "user": "Link your Discord account first, then try Discord DM verification again."
  },
  "DISCORD_PKCE_INVALID": {
   "category": "account",
@@ -1279,6 +1291,18 @@ export const AUTH_ERRORS={
   "support": "paw-id-passkey function or its tables are unavailable; check function logs and migration 20261231050000.",
   "user": "Puppy Clicker passkeys are temporarily unavailable. Try again, or use your password or Discord."
  },
+ "PAW_BOT_NOT_CONFIGURED": {
+  "category": "server",
+  "plain": "Discord DM verification not configured",
+  "support": "paw-id-auth is missing PAW_BOT_API_URL (must be https) or PAW_BOT_API_SECRET.",
+  "user": "Discord DM verification is temporarily unavailable. Please try again shortly."
+ },
+ "PAW_BOT_UNAVAILABLE": {
+  "category": "server",
+  "plain": "Discord DM verification unavailable",
+  "support": "paw-id-auth could not reach the Paw ID bot or read or write the Discord DM verification records. Check the paw-id-auth logs and the bot.",
+  "user": "Discord DM verification is temporarily unavailable. Please try again shortly."
+ },
  "PLAYER_IDENTITY_CONFLICT": {
   "category": "account",
   "plain": "Player identity conflict",
@@ -1383,6 +1407,12 @@ export const AUTH_ERRORS={
   "plain": "Privacy unavailable",
   "support": "The privacy backend failed. Check Supabase status and the API logs.",
   "user": "Privacy requests are temporarily unavailable."
+ },
+ "PUPEYE_BAN_WEBHOOK_NOT_SET": {
+  "category": "server",
+  "plain": "Ban notification webhook not configured",
+  "support": "Internal reason: the PupEye ban notification webhook is not set in Vault. The ban event stays pending; this is not returned to players.",
+  "user": "Ban notifications are temporarily unavailable. Please try again later."
  },
  "PURCHASED_ITEM_BOUND": {
   "category": "user",
@@ -2206,6 +2236,24 @@ export const AUTH_ERRORS={
   "category": "account",
   "support": "Unsupported Android save version.",
   "user": "That Android save format is not supported. Update the app and try again."
+ },
+ "VERIFICATION_ID_INVALID": {
+  "category": "user",
+  "plain": "Invalid verification request",
+  "support": "The Discord DM verification id was missing or malformed.",
+  "user": "That verification request is no longer valid. Send a new Discord DM verification."
+ },
+ "VERIFICATION_MISMATCH": {
+  "category": "account",
+  "plain": "Verification belongs to another account",
+  "support": "The Discord account on this verification does not match the Discord account linked to the signed-in Paw ID.",
+  "user": "That verification belongs to a different Discord account. Start a new verification."
+ },
+ "VERIFY_RATE_LIMITED": {
+  "category": "user",
+  "plain": "Too many verification attempts",
+  "support": "The player exceeded the Discord DM verification start limit (5 per IP or 3 per Discord ID in 10 minutes).",
+  "user": "Too many verification attempts. Wait a few minutes, then try again."
  },
  "WEB_CROSSPLAY_GAMEPLAY": {
   "category": "account",
