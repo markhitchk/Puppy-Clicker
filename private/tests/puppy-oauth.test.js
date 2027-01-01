@@ -40,6 +40,14 @@ test("explicit web/mobile redirect allowlist and private legacy relay are enforc
  // Shared Paw ID: Kitty Tap origin + Discord callback allowlisted.
  assert.match(auth,/"https:\/\/kittytap\.vercel\.app\/auth\/discord\/callback"/);
  assert.match(auth,/SAFE_ORIGINS = new Set\(\["https:\/\/puppy-clicker\.vercel\.app",\s*"https:\/\/kittytap\.vercel\.app"/);
+ assert.doesNotMatch(auth,/localhost|127\.0\.0\.1/);
+ const paw=source("supabase/functions/paw-id-auth/web.ts");
+ assert.match(paw,/ALLOWED_DISCORD_REDIRECTS/);
+ assert.match(paw,/"https:\/\/puppy-clicker\.vercel\.app\/auth\/discord\/callback"/);
+ assert.match(paw,/"https:\/\/kittytap\.vercel\.app\/auth\/discord\/callback"/);
+ assert.match(paw,/discord-1547982688898777118:\/authorize\/callback/);
+ assert.doesNotMatch(paw,/localhost|127\.0\.0\.1/);
+ assert.doesNotMatch(relay,/localhost|127\.0\.0\.1/);
  // Related Origin Requests manifest lets Kitty Tap use the Paw ID RP ID.
  const ror=JSON.parse(readFileSync(new URL("../../public/.well-known/webauthn",import.meta.url),"utf8"));
  assert.deepEqual(ror.origins,["https://puppy-clicker.vercel.app","https://kittytap.vercel.app"]);

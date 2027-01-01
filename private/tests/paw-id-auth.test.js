@@ -29,7 +29,9 @@ test("router: passkey actions to passkey.ts, everything else to web.ts",()=>{
  assert.match(web,/body\.action!=="discord-exchange"/); // fallthrough handler
  assert.match(web,/"https:\/\/puppy-clicker\.vercel\.app"/);
  assert.match(web,/"https:\/\/kittytap\.vercel\.app"/);
- assert.match(web,/"http:\/\/localhost:5173"/);
+ assert.match(web,/"discord-1547982688898777118:\/authorize\/callback"/);
+ assert.doesNotMatch(web,/localhost|127\.0\.0\.1/);
+ assert.doesNotMatch(idx,/localhost|127\.0\.0\.1/);
  assert.doesNotMatch(web,/Deno\.serve/);
  const pk=read("../supabase/functions/paw-id-auth/passkey.ts");
  assert.doesNotMatch(pk,/Deno\.serve/);
@@ -41,7 +43,8 @@ test("site derivation: exact origins only, spoofed body/lookalikes rejected",()=
  assert.equal(hook.siteForOrigin("https://kittytap.vercel.app.evil.example").id,"unknown");
  assert.equal(hook.siteForOrigin("https://evil.example").id,"unknown");
  assert.equal(hook.siteForOrigin(null).id,"unknown");
- assert.equal(hook.siteForOrigin("http://localhost:5173").id,"dev");
+ assert.equal(hook.siteForOrigin("http://localhost:5173").id,"unknown");
+ assert.equal(hook.siteForOrigin("http://127.0.0.1:4173").id,"unknown");
 });
 
 const authReq=(body,origin)=>new Request("https://example.com/fn",{method:"POST",

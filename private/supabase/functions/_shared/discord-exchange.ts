@@ -8,7 +8,12 @@
 // the app has "Public Client" enabled in the Developer Portal; otherwise
 // it answers 401 invalid_client. When DISCORD_CLIENT_SECRET is set in
 // Supabase secrets we send it as well; PKCE is kept either way.
-const safeField=value=>typeof value==="string"?value.slice(0,200):null;
+const safeField=(value,sensitive=[])=>{
+ if(typeof value!=="string")return null;
+ let text=value.slice(0,200);
+ for(const secret of sensitive)if(secret)text=text.split(secret).join("[redacted]");
+ return text;
+};
 
 export async function exchangeDiscordCode({fetchImpl,clientId,code,
  redirectUri,verifier,clientSecret=null,log=console.error}){
@@ -16,7 +21,8 @@ export async function exchangeDiscordCode({fetchImpl,clientId,code,
   client_id:clientId,grant_type:"authorization_code",
   code,redirect_uri:redirectUri,code_verifier:verifier
  });
- if(clientSecret)form.set("client_secret",clientSecret);
+ const secret=typeof clientSecret==="string"?clientSecret.trim():"";
+ if(secret)form.set("client_secret",secret);
  let exchanged;
  try{
   exchanged=await fetchImpl("https://discord.com/api/oauth2/token",{
@@ -30,9 +36,10 @@ export async function exchangeDiscordCode({fetchImpl,clientId,code,
  }
  if(!exchanged.ok){
   let failure={};try{failure=await exchanged.json();}catch{}
-  const error=safeField(failure?.error);
+  const sensitive=[code,verifier,secret];
+  const error=safeField(failure?.error,sensitive);
   log("discord token exchange failed",{status:exchanged.status,error,
-   error_description:safeField(failure?.error_description)});
+   error_description:safeField(failure?.error_description,sensitive)});
   // Expired, reused or redirect-mismatched code: the user can retry.
   if(error==="invalid_grant")
    return {ok:false,status:400,errorCode:"PUP_DISCORD_CODE_EXPIRED"};
@@ -64,8 +71,8 @@ export async function fetchDiscordProfile({fetchImpl,accessToken,
  if(!response.ok){
   let failure={};try{failure=await response.json();}catch{}
   log("discord profile fetch failed",{status:response.status,
-   error:safeField(failure?.error),
-   error_description:safeField(failure?.error_description)});
+   error:safeField(failure?.error,[accessToken]),
+   error_description:safeField(failure?.error_description,[accessToken])});
   return {ok:false,status:401,errorCode:"PUP_DISCORD_PROFILE_FAILED"};
  }
  let profile=null;try{profile=await response.json();}catch{}

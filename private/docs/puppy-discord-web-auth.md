@@ -33,6 +33,13 @@ or its redirects.
 - The Edge Function requires normal Supabase service environment variables
   and uses Discord's public PKCE code exchange, identical to Android. No
   Discord client secret is placed in the browser.
+- Optional: if the Discord application does not have OAuth2 **Public Client**
+  enabled, set the `DISCORD_CLIENT_SECRET` secret on the `paw-id-auth`
+  function (`supabase secrets set DISCORD_CLIENT_SECRET=...`). It is sent
+  as `client_secret` in the token exchange; PKCE is still used. Leave it
+  unset to keep the public-client exchange. Never commit its value or put
+  it in the browser. Local-dev origins (localhost / 127.0.0.1) are not
+  allowed: Discord sign-in only works from the production sites.
 - For new Discord sign-in, an **existing active Paw ID** must already be
   linked to the Discord identity using the Android app. Web sign-in does
   **not** create a new PupEye player or grant second-device authority.

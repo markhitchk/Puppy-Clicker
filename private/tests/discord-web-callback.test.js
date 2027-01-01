@@ -137,3 +137,28 @@ test('expired callbacks never exchange codes',async()=>{
   await assert.rejects(completePuppyDiscordCallback({}),/DISCORD_LOGIN_EXPIRED/);
  }finally{b.restore()}
 });
+
+test('a reloaded or separately mounted callback never exchanges the same code twice',async()=>{
+ const b=browser('/auth/discord/callback');
+ try{
+  const url=new URL(await beginPuppyDiscord());
+  location.search='?code=discord-code-123456789&state='+url.searchParams.get('state');
+  let exchanges=0;
+  globalThis.fetch=async(_url,options)=>{const body=JSON.parse(options.body);
+   if(body.action==='status')return {ok:true,json:async()=>({verified:true,account:{id:'pup'}})};
+   if(body.action==='discord-exchange')exchanges++;
+   return {ok:false,json:async()=>({error:'PUP_DISCORD_EXCHANGE_FAILED'})}};
+  const replaced=[];
+  history.replaceState=(_s,_t,u)=>{replaced.push(u);location.search='';};
+  // Two different client objects, as a remount could create.
+  await Promise.allSettled([completePuppyDiscordCallback({}),completePuppyDiscordCallback({})]);
+  assert.equal(exchanges,1);
+  assert.equal(getPendingDiscord(),null);
+  assert.ok(replaced.length>=1);
+  for(const u of replaced)assert.equal(u,'/auth/discord/callback');
+  // Simulated refresh: the module reloads, the URL no longer carries ?code=.
+  const fresh=await import('../src/game/web/puppyOAuth.js?reload='+Date.now());
+  await fresh.completePuppyDiscordCallback({}).catch(()=>{});
+  assert.equal(exchanges,1);
+ }finally{b.restore()}
+});

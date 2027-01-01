@@ -7,7 +7,7 @@ const CODE="secret-auth-code-value";
 const VERIFIER="v".repeat(64);
 const SECRET="super-secret-client-value";
 const base={clientId:"1547982688898777118",code:CODE,
- redirectUri:"http://127.0.0.1:4173/auth/discord/callback",verifier:VERIFIER};
+ redirectUri:"https://puppy-clicker.vercel.app/auth/discord/callback",verifier:VERIFIER};
 const jsonResponse=(status,body)=>({ok:status>=200&&status<300,status,
  json:async()=>body});
 
@@ -97,4 +97,25 @@ test("profile ok returns profile",async()=>{
   accessToken:"access-token-value"});
  assert.equal(result.ok,true);
  assert.equal(result.profile.id,"123456789012345678");
+});
+
+test("blank client secret behaves as unset (public client)",async()=>{
+ let sent=null;
+ const fetchImpl=async(url,opts)=>{sent={url,opts};
+  return jsonResponse(200,{access_token:"access-token-value"});};
+ const result=await exchangeDiscordCode({...base,fetchImpl,log:()=>{},
+  clientSecret:"  "});
+ assert.equal(result.ok,true);
+ assert.equal(new URLSearchParams(sent.opts.body).has("client_secret"),false);
+});
+
+test("logs redact code, verifier and secret if Discord echoes them",async()=>{
+ const fetchImpl=async()=>jsonResponse(400,{error:"invalid_grant",
+  error_description:"bad "+CODE+" "+VERIFIER+" "+SECRET});
+ const {logs,log}=capture();
+ const result=await exchangeDiscordCode({...base,fetchImpl,log,
+  clientSecret:SECRET});
+ assert.equal(result.errorCode,"PUP_DISCORD_CODE_EXPIRED");
+ assert.match(logs.join("\n"),/\[redacted\]/);
+ assertNoSecrets(logs);
 });

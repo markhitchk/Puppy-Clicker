@@ -7,7 +7,7 @@ const SERVICE_KEY=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if(!SUPABASE_URL||!SERVICE_KEY)throw Error("Puppy Discord relay backend configuration missing");
 const admin=createClient(SUPABASE_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const WEB_ORIGIN="https://puppy-clicker.vercel.app";
-const ORIGINS=new Set([WEB_ORIGIN,"http://127.0.0.1:4173","http://localhost:5173"]);
+const ORIGINS=new Set([WEB_ORIGIN]);
 const states=/^pcw1_[A-Za-z0-9_-]{32,64}$/;
 const secrets=/^[A-Za-z0-9_-]{43,64}$/;
 const digests=/^[0-9a-f]{64}$/;

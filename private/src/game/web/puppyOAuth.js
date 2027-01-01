@@ -28,9 +28,7 @@ export function clearPendingDiscordSignup(){
 }
 let callbackAttempts=new WeakMap();
 const ALLOWED_WEB_ORIGINS=new Set([
- "https://puppy-clicker.vercel.app",
- "http://localhost:5173",
- "http://127.0.0.1:4173"
+ "https://puppy-clicker.vercel.app"
 ]);
 const base64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
  .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");

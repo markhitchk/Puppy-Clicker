@@ -598,12 +598,12 @@ test('site data: Origin decides Puppy vs Kitty branding, never the body',async()
   ['https://kittytap.vercel.app','**Site:** Kitty Tap · kittytap.vercel.app',
    'https://kittytap.vercel.app',
    'https://kittytap.vercel.app/assets/logos/kitty_clicker.png'],
-  ['http://localhost:5173','**Site:** Local dev · localhost:5173',
+  // Local, loopback, and spoofed origins are labelled Unknown; their
+  // host text is never echoed into the embed.
+  ['http://localhost:5173','**Site:** Unknown',
    'https://puppy-clicker.vercel.app',LOGO],
-  ['http://127.0.0.1:4173','**Site:** Local dev · 127.0.0.1:4173',
+  ['http://127.0.0.1:4173','**Site:** Unknown',
    'https://puppy-clicker.vercel.app',LOGO],
-  // A spoofed/unknown origin is labelled Unknown; its host text is
-  // never echoed into the embed.
   ['https://evil.example','**Site:** Unknown',
    'https://puppy-clicker.vercel.app',LOGO]
  ];
@@ -624,7 +624,7 @@ test('site data: Origin decides Puppy vs Kitty branding, never the body',async()
    origin+': '+desc(embed).split('\n')[0]);
   assert.equal(embed.author.url,url,origin);
   assert.equal(embed.author.icon_url,icon,origin);
-  assert.doesNotMatch(JSON.stringify(calls[0].body),/evil\.example/);
+  assert.doesNotMatch(JSON.stringify(calls[0].body),/evil\.example|localhost|127\.0\.0\.1/);
  }
  assert.equal(hook.siteForOrigin(null).id,'unknown');
  assert.equal(hook.siteForOrigin(undefined).name,'Unknown');
