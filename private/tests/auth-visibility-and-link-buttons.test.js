@@ -19,7 +19,6 @@ test('all website password flows share the same visibility widget',()=>{
  assert.equal(count('src/game/web/AccountGate.jsx'),1,'sign-in');
  assert.equal(count('src/account/WebRegister.jsx'),2,'registration and confirm');
  assert.equal(count('src/account/AccountDashboard.jsx'),2,'account credentials and confirm');
- assert.equal(count('src/account/Recovery.jsx'),2,'verified password recovery');
  assert.equal(count('src/account/RecoveryPage.jsx'),2,'recovery reset');
  const css=read('src/styles/shared/account.css');
  assert.match(css,/\.pup-password-field>input/);

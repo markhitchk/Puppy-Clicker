@@ -1695,10 +1695,15 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "Discord did not give an email for this user, and signup needs one. They may need to add/verify an email on Discord.",
   "user": "Discord did not supply a verified email address. Uncheck Import Discord email and continue."
  },
+ "PUP_DISCORD_CODE_EXPIRED": {
+  "category": "account",
+  "support": "Discord rejected the login code as expired, reused or redirect-mismatched (invalid_grant). Ask them to start Discord sign-in again.",
+  "user": "That Discord sign-in code expired or was already used. Please try signing in with Discord again."
+ },
  "PUP_DISCORD_EXCHANGE_FAILED": {
   "category": "server",
-  "support": "Exchanging the Discord login code failed on the server. Check pup-web-auth logs; could be the Discord API or the app credentials.",
-  "user": "Discord sign-in could not finish. Try again shortly."
+  "support": "Exchanging the Discord login code failed on the server (invalid_client or Discord outage). Check paw-id-auth logs for Discord's error; the Discord app credentials or its Public Client setting may be wrong.",
+  "user": "Discord sign-in could not finish because of a server setup problem. Try again shortly or contact support."
  },
  "PUP_DISCORD_LINK_UNAVAILABLE": {
   "category": "server",

@@ -8,6 +8,8 @@ import {auditAuthResponse} from "../_shared/web-activity.ts";
 import {clientIp,notifyAuthResponse} from "../_shared/auth-discord-webhook.ts";
 import {parseJoinSource,recordJoinSource} from "./joinSource.ts";
 import {isReservedName,isReservedNameChange} from "../_shared/reserved-names.js";
+import {exchangeDiscordCode,fetchDiscordProfile}
+ from "../_shared/discord-exchange.ts";
 import {normalizeParentalSettings} from "../_shared/parental-settings.ts";
 import {parseSessionChoice,persistSessionPolicy,markPublicSessionClosing,
  PUBLIC_CLOSE_GRACE_MS,SessionPolicyUnavailableError}
@@ -763,23 +765,16 @@ async function handleAuthRequest(req,auditContext){
     throw new PublicError(400,"DISCORD_REDIRECT_INVALID");
   const code=required(body.code,/^[\w-]{8,2048}$/,"DISCORD_CODE_INVALID");
   const verifier=required(body.verifier,/^[A-Za-z0-9_.~-]{43,128}$/,"DISCORD_PKCE_INVALID");
-  const form=new URLSearchParams({
-   client_id:PUPPY_DISCORD_CLIENT_ID,grant_type:"authorization_code",
-   code,redirect_uri:redirectUri,code_verifier:verifier
-  });
-  const exchanged=await fetch("https://discord.com/api/oauth2/token",{
-   method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-   body:form.toString()
-  });
-  if(!exchanged.ok)throw new PublicError(401,"PUP_DISCORD_EXCHANGE_FAILED");
-  const token=await exchanged.json();
-  if(typeof token.access_token!=="string")
-   throw new PublicError(401,"PUP_DISCORD_EXCHANGE_FAILED");
-  const response=await fetch("https://discord.com/api/v10/users/@me",{
-   headers:{Authorization:"Bearer "+token.access_token}
-  });
-  if(!response.ok)throw new PublicError(401,"PUP_DISCORD_PROFILE_FAILED");
-  const profile=await response.json();
+  // Optional secret: without it Discord requires the app's Public
+  // Client setting; with it (Supabase secrets only) both are sent.
+  const exchanged=await exchangeDiscordCode({fetchImpl:fetch,
+   clientId:PUPPY_DISCORD_CLIENT_ID,code,redirectUri,verifier,
+   clientSecret:Deno.env.get("DISCORD_CLIENT_SECRET")||null});
+  if(!exchanged.ok)throw new PublicError(exchanged.status,exchanged.errorCode);
+  const fetched=await fetchDiscordProfile({fetchImpl:fetch,
+   accessToken:exchanged.token.access_token});
+  if(!fetched.ok)throw new PublicError(fetched.status,fetched.errorCode);
+  const profile=fetched.profile;
   const discordId=required(profile.id,/^\d{15,22}$/,"DISCORD_ID_INVALID");
   if(linkingOwner){
    // Only identity data obtained from Discord's verified /users/@me response.

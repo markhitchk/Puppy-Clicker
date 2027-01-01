@@ -7,7 +7,7 @@ import {AUTH_ERRORS as FUNCTION} from '../supabase/functions/_shared/auth-errors
 
 // Literals that look like error codes but are not errors: secret names, an
 // evidence code, and a dynamically-suffixed code prefix.
-const NOT_ERRORS=new Set(['DISCORD_OAUTH_USERS_ME','PUP_DISCORD_SIGNUP_SECRET',
+const NOT_ERRORS=new Set(['DISCORD_OAUTH_USERS_ME','DISCORD_CLIENT_SECRET','PUP_DISCORD_SIGNUP_SECRET',
  'PUPEYE_CASINO_SEED','UNSAFE_SAVED_COUNTER_',
  // Recovered pupeye-* literals that are never thrown as errors:
  // guild-role value stored on the player record (not an error).
