@@ -28,13 +28,10 @@ export const PUPPY_WEB_REDIRECT_URI =
 const ALLOWED_DISCORD_REDIRECTS = new Set([
   PUPPY_WEB_REDIRECT_URI,
   "https://kittytap.vercel.app/auth/discord/callback",
-  "discord-1547982688898777118:/authorize/callback",
-  "http://localhost:5173/auth/discord/callback",
-  "http://127.0.0.1:4173/auth/discord/callback"
+  "discord-1547982688898777118:/authorize/callback"
 ]);
 const SAFE_ORIGINS = new Set(["https://puppy-clicker.vercel.app",
-  "https://kittytap.vercel.app",
-  "http://127.0.0.1:4173","http://localhost:5173"]);
+  "https://kittytap.vercel.app"]);
 const json=(status,body,origin)=>new Response(JSON.stringify(body),{
  status,headers:{"content-type":"application/json","cache-control":"no-store",
   "access-control-allow-origin":SAFE_ORIGINS.has(origin)?origin:"https://puppy-clicker.vercel.app",

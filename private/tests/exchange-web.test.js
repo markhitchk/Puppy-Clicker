@@ -46,4 +46,6 @@ test("Exchange server accepts only issued codes plus official vanity codes",asyn
  const {readFileSync}=await import("node:fs");
  const edge=readFileSync(new URL("../supabase/functions/pup-exchange/index.ts",import.meta.url),"utf8");
  assert.match(edge,/PUP-\[A-Z0-9\]\{4\}-\[A-Z0-9\]\{4\}-\[A-Z0-9\]\{4\}\|PUP-HARLEYTG-DEV\|PUP-SYSTEM/);
+ assert.match(edge,/"https:\/\/puppy-clicker\.vercel\.app"/);
+ assert.doesNotMatch(edge,/localhost|127\.0\.0\.1/);
 });

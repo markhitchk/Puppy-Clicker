@@ -4,7 +4,7 @@
 //
 // Routing is by body.action only; site/RP identity is derived
 // exclusively from the exact Origin allowlist (both production
-// origins + the existing dev origins), never from the body.
+// origins), never from the body.
 // Unknown origins get 403 with no access-control-allow-origin.
 // Passkey actions go to passkey.ts (custom WebAuthn verifier, same
 // paw_id_passkeys/challenges tables and RP IDs as paw-id-passkey,

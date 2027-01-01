@@ -10,7 +10,7 @@ export type IpLocation={region:string|null,country:string|null};
 // in. Unknown/missing origins (non-browser clients; pup-web-auth
 // 403s them before any auth action runs) are labelled Unknown
 // rather than guessed from the user-agent.
-export type AuthSite={id:'puppy'|'kitty'|'dev'|'unknown',name:string,
+export type AuthSite={id:'puppy'|'kitty'|'unknown',name:string,
  domain:string|null,url:string,logo:string};
 export type AuthNotification={
  event:'registration'|'login';
@@ -65,16 +65,12 @@ export const KITTY_SITE:AuthSite={id:'kitty',name:'Kitty Tap',
  logo:'https://kittytap.vercel.app/assets/logos/kitty_clicker.png'};
 const UNKNOWN_SITE:AuthSite={id:'unknown',name:'Unknown',domain:null,
  url:SITE_URL,logo:SITE_LOGO};
-// Exact production origins only, mirroring pup-web-auth SAFE_ORIGINS
-// (plus its localhost dev origins). Any other Origin value is not
-// echoed into the embed: an arbitrary host string is attacker-chosen
-// text and must not reach Discord markdown.
+// Exact production origins only, mirroring pup-web-auth SAFE_ORIGINS.
+// Any other Origin value is not echoed into the embed: an arbitrary
+// host string is attacker-chosen text and must not reach Discord markdown.
 export function siteForOrigin(origin:string|null|undefined):AuthSite{
  if(origin==='https://puppy-clicker.vercel.app')return PUPPY_SITE;
  if(origin==='https://kittytap.vercel.app')return KITTY_SITE;
- const dev=/^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.exec(origin||'');
- if(dev)return {id:'dev',name:'Local dev',
-  domain:dev[1]+(dev[2]||''),url:SITE_URL,logo:SITE_LOGO};
  return UNKNOWN_SITE;
 }
 export function siteLabel(site:AuthSite):string{

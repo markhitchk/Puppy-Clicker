@@ -42,13 +42,10 @@ export const PUPPY_WEB_REDIRECT_URI =
 const ALLOWED_DISCORD_REDIRECTS = new Set([
   PUPPY_WEB_REDIRECT_URI,
   "https://kittytap.vercel.app/auth/discord/callback",
-  "discord-1547982688898777118:/authorize/callback",
-  "http://localhost:5173/auth/discord/callback",
-  "http://127.0.0.1:4173/auth/discord/callback"
+  "discord-1547982688898777118:/authorize/callback"
 ]);
 export const SAFE_ORIGINS = new Set(["https://puppy-clicker.vercel.app",
-  "https://kittytap.vercel.app",
-  "http://127.0.0.1:4173","http://localhost:5173"]);
+  "https://kittytap.vercel.app"]);
 // Stored friend codes are shared Paw ID identity (PUP-…). Puppy Clicker
 // displays them as stored; Kitty Tap displays the KITTY- form of the same
 // suffix. Translate only for the Kitty Tap origin so Puppy payloads are

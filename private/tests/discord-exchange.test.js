@@ -7,7 +7,7 @@ const CODE="secret-auth-code-value";
 const VERIFIER="v".repeat(64);
 const SECRET="super-secret-client-value";
 const base={clientId:"1547982688898777118",code:CODE,
- redirectUri:"http://127.0.0.1:4173/auth/discord/callback",verifier:VERIFIER};
+ redirectUri:"https://puppy-clicker.vercel.app/auth/discord/callback",verifier:VERIFIER};
 const jsonResponse=(status,body)=>({ok:status>=200&&status<300,status,
  json:async()=>body});
 

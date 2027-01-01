@@ -64,9 +64,7 @@ async function identity(admin:any,session:any){
 // They map a verified Supabase user to the same authoritative Paw ID
 // and pass through the existing identity/standing/ownership checks.
 const WEB_ORIGINS=new Set([
- "https://puppy-clicker.vercel.app",
- "http://localhost:5173",
- "http://127.0.0.1:4173"
+ "https://puppy-clicker.vercel.app"
 ]);
 async function identityFromWebSession(admin:any,req:Request){
  if(!WEB_ORIGINS.has(req.headers.get("origin")||""))
@@ -439,7 +437,7 @@ async function exchangeRequest(req:Request):Promise<Response>{
   }catch(error){return errorResponse(error);}
 }
 // Native signed requests do not have browser CORS; allow only the official web
-// origin (and local development) to send authenticated browser requests.
+// origin to send authenticated browser requests.
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin")||"";
  const web=WEB_ORIGINS.has(origin);

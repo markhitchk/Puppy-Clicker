@@ -5,8 +5,7 @@ import {createClient} from "npm:@supabase/supabase-js@2.117.1";
 // Android installation ownership or cloud-save records.
 // Shared Paw ID recovery intake: both games' production origins only.
 const ORIGINS=new Set([
- "https://puppy-clicker.vercel.app","https://kittytap.vercel.app",
- "http://localhost:5173","http://127.0.0.1:4173"
+ "https://puppy-clicker.vercel.app","https://kittytap.vercel.app"
 ]);
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME=/^[A-Za-z0-9_-]{3,20}$/;
