@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "4d01e469aecf62e927aa7674ebf7a75c258f66e1",
+  "sourceCommit": "e60de08598e7d8f66e110660ca059d6ca2fdc2a6",
   "assets": [
     {
       "path": "casino/puppy_blackjack_table.png",
@@ -98,40 +98,1036 @@
       "sha256": "00412bc9ff085155d87dfe9cb207daa1389a40f61a18fffb02f3121a7045f3a7"
     },
     {
-      "path": "cursors/paw_casino.svg",
-      "sha256": "1219b7f3dad4466751210e132ac60625cb38f4fea6a5997a73e843c408eb41fd"
+      "path": "creator/roster_aurora.png",
+      "sha256": "f1344c6fc4bd531a918e0dfc7328589925ee89fb0f1b3d473acf5359aca2ec50"
     },
     {
-      "path": "cursors/paw_click.svg",
-      "sha256": "c5f6ef7dfd7ce23bd555b05d86f0e777fdba89e5661edfc6ec6f8ad918558792"
+      "path": "creator/roster_birthday.png",
+      "sha256": "34f1ba406a4e673182303e79abcdd472564737d17920638163988465e80b975d"
     },
     {
-      "path": "cursors/paw_default.svg",
-      "sha256": "b94bd01987f668a83cf3c3dc0690c9ca7a25ad73c249a04d6bf499c635028a3e"
+      "path": "creator/roster_classic.png",
+      "sha256": "ba234d55f217864593a713cf4a2f1e755aa892ee29489436091cca63eb28e08b"
     },
     {
-      "path": "cursors/paw_disabled.svg",
-      "sha256": "95d34cad5d475f1d7daee9af8dbb4635cac5b9495a02003e553c6ba356cb5f92"
+      "path": "creator/roster_classic_forever.png",
+      "sha256": "173a9dcfdb82448d7b173635ea1d7824d7432e038e622b794b644aa6bb3d3a93"
     },
     {
-      "path": "cursors/paw_drag.svg",
-      "sha256": "77504aa362a64f073355ef340d529142165fc3d1f04ede9453a0999153700cf3"
+      "path": "creator/roster_cloud.png",
+      "sha256": "9cc92b524b6dcd5a2f30e14400c109d2ae8269aa0a00fde8e986f76b248b56ff"
     },
     {
-      "path": "cursors/paw_hover.svg",
-      "sha256": "0c9192a982f4921be48876bf5bd0298f1a3c922425b6cc4a5e4fb0d1a639a22d"
+      "path": "creator/roster_cocoa.png",
+      "sha256": "390857c90378a1021fc9941371d1a96da004ccd2437d76380f27426236d39530"
     },
     {
-      "path": "cursors/paw_link.svg",
-      "sha256": "83fd45a96c940d17da80dc48dc24c139ef623419389357b806ef4b8584f90acb"
+      "path": "creator/roster_galaxy.png",
+      "sha256": "aacc980fb5790e4cc4af5b621718f7bcb0d396d471029028effa7fc57d793b7f"
     },
     {
-      "path": "cursors/paw_text.svg",
-      "sha256": "1ecfbb68d2deb05478d0f80d3e2f50b2b098b57fcc1ab9827e8a3b548f9daee4"
+      "path": "creator/roster_golden.png",
+      "sha256": "1ac1e3a5c12c084169915e7edad727dc4bd271e54cf7399603b15a967da92121"
+    },
+    {
+      "path": "creator/roster_golden_night.png",
+      "sha256": "d2aa127f3c46b679fe8f36db7e96ae20a7df768569240c5b1a43035b094673dd"
+    },
+    {
+      "path": "creator/roster_halloween.png",
+      "sha256": "8ae83c8604d7b8a407248ca28470be51e745ad57def89dd723838f4e17c25049"
+    },
+    {
+      "path": "creator/roster_midnight.png",
+      "sha256": "ce6f1d9133959888a236a733ab0625e1d50773e95e370b5b7b972b061a002f7f"
+    },
+    {
+      "path": "creator/roster_neon_buddy.png",
+      "sha256": "f08299168a0d1b742d346cfe30a0abe661255cca38d7b9b1e21d0c0f920b340a"
+    },
+    {
+      "path": "creator/roster_poodle.png",
+      "sha256": "858f6a124a5d52b029b155b5ab6f1694699e733abddc40ed1c00356a280f3423"
+    },
+    {
+      "path": "creator/roster_santa.png",
+      "sha256": "b60ffded62f6f8091afd5211fb04cdb54fa81a262e5a53564a5a76c571b580a7"
+    },
+    {
+      "path": "creator/roster_secret_snoot.png",
+      "sha256": "df5da415cfbb3eae786829fc55315acc2e826ffb9186d8cb3916eea489d514b9"
+    },
+    {
+      "path": "creator/roster_snowball.png",
+      "sha256": "cc2232e0ae8e8c5b0f16297f54bcc5010325ad2b1a3be931e88b3f0e360aba32"
+    },
+    {
+      "path": "creator/roster_spotty.png",
+      "sha256": "aec8581e3277720e6689e18ca5ec6c0da3866e47d28bcbd1412df639efa7e3ee"
+    },
+    {
+      "path": "creator/roster_v2_artist.png",
+      "sha256": "b2ad9f2effadde08f893d397872f5406b7e5759f89a6d6c4d6399d177218516d"
+    },
+    {
+      "path": "creator/roster_v2_astronaut.png",
+      "sha256": "b746b6d361876875de21a985638800e01fe4edcb460168557cd6d976755ed18d"
+    },
+    {
+      "path": "creator/roster_v2_avocado.png",
+      "sha256": "533bf50bbc68d11a1f3ccf747cff414f7b923d5d20949b64fba56743ff193717"
+    },
+    {
+      "path": "creator/roster_v2_bat.png",
+      "sha256": "dea7217f2edd943c23b630e38017f4af847218ee485c31a9bff1545d3e41c5b1"
+    },
+    {
+      "path": "creator/roster_v2_bee.png",
+      "sha256": "a793badd30af246ee6c12a80f05aefff203aa19fd8aaa8bbbbfbb75955fcc20e"
+    },
+    {
+      "path": "creator/roster_v2_biscuit.png",
+      "sha256": "5cf1b56a5d6a85c5191df86eb4fa52d7c152afeb89bd0f9d142baee2d773be62"
+    },
+    {
+      "path": "creator/roster_v2_boba.png",
+      "sha256": "6f91c5566f1943f2b1487720683f2dcd717b4130ca90065c7f870924fec94aae"
+    },
+    {
+      "path": "creator/roster_v2_bunny.png",
+      "sha256": "7c76a7c9ae3775e6679fbdb0c6b6202466be7cc8ef13ec2522aba55f7c5ad4f6"
+    },
+    {
+      "path": "creator/roster_v2_butterfly.png",
+      "sha256": "fc01a0cdc9c265a54ed5dd7d53aada05c7583cfa9a7b6597210a07e416f6fe56"
+    },
+    {
+      "path": "creator/roster_v2_cactus.png",
+      "sha256": "e187da7769dc0403b6e00f84ce5bc967b1fdff04db1636b704eedabb22c1eba1"
+    },
+    {
+      "path": "creator/roster_v2_chef.png",
+      "sha256": "a83d9ab42224722d65d6cfdc1f1f67bec7f9003a524011f5accbcfbf1f33b958"
+    },
+    {
+      "path": "creator/roster_v2_chestnut.png",
+      "sha256": "a2b143711a6d701c4fadcf2d191b6d5eb81d297d278012eb7183867d202ea28e"
+    },
+    {
+      "path": "creator/roster_v2_clover.png",
+      "sha256": "8c8b9e9a38cdbc8868bde40babe4ee7acad0a363050f2e63a0220372b3f0978d"
+    },
+    {
+      "path": "creator/roster_v2_cookie.png",
+      "sha256": "c49cfbd36a9f0c0c813c36b59ef949c1499dab96cc7aa2bac153b802bc2d45c5"
+    },
+    {
+      "path": "creator/roster_v2_countdown.png",
+      "sha256": "bf97456be5ce0ab5cd05fc0f0eed98904e9d7722c007d7f2e07de60af901752a"
+    },
+    {
+      "path": "creator/roster_v2_cowboy.png",
+      "sha256": "ab2a18388b5b4a01a2f706a2b7a6517f727a4aaaf4278729b020c611ea5d25fa"
+    },
+    {
+      "path": "creator/roster_v2_crash_test_pup.png",
+      "sha256": "d13b0e61ba3910e1ea8619d37e8d8f8618743b9cdabd2a6b1e906dd348e56097"
+    },
+    {
+      "path": "creator/roster_v2_cupcake.png",
+      "sha256": "0543b8cad67dfe97634386af3d0cdaf0c58167e3d430b83751efe195764119dd"
+    },
+    {
+      "path": "creator/roster_v2_cupid.png",
+      "sha256": "76660baa0635ffe54d54a75280eeceaf72a003da8219d9772b6d4dca7ef0b6f6"
+    },
+    {
+      "path": "creator/roster_v2_deer.png",
+      "sha256": "75f516fe5a0a46d980aa0ddaeb473ad4cc326ef7d0468da598a5235d4debce3f"
+    },
+    {
+      "path": "creator/roster_v2_detective.png",
+      "sha256": "73e5a6f8535f3bc6e09f8a6fc167b7fdbbd5c52912ab30050a661e0205112c8c"
+    },
+    {
+      "path": "creator/roster_v2_domino.png",
+      "sha256": "b4b2adb35bb3b430ac8dddbe30eabbcf1e19066b4409ed47720d09b3ebfbf3ae"
+    },
+    {
+      "path": "creator/roster_v2_donut.png",
+      "sha256": "14b0d19c9edd3a208f4c2376484ed25b8f24effb45e0467ed3f892bd8aa52ee9"
+    },
+    {
+      "path": "creator/roster_v2_dragon.png",
+      "sha256": "afd7a6bfd4b3e91448569311d8994c2c2231c926382860035d9e4abbc928f7f6"
+    },
+    {
+      "path": "creator/roster_v2_elf.png",
+      "sha256": "edff409225c6beb1f0e4bf5426983ae327e23ba5780d80817b669a05c8edf6a2"
+    },
+    {
+      "path": "creator/roster_v2_ember.png",
+      "sha256": "e6083a74276b465e6d3004829960366916687022bdbf0b04375aa61e43162a58"
+    },
+    {
+      "path": "creator/roster_v2_emerald.png",
+      "sha256": "e118c3d7148a77cb4e1480a6399695413d25a285c37060293a3541d8195f7c37"
+    },
+    {
+      "path": "creator/roster_v2_farmer.png",
+      "sha256": "30b2163717e78672c51348eeae5f68ba95055accba5eee9a2554e608df1e4066"
+    },
+    {
+      "path": "creator/roster_v2_firefighter.png",
+      "sha256": "0b010de7f16fb03b5343819a5e0533060489bc62acc302355d5a0fbda8a80be9"
+    },
+    {
+      "path": "creator/roster_v2_flurry.png",
+      "sha256": "d19dfc78248e021ff83a0ef9decd80ff1b2bf753e0bbbd70fe466e6027d76557"
+    },
+    {
+      "path": "creator/roster_v2_fox.png",
+      "sha256": "c76c9303ea3446bce30cb4a59a72be4d9dddec299ba7780dd1d90bb93a31332d"
+    },
+    {
+      "path": "creator/roster_v2_frog.png",
+      "sha256": "3336c0c0644775332b33a971153d8caf2e69913bc509fef9d185379019fa88a9"
+    },
+    {
+      "path": "creator/roster_v2_frost.png",
+      "sha256": "7442c2b3b877b79eb1675cc2cf9621c1ddd2e4229b98263947865f6be15501ac"
+    },
+    {
+      "path": "creator/roster_v2_gamer.png",
+      "sha256": "3f9edfc442033298990a2b51c93208db97dc7efbad9d9a2e0b5ea096c7f7fdc7"
+    },
+    {
+      "path": "creator/roster_v2_ghost.png",
+      "sha256": "7e49947dd478128c4018b6c27ff6611767e1ff59ad8b9031bb97360d8efd29ee"
+    },
+    {
+      "path": "creator/roster_v2_graduate.png",
+      "sha256": "65a38af09a1942b7c1de43edb07a379ad462fcfd3863af6f799b080122f7edfb"
+    },
+    {
+      "path": "creator/roster_v2_hedgehog.png",
+      "sha256": "ca23c3c851664e6e034da333ed9714c8ccc8be47fd202fb52ed87933a112caa8"
+    },
+    {
+      "path": "creator/roster_v2_honey.png",
+      "sha256": "81963e7b938bd1f36e639ec46cf5ae162ba99896421e61373dcf5b109066d3bc"
+    },
+    {
+      "path": "creator/roster_v2_ice_cream.png",
+      "sha256": "26e416334266c2a8924c937f48780f1b1631bc4f4506f85db1592254b732f14f"
+    },
+    {
+      "path": "creator/roster_v2_knight.png",
+      "sha256": "0f3e6501ac946c2e6050011a81df15bab6e7468400636ea470817a23fb64e3fc"
+    },
+    {
+      "path": "creator/roster_v2_koala.png",
+      "sha256": "bd33081a49585b90ec6eea9e1c711c4b656aa3b397dd51072d7ee0d2120df8da"
+    },
+    {
+      "path": "creator/roster_v2_ladybug.png",
+      "sha256": "bee3fbef9f3e8ac3cd214dd6c0a20fe3bb85efb137eee72962dcdd1051a2829f"
+    },
+    {
+      "path": "creator/roster_v2_lemon.png",
+      "sha256": "a2d6330e77583fdd226ded1c719a8ef2c8e533f8d5f15f51a4b2fe74fdbaf0ff"
+    },
+    {
+      "path": "creator/roster_v2_magician.png",
+      "sha256": "ac14da792f2d049f51d8cbea394d29d78b4ba22181985280896f29f00d730130"
+    },
+    {
+      "path": "creator/roster_v2_maple.png",
+      "sha256": "560887d29b6d11f1b07ba014f9a7a4b15c484c83f12539c62e771d868904492f"
+    },
+    {
+      "path": "creator/roster_v2_midnight_rose.png",
+      "sha256": "7b991df4fa7461a8181962ab9f2e08a80fc73ba494e12b16e27464bcd9788f76"
+    },
+    {
+      "path": "creator/roster_v2_mushroom.png",
+      "sha256": "20a055ff94f38a9cbf7b50b58f4f22eb6f750044ac4c26ee5a8be87b62ceee42"
+    },
+    {
+      "path": "creator/roster_v2_nova.png",
+      "sha256": "89e55fb57f2381c514a6f224e3d1c64d7042f139e3e201c22f3e93aa6a8df6e0"
+    },
+    {
+      "path": "creator/roster_v2_octopus.png",
+      "sha256": "fd2d1341e2435627b4b55a57934b8cbad9a89bfe5a63b3ab63e62b5432a2c480"
+    },
+    {
+      "path": "creator/roster_v2_onyx.png",
+      "sha256": "1d2874f0a75887a070899d5d1eded1f2b86e1fb41c9d0b9e4fbc5c06238ea719"
+    },
+    {
+      "path": "creator/roster_v2_owl.png",
+      "sha256": "dde48c115a624c79254744f94696e991f7d0efdaec108a32c44e35da061e8d14"
+    },
+    {
+      "path": "creator/roster_v2_panda.png",
+      "sha256": "03eced11ebfe2ffbb44ac5816c1141aff1557b93bbc18bf79a3b6bc3957c68d7"
+    },
+    {
+      "path": "creator/roster_v2_penguin.png",
+      "sha256": "4b96bff558308c701d06585261df256d62709aeb0fd17fced14fe6f409e69a25"
+    },
+    {
+      "path": "creator/roster_v2_pirate.png",
+      "sha256": "c197f9a12c734ebd4aebcdebc8c62d76a3723971c7e5cd6803569c76f08e4131"
+    },
+    {
+      "path": "creator/roster_v2_popcorn.png",
+      "sha256": "b1668058bf2ca70fb0a5b1ae6f52295d9caf7b2a1a9ce82103dea3a3c4960848"
+    },
+    {
+      "path": "creator/roster_v2_prism.png",
+      "sha256": "5c90096e98b36537e79cdeff85b61a9fd7c58db81e21f808b168d26d3c91fd65"
+    },
+    {
+      "path": "creator/roster_v2_rainbow.png",
+      "sha256": "ce7c16e92d0c50fa1040ee4f10b396d456b7ee72952377dfe15ac8b11f27e164"
+    },
+    {
+      "path": "creator/roster_v2_reindeer.png",
+      "sha256": "f58c2f3f28c0b4297cec49c15a38124099f68f76c28df351b4b1b277d578e8c0"
+    },
+    {
+      "path": "creator/roster_v2_robot.png",
+      "sha256": "2cb78fa78e9eb4b0686847219e0b05b617c7fe0bdb3218c87e44107506a2b3e9"
+    },
+    {
+      "path": "creator/roster_v2_rockstar.png",
+      "sha256": "0be699c5eab7ea932a46bdcf4b8fd19735881547658501620d4e32935ce0df62"
+    },
+    {
+      "path": "creator/roster_v2_rory.png",
+      "sha256": "b28b920831788a8d2628e7fbd76cf322f622fe283a81f7bac18bc5813bf1b138"
+    },
+    {
+      "path": "creator/roster_v2_rosie.png",
+      "sha256": "a02862ec23d7391f2b9bbf91742da1d6bd56ca63f0b8a9c5d4ad7e5457dcccb7"
+    },
+    {
+      "path": "creator/roster_v2_ruby.png",
+      "sha256": "3f94b04d38ce7a31e9e655e52d9efeffa081a4a69dd54acbc514b4e109705639"
+    },
+    {
+      "path": "creator/roster_v2_sailor.png",
+      "sha256": "e66a5bda7b57406354d3061fa829edeee9b8e58121f1ab3adbeef1887857d545"
+    },
+    {
+      "path": "creator/roster_v2_sakura.png",
+      "sha256": "4d4d68e3f3f5b95cec7f242838fedf78ed5c214440f5c34862500fba79b3824e"
+    },
+    {
+      "path": "creator/roster_v2_santa_paws.png",
+      "sha256": "365003124a97ef99dc0e7b5576073070d2a86e0c85ecb2e0963d5aa4ddcf10ae"
+    },
+    {
+      "path": "creator/roster_v2_sapphire.png",
+      "sha256": "0e969d9fc1882fb13e2c15c4ec70b64703131a9cf1ebac82d91d6f1c9e3ce24c"
+    },
+    {
+      "path": "creator/roster_v2_scientist.png",
+      "sha256": "46bcc623eae69eb1f785e075c4f4d7d1e2a8e59a53548331ef84699187868135"
+    },
+    {
+      "path": "creator/roster_v2_shark.png",
+      "sha256": "36713719b9d13d5f60f6534661bc48d0af10a887730cb5e7566c3469bb9f7bab"
+    },
+    {
+      "path": "creator/roster_v2_shelly.png",
+      "sha256": "57a05af307e3e50e175936f1cd6e41f91f85a6b552fce5bd2a5f6c9aed2f0eda"
+    },
+    {
+      "path": "creator/roster_v2_storm.png",
+      "sha256": "859bb17dad195d6e79ed3fa1b76e961dfc3fba9ca4952494159711143bbf71aa"
+    },
+    {
+      "path": "creator/roster_v2_strawberry.png",
+      "sha256": "61ff865d30f48f41a21953ae6d5207ab343637bc56acd97de68ed38d791993eb"
+    },
+    {
+      "path": "creator/roster_v2_sushi.png",
+      "sha256": "a98a8dee48c66bf64ef73fdf6f64b30284c8de7fe13d079aa3f57b5723e6799f"
+    },
+    {
+      "path": "creator/roster_v2_tiger.png",
+      "sha256": "15f2692fdbfcb66691d8e5e90037efb048b33b580121f72aa72ab19d612229b8"
+    },
+    {
+      "path": "creator/roster_v2_turtle.png",
+      "sha256": "76349369695c16872989c3a2e5e81f645a135f396e37a07a514eefb4f60f6f17"
+    },
+    {
+      "path": "creator/roster_v2_unicorn.png",
+      "sha256": "678875a084cbf27878dccacbba31d59d99a98d076eb6778e4fba33fffe938539"
+    },
+    {
+      "path": "creator/roster_v2_vampire.png",
+      "sha256": "9cfd8f895436b9614e78b3b7ee0ee7438ac9c3e1a7696fc5349f9608bf4adbde"
+    },
+    {
+      "path": "creator/roster_v2_waffles.png",
+      "sha256": "d854e39e03e597348254243ab12ee0fa6054076fc5d27b68aa7ec12f5ccaced7"
+    },
+    {
+      "path": "creator/roster_v2_watermelon.png",
+      "sha256": "6e16dace287c3d697a5bec5ed8b08dd84b354528baba8d7b329270916a3b9724"
+    },
+    {
+      "path": "creator/roster_v2_witch.png",
+      "sha256": "a70c4c8a32a99a353da8c0c09c6f96a2e84def640bf1ecb4621a33990ab68ca6"
+    },
+    {
+      "path": "creator/roster_v2_wizard.png",
+      "sha256": "63d84d533be4c9e41f69076655260b8c979608708ed3777525a60c886e43fb34"
+    },
+    {
+      "path": "creator/v1_roster.png",
+      "sha256": "de118bf5e2cf229724becdf9afb493ceb8a7a28d4ab3d90827dd63213d889a08"
+    },
+    {
+      "path": "creator/v2_roster.png",
+      "sha256": "b0d5791ace5d80744838b6864f4424f4d759a54a106d0fe31ad354943bfbc6a5"
+    },
+    {
+      "path": "cursors/paw_exact.svg",
+      "sha256": "059f54b56e406e1907f1afd47e2d7d67d8542405ba87822d135864bca5e9c166"
+    },
+    {
+      "path": "cursors/puppy_pointer_alternate.svg",
+      "sha256": "dce6d23baf227141a651b3a0bd3fda36063d0b0305190143b2976ab326e94222"
+    },
+    {
+      "path": "cursors/puppy_pointer_click.svg",
+      "sha256": "c28d7817db0669232c38e6fa2fbf3fb43d45bd54b8b9daa585f400c92bb38e2c"
+    },
+    {
+      "path": "cursors/puppy_pointer_default.svg",
+      "sha256": "cd18acb3e325112c9b134a9ba70ce4bbc5b4fe6c8df8e5a4e87a5459789c4dd7"
+    },
+    {
+      "path": "cursors/puppy_pointer_grab.svg",
+      "sha256": "c1c213f771ece7a48af5c94a186c0b1334614b9f67dada48b77f6c6ce1d7392d"
+    },
+    {
+      "path": "cursors/puppy_pointer_grabbing.svg",
+      "sha256": "e6cd361eae45cd445096df0632c02f24f57a459eba1fd8b08bb21c3a272559bb"
+    },
+    {
+      "path": "cursors/puppy_pointer_hover.svg",
+      "sha256": "40cae92ee3b9c52dd3cb50660c9cfbf00ae4f7635a7d9a77c8e3364946a345da"
+    },
+    {
+      "path": "cursors/puppy_pointer_link.svg",
+      "sha256": "a62807a47d16baf022cb2ed1163c94b3a9b6d0a12dcaef8361e259f1e30c0273"
+    },
+    {
+      "path": "cursors/puppy_pointer_not_allowed.svg",
+      "sha256": "43bc91089810bd1b01f286c941ddc3474f45b50d5e4cc1c2f5fc41a7c95147b4"
+    },
+    {
+      "path": "cursors/puppy_pointer_precision.svg",
+      "sha256": "70863a1895502c2fd68208cfbfe06e7e30cbca5915d697937e7adc3d2222299f"
+    },
+    {
+      "path": "cursors/puppy_pointer_secondary.svg",
+      "sha256": "c04971157fd6624e90409c92e2455b3810d0df0075b54b6176b8a55758b46b43"
+    },
+    {
+      "path": "cursors/puppy_pointer_text_select.svg",
+      "sha256": "1ce07d14453d4b4693dc5f531a2a9b7dea21f8986a9499e7f39e7b4ff43cf71e"
+    },
+    {
+      "path": "cursors/puppy_pointer_working.svg",
+      "sha256": "efb3e5e7402b7423722e7f02747b6ba1c178dcb4c2c0aad8f21c72afae9d4a58"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_24.svg",
+      "sha256": "cbd7e36006359738cdd867d0c62fb68dba62318a6ff7d36eaf2c60c1b9eb09df"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_32.svg",
+      "sha256": "84329f8c4159324e6c682ddf071039f91b38079fb7538466db9f3cbcfbb9aafd"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_40.svg",
+      "sha256": "cec770627e826254c5e86c551f149782e9c053a4253533ab14a4ce59fa74a859"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_48.svg",
+      "sha256": "c6957a73bc5e962e47e7fff460d0b4d1354ee63fb009bad4d97cf7ff7d86bc25"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_56.svg",
+      "sha256": "6f47cbe48738608543d66b44e3886257ae72e2aef6cb5acad6e310d3ab4f7cfc"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_64.svg",
+      "sha256": "059f54b56e406e1907f1afd47e2d7d67d8542405ba87822d135864bca5e9c166"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_72.svg",
+      "sha256": "dce14806ec64d34321ab57b360f94602edd5d6c391fb531245c35dfe30ec57bc"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_80.svg",
+      "sha256": "3006c98308a736057c74b1cf7661bdd17adbb520808966945a608fab808850b7"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_88.svg",
+      "sha256": "64c013a30d318d327ceeebfc9c13252778fd4d050f04bb144afe49f50383928f"
+    },
+    {
+      "path": "cursors/sizes/paw_exact_96.svg",
+      "sha256": "2f0719f3b452ed333a4fc8d1b2b5252b0ba3620626b6fdd72201822b270c3db0"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_24.svg",
+      "sha256": "b4a927715ddf71d24730fbadaeb3b7c9d2959a2872e1b3be3f7f233604b709e0"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_32.svg",
+      "sha256": "3a43e60a77782ef5a294a213c6c632267b9ce04960bc4a3f985b78689572c20b"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_40.svg",
+      "sha256": "ccae2dcb8e4c7a63190db7da0282cdbdd4c114d9c3d9d12c9ffc15beb6407511"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_48.svg",
+      "sha256": "fbc9a1aa54009429ac3a6ac6b5a0d813cee81b40b8230340a22ba44de4a40b0a"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_56.svg",
+      "sha256": "457a7c732e7d50efe78e38e9196c16d39e979bb666c714fc37af4af4decf88f9"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_64.svg",
+      "sha256": "dce6d23baf227141a651b3a0bd3fda36063d0b0305190143b2976ab326e94222"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_72.svg",
+      "sha256": "34aa24894fcf4a289abe608875a1b451c922895661d0553d934e2fa75ed52c94"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_80.svg",
+      "sha256": "43a46339173f7c8bc420bda962a0fdef71b72615cc3d8c6d12ba58563d93c79d"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_88.svg",
+      "sha256": "4013f47ed0bb9b8712a2c43d9af0b00e12fab8668cbda87df627a54d1feb4cf7"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_alternate_96.svg",
+      "sha256": "af8bf79d552048cecb9846c978735d8109978a05ac0846d28adb421d1be26da9"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_24.svg",
+      "sha256": "f0ec76bdf9605917e6f8436ebc5bcae1798c79e83545c827c51751e80ee361a2"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_32.svg",
+      "sha256": "df0b7c1c571d4b2601364c01bdc191d77c1fed054e4677c0aff0bbbd43c07635"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_40.svg",
+      "sha256": "d0bda6541cdd8f692924d5687f79644262d29ba1bb712978ad5b1d48d0699341"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_48.svg",
+      "sha256": "e6b75e6edcd7167718196be35d7bfc9f1796dfe892fc25bdce406cc0d7e904aa"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_56.svg",
+      "sha256": "8d78b9863ec62bb768a928483a5ae71c2c4ad5d154f45beef8a54e50180b8e73"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_64.svg",
+      "sha256": "c28d7817db0669232c38e6fa2fbf3fb43d45bd54b8b9daa585f400c92bb38e2c"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_72.svg",
+      "sha256": "5fd4f246809813e361e8fd4d3503eb0fe4d9f4b118aee053756393696f090067"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_80.svg",
+      "sha256": "ec535ff5193ccc1e6c21fe881657891dbaa6186e97eeae42311bdd10358b59ae"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_88.svg",
+      "sha256": "5ec63529b407245e77d75aae87c30d084eebc6ccbd0ad72c8d51ec51ea4eb66c"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_click_96.svg",
+      "sha256": "5efacdde16a34fc268e91453ae606d511697c257a97b9c0f321a8eb32515d10d"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_24.svg",
+      "sha256": "a0061d60bc66a24efe37f288de2c32d83c25555fee86bcd01d5f33a6584358b8"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_32.svg",
+      "sha256": "34fa59d184105a0bda8db306a48383becbf600012dd8a4d2b8e6a2dadbc1217a"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_40.svg",
+      "sha256": "da82218ad77351d754063ab08a7c0953db83f8a9f1dc0e0ef6cde406b0f884b9"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_48.svg",
+      "sha256": "2326b7284c759389b00579121c239f0488e86865f2ca71d064c7b47c7f1c3835"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_56.svg",
+      "sha256": "78ea9b2356a1062eda74a9179d8f94b318b0808a15054fc888235155e64d01b8"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_64.svg",
+      "sha256": "cd18acb3e325112c9b134a9ba70ce4bbc5b4fe6c8df8e5a4e87a5459789c4dd7"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_72.svg",
+      "sha256": "7a71e8e771554c48ded7186b14f7eac7e1bef41e2f876f2ace29a1e6d97738ab"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_80.svg",
+      "sha256": "156aab2643f73f28e10c13e8854e6c5352558071c02944b4d3b2f7563fee6167"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_88.svg",
+      "sha256": "d425fd18ed38154ef019815d02afea1eb373609ed76f5e1605939697f9024c61"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_default_96.svg",
+      "sha256": "5929f57d889477941fc7510f8ca8854daee8ea6915aad253da5823f069276e54"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_24.svg",
+      "sha256": "b88a936f746e19ddbfe44b39da6499203597352accbdbe33a1f7aa02e70313e7"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_32.svg",
+      "sha256": "8e6d744f4f69f3d274c4e8132087bf822e39bd892acfc690576ab91ce4773453"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_40.svg",
+      "sha256": "7b58f3006d3ea72a12ebc8e2e81049beede03f001a3856a53040a1bb29092e27"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_48.svg",
+      "sha256": "3a56d3ae9bfedf58a5e29b2b843d47bfc88c5af3c10a463ad4df4501efd8b8de"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_56.svg",
+      "sha256": "ed4685bbeb5f8ad0f0194db67777e209121b44a1c54712299707905eb0fd34ee"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_64.svg",
+      "sha256": "c1c213f771ece7a48af5c94a186c0b1334614b9f67dada48b77f6c6ce1d7392d"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_72.svg",
+      "sha256": "53da8f2ff5b8559578c3460dbac8c11e949061b775b3f9c962d3cf534d353c18"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_80.svg",
+      "sha256": "0f4055d92283969de6289084bd5fc6d224136505f6b253599378992259345ee4"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_88.svg",
+      "sha256": "17701846508660fb0acf96424eea1f90c336269fa2eb7bb90ede1c7d7b923fb9"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grab_96.svg",
+      "sha256": "4b9b320b412f224d4a6923dac4d40b2565a62f8d874ca4b73c7ab4115e30e5f8"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_24.svg",
+      "sha256": "ea2a5baee42553389d8c5ee43b873301b235ab751892b8e75c0bab2db5732b0c"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_32.svg",
+      "sha256": "c3fa345b1ffa1e4f2914613d362be7ee6e62f036beb8a6ff9967abafddc3a7a8"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_40.svg",
+      "sha256": "558eebd9b5bfc0a037f1b1b654ebffee31a546c57a8a8b9b199130dd460f44dd"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_48.svg",
+      "sha256": "32ae023d2d9f9cf4dcdb139ea097afe43d35f548df167767ddaf6bac47c972ac"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_56.svg",
+      "sha256": "cc130b587ded3fc1b2ab151b1726cd833115edfc64c6c942d123144ccf1386e7"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_64.svg",
+      "sha256": "e6cd361eae45cd445096df0632c02f24f57a459eba1fd8b08bb21c3a272559bb"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_72.svg",
+      "sha256": "4f2dec272c9bac55f672e7b7d6fde498f919a7208cafb091c055f6c35f8476ba"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_80.svg",
+      "sha256": "453ee536d71f95bc7d2e44b923a32ce8137e68125a9e1afebd48f392f2310e20"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_88.svg",
+      "sha256": "6e3d20d6ab1cb8d46995f59fa2fb9daec91a104c232d1b8ea06575abf0eb67ad"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_grabbing_96.svg",
+      "sha256": "61b532293ac144b9882a08f6d07058e96d525094a655f90e3ce3faa644799842"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_24.svg",
+      "sha256": "b0cbab9ab2c7e3fed003f76466ee3ecad63568a8f12853d274cf5aad810d5cd3"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_32.svg",
+      "sha256": "cefd2a5da887d3a6f149cdd2b0a4e8df17bd932eb4310890ad4b84137cb4452e"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_40.svg",
+      "sha256": "d757d20aaf3c3f8e90d674f6f7fa33c6da6a08e589e419f9523904191dff80e3"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_48.svg",
+      "sha256": "091be021406faf9ceea0cea3a5718a9e5b46b9340b17cd4a9c923f6998e88c0c"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_56.svg",
+      "sha256": "225b9ec60de03dfbacf7ac9b7f987aad2b158af312d5062eb8abde4a136c96d0"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_64.svg",
+      "sha256": "40cae92ee3b9c52dd3cb50660c9cfbf00ae4f7635a7d9a77c8e3364946a345da"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_72.svg",
+      "sha256": "546f95268c9fed2cda56ba7ed75cac2418ac738d5826dd2f42f1810788e74f58"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_80.svg",
+      "sha256": "0374ee3a38717942a362525bc46cea95e278a67e712da53209e5840d75817723"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_88.svg",
+      "sha256": "38adb9a6b67ef8b6df513cf52887a941a39bea2ed3cffcf3814898f5bee83ed9"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_hover_96.svg",
+      "sha256": "3dd06bf12edcd20d05d0fa4cd79411737627ff61e01f558f2df41f35ccfaf4ad"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_24.svg",
+      "sha256": "4bb49a8c0ba989fe62f785dd5b487ef986856646315ddbde279b69ada2664ae3"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_32.svg",
+      "sha256": "bb02c14fd04c127a5fa685cdf0e110bf658a85557d61cdabc2c2f6f328c40c57"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_40.svg",
+      "sha256": "d9d5b0c3cca52a2c407349d4c91b92443a067d5f55e3350389c5b1fa3a94d201"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_48.svg",
+      "sha256": "6a6f789dffd4ff3a9cfd9f30ad1bec901adc62fb57b5df2c2d161d8b1d13dd1b"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_56.svg",
+      "sha256": "13195a267494b3afc69e377331a676be1a5aed64c16dafe964edd6392c4d9fd1"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_64.svg",
+      "sha256": "a62807a47d16baf022cb2ed1163c94b3a9b6d0a12dcaef8361e259f1e30c0273"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_72.svg",
+      "sha256": "2c5d1cdf35762809a815e4c0677de9ea1076ef6beb9e312ab52702a365164783"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_80.svg",
+      "sha256": "0f66040582982ca13643763eea9f4cd15d47ce84045155f220cfec9888f32929"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_88.svg",
+      "sha256": "1548733f940c53a9889d80bff9b3f07532314c9be1be1e6c3b9f47fc34577d97"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_link_96.svg",
+      "sha256": "c2738cac1f8ed6ecef7b56e2e7282d55f771ae9c13c2a7f00574b215e60615f2"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_24.svg",
+      "sha256": "3b65062dc7560af33b96d6bbf8e78572f21b94dc01410c7876aaaecd7a2780f7"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_32.svg",
+      "sha256": "16f91f92d289d6cb2f143551e80e038b3ee2143c4aa641b54802164b1d23a437"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_40.svg",
+      "sha256": "a243e023d4e6ba5e7d64d4d7429f744965e99f87f59fc71795a608b75af69225"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_48.svg",
+      "sha256": "4e6e6db305d1f83b2e88bd10e116bbdbe5f84f2e21968b908fd42fd0a6b601e0"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_56.svg",
+      "sha256": "235ce17fe229f7b70c2e5c0091df1151094009e268bdae5bc6f54cfb02f54b73"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_64.svg",
+      "sha256": "43bc91089810bd1b01f286c941ddc3474f45b50d5e4cc1c2f5fc41a7c95147b4"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_72.svg",
+      "sha256": "0821acca2a4642a4fe76104f87d4d5007a46f2c195a60c956caff403ac4dbed6"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_80.svg",
+      "sha256": "7cef7b86fb42806b606b96fc885927b46500ef9b69249d058414a470f35866cd"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_88.svg",
+      "sha256": "f4a228d06edab0e00de394050954292c89aad1fb3ada4bb20bdbbfcd27fd31d5"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_not_allowed_96.svg",
+      "sha256": "61071c9f156025fb83000dd7ed6ac36ba050298bf0df6631e2b1380d917d1b19"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_24.svg",
+      "sha256": "699b2d0f59ed6afbf3fb96a933acc6fb9ced81c74b9acb96264eadaef8129090"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_32.svg",
+      "sha256": "2d2d82ce965aba09beec24f97e9133722067336082a6262b778b99764ea3038c"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_40.svg",
+      "sha256": "4e31b95375442e70b0dd31aa15c1478c45758236aef5cd172df78941bdca47a2"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_48.svg",
+      "sha256": "e133be561c28821ea50b00e265f6c13b6b0e19b9a109e51f55a679998a6144d7"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_56.svg",
+      "sha256": "64b320428c52f70145f4c09084ecad775577492c99d012338181139b4b2ce487"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_64.svg",
+      "sha256": "70863a1895502c2fd68208cfbfe06e7e30cbca5915d697937e7adc3d2222299f"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_72.svg",
+      "sha256": "f097e285b0d67d1a4f20cb76538fc2e645eb7c1aed2cda06d50b2a644f3018f2"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_80.svg",
+      "sha256": "0f4bd86d0b787b062e379c590f9a513ec20fb0ba1ba965cdbe53f78f7104d5ab"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_88.svg",
+      "sha256": "d241cc6b46fefb864b8930546b49f6388486150601e84670255c36f706e02109"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_precision_96.svg",
+      "sha256": "8c32172ca1d5e26ff4b4111b5d23530051815b8d53da9479095536d3ad34e4b8"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_24.svg",
+      "sha256": "d5495dc6edd15324c580b8ff38ccea6b48a6f3c8816ba32e07c852b3a10b94ed"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_32.svg",
+      "sha256": "0e4456c6c88e20f12d48aad565e13431a50bc5713490014d94b05b28fce8bb3a"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_40.svg",
+      "sha256": "491653ee0772fbd953ae1cb54b914e2c18774b7f2370295c73f5dd62647d1c71"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_48.svg",
+      "sha256": "743d3e8ae876c4a0b4bc49cf14bfd20b26a5c490e5beb03ae425226bf7b7d609"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_56.svg",
+      "sha256": "7618e83b260c166adcf32cb5f86902fcf694df6b12f25aa6b7f9ca84b41823f1"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_64.svg",
+      "sha256": "c04971157fd6624e90409c92e2455b3810d0df0075b54b6176b8a55758b46b43"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_72.svg",
+      "sha256": "db696a6bc4aa7d05b39b1537ed5a7775cbf0d13db54c2f64cdfb702c82b7f236"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_80.svg",
+      "sha256": "aa33a26e8f26762e0cd16de8baf0a6456129041355a3eb79eb274cf5f855a685"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_88.svg",
+      "sha256": "60a616c834c780daf2ece31aa11d5f516a22702c6e65fe44f2a392cabf975188"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_secondary_96.svg",
+      "sha256": "cb8e6c767aac1085c16461366765f54d887d4e69ff3292b79b441899bb01a34c"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_24.svg",
+      "sha256": "ef672fced5c0ab27bd90850789d0e687c6b470b9b9ef4033fbee4851dbbcb89e"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_32.svg",
+      "sha256": "7a3027e68fa70fc6a61ed52723d26b427505ff277cc3d77d71d1e3117a4ed6ac"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_40.svg",
+      "sha256": "555de4dbffd7cc3d1df718b2ba7cb8fbddcc89bd435e664f84ada9e58dbcbe44"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_48.svg",
+      "sha256": "21979f20ed5b17849a3e8517cfe8b8657a786fcf62fa3dba5d18e62695a308cb"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_56.svg",
+      "sha256": "7d93955991a3e50a457bcc84208639cccb7e42fdb6817ecd0860c2739bb3c6aa"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_64.svg",
+      "sha256": "1ce07d14453d4b4693dc5f531a2a9b7dea21f8986a9499e7f39e7b4ff43cf71e"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_72.svg",
+      "sha256": "10fe71840f5865c16a78d04114761132215268c62ae1219c652aed218b4364ee"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_80.svg",
+      "sha256": "0149045aaf55be367c47063bfb8d1c32081c41cb64eb8a095a1efe1917d34eba"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_88.svg",
+      "sha256": "dd2a60090791a33c8281b36c7248ebfe1f67acde52d9e58b1df3d00dcc0bdfa0"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_text_select_96.svg",
+      "sha256": "e48adcaaccbaadbd06a15b3ec0388bdd9a009baec31638d65cb5a6bc6874ef2f"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_24.svg",
+      "sha256": "498f0c067dd656933ad095b165a8e8d7d2dec2374d66d737584556f9063ca180"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_32.svg",
+      "sha256": "959e057c39ff1dd000190d31535f3b82addf3eeee36c9135931faa8e69339dd3"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_40.svg",
+      "sha256": "28381d4f99b36a393c5edb1517b5ecf9b648b0b7ccf4bc3970f1da4a841da9f2"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_48.svg",
+      "sha256": "34437690ba5dca19a0685df07a85950d152676932185620a651c54edc2d0a494"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_56.svg",
+      "sha256": "2c021f64238d26abd88b8d8c4ddaf1ab3cfa225cf0a3fff9e0d3c6865eb7a874"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_64.svg",
+      "sha256": "efb3e5e7402b7423722e7f02747b6ba1c178dcb4c2c0aad8f21c72afae9d4a58"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_72.svg",
+      "sha256": "5a762bef564b49e25eb98fbed90c20da04fca75224e7926b96e21c38ef840469"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_80.svg",
+      "sha256": "cf5ac567626f11d32ef6e186e8bedfb1a42b211142e4c05296c3ab33b9f70803"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_88.svg",
+      "sha256": "9392999131f98a98c71555089b17b3c508a0679b89a6d73e330ec74109911c2d"
+    },
+    {
+      "path": "cursors/sizes/puppy_pointer_working_96.svg",
+      "sha256": "3f974b3b8aff096f42437d81f037f997b797d3b2af2d38c285ccecf531250308"
     },
     {
       "path": "discord_rewards/v2_discord_pup.png",
       "sha256": "a09701d297f4b5e0a75fd5d471fe26db294a2f5c7f5f2276646af7ba9b390c4d"
+    },
+    {
+      "path": "girl/v1_classic_girl.png",
+      "sha256": "29862537694b3621cdde8f2c273987e070c6f6c04ee611475db43c42a7187126"
+    },
+    {
+      "path": "girl/v1_cloud_girl.png",
+      "sha256": "333a7f3a67cd2c8be0980aa4acb407a81cb730b28d0ed038d6e221400e668743"
+    },
+    {
+      "path": "girl/v1_galaxy_girl.png",
+      "sha256": "43dce3082d50859a567e7085995e00bae3c4d70b64f9871a62dec599dbac6731"
+    },
+    {
+      "path": "girl/v1_golden_girl.png",
+      "sha256": "3f1cf7da12a4d00eaf63aa8a559de3e3222013be8a71c9d78ed3c418f79b35fd"
+    },
+    {
+      "path": "girl/v1_midnight_girl.png",
+      "sha256": "2b07e7b90502db12787d14902d6ac010329f4891b93d7e32b0dc286b7ddcf57b"
+    },
+    {
+      "path": "girl/v1_spotty_girl.png",
+      "sha256": "0c5c090c81e5619f068f58fbb1ea4ce1ce1728bc828a96de4883d283eeb7fa41"
+    },
+    {
+      "path": "girl/v2_biscuit_girl.png",
+      "sha256": "aae2ec857e064fc3780106e6ec3da2e65878098e648be518c107284421a1c7aa"
+    },
+    {
+      "path": "girl/v2_dev_pup_girl.png",
+      "sha256": "c9118dfd156cc60bb6b0b150f38816049161dcdaaa1dd78f1a218477c8423617"
+    },
+    {
+      "path": "girl/v2_frost_girl.png",
+      "sha256": "c8bfea6a79bef8f79cb947f8e738c8f9f431c59ca7fb32ac436b9e91643269c1"
+    },
+    {
+      "path": "girl/v2_honey_girl.png",
+      "sha256": "64820cae00b91ea1d1647d2206d03748d565679ca413abbcbd99d904f80b3511"
+    },
+    {
+      "path": "icons/icon-192.png",
+      "sha256": "2261d6a51e6de5199bf4dba9ae4f428019ada658a1d0ee8fbc34a4f09d0a9adb"
+    },
+    {
+      "path": "icons/icon-512.png",
+      "sha256": "ef8eb3521dd644aa7a393a2c6767e25cc29ce1d72824513cd5c3783e0d126433"
+    },
+    {
+      "path": "icons/icon-maskable-192.png",
+      "sha256": "40c75faf03d1c268bcb34c9f24ced9e611996437e4052c9384d1c350cdf0f606"
+    },
+    {
+      "path": "icons/icon-maskable-512.png",
+      "sha256": "cb70841416a0f252f912f24d15b4383ae98fcd37e88ea407ee449db12790a6c6"
     },
     {
       "path": "logos/PupEye.png",
@@ -142,12 +1138,472 @@
       "sha256": "936cdc7bf05727904c606f96c1754dadd5765e7f4efdd84e2180b918dd8bac16"
     },
     {
+      "path": "logos/paw_id.svg",
+      "sha256": "98cb239e6257b3e133b786cccaf516ab101d0ac33053170c6c4d82b37f9c91ff"
+    },
+    {
       "path": "logos/puppy_clicker.png",
       "sha256": "36eb6baa636e23920d7d949a15ac2d02cd2301d0626db0636fb44b6fdd009003"
     },
     {
       "path": "pup_coin.png",
       "sha256": "9ba4b7ef0eba555d48ba60cd89cd497e1d0651afc8eff77accbe9ce802ff5a81"
+    },
+    {
+      "path": "share/v1_aurora-v4.png",
+      "sha256": "f4439ebf062131f3ae18747e6d1b0eb56e196a1446f641982077f0527a7b850d"
+    },
+    {
+      "path": "share/v1_birthday-v4.png",
+      "sha256": "ed94eaa6273c21cdea48be0a907205fc252e735b12024991ad6a25dceccfb68d"
+    },
+    {
+      "path": "share/v1_classic-v4.png",
+      "sha256": "ada310f767d3f7968f33811a6bc58130f8e3ad87878608116c2617bd86068f36"
+    },
+    {
+      "path": "share/v1_classic_forever-v4.png",
+      "sha256": "2f59c258f2f994a73af942e06d842f1a5355e77306ccfd814264944c19dcc8e5"
+    },
+    {
+      "path": "share/v1_cloud-v4.png",
+      "sha256": "a3c774900a83c9fd07b681052b11509a93605793012b93975c5c9eed135ea65a"
+    },
+    {
+      "path": "share/v1_cocoa-v4.png",
+      "sha256": "7c30a555a822a7c9b8e308a9722dc8e6b0309796742ad3ec3bb231ae7a8742f3"
+    },
+    {
+      "path": "share/v1_dev_pup-v4.png",
+      "sha256": "251f4aa7e2df822bf220b081ba2c2725f192a36b3868f33263563f3c7b518bca"
+    },
+    {
+      "path": "share/v1_galaxy-v4.png",
+      "sha256": "7aa07c6a6dbd33e2f5415edf9f11b473b4fefbc88da3fa88d8b2c5061d946d55"
+    },
+    {
+      "path": "share/v1_golden-v4.png",
+      "sha256": "bc998eb339107ffc2f31ffe7bf74533b4d031e130d0ab323bc142f1a17d4738c"
+    },
+    {
+      "path": "share/v1_golden_night-v4.png",
+      "sha256": "a8fab3ca49a096aabbf68f86582b2171befeafd174cf13021e27a6977ba7ba13"
+    },
+    {
+      "path": "share/v1_halloween-v4.png",
+      "sha256": "7637126db449544e11536ac1952500e570614f87ae63bd6e684941d8d2b018a8"
+    },
+    {
+      "path": "share/v1_midnight-v4.png",
+      "sha256": "e51a4a01192719f39772b8feb45a785642b47b939b2044e1349b6dd7b730371e"
+    },
+    {
+      "path": "share/v1_neon_buddy-v4.png",
+      "sha256": "8866ccb1657959c91314a28246302b4181c072c4ce9438d6c0f386fe77751f17"
+    },
+    {
+      "path": "share/v1_poodle-v4.png",
+      "sha256": "eb3b43f51f6b70dcd736038dd7ed3cf90952a93b15a0f1dfe975d17b8afcd915"
+    },
+    {
+      "path": "share/v1_santa-v4.png",
+      "sha256": "91c669c3dc1db8f12f5c38c7fd7cf57f511b1d4d157d8aa1ae45f6c283e99c99"
+    },
+    {
+      "path": "share/v1_secret_snoot-v4.png",
+      "sha256": "489481da4f5228e262164fd5b58ec61d24e2ac3a29f2dbec0318849f6c982096"
+    },
+    {
+      "path": "share/v1_snowball-v4.png",
+      "sha256": "89ff0b95646de9ba5f2dcceb205bc04e9cab2d8c11d4ff6d840a97382f491941"
+    },
+    {
+      "path": "share/v1_spotty-v4.png",
+      "sha256": "f47e5f2fc650be22ee28dc3a0d4551bea410c1caec2be1b2f4616920eebc8051"
+    },
+    {
+      "path": "share/v1_test_crash_dummy-v4.png",
+      "sha256": "e1e3e9b230f34de2988f9d6640bf0f586fe9a70c1763f556cf6673ecb885e5c6"
+    },
+    {
+      "path": "share/v2_artist-v4.png",
+      "sha256": "b43960f3aad861caa2da5b883528e4341466603238c0d128cf91939fea5bd276"
+    },
+    {
+      "path": "share/v2_astronaut-v4.png",
+      "sha256": "812750b9009199bf87892f43947d5411dc4e9d7a46136c6c2854b7b7340aaee7"
+    },
+    {
+      "path": "share/v2_avocado-v4.png",
+      "sha256": "b3cd5e5290a3a12c03deecd4e542a89b2491f7c8383f172da6d122b90b2d1e96"
+    },
+    {
+      "path": "share/v2_bat-v4.png",
+      "sha256": "7889bceb72e759d00e5faaa838e2f200b04e67934be32573fd357676ea05c06c"
+    },
+    {
+      "path": "share/v2_bee-v4.png",
+      "sha256": "c02ca206e568625d5c11ad9f600a6336b93096a95f64f29f4f4c3a1ea8036c51"
+    },
+    {
+      "path": "share/v2_biscuit-v4.png",
+      "sha256": "17b01a46be10d191d5b5588f15b6a43a47ec77160ab7138aaa5af973f7531d15"
+    },
+    {
+      "path": "share/v2_boba-v4.png",
+      "sha256": "f164275f5f3d48eb798d7784d0ecded71aee03158c554aa54f4bc61900cebf7f"
+    },
+    {
+      "path": "share/v2_bunny-v4.png",
+      "sha256": "fc1fa9c2d78ddf23847a0c6c8392d8ad219e3ecbd864cfdb24a8c1a07e6c5862"
+    },
+    {
+      "path": "share/v2_butterfly-v4.png",
+      "sha256": "8127616b89b5d475d2c9f80c3f888f8d09782b65f07a7ab536ccec597af1b2c2"
+    },
+    {
+      "path": "share/v2_cactus-v4.png",
+      "sha256": "42d9dc1e6ff7663d8012ddc2b217c60dc55a9561d46d66525712ab1e9e0e5845"
+    },
+    {
+      "path": "share/v2_chef-v4.png",
+      "sha256": "5921e7fbf4546bf87fbd006457501a5613497e03f4187e20b4de94ec81929996"
+    },
+    {
+      "path": "share/v2_chestnut-v4.png",
+      "sha256": "c7682d08887fb30fc522375d213d0ee74483c76150251a7bcbbe35ec4b5df6cc"
+    },
+    {
+      "path": "share/v2_clover-v4.png",
+      "sha256": "c646b8e2b0040a40ba63c86536bbdfebae1cbd2f6c7cdd06f30f6c23f444cce6"
+    },
+    {
+      "path": "share/v2_cookie-v4.png",
+      "sha256": "898741d0b731c63e9371fbb70d3ec9b971dc629409016d4b475f18397c4aee3e"
+    },
+    {
+      "path": "share/v2_countdown-v4.png",
+      "sha256": "5200f8f3dae7ba19b3c2979c69c25893adfca470e2f5d031598febd67549d913"
+    },
+    {
+      "path": "share/v2_cowboy-v4.png",
+      "sha256": "5059c025938bd7401905be7f9443be1b5ab0174a9bd50eb65bfd3346be8f920a"
+    },
+    {
+      "path": "share/v2_crash_test_pup-v4.png",
+      "sha256": "a16310c8d9e09b3f90b8bf65f469f5d3c0ff379c46fa15b38530d3f991c081b4"
+    },
+    {
+      "path": "share/v2_cupcake-v4.png",
+      "sha256": "d72d1eba30a412afde2cc5371a1ebb8f93f0bcf37d7d7943a6633a7fba860939"
+    },
+    {
+      "path": "share/v2_cupid-v4.png",
+      "sha256": "0fd22611f5e03154e0adb93703a359a7b72c49994042b333bd932cd15d219e3f"
+    },
+    {
+      "path": "share/v2_deer-v4.png",
+      "sha256": "46a5d2d99ca6143f77c13d1fdb43c9c71b7b3a28211bdb85874e988a0ca8c347"
+    },
+    {
+      "path": "share/v2_detective-v4.png",
+      "sha256": "696580901cfc3513aeba2304e6d6aed77ddff783775e1e1da5cf5c7c203f2a8a"
+    },
+    {
+      "path": "share/v2_dev_pup-v4.png",
+      "sha256": "b7ab6b0745f72847cff4fed43be0aa60e03d3ef3d1fd840369fdd9f25d9b2f13"
+    },
+    {
+      "path": "share/v2_discord_pup-v4.png",
+      "sha256": "1ea77f7ae6624e01194d8001af980d682b5352dc73473b3f85ab26fea068df71"
+    },
+    {
+      "path": "share/v2_domino-v4.png",
+      "sha256": "6bc43d8698372f93e532e0042e926e1c1af5b47768efb2e84b119fd8b80ef751"
+    },
+    {
+      "path": "share/v2_donut-v4.png",
+      "sha256": "735b53240d3a31303aa26302d1a2729344e4d17ff39083fb4b3d47d85b9b1de6"
+    },
+    {
+      "path": "share/v2_dragon-v4.png",
+      "sha256": "751e7b2d5181abcb2ebfbf29571cb90a75c051b73ba9225bf1c535fe0918e16f"
+    },
+    {
+      "path": "share/v2_elf-v4.png",
+      "sha256": "b454f198db185403939d937d01bb2b1d9b2a92295a8e97e3975b96598557b645"
+    },
+    {
+      "path": "share/v2_ember-v4.png",
+      "sha256": "09eb426c0fa6802fc6df8162fcab82349cc72225594147de031882811f1f62c7"
+    },
+    {
+      "path": "share/v2_emerald-v4.png",
+      "sha256": "d483ec3875a9f3d69fd7e44c7466c36da5121fa31bd874009cf9d58a121deeae"
+    },
+    {
+      "path": "share/v2_farmer-v4.png",
+      "sha256": "12fd25c81448ab1a4fb88c0eca953d861f54908b217e8aa3384fdcc042173f7d"
+    },
+    {
+      "path": "share/v2_firefighter-v4.png",
+      "sha256": "c4396be9ef17cf26834d91d8be081c79929417b71d17fe89790be163e02fc836"
+    },
+    {
+      "path": "share/v2_flurry-v4.png",
+      "sha256": "5de757861676402af58bc96e51fe1730b5557b98561cdb51dcb26e0ae27b6da2"
+    },
+    {
+      "path": "share/v2_fox-v4.png",
+      "sha256": "c2fabfd22e8fca2e471adfa3e9e11b8988b7c03431fe4a13d11e0d1ad9cc9659"
+    },
+    {
+      "path": "share/v2_frog-v4.png",
+      "sha256": "01ee44e494782ee91c0c7e60f5b00c2da64309f0bf00fdaa827fdaae965c7115"
+    },
+    {
+      "path": "share/v2_frost-v4.png",
+      "sha256": "c8e53a4e08c124f414d52d98fadb6d090baf017534231b04a5f075de4a88db65"
+    },
+    {
+      "path": "share/v2_gamer-v4.png",
+      "sha256": "be6328c1e99ea6b9088edb254e210cf878866f2f4fba11551f6726803ca84ed2"
+    },
+    {
+      "path": "share/v2_ghost-v4.png",
+      "sha256": "99c1604a2bf65379065c997fdf03fce8a1e775edfbae80febf2e19c3c10bef48"
+    },
+    {
+      "path": "share/v2_graduate-v4.png",
+      "sha256": "59d5a7c34a2553def87e9fe70823508aad4b8014ca06a04fdab53445380c1bbc"
+    },
+    {
+      "path": "share/v2_harleytg-v4.png",
+      "sha256": "29ceb383d1200b0dade1e64c56812665f791ffa411b12de68ae1e8b72c844558"
+    },
+    {
+      "path": "share/v2_hedgehog-v4.png",
+      "sha256": "144033301fe434be3b22b3483171a0a20ca67e2dfa2da0d3c39e76d3e8869a10"
+    },
+    {
+      "path": "share/v2_honey-v4.png",
+      "sha256": "b6de17cfcd77ea698b606732964dc524cb3bd6f1c768d9ac7ee8f6e03e73eeb3"
+    },
+    {
+      "path": "share/v2_ice_cream-v4.png",
+      "sha256": "aef5f3c98e8ccd64bd67f67097a6da5e3b403e57144ecde3d55a62e020c64cf7"
+    },
+    {
+      "path": "share/v2_knight-v4.png",
+      "sha256": "963ee3143a9bc5c87695fc509c8ec327c1b30f499b3cc10d665c141ca5db32c7"
+    },
+    {
+      "path": "share/v2_koala-v4.png",
+      "sha256": "8c4439187f20cd1c29a7142241b9ae3ca0c8420c1f35b9b0c5cb56239e53a148"
+    },
+    {
+      "path": "share/v2_ladybug-v4.png",
+      "sha256": "d76686970e0af44b6be9edcffd746ff890f264996513f0d0d72f1462414e0e8c"
+    },
+    {
+      "path": "share/v2_lemon-v4.png",
+      "sha256": "b303a546bc2a3b91060576bf394172a9e8360800d5ab43a8fa5b10d553813e3b"
+    },
+    {
+      "path": "share/v2_magician-v4.png",
+      "sha256": "db3e8d399a48afbf8d97a33bc37b86e40cdab3b7434d57fb9d6cd1d5f62c289a"
+    },
+    {
+      "path": "share/v2_maple-v4.png",
+      "sha256": "0ba45357d1b2b47831b0782517ca771e15951f1381fc06c1c55c5993f7e76ec2"
+    },
+    {
+      "path": "share/v2_midnight_rose-v4.png",
+      "sha256": "5e6cce273d16dfca09ac03f896a067ad6a6b5e4498222a5b70132f6013145670"
+    },
+    {
+      "path": "share/v2_mushroom-v4.png",
+      "sha256": "85fccde42820f5a7bef4b44dcba4c0ee1acd48ff42258876f03ac7dad3374157"
+    },
+    {
+      "path": "share/v2_nova-v4.png",
+      "sha256": "94067a40b3dc3d25b0de0ce361ee7ee318ba3f66338f18b8b4fc5d7cbc3729a5"
+    },
+    {
+      "path": "share/v2_octopus-v4.png",
+      "sha256": "82b21a27b96bcded37f4ef5a6a1c60fcafddb6c6be4cde32baf1a5c65903a637"
+    },
+    {
+      "path": "share/v2_onyx-v4.png",
+      "sha256": "802a0f6f38ff56c5f7bf570a919ff6e32f95ccf6d56a62990c7126280e5357fc"
+    },
+    {
+      "path": "share/v2_owl-v4.png",
+      "sha256": "383ef231bd3fd368b6d2d963155ab893272b4a1617c1f526224f32657ee19ac1"
+    },
+    {
+      "path": "share/v2_panda-v4.png",
+      "sha256": "7d850a6b6b35cda2fd6afd4f85d4946f1601e7bb091a63a5ec6398ecf30f23e8"
+    },
+    {
+      "path": "share/v2_penguin-v4.png",
+      "sha256": "3c5b03d03c3c76ab99d05df427deada85c55d0015bcd5e1ad4f5801c0e0f37bf"
+    },
+    {
+      "path": "share/v2_pirate-v4.png",
+      "sha256": "32d0f7bd11432e997529e7af109ebeb279c26c22139dc99d6b59157cd55872bf"
+    },
+    {
+      "path": "share/v2_popcorn-v4.png",
+      "sha256": "91e7f123604f8f79f0f0b38a180480904a9a99fa38ba1bcd8688b443df8e5805"
+    },
+    {
+      "path": "share/v2_prism-v4.png",
+      "sha256": "501dd7cfcac4a37379ac7d2b137e915002dc74419e542a069cb31209b9fa3695"
+    },
+    {
+      "path": "share/v2_rainbow-v4.png",
+      "sha256": "5d10659e03b22fc7025fc0906b8d3bba8999e1d1e49d044e88ed46640a5d9863"
+    },
+    {
+      "path": "share/v2_reindeer-v4.png",
+      "sha256": "08bdecc437af74a7490a03eec15d4be1c9b9104e824e2de328cb133b76555833"
+    },
+    {
+      "path": "share/v2_robot-v4.png",
+      "sha256": "05e38455ba71f695347dc26f50d761b6294b783cb7424aa594e315861ca1a313"
+    },
+    {
+      "path": "share/v2_rockstar-v4.png",
+      "sha256": "9e2516b25d01919e2132c963a3d4199c2d8e237991b5e2ee41366236475af706"
+    },
+    {
+      "path": "share/v2_rory-v4.png",
+      "sha256": "e0a7c4753308cbfccf5857e9791b76916b067fde88b9fb0c9a87ae119999740c"
+    },
+    {
+      "path": "share/v2_rosie-v4.png",
+      "sha256": "bfc8da011374b7b97dba0bc88029ce0466dd92c07a4aa1ab20e7c436d2efb45f"
+    },
+    {
+      "path": "share/v2_ruby-v4.png",
+      "sha256": "e833ea364c1a650b9554122ed993408b016b44143d1485a424090f28313502fa"
+    },
+    {
+      "path": "share/v2_sailor-v4.png",
+      "sha256": "8ef01bf7d5c4b54ee61d47562046d715de4688b9296941a47839c0ae576c92db"
+    },
+    {
+      "path": "share/v2_sakura-v4.png",
+      "sha256": "de4b35711a21543af0ef42942e0f700920486d1680bf9e60d1fa6f54b51ff4be"
+    },
+    {
+      "path": "share/v2_santa_paws-v4.png",
+      "sha256": "25b06c872ceb530c3983e687f3964e367a2d46e9e705d2400a447e246c4f39d5"
+    },
+    {
+      "path": "share/v2_sapphire-v4.png",
+      "sha256": "066d7b53637e84490e862951eca488b7e0ec5e519b1ff472482e20b60a7ee3d4"
+    },
+    {
+      "path": "share/v2_scientist-v4.png",
+      "sha256": "8385a27223a1e674ca6e0dccf5a516750667bd55839faf8af3096cc9317452ce"
+    },
+    {
+      "path": "share/v2_shark-v4.png",
+      "sha256": "0f815c55bfa4ae4d4ed1c6c115b173b1451e7c2f410b2ea3a848b8de62144901"
+    },
+    {
+      "path": "share/v2_shelly-v4.png",
+      "sha256": "8925e38ebe91c25ed51cad2723509db1cb756fcc03c8344f75fc5de00f3b2f0d"
+    },
+    {
+      "path": "share/v2_storm-v4.png",
+      "sha256": "820ef0884f7be129037e35b92f0a11296e22d7f1273fa89b20c6a0b9c8f467ae"
+    },
+    {
+      "path": "share/v2_strawberry-v4.png",
+      "sha256": "1115b1bc2ee43d2bd7d788f433882e4f8a679e705d96e799e3adf2540336c1bb"
+    },
+    {
+      "path": "share/v2_sushi-v4.png",
+      "sha256": "bfe264f9b35f9dbf5116ea78f9b21853ea417958f8215c4e447cfc6f4268c78a"
+    },
+    {
+      "path": "share/v2_test_crash_dummy-v4.png",
+      "sha256": "619b70cdb0a6651886089ef29bdcda7bf7ca4320c5b3cd272e8e6d66f04cb85d"
+    },
+    {
+      "path": "share/v2_tiger-v4.png",
+      "sha256": "3d8d7773805d05c37f1d21e53b0e54006c5d2d9e7298779656064638662bbb65"
+    },
+    {
+      "path": "share/v2_turtle-v4.png",
+      "sha256": "1f0a379915b9ff2da2a1124873d787d29c59c7dd247e59b596fd85d763d68190"
+    },
+    {
+      "path": "share/v2_unicorn-v4.png",
+      "sha256": "dea00428e06d34b9acffd1c33cc15d48f093fea0a29e78db729a43e695021cdc"
+    },
+    {
+      "path": "share/v2_vampire-v4.png",
+      "sha256": "dd4aa965a0d7e24f43141aae182e7c706e7a4d8f76d31d9f11daff6b82e0fccd"
+    },
+    {
+      "path": "share/v2_waffles-v4.png",
+      "sha256": "09031a4e083cabc6b86e37c1422fc7b9bc057f0af52426c7fd4cb4cf09db5b25"
+    },
+    {
+      "path": "share/v2_watermelon-v4.png",
+      "sha256": "c840a7a3913e2cb65ed07ac6d8a09ccea43a3b1bb3ccf781a775eb4f1f78e64f"
+    },
+    {
+      "path": "share/v2_witch-v4.png",
+      "sha256": "2f5610cabc871695fe9323df38c9cd19c0c1baebb7107d3d65289d585de3888c"
+    },
+    {
+      "path": "share/v2_wizard-v4.png",
+      "sha256": "36e3a067a802e3c13bef9cd71e64146e33dffe44ecc873404e99942f5c21f1cb"
+    },
+    {
+      "path": "store/coin_purse.svg",
+      "sha256": "0c166a61bb6d3e781c69e0d172336a9051510bd21e1682075e3aa250f4abcf5c"
+    },
+    {
+      "path": "store/puppy_common.svg",
+      "sha256": "2f228ee23856e110fc99e1e074c7e2d481e16b5e97c7b1bda50d6c8dab686d68"
+    },
+    {
+      "path": "store/puppy_epic.svg",
+      "sha256": "2cfaae665b2a9136854e6e74d819604f01c43abc9da590b49e338b3034b2e8da"
+    },
+    {
+      "path": "store/puppy_legendary.svg",
+      "sha256": "4417bcccc0c5878067adddea925b93553c0333a1d00a4a2b3b1c7ae13d1fb21b"
+    },
+    {
+      "path": "store/puppy_rare.svg",
+      "sha256": "7abc2fd290d7f9a1fe9b55a940d5eb2854cf0e4e599d94179f42b763672bdf3c"
+    },
+    {
+      "path": "store/puppy_uncommon.svg",
+      "sha256": "f91cfb12814c612462004220b01e3e0b0690f9fd992dfc56c26c169852c1ebf4"
+    },
+    {
+      "path": "store/royal_pack.svg",
+      "sha256": "27701dd216df64e937c9ec4ca856212617fcf8946e4fabb65de51964c41b9946"
+    },
+    {
+      "path": "store/supporter_bundle.svg",
+      "sha256": "1c2ad25adccaaf3bd9cdd2a469476271790ba4f534c88c72e615e81e7dcacb03"
+    },
+    {
+      "path": "store/treats_jar.svg",
+      "sha256": "1a3bb607a14db24b016f730d2980f4f202a5c7f168581f7927394a17f7945e00"
+    },
+    {
+      "path": "store/treats_sack.svg",
+      "sha256": "0ce9ee520d7834b7fc00ad45534ead8286ad330ca0032b4c137786481688974f"
     },
     {
       "path": "test/v1_test_crash_dummy.png",
@@ -416,6 +1872,10 @@
     {
       "path": "v2/v2_maple.png",
       "sha256": "3ac65af22a7375cd05afdcfa3f1ef6182069ec1009b7e5412b24d1e039789238"
+    },
+    {
+      "path": "v2/v2_midnight_rose.png",
+      "sha256": "0deb1d2a5295f59641b8753c81a1198a0bfb609bc94a8537c90c77d62b34024d"
     },
     {
       "path": "v2/v2_mushroom.png",

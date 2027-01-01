@@ -27,10 +27,13 @@ test("roster, PupDex and inventory cards use the shared GIF assets", () => {
   // One collection card serves the game roster, the public PupDex and the
   // web inventory; the in-game inventory uses the same helper on web.
   const card = read("src/components/PuppyCollectionCard.jsx");
-  assert.match(card, /puppyGifUri\(puppy,image\)/);
-  assert.match(card, /animatedUri=/);
+  // Animated GIFs were removed from collection cards (62cd890); cards now
+  // render the shared responsive PuppyArtwork portraits.
+  assert.match(card, /<PuppyArtwork /);
+  assert.doesNotMatch(card, /puppyGifUri/);
   const inventory = read("src/game/src/components/GameInventoryScreen.jsx");
-  assert.match(inventory, /puppyGifUri\(puppy,uri\)/);
+  assert.match(inventory, /<PuppyArtwork puppy=/);
+  assert.doesNotMatch(inventory, /puppyGifUri/);
   const helper = read("src/lib/puppyGif.js");
   assert.match(helper, /\/assets\/puppies-gif\//);
   // Girl variants keep their static artwork instead of a missing GIF.

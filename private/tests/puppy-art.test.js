@@ -39,3 +39,24 @@ test("transforms real original Kotlin puppy PNG without changing canvas size", a
   assert.equal(after.pixels.length, before.pixels.length);
   assert.ok(after.hasTransparency, "legacy black matte must not remain opaque");
 });
+
+test("removes a border-connected white matte, preserving enclosed white details", () => {
+  const width = 5, height = 5;
+  const pixels = Buffer.alloc(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    const o = i * 4;
+    const inside = i % width >= 1 && i % width <= 3 &&
+      Math.floor(i / width) >= 1 && Math.floor(i / width) <= 3;
+    // Near-white matte outside a dark outline.
+    pixels[o] = pixels[o + 1] = pixels[o + 2] = inside ? 10 : 250;
+    pixels[o + 3] = 255;
+  }
+  // Enclosed white highlight in the middle of the dark art.
+  pixels[(2 * width + 2) * 4] = 255;
+  pixels[(2 * width + 2) * 4 + 1] = 255;
+  pixels[(2 * width + 2) * 4 + 2] = 255;
+  const cleaned = decodePng(makeLegacyBackgroundTransparent(encodePng({ width, height, pixels })));
+  assert.equal(cleaned.pixels[3], 0, "outer white matte becomes transparent");
+  assert.equal(cleaned.pixels[(2 * width + 2) * 4 + 3], 255, "enclosed white art remains opaque");
+  assert.equal(cleaned.pixels[(1 * width + 1) * 4 + 3], 255, "dark puppy outline remains opaque");
+});

@@ -101,7 +101,7 @@ test('Play banner announces waiting gifts, then the Elf/Reindeer choice',()=>{
  assert.match(app,/<AnnouncementBanner announcement=\{announcement\} compact\/>/);
  assert.match(app,/paddingVertical:compact\?6:9/);
  const design=readFileSync(new URL('../src/game/web/WebsiteDesign.jsx',import.meta.url),'utf8');
- assert.match(design,/minHeight:desktop\?376:196/);
+ assert.match(design,/minHeight:desktop\?portraitFrame\+12:196/);
 });
 
 const claimAll=(db,operationId)=>crossPlay(db.admin,db.account,{

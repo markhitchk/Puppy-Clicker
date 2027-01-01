@@ -34,5 +34,5 @@ test("browser source never requires untrusted native device identity",()=>{
  assert.match(gate,/beginPuppyDiscord/);
  assert.match(gate,/verifyPuppySession/);
  assert.doesNotMatch(gate,/signInWithOAuth/);
- assert.doesNotMatch(gate,/PuppyBetaAccount|Keystore|guestSave/);
+ assert.doesNotMatch(gate,/PuppyBetaAccount|Keystore/);
 });

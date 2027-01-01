@@ -15,7 +15,7 @@ test("Puppy Clicker homepage has meaningful SEO title and description",()=>{
  assert.match(title,/Tap, Collect/);
  assert.match(description,/Tap for Treats/);
  assert.match(description,/V1 and V2 puppies/);
- assert.match(description,/Try the demo free/);
+ assert.match(description,/try the free demo/);
  assert.ok(description.length<=160,"Search description should remain concise");
  assert.doesNotMatch(description,/React web edition/i);
 });

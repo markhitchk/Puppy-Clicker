@@ -58,11 +58,16 @@ test("loading phases use one branded component without fake progress",()=>{
  const native=read("src/game/App.jsx");
  const page=(read("src/App.jsx")+read("src/components/SiteHeader.jsx")+read("src/components/SiteFooter.jsx")+read("src/pages/Home.jsx")+read("src/pages/InfoPages.jsx")+read("src/account/AccountDashboard.jsx"));
  const loading=read("src/components/WebLoading.jsx");
- assert.match(gate,/<WebLoading[^>]*stage=\{hasPuppyDiscordCallback/);
- assert.match(native,/<WebLoading stage="progress"\/>/);
- assert.match(native,/<WebLoading stage="startup" compact\/>/);
- assert.match(page,/<WebLoading stage="callback"\/>/);
- assert.doesNotMatch(loading,/progress=100|progress:\s*100|setInterval/);
+ assert.match(gate,/const screen=hasPuppyDiscordCallback\(\)\?"callback"/);
+ assert.match(gate,/<WebLoading[^>]*screen=\{screen\}/);
+ assert.match(native,/<WebLoading key="progress" screen="progress"\/>/);
+ assert.match(native,/<WebLoading key="play" screen="play" compact\/>/);
+ assert.match(page,/<WebLoading key="callback" screen="callback"\/>/);
+ // The bar eases toward the next real milestone but is capped below it
+ // until that step actually completes (8971011), so it never fakes completion.
+ assert.match(loading,/fraction >= 1 \? 1/);
+ assert.match(loading,/Math\.min\(0\.99/);
+ assert.doesNotMatch(loading,/progress=100|progress:\s*100/);
  assert.match(loading,/role="status"/);
 });
 
@@ -91,10 +96,11 @@ test("desktop and mobile play retain roster switching with a desktop-only yard s
  // Roster switching is an RN Pressable (testID switch-puppy-action) that
  // opens the roster: in the platform name block on mobile, and in the
  // identity block on desktop.
- assert.match(platform,/testID="switch-puppy-action"/);
- assert.match(play,/testID="switch-puppy-action"/);
- assert.match(play,/onSwitch=\{!desktop\?\(\)=>onOpen\?\.\('roster'\)/);
- assert.match(play,/onPress=\{\(\)=>onOpen\?\.\('roster'\)\}/);
+ // The Play switch controls were removed on purpose (20965e7, 1c3ae26);
+ // roster switching lives in the Puppies tab.
+ assert.doesNotMatch(platform,/switch-puppy-action/);
+ assert.doesNotMatch(play,/switch-puppy-action/);
+ assert.match(play,/tabs:\['roster'\]/);
  // The desktop yard scene is the Play root's ImageBackground (RN port of
  // the former CSS background), rendered only in the desktop branch.
  assert.match(play,/ImageBackground source=\{\{uri:'\/assets\/scenes\/night-yard-v1\.webp'\}\}/);
