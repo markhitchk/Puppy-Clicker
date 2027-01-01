@@ -61,8 +61,20 @@ test("stepped flow: Sign in -> Verify -> Session, Verify routed in gate",()=>{
  assert.match(flow,/>Continue<\/button>/);
  assert.match(flow,/never blocks sign-in/);
  assert.match(flow,/verification only — it never signs you in/);
- // Already DM-verified: persisted badge + Continue, no panel.
+ // Already DM-verified (Mark 2027-01-01: verify regardless of
+ // account-settings verification, skip allowed): badge AND the
+ // full DM panel every time — children/Skip never gated on
+ // !verified.
  assert.match(flow,/Verified via Discord DM/);
+ assert.match(flow,/Verify again with a Discord DM/);
+ assert.doesNotMatch(flow,/\{!verified\?<button[^>]*>Skip for now/);
+ assert.match(flow,/<button type="button" className="pup-auth-popup-secondary" onClick=\{onContinue\}>Skip for now<\/button>/);
+ const verifyStep=flow.slice(flow.indexOf("export function VerifyStep"),
+  flow.indexOf("const SESSION_CONSEQUENCES"));
+ assert.ok(verifyStep.includes("{children}"),
+  "DM panel renders for verified users too");
+ assert.doesNotMatch(verifyStep,/verified\?<>/,
+  "no badge-only branch hiding the panel");
  assert.match(gate,/verifiedAt=\{pupAccount\.discordDmVerifiedAt/);
  assert.match(gate,/linked=\{!!pupAccount\.discordUserId\}/);
  // Recovery keeps its existing flow (no Verify step).
