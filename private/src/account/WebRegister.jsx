@@ -31,7 +31,7 @@ const passwordRules=value=>[
 
 // Reused inside the same Paw ID sign-in / registration panel on
 // /account, /register (legacy link), and the signed-out /play gate.
-export default function WebRegister({onAuthenticated,onSignIn,onError}){
+export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseChange}){
  const [username,setUsername]=useState("");
  const [password,setPassword]=useState("");
  const [confirm,setConfirm]=useState("");
@@ -258,7 +258,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    </button>
    <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — sign-in verification codes are coming soon and are skipped for now.</p>
   </form>
-  <DiscordDmSignup requestAuth={requestPuppyAuth} onVerified={setDiscordDmToken}/>
+  <DiscordDmSignup requestAuth={requestPuppyAuth} onVerified={setDiscordDmToken} onPhaseChange={onDmPhaseChange}/>
   <AuthOrDivider/>
   <DiscordButton disabled={discordBusy||registered} onClick={()=>void registerWithDiscord()}>
    {discordBusy?"Connecting to Discord…":"Register with Discord"}

@@ -606,6 +606,7 @@ function AccountDashboard(){
      subtitle={(profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.contactEmail||profile.recoveryEmail?"email ready":"email/SMS not set up")}
      tag={profile.discordUserId?"Discord DM ready":null} tagWarn={!profile.discordUserId}
      {...sectionState("account-verification")}>
+     <h3>2 · Verify</h3>
      <p>Verify it's you with a Discord DM, or set up other methods for sign-in on Puppy Clicker.</p>
      <div className="pup-security-methods">
       <div className="pup-security-method"><div><strong>Discord DM</strong>

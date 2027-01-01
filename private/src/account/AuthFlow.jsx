@@ -1,12 +1,13 @@
 import React from "react";
 import {SESSION_CHOICES,normalizeSessionChoice} from "../lib/sessionDuration.js";
 
-// Shared stepped sign-in flow pieces (web only): two-step bar
-// (Sign in -> Session; the Verify step and Discord DM sign-in were
-// removed 2026-12-31, Discord DM is verification-only on the
-// account page), the dedicated post-auth "Stay signed in for"
-// screen, the signed-in summary, the shared auth error pop-up and
-// the blurple Discord button.
+// Shared stepped sign-in flow pieces (web only): step bar
+// (1 Sign in -> 2 Verify -> 3 Session; the Verify step was
+// restored 2027-01-01 at Mark's request — Discord DM is
+// verification-only, never sign-in), the disabled verification
+// step, the dedicated post-auth "Stay signed in for" screen, the
+// signed-in summary, the shared auth error pop-up and the
+// blurple Discord button.
 
 // Clean-divider logo lockup (design C): Puppy Clicker and Paw ID
 // side by side at the same height, split by a thin cyan divider.
@@ -18,15 +19,51 @@ export function PawIdLogoLockup({className=""}){
  </div>;
 }
 
-export function AuthStepBar({step=1,labels=["1 · Sign in","2 · Session"]}){
+export function AuthStepBar({step=1,labels=["1 · Sign in","2 · Verify","3 · Session"]}){
  return <div className="pup-auth-steps" aria-label={"Step "+step+" of "+labels.length}>
   {labels.map((label,index)=>{
    const n=index+1;
-   const state=n<step?"done":n===step?"now":"";
+   const state=n<step?"done":n===step?"now":label.includes("Verify")?"soon":"";
    return <span key={label} className={"pup-auth-step "+state} aria-current={n===step?"step":undefined}>
     <i aria-hidden="true"/>{label}
    </span>;
   })}
+ </div>;
+}
+
+// Verification (OTP) step: present in the flow, disabled until OTP
+// ships. Continue and Discord sign-in skip it; nothing routes here in
+// the live flow yet. Method gating when it turns on: Discord DM only
+// when the account was created with Discord or Discord auth is linked
+// to the Paw ID, email only with a contact/recovery email,
+// authenticator after one-time setup, SMS only with a phone on file.
+export function VerifyComingSoon({discordLinked=false,contactEmail=null}){
+ const methods=[
+  {id:"discord",name:"Discord DM",available:discordLinked,tag:discordLinked?"Default":"Not linked",
+   text:discordLinked
+    ?"Code sent by the Puppy Clicker bot to your Discord — available because you created your account with Discord or linked Discord auth to your Paw ID."
+    :"Create your account with Discord, or add Discord auth to your Paw ID in Account → Security, to use this."},
+  {id:"email",name:"Email",available:!!contactEmail,tag:contactEmail&&!discordLinked?"Default":null,
+   text:contactEmail
+    ?"Code sent to the contact email on your account."
+    :"Add a contact email in Account → Security to use this."},
+  {id:"authenticator",name:"Authenticator app",available:false,tag:null,
+   text:"Enter the current code from Google Authenticator, Authy or similar. Set up once in Account → Security."},
+  {id:"sms",name:"Text message (SMS)",available:false,tag:"Not set up",
+   text:"No phone number on this account."}
+ ];
+ return <div className="pup-auth-verify-disabled" aria-disabled="true">
+  <h3>Verify it's you</h3>
+  <p className="pup-auth-soon-badge">Coming soon · disabled for now</p>
+  <AuthStepBar step={2}/>
+  <p className="pup-auth-intro-text">When verification turns on, we'll send a 6-digit code to a method set up on your account. For now this step is skipped.</p>
+  {methods.map(method=><div key={method.id} className={"pup-session-row"+(method.available&&method.tag==="Default"?" on":"")+(method.available?"":" unavailable")}>
+   <span className="pup-session-radio" aria-hidden="true"/>
+   <div><strong>{method.name}</strong><p>{method.text}</p></div>
+   {method.tag?<span className={"pup-session-tag"+(method.available?"":" warn")}>{method.tag}</span>:null}
+  </div>)}
+  <button type="button" className="pup-signin-submit" disabled>Send code · coming soon</button>
+  <p className="pup-auth-small">Linking Discord later turns Discord DM codes on automatically — no extra setup.</p>
  </div>;
 }
 
@@ -46,7 +83,7 @@ export function StaySignedInScreen({choice,onChoice,onContinue,busy=false,error=
  const selected=normalizeSessionChoice(choice);
  return <div className="pup-auth-stay">
   <h3>Stay signed in for</h3>
-  <AuthStepBar step={2}/>
+  <AuthStepBar step={3}/>
   <p className="pup-auth-intro-text">How long should this browser keep you signed in? You can change this later in Account → Sessions.</p>
   <div role="radiogroup" aria-label="Stay signed in for">
    {SESSION_CHOICES.map(c=><button key={c.value} type="button" role="radio"

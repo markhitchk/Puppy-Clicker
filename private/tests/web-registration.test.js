@@ -16,7 +16,7 @@ test("sign-in and registration use the same Paw ID screen",()=>{
  assert.match(gate,/role="tab" aria-selected=/);
  assert.match(gate,/Sign In/);
  assert.match(gate,/Create Account/);
- assert.match(gate,/<WebRegister onAuthenticated=/);
+ assert.match(gate,/<WebRegister onDmPhaseChange=\{.*\} onAuthenticated=/);
  assert.match(gate,/get\("mode"\)==="register"/);
  assert.match(gate,/globalThis\.location\?\.pathname==="\/register"/);
 });
