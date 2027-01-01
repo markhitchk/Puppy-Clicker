@@ -42,7 +42,7 @@ test('legal hub is routed, in nav, metadata, sitemap and search',()=>{
  assert.match(app,/legal\|policies/);
  assert.match(app,/"legal-hub":\(\)=><PoliciesHub\/>/);
  assert.match(read('src/lib/pageMetadata.js'),/"\/legal":\{title:"Legal \| Puppy Clicker"/);
- assert.match(read('../middleware.js'),/"\/legal"/);
+ assert.match(read('../middleware.js'),/isMetadataPath/);assert.match(read('src/lib/pageMetadata.js'),/"\/legal"/);
  assert.match(read('../public/sitemap.xml'),/puppy-clicker\.vercel\.app\/legal</);
  assert.doesNotMatch(read('../public/sitemap.xml'),/puppy-clicker\.vercel\.app\/policies/);
  assert.match(read('src/qol/qol.js'),/\['Legal','\/legal'/);

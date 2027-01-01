@@ -67,7 +67,7 @@ test('help, PWA, metadata and discovery files',()=>{
  assert.match(sw,/startsWith\("\/api\/"\)/);assert.match(sw,/mode==="navigate"/);
  assert.match(read('../index.html'),/manifest\.webmanifest/);
  assert.match(read('src/main.jsx'),/serviceWorker\.register/);
- assert.match(read('../middleware.js'),/"\/redeem","\/rewards","\/demo","\/help"/);
+ assert.match(read('../middleware.js'),/isMetadataPath/);for(const p of ["/redeem","/rewards","/demo","/help"])assert.ok(read("src/lib/pageMetadata.js").includes(JSON.stringify(p)),p);
  assert.match(read('../public/robots.txt'),/Sitemap:/);
  assert.match(read('../public/sitemap.xml'),/\/help/);
 });

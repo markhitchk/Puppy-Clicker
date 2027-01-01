@@ -5,7 +5,7 @@
 import {applyPuppySharePreview,getPuppySharePreview} from "./private/src/lib/puppySharePreview.js";
 
 import {invitePreview,lookupInviteUsername} from "./private/src/lib/friendInvitePreview.js";
-import {pagePreviewFor} from "./private/src/lib/pageMetadata.js";
+import {pagePreviewFor,isMetadataPath} from "./private/src/lib/pageMetadata.js";
 import {puppyService} from "./private/src/lib/supabaseConfig.js";
 import {isRestrictedPath,restrictedResponse} from "./private/src/lib/restrictedArea.js";
 import {vpnBlockedResponse} from "./private/src/lib/vpnBlockedPage.js";
@@ -21,8 +21,9 @@ import {
 // blocked screen itself can render (logo, CSS, JS are not gated).
 export const config={matcher:["/assets/redeem-codes.json","/assets/v1/asset_ids.txt","/assets/v2/asset_ids.txt","/assets/discord_rewards/asset_ids.txt","/assets/cursors/README.md","/assets/rewards/README.md","/assets/logos/logos.readme","/((?!assets/|favicon.ico|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|_vercel/).*)"]};
 
-// Paths that get share-preview metadata injected (the old matcher list).
-const METADATA_PATHS=new Set(["/","/pupdex","/puppies","/account","/register","/play","/26xmas","/newyear","/pupeye","/pupeye/status","/chat","/leaderboard","/account/inventory","/account/privacy","/privacy","/legal/privacy","/legal/terms","/legal","/policies","/support","/donate","/store","/redeem","/rewards","/demo","/help","/patch-notes","/invite/system","/recovery","/settings","/browser/settings","/creator/submissions","/press","/presskit","/account/admin","/account/admin/creator","/account/admin/rarity","/account/admin/privacy","/account/admin/chat","/account/admin/users","/account/admin/audit","/account/admin/bans","/account/admin/gifts","/account/admin/activity","/account/admin/pupeye-web","/account/admin/events","/account/admin/alt-review","/account/admin/migrations","/account/admin/kofi","/account/admin/api","/account/support","/account/support/users","/account/support/bans","/account/support/signin","/account/bansys/user"]);
+// Share-preview metadata is injected for every page path
+// (isMetadataPath in pageMetadata.js): known routes their own
+// preview, unknown routes a noindex error preview.
 
 function clientIp(request){
  const raw=request.headers.get("x-vercel-forwarded-for")
@@ -209,7 +210,7 @@ export default async function middleware(request){
    const ref=Math.random().toString(36).slice(2,10);
    return vpnBlockedResponse(request.method,ref);
   }
-  if(isApi||!METADATA_PATHS.has(url.pathname)){
+  if(isApi||!isMetadataPath(url.pathname)){
    if(gate.setCookie)return new Response(null,{headers:{
     "x-middleware-next":"1","Set-Cookie":gate.setCookie}});
    return undefined;
@@ -259,5 +260,5 @@ export default async function middleware(request){
   const value=response.headers.get(key);
   if(value)resultHeaders.set(key,value);
  }
- return new Response(request.method==="HEAD"?null:output,{status:200,headers:resultHeaders});
+ return new Response(request.method==="HEAD"?null:output,{status:pagePreview?.status||200,headers:resultHeaders});
 }
