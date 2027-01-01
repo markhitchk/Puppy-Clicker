@@ -33,8 +33,8 @@ test('support is a hub and donate explains Ko-fi name',()=>{
  const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
  assert.match(app,/Help &amp; Support topics/);
  assert.match(app,/HARLEY-THE-GAMER/);
- assert.match(app,/donate-frame-wrap/);
- assert.ok(app.indexOf('Checkout not loading below?')<app.indexOf('donate-frame"'));
+ assert.match(app,/donate-kofi-button/);
+ assert.doesNotMatch(app,/donate-frame"/);
 });
 test('legal hub is routed, in nav, metadata, sitemap and search',()=>{
  const app=(read('src/App.jsx')+read('src/components/SiteHeader.jsx')+read('src/components/SiteFooter.jsx')+read('src/pages/Home.jsx')+read('src/pages/InfoPages.jsx')+read('src/account/AccountDashboard.jsx'));
