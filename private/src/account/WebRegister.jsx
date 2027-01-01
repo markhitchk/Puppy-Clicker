@@ -256,7 +256,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
    <button className="pup-signin-submit" type="submit" disabled={busy||registered||!client} aria-busy={busy?"true":undefined}>
     {busy?<><i className="fas fa-spinner fa-spin" aria-hidden="true"/> Creating account…</>:registered?<><i className="fas fa-check" aria-hidden="true"/> Account created</>:"Continue"}
    </button>
-   <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — sign-in verification codes are coming soon and are skipped for now.</p>
+   <p className="pup-auth-small">After Continue: optional <strong>Verify</strong> (Discord DM, skippable), then <strong>Stay signed in</strong>.</p>
   </form>
   <DiscordDmSignup requestAuth={requestPuppyAuth} onVerified={setDiscordDmToken} onPhaseChange={onDmPhaseChange}/>
   <AuthOrDivider/>

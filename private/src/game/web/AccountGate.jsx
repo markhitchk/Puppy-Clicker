@@ -9,7 +9,8 @@ import PasswordField from "../../account/PasswordField.jsx";
 import GameIcon from "../src/components/GameIcon.jsx";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp,requestPuppyAuth,applySessionChoice} from "./puppyOAuth.js";
-import {AuthStepBar,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,PasskeyButton,AuthOrDivider,PawIdLogoLockup} from "../../account/AuthFlow.jsx";
+import {AuthStepBar,VerifyStep,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,PasskeyButton,AuthOrDivider,PawIdLogoLockup} from "../../account/AuthFlow.jsx";
+import DiscordDmVerify from "../../account/DiscordDmVerify.jsx";
 import {currentPasskeySupport,passkeySupportMessage,passkeyErrorMessage,signInWithPupPasskey} from "../../lib/passkeys.js";
 import {startSignupEmailVerification,emailVerificationCanResend} from "../../lib/emailVerification.js";
 import {getActivitySessionId} from "../../lib/webActivity.js";
@@ -72,6 +73,18 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  // Discord, register, recovery), never for restored sessions.
  const [pendingChoice,setPendingChoice]=useState(()=>pendingSessionChoice());
  const [doneInfo,setDoneInfo]=useState(null);
+ // Step 2 · Verify sits between credentials and 3 · Session for
+ // every fresh-auth context except recovery (recovery keeps its
+ // existing flow: linked Discord / email link already prove
+ // ownership, then straight to the Session choice). Keyed by the
+ // pending marker's context+timestamp so the standing re-verify
+ // (which re-reads the marker) never bounces the user back to
+ // Verify after they pass it; a fresh sign-in re-marks the marker
+ // and shows Verify again. Optional, never blocking.
+ const [verifyPassedKey,setVerifyPassedKey]=useState(null);
+ const pendingKey=pendingChoice?pendingChoice.context+":"+(pendingChoice.at||""):"";
+ const showVerifyStep=!!pendingChoice&&!doneInfo&&!recovery
+  &&pendingChoice.context!=="recovery"&&verifyPassedKey!==pendingKey;
  // Post-sign-up email verification notice (register only): shown on
  // the Stay-signed-in / done screens, never blocking either. Kept in
  // gate state because confirmSessionChoice refreshes pupAccount.
@@ -354,6 +367,15 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     ?<SignedInDone username={pupAccount.username} choice={doneInfo.choice} expiresAt={doneInfo.expiresAt}
       startLabel={doneInfo.context==="recovery"?"Continue":"Start playing"}
       onStart={()=>setDoneInfo(null)}/>
+    :showVerifyStep
+    ?<VerifyStep discordLinked={!!pupAccount.discordUserId}
+      contactEmail={pupAccount.contactEmail||null}
+      verifiedAt={pupAccount.discordDmVerifiedAt||null}
+      onContinue={()=>setVerifyPassedKey(pendingKey)}>
+      <DiscordDmVerify client={client} requestAuth={requestPuppyAuth}
+       linked={!!pupAccount.discordUserId}
+       verifiedAt={pupAccount.discordDmVerifiedAt||null} siteName="Puppy Clicker"/>
+     </VerifyStep>
     :<>
      <StaySignedInScreen choice={sessionChoice} onChoice={setSessionChoice}
       onContinue={()=>void confirmSessionChoice()} busy={stayBusy} error={stayError}/>
@@ -430,7 +452,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      <button className="pup-signin-submit" type="submit" disabled={busy||!client} aria-busy={busy?"true":undefined}>
       {busy?<><i className="fas fa-spinner fa-spin" aria-hidden="true"/> Signing in…</>:"Sign In"}
      </button>
-     <p className="pup-auth-small">Sign In goes straight to <strong>Stay signed in</strong> — verification is coming soon and is skipped for now.</p>
+     <p className="pup-auth-small">After Sign In: optional <strong>Verify</strong> (Discord DM, skippable), then <strong>Stay signed in</strong>.</p>
     </form>:null}
     {!recovery?<AuthOrDivider/>:null}
     {!recovery?<>

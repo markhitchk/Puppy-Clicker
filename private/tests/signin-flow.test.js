@@ -30,20 +30,51 @@ test("pending session-choice marker lives with the tab session",()=>{
  }
 });
 
-test("stepped flow: Continue skips disabled verify to dedicated Stay screen",()=>{
+test("stepped flow: Sign in -> Verify -> Session, Verify routed in gate",()=>{
  const gate=read("../src/game/web/AccountGate.jsx");
  const flow=read("../src/account/AuthFlow.jsx");
- assert.match(gate,/AuthStepBar step=\{!recovery&&\(dmVerify\.phase===\"waiting\"/);
- assert.match(gate,/Sign In goes straight to/);
- assert.match(gate,/verification is coming soon and is skipped for now/);
+ assert.match(gate,/AuthStepBar step=\{!recovery&&\(dmVerify\.phase==="waiting"/);
  assert.match(flow,/1 · Sign in/);
  assert.match(flow,/2 · Verify/);
  assert.match(flow,/3 · Session/);
- // Verify component exists disabled and is never routed in the gate.
- assert.match(flow,/VerifyComingSoon/);
- assert.match(flow,/Coming soon · disabled for now/);
+ // Regression (2027-01-01, Mark: "2 · Verify was skipped"): the
+ // Verify step must be routed in the gate between credentials and
+ // the Session screen, not just drawn in the step bar.
+ assert.match(flow,/export function VerifyStep/);
+ assert.match(flow,/<AuthStepBar step=\{2\}\/>/);
+ assert.match(gate,/showVerifyStep/);
+ assert.match(gate,/<VerifyStep/);
+ assert.match(gate,/DiscordDmVerify/);
  assert.doesNotMatch(gate,/VerifyComingSoon/);
+ assert.doesNotMatch(flow,/VerifyComingSoon/);
  assert.doesNotMatch(gate,/DiscordDmSignIn/);
+ assert.doesNotMatch(flow,/DiscordDmSignIn/);
+ // Verify precedes Stay in the post-auth block, and passing it is
+ // keyed to the pending marker so re-verification cannot bounce
+ // the user back to Verify.
+ assert.ok(gate.indexOf("<VerifyStep")<gate.indexOf("<StaySignedInScreen"),
+  "Verify screen renders before the Session screen");
+ assert.match(gate,/verifyPassedKey!==pendingKey/);
+ assert.match(gate,/setVerifyPassedKey\(pendingKey\)/);
+ // Never blocking: Skip for now and Continue both advance.
+ assert.match(flow,/Skip for now/);
+ assert.match(flow,/>Continue<\/button>/);
+ assert.match(flow,/never blocks sign-in/);
+ assert.match(flow,/verification only — it never signs you in/);
+ // Already DM-verified: persisted badge + Continue, no panel.
+ assert.match(flow,/Verified via Discord DM/);
+ assert.match(gate,/verifiedAt=\{pupAccount\.discordDmVerifiedAt/);
+ assert.match(gate,/linked=\{!!pupAccount\.discordUserId\}/);
+ // Recovery keeps its existing flow (no Verify step).
+ assert.match(gate,/pendingChoice\.context!=="recovery"/);
+ // Form copy no longer claims Verify is skipped.
+ assert.doesNotMatch(gate,/verification is coming soon and is skipped/);
+ for(const file of ["../src/account/WebRegister.jsx",
+  "../src/account/DiscordSignupForm.jsx"]){
+  const source=read(file);
+  assert.doesNotMatch(source,/goes straight to/,file);
+  assert.match(source,/optional <strong>Verify<\/strong>/,file);
+ }
  assert.match(flow,/<AuthStepBar step=\{3\}\/>/);
  // Dedicated screen blocks the app while the marker is armed.
  assert.match(gate,/pendingChoice\|\|doneInfo/);

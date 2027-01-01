@@ -129,7 +129,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
    </label>
    <button className="pup-signin-submit" type="submit"
     disabled={busy||registered||!client}>{busy?"Creating Paw ID…":registered?"Account created":"Continue"}</button>
-   <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — sign-in verification codes are coming soon and are skipped for now. Registering with Discord also turns on Discord DM verification codes when verification arrives.</p>
+   <p className="pup-auth-small">After Continue: optional <strong>Verify</strong> (Discord DM, skippable), then <strong>Stay signed in</strong>. Registering with Discord also turns on Discord DM verification for your Paw ID.</p>
   </form>
   {message?<p role={messageCode?"alert":"status"} className="portal-message">{message}</p>:null}
   {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a></p>:null}

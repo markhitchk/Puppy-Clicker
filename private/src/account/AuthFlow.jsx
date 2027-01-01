@@ -1,13 +1,14 @@
 import React from "react";
 import {SESSION_CHOICES,normalizeSessionChoice} from "../lib/sessionDuration.js";
+import {formatDmVerifiedDate} from "../lib/discordDmVerify.js";
 
 // Shared stepped sign-in flow pieces (web only): step bar
 // (1 Sign in -> 2 Verify -> 3 Session; the Verify step was
 // restored 2027-01-01 at Mark's request — Discord DM is
-// verification-only, never sign-in), the disabled verification
-// step, the dedicated post-auth "Stay signed in for" screen, the
-// signed-in summary, the shared auth error pop-up and the
-// blurple Discord button.
+// verification-only, never sign-in), the optional Verify step
+// routed between credentials and the dedicated post-auth
+// "Stay signed in for" screen, the signed-in summary, the
+// shared auth error pop-up and the blurple Discord button.
 
 // Clean-divider logo lockup (design C): Puppy Clicker and Paw ID
 // side by side at the same height, split by a thin cyan divider.
@@ -31,39 +32,33 @@ export function AuthStepBar({step=1,labels=["1 · Sign in","2 · Verify","3 · S
  </div>;
 }
 
-// Verification (OTP) step: present in the flow, disabled until OTP
-// ships. Continue and Discord sign-in skip it; nothing routes here in
-// the live flow yet. Method gating when it turns on: Discord DM only
-// when the account was created with Discord or Discord auth is linked
-// to the Paw ID, email only with a contact/recovery email,
-// authenticator after one-time setup, SMS only with a phone on file.
-export function VerifyComingSoon({discordLinked=false,contactEmail=null}){
- const methods=[
-  {id:"discord",name:"Discord DM",available:discordLinked,tag:discordLinked?"Default":"Not linked",
-   text:discordLinked
-    ?"Code sent by the Puppy Clicker bot to your Discord — available because you created your account with Discord or linked Discord auth to your Paw ID."
-    :"Create your account with Discord, or add Discord auth to your Paw ID in Account → Security, to use this."},
-  {id:"email",name:"Email",available:!!contactEmail,tag:contactEmail&&!discordLinked?"Default":null,
-   text:contactEmail
-    ?"Code sent to the contact email on your account."
-    :"Add a contact email in Account → Security to use this."},
-  {id:"authenticator",name:"Authenticator app",available:false,tag:null,
-   text:"Enter the current code from Google Authenticator, Authy or similar. Set up once in Account → Security."},
-  {id:"sms",name:"Text message (SMS)",available:false,tag:"Not set up",
-   text:"No phone number on this account."}
- ];
- return <div className="pup-auth-verify-disabled" aria-disabled="true">
+// Step 2 · Verify: routed in the gate after credentials succeed
+// (password, Discord OAuth, passkey, create account) and before
+// 3 · Session. Optional and never blocking — Skip for now and
+// Continue both go to the Session screen. Discord DM is
+// verification-only, never sign-in: the panel (children, the
+// DiscordDmVerify component) only proves the linked Discord
+// account matches this Paw ID. An already DM-verified account
+// (persisted discordDmVerifiedAt from the status response) sees
+// the verified badge + Continue instead of the panel. Email,
+// authenticator and SMS codes are still coming soon.
+export function VerifyStep({discordLinked=false,contactEmail=null,verifiedAt=null,onContinue,children=null}){
+ const verified=!!verifiedAt;
+ return <div className="pup-auth-verify">
   <h3>Verify it's you</h3>
-  <p className="pup-auth-soon-badge">Coming soon · disabled for now</p>
   <AuthStepBar step={2}/>
-  <p className="pup-auth-intro-text">When verification turns on, we'll send a 6-digit code to a method set up on your account. For now this step is skipped.</p>
-  {methods.map(method=><div key={method.id} className={"pup-session-row"+(method.available&&method.tag==="Default"?" on":"")+(method.available?"":" unavailable")}>
-   <span className="pup-session-radio" aria-hidden="true"/>
-   <div><strong>{method.name}</strong><p>{method.text}</p></div>
-   {method.tag?<span className={"pup-session-tag"+(method.available?"":" warn")}>{method.tag}</span>:null}
-  </div>)}
-  <button type="button" className="pup-signin-submit" disabled>Send code · coming soon</button>
-  <p className="pup-auth-small">Linking Discord later turns Discord DM codes on automatically — no extra setup.</p>
+  {verified?<>
+   <p className="pup-auth-verified-badge" role="status"><i className="fas fa-check" aria-hidden="true"/> Verified via Discord DM{formatDmVerifiedDate(verifiedAt)?" · "+formatDmVerifiedDate(verifiedAt):""}</p>
+   <p className="pup-auth-intro-text">This Paw ID is already verified with your linked Discord account. Continue to choose how long to stay signed in.</p>
+  </>:<>
+   <p className="pup-auth-intro-text">Optional: prove this Paw ID is yours with a Discord DM from the Paw ID bot. This step never blocks sign-in — skip it and verify later in Account → Security.</p>
+   {children}
+   {!discordLinked?<p className="pup-auth-small">Discord DM verification needs Discord linked to your Paw ID. Create your account with Discord, or add Discord auth in Account → Security, to use this.</p>:null}
+   <p className="pup-auth-small">Email{contactEmail?" codes to your contact email":""}, authenticator app and text message (SMS) codes are coming soon.</p>
+  </>}
+  <button type="button" className="pup-signin-submit" onClick={onContinue}>Continue</button>
+  {!verified?<button type="button" className="pup-auth-popup-secondary" onClick={onContinue}>Skip for now</button>:null}
+  <p className="pup-auth-small">Discord DM is verification only — it never signs you in, and the bot will never ask for your password.</p>
  </div>;
 }
 

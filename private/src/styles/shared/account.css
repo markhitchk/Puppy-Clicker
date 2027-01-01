@@ -454,8 +454,9 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .pup-auth-email-notice{margin-top:14px;padding:12px 14px;border:1px solid #2c4252;border-radius:13px;background:#0d1e29;text-align:center}
 .pup-auth-email-notice .fa-envelope-open-text{color:#00e5ff}
 .pup-auth-email-notice .pup-link-button{margin-top:8px}
-.pup-auth-stay,.pup-auth-done,.pup-auth-verify-disabled{display:flex;flex-direction:column;gap:13px;min-width:0}
-.pup-auth-stay h3,.pup-auth-done h3,.pup-auth-verify-disabled h3{font-size:25px;font-weight:900;color:#fff;text-align:center;margin:0}
+.pup-auth-stay,.pup-auth-done,.pup-auth-verify{display:flex;flex-direction:column;gap:13px;min-width:0}
+.pup-auth-stay h3,.pup-auth-done h3,.pup-auth-verify h3{font-size:25px;font-weight:900;color:#fff;text-align:center;margin:0}
+.pup-auth-verified-badge{align-self:center;margin:0;padding:7px 14px;border:1px solid rgba(0,229,255,.5);border-radius:99px;color:#67e8f9;background:rgba(0,229,255,.08);font-size:13px;font-weight:850;text-align:center}
 .pup-auth-stay [role="radiogroup"]{display:flex;flex-direction:column;gap:10px}
 .pup-session-row{display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;padding:14px;border-radius:15px;border:1px solid #2c4252;background:#0d1e29;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .pup-session-row.on{border-color:#00e5ff;background:rgba(0,229,255,.07);box-shadow:0 0 0 1px rgba(0,229,255,.35)}
@@ -471,7 +472,6 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .pup-auth-warnbox{border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.09);border-radius:14px;padding:13px 15px;color:#ffe9b0;font-size:13px;line-height:1.55;margin:0}
 .pup-auth-inline-error{color:#ffb4ad;font-size:13.5px;line-height:1.55;margin:0;text-align:center}
 .pup-auth-soon-badge{align-self:center;margin:0;padding:5px 12px;border:1px dashed #426173;border-radius:99px;color:#9beeff;font-size:11px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
-.pup-auth-verify-disabled{opacity:.55;filter:saturate(.45)}
 .pup-auth-check{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(0,229,255,.5);background:rgba(0,229,255,.08);color:#67e8f9;font-size:28px}
 .pup-auth-summary{border:1px solid #2c4252;border-radius:15px;overflow:hidden}
 .pup-auth-summary>div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;background:#0d1e29;color:#93a9ba;font-size:13px}
