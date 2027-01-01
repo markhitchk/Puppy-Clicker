@@ -10,6 +10,7 @@ import GameIcon from "../src/components/GameIcon.jsx";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp,requestPuppyAuth,applySessionChoice} from "./puppyOAuth.js";
 import {AuthStepBar,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,PasskeyButton,AuthOrDivider,PawIdLogoLockup} from "../../account/AuthFlow.jsx";
+import DiscordDmSignIn from "../../account/DiscordDmSignIn.jsx";
 import {currentPasskeySupport,passkeySupportMessage,passkeyErrorMessage,signInWithPupPasskey} from "../../lib/passkeys.js";
 import {startSignupEmailVerification,emailVerificationCanResend} from "../../lib/emailVerification.js";
 import {getActivitySessionId} from "../../lib/webActivity.js";
@@ -416,6 +417,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <DiscordButton disabled={busy||!client} onClick={()=>void loginDiscord()}>
      {busy?"Opening Discord…":recovery?"Recover with linked Discord":"Sign in with Discord"}
     </DiscordButton>
+    {!recovery?<DiscordDmSignIn client={client} requestAuth={requestPuppyAuth} verifySession={verifyPuppySession} siteName="Puppy Clicker" initialUsername={login} onSignedIn={(newUser,account)=>{setUser(newUser);setPupAccount(account);setPendingChoice(pendingSessionChoice());}}/>:null}
     {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Paw ID. Verification codes are coming soon and are skipped for now — after recovering you'll choose how long to stay signed in.</p>:null}
     {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Paw IDs have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}

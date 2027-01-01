@@ -16,7 +16,7 @@ export type AuthNotification={
  event:'registration'|'login';
  status:'success'|'failure';
  username:string|null;
- provider:'password'|'discord_oauth'|'registration'|'passkey';
+ provider:'password'|'discord_oauth'|'registration'|'passkey'|'discord_dm';
  site?:AuthSite|null;
  ip:string|null;
  timestamp:string;
@@ -319,7 +319,8 @@ export function discordPayload(n:AuthNotification){
  if(authorName.length>256)authorName=authorName.slice(0,255).trimEnd()+'\u2026';
  const method=n.provider==='password'?'Password'
   :n.provider==='discord_oauth'?'Discord'
-  :n.provider==='passkey'?'Passkey':'Registration';
+  :n.provider==='passkey'?'Passkey'
+  :n.provider==='discord_dm'?'Discord DM':'Registration';
  // Direct callers that predate site data keep the Puppy Clicker
  // branding; notifyAuthResponse always sets n.site from Origin.
  const site=n.site||PUPPY_SITE;

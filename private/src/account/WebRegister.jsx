@@ -3,6 +3,7 @@ import {requestPuppyAuth,puppyAuthMessage,puppyAuthHelp,verifyPuppySession,
  beginPuppyDiscord,getPendingDiscordSignup} from "../game/web/puppyOAuth.js";
 import {getActivitySessionId} from "../lib/webActivity.js";
 import DiscordSignupForm from "./DiscordSignupForm.jsx";
+import DiscordDmSignup from "./DiscordDmSignup.jsx";
 import {client} from "../lib/supabase.js";
 import {suggestUsername,generateStrongPassword} from "../lib/nameSuggestions.js";
 import JoinSourceFields from "./JoinSourceFields.jsx";
@@ -47,6 +48,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
  const failPlain=(text)=>{setMessage(text);setMessageCode("");};
  const [discordSignup]=useState(()=>getPendingDiscordSignup());
  const [discordBusy,setDiscordBusy]=useState(false);
+ const [discordDmToken,setDiscordDmToken]=useState(null);
  const [errorPopup,setErrorPopup]=useState(null);
  // Register messages stay inline in this form. They are deliberately NOT
  // forwarded to the account gate: the gate turns its error state into a
@@ -113,7 +115,8 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    const result=await requestPuppyAuth("register",{
     username:name,password:enteredPassword,contactEmail:contactEmail.trim()||null,
     termsAccepted:terms,privacyAccepted:privacy,
-    joinSource:joinSource||null,joinDetails:joinSource?joinDetails.trim()||null:null,inviteCode
+    joinSource:joinSource||null,joinDetails:joinSource?joinDetails.trim()||null:null,inviteCode,
+    discordDmToken:discordDmToken||null
    });
    if(!result.registered)throw Error("PUP_SIGNUP_UNAVAILABLE");
    if(!result.access_token||!result.refresh_token){
@@ -205,6 +208,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError}){
    </button>
    <p className="pup-auth-small">Continue goes straight to <strong>Stay signed in</strong> — sign-in verification codes are coming soon and are skipped for now.</p>
   </form>
+  <DiscordDmSignup requestAuth={requestPuppyAuth} onVerified={setDiscordDmToken}/>
   <AuthOrDivider/>
   <DiscordButton disabled={discordBusy||registered} onClick={()=>void registerWithDiscord()}>
    {discordBusy?"Connecting to Discord…":"Register with Discord"}

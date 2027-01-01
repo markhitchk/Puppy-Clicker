@@ -706,3 +706,7 @@ html[data-puppy-theme="light"] .parental-choice{background:#eaf4fa;color:var(--s
 .pup-auth-form .pup-discord-blurple:hover:not(:disabled){border-color:#5865f2;background:rgba(88,101,242,.14)}
 .pup-auth-form .pup-discord-blurple .pup-discord-login-icon{color:#8b9cf9}
 .pup-auth-footrow .pup-link-button{border:0;background:transparent;box-shadow:none;padding:6px 2px;min-height:0}
+
+.dm-verify{display:grid;gap:10px;margin-top:10px}
+.dm-verify p{margin:0}
+.dm-verify .cta{min-height:48px}

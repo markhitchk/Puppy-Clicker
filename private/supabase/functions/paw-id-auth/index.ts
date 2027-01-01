@@ -19,11 +19,13 @@
 //
 // Deploy: Supabase dashboard -> Edge Functions -> new function
 // "paw-id-auth", Verify JWT OFF (register/password-login/
-// discord-exchange/auth-options/auth-verify are unauthenticated by
+// discord-exchange/discord-dm-signin-*/discord-dm-signup-*/
+// auth-options/auth-verify are unauthenticated by
 // design; signed-in actions validate the bearer in code, same as
 // both predecessor functions). Files: this index.ts, web.ts,
 // passkey.ts, crossPlay.ts, discordRegistration.ts,
-// discordSignup.ts, joinSource.ts, legacyCasinoRecovery.ts, plus
+// discordSignup.ts, discordDm.ts, joinSource.ts,
+// legacyCasinoRecovery.ts, plus
 // the ../_shared modules web.ts/passkey.ts import (auth-discord-
 // webhook, auth-errors, beta-economy, web-activity,
 // reserved-names, parental-settings, session-policy and their

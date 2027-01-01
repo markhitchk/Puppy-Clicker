@@ -17,6 +17,7 @@ import PasswordField from "./PasswordField.jsx";
 import {PawIdLogoLockup} from "./AuthFlow.jsx";
 import CrashBoundary from "../components/CrashBoundary.jsx";
 import ConfirmSignOut from "./ConfirmSignOut.jsx";
+import DiscordDmVerify from "./DiscordDmVerify.jsx";
 import {friendInviteUrl} from "../lib/friendInvite.js";
 import {accountRole} from "../lib/accountRole.js";
 import {SESSION_CHOICES,normalizeSessionChoice,setPublicSessionMode} from "../lib/sessionDuration.js";
@@ -591,15 +592,16 @@ function AccountDashboard(){
     </AccountSection>
     <AccountSection id="account-verification" icon="fa-shield-halved" title="Security — verification codes" headingId="account-verification-heading"
      subtitle={(profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.contactEmail||profile.recoveryEmail?"email ready":"email/SMS not set up")}
-     tag="Coming soon" tagWarn
+     tag={profile.discordUserId?"Discord DM ready":null} tagWarn={!profile.discordUserId}
      {...sectionState("account-verification")}>
-     <p>Set up how Puppy Clicker can verify it's you at sign-in. Methods you have here will show on the Verify step when it turns on — for now that step is skipped.</p>
+     <p>Verify it's you with a Discord DM, or set up other methods for sign-in on Puppy Clicker.</p>
      <div className="pup-security-methods">
       <div className="pup-security-method"><div><strong>Discord DM</strong>
        <p>{profile.discordUserId
-        ?"Discord is linked to your Paw ID — DM codes will be on automatically."
-        :"Link Discord above to turn Discord DM codes on. Creating an account with Discord does this too."}</p></div>
+        ?"Discord is linked to your Paw ID — verify by DM any time below."
+        :"Link Discord above to verify by DM. Creating an account with Discord does this too."}</p></div>
        <span className={"pup-session-tag"+(profile.discordUserId?"":" warn")}>{profile.discordUserId?"Ready":"Not linked"}</span></div>
+      <DiscordDmVerify client={client} requestAuth={requestPuppyAuth} linked={!!profile.discordUserId} siteName="Puppy Clicker"/>
       <div className="pup-security-method"><div><strong>Email</strong>
        <p>{profile.contactEmail||profile.recoveryEmail
         ?"An email is on your account — email codes will use it when verification arrives."

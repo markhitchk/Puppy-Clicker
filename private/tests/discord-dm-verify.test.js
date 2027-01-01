@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dmVerifyErrorMessage,dmVerifyPollDelay,normalizeDmVerifyStatus,
+ dmVerifySecondsLeft,formatDmVerifyCountdown} from '../src/lib/discordDmVerify.js';
+
+const dashboard=readFileSync(new URL('../src/account/AccountDashboard.jsx',import.meta.url),'utf8');
+const card=readFileSync(new URL('../src/account/DiscordDmVerify.jsx',import.meta.url),'utf8');
+
+test('dm verify error mapping is plain and specific',()=>{
+ assert.match(dmVerifyErrorMessage('DISCORD_NOT_LINKED'),/Link your Discord account first/);
+ assert.match(dmVerifyErrorMessage('DM_FAILED'),/allow direct messages/);
+ assert.match(dmVerifyErrorMessage('VERIFY_RATE_LIMITED'),/Too many/);
+ assert.match(dmVerifyErrorMessage('RATE_LIMITED'),/Too many/);
+ assert.match(dmVerifyErrorMessage('PAW_BOT_UNAVAILABLE'),/temporarily unavailable/);
+ assert.match(dmVerifyErrorMessage('WHATEVER'),/Please try again/);
+});
+test('dm verify polling backs off from 2s',()=>{
+ assert.equal(dmVerifyPollDelay(0),2000);
+ assert.equal(dmVerifyPollDelay(2),2000);
+ assert.ok(dmVerifyPollDelay(3)>2000);
+ assert.equal(dmVerifyPollDelay(99),5000);
+});
+test('dm verify status + countdown helpers',()=>{
+ assert.equal(normalizeDmVerifyStatus({status:'confirmed'}),'confirmed');
+ assert.equal(normalizeDmVerifyStatus({status:'expired'}),'expired');
+ assert.equal(normalizeDmVerifyStatus({status:'pending'}),'pending');
+ assert.equal(normalizeDmVerifyStatus({}),'unknown');
+ const now=Date.parse('2027-01-01T00:00:00Z');
+ assert.equal(dmVerifySecondsLeft('2027-01-01T00:10:00Z',now),600);
+ assert.equal(dmVerifySecondsLeft('2026-12-31T23:59:00Z',now),0);
+ assert.equal(dmVerifySecondsLeft(null,now),null);
+ assert.equal(formatDmVerifyCountdown(600),'10:00');
+ assert.equal(formatDmVerifyCountdown(65),'1:05');
+});
+test('account page mounts the DM verify card without bot secrets',()=>{
+ assert.match(dashboard,/DiscordDmVerify/);
+ assert.match(card,/Verify with Discord DM/);
+ assert.match(card,/discord-dm-verify-start/);
+ assert.match(card,/discord-dm-verify-status/);
+ assert.match(card,/aria-live="polite"/);
+ assert.doesNotMatch(card+dashboard,/apps\.bot-hosting\.cloud|X-Paw-Secret|PAW_BOT_API_SECRET/);
+});
+
+const gate=readFileSync(new URL('../src/game/web/AccountGate.jsx',import.meta.url),'utf8');
+const signin=readFileSync(new URL('../src/account/DiscordDmSignIn.jsx',import.meta.url),'utf8');
+const register=readFileSync(new URL('../src/account/WebRegister.jsx',import.meta.url),'utf8');
+const signup=readFileSync(new URL('../src/account/DiscordDmSignup.jsx',import.meta.url),'utf8');
+test('sign-in screen offers Discord DM with generic anti-enumeration copy',()=>{
+ assert.match(gate,/DiscordDmSignIn/);
+ assert.match(signin,/Sign in with Discord DM/);
+ assert.match(signin,/If that account has Discord linked, check your Discord DMs/);
+ assert.match(signin,/discord-dm-signin-start/);
+ assert.match(signin,/discord-dm-signin-status/);
+ assert.match(signin,/browserToken/);
+ assert.match(signin,/verifyOtp/);
+ assert.doesNotMatch(signin,/apps\.bot-hosting\.cloud|X-Paw-Secret/);
+});
+test('create account offers optional Discord DM verify, normal signup still required',()=>{
+ assert.match(register,/DiscordDmSignup/);
+ assert.match(register,/discordDmToken/);
+ assert.match(signup,/Verify Discord via DM \(optional\)/);
+ assert.match(signup,/discord-dm-signup-start/);
+ assert.match(signup,/no account is created|still required|skip/i);
+});
