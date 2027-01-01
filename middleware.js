@@ -4,7 +4,7 @@
 // Return the normal Vite document with its scripts intact for humans.
 import {applyPuppySharePreview,getPuppySharePreview} from "./private/src/lib/puppySharePreview.js";
 
-import {invitePreview,lookupInviteUsername} from "./private/src/lib/friendInvitePreview.js";
+import {invitePreview,invitePathPreview,inviteCodeFromPath,lookupInviteUsername} from "./private/src/lib/friendInvitePreview.js";
 import {pagePreviewFor,isMetadataPath} from "./private/src/lib/pageMetadata.js";
 import {puppyService} from "./private/src/lib/supabaseConfig.js";
 import {isRestrictedPath,restrictedResponse} from "./private/src/lib/restrictedArea.js";
@@ -225,10 +225,14 @@ export default async function middleware(request){
   return Response.redirect(url,308);
  }
  const isAccount=url.pathname==="/account"||url.pathname==="/account/";
- let preview=isAccount?invitePreview(url.search):getPuppySharePreview(url.search);
- if(isAccount&&preview){
-  const username=await lookupInviteUsername(url.search,{url:process.env.SUPABASE_URL||puppyService.url,key:process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY});
-  preview=invitePreview(url.search,username);
+ const inviteCode=inviteCodeFromPath(url.pathname);
+ let preview=isAccount?invitePreview(url.search)
+  :inviteCode?invitePathPreview(inviteCode)
+  :getPuppySharePreview(url.search);
+ if((isAccount||inviteCode)&&preview){
+  const search=inviteCode?"?mode=register&invite="+encodeURIComponent(inviteCode):url.search;
+  const username=await lookupInviteUsername(search,{url:process.env.SUPABASE_URL||puppyService.url,key:process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY});
+  preview=inviteCode?invitePathPreview(inviteCode,username):invitePreview(url.search,username);
  }else if(preview){
   try{
    const catalog=await fetch(puppyService.url+"/rest/v1/rpc/pup_rarity_public",{
@@ -255,7 +259,7 @@ export default async function middleware(request){
   "X-Content-Type-Options":"nosniff"
  });
  if(request.__pupNetOkCookie)resultHeaders.set("Set-Cookie",request.__pupNetOkCookie);
- if((isAccount&&preview)||pagePreview?.noindex)resultHeaders.set("X-Robots-Tag","noindex, follow");
+ if(((isAccount||inviteCode)&&preview)||pagePreview?.noindex)resultHeaders.set("X-Robots-Tag","noindex, follow");
  for(const key of ["content-security-policy","referrer-policy","x-frame-options"]){
   const value=response.headers.get(key);
   if(value)resultHeaders.set(key,value);

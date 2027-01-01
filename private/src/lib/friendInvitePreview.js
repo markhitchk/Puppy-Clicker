@@ -41,3 +41,20 @@ export async function lookupInviteUsername(search,{url,key,fetcher=fetch}={}){
   return typeof account?.username==="string"&&usernamePattern.test(account.username)?account.username:null;
  }catch{return null;}
 }
+
+// /invite/<code> landing previews (PUP-SYSTEM, a friend code, or a public
+// username). Same card as the register-form invite link, canonicalized to
+// the /invite/ URL that was shared.
+export function invitePathPreview(code,username){
+ const search="?mode=register&invite="+encodeURIComponent(String(code??""));
+ const preview=invitePreview(search,username);
+ if(!preview)return null;
+ const ref=readInviteCode(search);
+ return {...preview,url:SITE+"/invite/"+encodeURIComponent(ref)};
+}
+export function inviteCodeFromPath(pathname){
+ const match=String(pathname??"").match(/^\/invite\/([^/]+)\/?$/);
+ if(!match)return null;
+ let code;try{code=decodeURIComponent(match[1]);}catch{return null;}
+ return readInviteCode("?invite="+encodeURIComponent(code))?code:null;
+}

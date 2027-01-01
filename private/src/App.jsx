@@ -117,7 +117,7 @@ const ROUTES=[
  ["/rewards","rewards"],
  ["/help","help"],
  [/^\/patch-notes\/?$/,"patch-notes"],
- [/^\/invite\/system\/?$/,"system-invite"],
+ [/^\/invite\/[^/]+\/?$/,"system-invite"],
  [p=>p==="/settings"||p==="/browser/settings","browser-settings"],
  [(p,{callback})=>callback,"callback"],
  [(p,{demo})=>demo,"demo"],

@@ -8,15 +8,15 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('/invite/system is the official @system QR landing page',()=>{
  const app=read('src/App.jsx');
  assert.match(app,/import SystemInvitePage from "\.\/pages\/SystemInvitePage\.jsx"/);
- assert.ok(app.includes(String.raw`[/^\/invite\/system\/?$/,"system-invite"]`));
+ assert.ok(app.includes(String.raw`[/^\/invite\/[^/]+\/?$/,"system-invite"]`));
  assert.match(app,/"system-invite":\(\)=><SystemInvitePage\/>/);
  const page=read('src/pages/SystemInvitePage.jsx');
  assert.match(page,/YOU'RE INVITED/);
  assert.match(page,/<h1>Join Puppy Clicker<\/h1>/);
- assert.match(page,/Invited by <strong>@system<\/strong>/);
+ assert.match(page,/Invited by <strong>\{inviter\}<\/strong>/);
  assert.ok(page.includes('<img className="system-invite-avatar" src="/assets/logos/puppy_clicker.png" alt="System profile picture"'));
  assert.doesNotMatch(page,/system-invite-avatar" aria-hidden="true">S</);
- assert.ok(page.includes('href="/account?mode=register&invite=system"'));
+ assert.match(page,/mode=register&invite=/);
  assert.ok(page.includes('href="/demo"'));
  assert.ok(page.includes('href="/account"'));
  assert.match(page,/No friend request is sent automatically/);

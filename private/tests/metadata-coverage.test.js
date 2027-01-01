@@ -49,7 +49,7 @@ test('route aliases get the metadata of the page they open',async()=>{
 });
 
 test('unknown routes are real 404s with a noindex Page Not Found preview',async()=>{
- for(const path of ['/definitely-not-a-page','/invite/abc','/404']){
+ for(const path of ['/definitely-not-a-page','/invite/abc/extra','/404']){
   const r=await serve(path);
   assert.equal(r.status,404,path);
   assert.equal(r.title,'Page Not Found | Puppy Clicker',path);
