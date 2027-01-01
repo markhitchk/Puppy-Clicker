@@ -66,8 +66,8 @@ test('persisted verified state shows on account page with re-verify',async()=>{
  assert.equal(formatDmVerifiedDate(null),'');
  assert.equal(formatDmVerifiedDate('junk'),'');
  assert.match(dashboard,/discordDmVerifiedAt/);
- assert.doesNotMatch(dashboard,/✓ Verified via Discord DM/); // badge lives under 2 · Verify, not the collapsed header
- assert.match(dashboard,/<h3>2 · Verify<\/h3>[\s\S]*?<DiscordDmVerify/);
+ assert.doesNotMatch(dashboard,/2 · Verify/); // no Verify step/heading anywhere
+ assert.match(dashboard,/<DiscordDmVerify/);
  assert.match(card,/Verified via Discord DM/);
  assert.match(card,/Re-verify with Discord DM/);
  assert.match(card,/initialVerifiedAt/);
@@ -77,9 +77,10 @@ test('verified badge on create-account after confirm only',()=>{
  assert.match(signup,/discordDmVerifiedAt/);
 });
 
-test('DM verify advances step bar to 2 · Verify with badge under it',()=>{
+test('no Verify step or badge in auth flow; step bar is Sign in -> Session',()=>{
  const gate=readFileSync(new URL('../src/game/web/AccountGate.jsx',import.meta.url),'utf8');
- assert.match(gate,/dmVerify\.phase==="waiting"[\s\S]*?\?2:1/);
- assert.match(gate,/<AuthStepBar[\s\S]*?dmVerify\.phase==="confirmed"[\s\S]*?✓ \{dmVerify\.message\}/);
- assert.match(signup,/onPhaseChange/);
+ const flow=readFileSync(new URL('../src/account/AuthFlow.jsx',import.meta.url),'utf8');
+ assert.doesNotMatch(gate,/2 · Verify|DiscordDmSignIn/);
+ assert.match(flow,/"1 · Sign in","2 · Session"/);
+ assert.doesNotMatch(flow,/VerifyComingSoon/);
 });

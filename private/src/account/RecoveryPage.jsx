@@ -227,7 +227,7 @@ export default function RecoveryPage(){
    <h1>Recover your Paw ID</h1>
    <p>Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress.</p>
    <p>Restore account access without creating a new player or losing your linked Android game progress.</p>
-   <AuthStepBar step={account&&(pendingChoice||doneInfo)?3:1} labels={["1 · Find account","2 · Verify","3 · Session"]}/>
+   <AuthStepBar step={account&&(pendingChoice||doneInfo)?2:1} labels={["1 · Find account","2 · Session"]}/>
    <p className="recovery-footnote">Verification codes are coming soon and are skipped for now — recovery uses your linked Discord, a verified email link, or manual staff review. After recovering you'll choose how long to stay signed in.</p>
   </div>
   {account&&(pendingChoice||doneInfo)?<section className="portal-card" aria-label="Stay signed in" style={{marginBottom:20}}>

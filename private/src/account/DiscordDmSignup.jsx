@@ -7,7 +7,7 @@ import {dmVerifyErrorMessage,dmVerifyPollDelay,normalizeDmVerifyStatus,
 // DM before signup, so it can be linked to the new Paw ID. The normal
 // signup fields/password are still required; no account is created
 // from the DM alone.
-export default function DiscordDmSignup({requestAuth,onVerified,onPhaseChange}){
+export default function DiscordDmSignup({requestAuth,onVerified}){
  const [open,setOpen]=useState(false);
  const [discordId,setDiscordId]=useState("");
  const [phase,setPhase]=useState("idle");
@@ -16,7 +16,6 @@ export default function DiscordDmSignup({requestAuth,onVerified,onPhaseChange}){
  const [secondsLeft,setSecondsLeft]=useState(null);
  const timers=useRef([]);const alive=useRef(true);
  const clearTimers=()=>{timers.current.forEach(clearTimeout);timers.current=[];};
- useEffect(()=>{onPhaseChange?.(phase,message);},[phase,message]);
  useEffect(()=>{alive.current=true;return ()=>{alive.current=false;clearTimers();};},[]);
  useEffect(()=>{
   if(phase!=="waiting"||!expiresAt)return;

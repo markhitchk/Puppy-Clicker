@@ -30,19 +30,21 @@ test("pending session-choice marker lives with the tab session",()=>{
  }
 });
 
-test("stepped flow: Continue skips disabled verify to dedicated Stay screen",()=>{
+test("stepped flow: two steps only, Sign in -> Session, no Verify step",()=>{
  const gate=read("../src/game/web/AccountGate.jsx");
  const flow=read("../src/account/AuthFlow.jsx");
  assert.match(gate,/AuthStepBar step=\{1\}/);
  assert.match(gate,/Sign In goes straight to/);
  assert.match(gate,/verification is coming soon and is skipped for now/);
  assert.match(flow,/1 · Sign in/);
- assert.match(flow,/2 · Verify/);
- assert.match(flow,/3 · Session/);
- // Verify component exists disabled and is never routed in the gate.
- assert.match(flow,/VerifyComingSoon/);
- assert.match(flow,/Coming soon · disabled for now/);
+ assert.match(flow,/2 · Session/);
+ assert.doesNotMatch(flow,/2 · Verify/);
+ assert.doesNotMatch(flow,/3 · Session/);
+ assert.doesNotMatch(flow,/VerifyComingSoon/);
+ assert.doesNotMatch(flow,/Coming soon · disabled for now/);
  assert.doesNotMatch(gate,/VerifyComingSoon/);
+ assert.doesNotMatch(gate,/DiscordDmSignIn/);
+ assert.match(flow,/<AuthStepBar step=\{2\}\/>/);
  // Dedicated screen blocks the app while the marker is armed.
  assert.match(gate,/pendingChoice\|\|doneInfo/);
  assert.match(gate,/StaySignedInScreen/);

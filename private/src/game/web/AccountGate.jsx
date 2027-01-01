@@ -63,7 +63,6 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const panelRef=useRef(null);
  const [loading,setLoading]=useState(true),[login,setLogin]=useState(""),[password,setPassword]=useState("");
  const [loadStep,setLoadStep]=useState(0);
- const [dmVerify,setDmVerify]=useState({phase:"idle",message:""});
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[errorCode,setErrorCode]=useState("");
  const [sessionEnded,setSessionEnded]=useState(false);
  const [sessionChoice,setSessionChoice]=useState(()=>rememberedSessionChoice());
@@ -97,7 +96,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  )?"register":"signin");
  const chooseMode=next=>{
   if(busy||recovery)return;
-  setError("");setPassword("");setDmVerify({phase:"idle",message:""});
+  setError("");setPassword("");
   if(panelRef.current)panelRef.current.scrollTop=0;
   setMode(next);
  };
@@ -385,8 +384,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      Create Account
     </button>
    </View>:null}
-   <AuthStepBar step={!recovery&&(dmVerify.phase==="waiting"||dmVerify.phase==="confirmed"||dmVerify.phase==="sending")?2:1} labels={recovery?["1 · Recover","2 · Verify","3 · Session"]:undefined}/>
-   {!recovery&&dmVerify.phase==="confirmed"&&dmVerify.message?<p className="portal-message" role="status">✓ {dmVerify.message}</p>:null}
+   <AuthStepBar step={1} labels={recovery?["1 · Recover","2 · Session"]:undefined}/>
    {(mode==="signin"||recovery)?<>
     <Text style={{...text,color:"#bcd1df",textAlign:"center"}}>{recovery
      ?"Use the Discord account already linked to your Paw ID. Ownership is verified before recovery."
@@ -435,7 +433,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </div>
     <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Paw ID verification protects your identity and cloud progress on web and Android.</Text>
    </>:<>
-   <WebRegister onDmPhaseChange={(phase,message)=>setDmVerify({phase,message})} onAuthenticated={(newUser,account)=>{
+   <WebRegister onAuthenticated={(newUser,account)=>{
     setUser(newUser);setPupAccount(account);setError("");setPendingChoice(pendingSessionChoice());
     if(account?.signupEmailVerification?.message)
      setEmailNotice(account.signupEmailVerification);
