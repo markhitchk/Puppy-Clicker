@@ -5,7 +5,9 @@
 // discord-exchange, discord-link, status, sessions-*, credential-*,
 // notifications-*, referral-*, fairplay-*, and the crossPlay group
 // (cloud-save-read, gameplay, account-update,
-// parental-settings-update, preferences-*). Helper modules are
+// parental-settings-update, preferences-*), plus username-exists
+// (2027-01-01, sign-in existence check; see usernameExists.ts).
+// Helper modules are
 // copies of pup-web-auth's, kept beside this file so the dashboard
 // bundle is self-contained apart from ../_shared imports.
 import {createClient} from "npm:@supabase/supabase-js@2.117.1";
@@ -21,6 +23,8 @@ import {DM_CHALLENGE_TTL_MS,DM_RATE_WINDOW_MS,DM_SIGNUP_TOKEN_TTL_MS,
  dmSubjectHash,dmTokenHash,dmTokenMatches,newBrowserToken}
  from "./discordDm.ts";
 import {parseJoinSource,recordJoinSource} from "./joinSource.ts";
+import {createUsernameExistsRateLimiter,escapeUsernameIlike,
+ normalizeUsernameExistsInput} from "./usernameExists.ts";
 import {isReservedName,isReservedNameChange} from "../_shared/reserved-names.js";
 import {exchangeDiscordCode,fetchDiscordProfile}
  from "../_shared/discord-exchange.ts";
@@ -626,6 +630,32 @@ async function redeemDiscordDmSignupToken(token,accountId){
  return true;
 }
 
+// --- Sign-in username existence check (Mark, 2027-01-01) ---------------
+// Unauthenticated action username-exists {username} -> {exists:boolean},
+// called (debounced) while a Paw ID username is typed on either site's
+// sign-in tab so a missing username can offer Create account instead of
+// failing sign-in first. Origin is already restricted to the two
+// production sites by handleWebAuthRequest/index.ts. The reply is the
+// boolean only — no account fields or status. Reserved names answer
+// exists:true: register refuses them as taken, so offering to create
+// one would be a dead end. Rate-limited per IP (usernameExists.ts);
+// over-limit and lookup failures are errors the clients treat as
+// "unknown" and stay silent. This action never posts to #auth-log and
+// never writes an activity row: index.ts skips notify/audit for it.
+const usernameExistsLimiter=createUsernameExistsRateLimiter();
+async function usernameExists(req,body,origin){
+ if(!usernameExistsLimiter.allow(clientIp(req)))
+  throw new PublicError(429,"USERNAME_EXISTS_RATE_LIMITED");
+ const username=normalizeUsernameExistsInput(body.username);
+ if(!username)return json(200,{exists:false},origin);
+ if(isReservedName(username))return json(200,{exists:true},origin);
+ const {data,error}=await admin.from("pup_accounts").select("id")
+  .ilike("username",escapeUsernameIlike(username)).limit(1)
+  .maybeSingle();
+ if(error)throw new PublicError(503,"PUP_ACCOUNT_LOOKUP_FAILED");
+ return json(200,{exists:!!data},origin);
+}
+
 // Web signup is for NEW identities only: never claim Android installations.
 async function registerWebAccount(req,body,origin){
  await assertIpAllowed(req);
@@ -710,6 +740,8 @@ export async function handleWebAuthRequest(req,auditContext){
   const body=await req.json();
   if(!body||typeof body!=="object")throw new PublicError(400,"PUP_REQUEST_INVALID");
   if(body.action==="register")return await registerWebAccount(req,body,origin);
+  if(body.action==="username-exists")
+   return await usernameExists(req,body,origin);
   // Discord DM is verification-only: there are deliberately NO
   // discord-dm-signin-* actions. Unknown actions fall through to the
   // generic rejection below.

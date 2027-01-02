@@ -251,6 +251,7 @@ export default function RecoveryPage(){
     <a className="cta cta-secondary" href="#recovery-email">Forgot password</a>
     <a className="cta cta-secondary" href="#recovery-discord">Forgot username</a>
     <a className="cta cta-secondary" href="#recovery-status">Check my request</a>
+    <a className="cta cta-secondary" href="/account?mode=register">No account yet? Create one</a>
    </div>
    <p className="recovery-footnote">Forgot your password? Use a verified recovery email, or sign in with linked Discord below and reset it there. Forgot your username? Signing in with your linked Discord shows it. Already sent a manual request? Check it with your reference — staff review each request, and you can check its status any time.</p>
   </section>

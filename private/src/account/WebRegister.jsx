@@ -31,8 +31,8 @@ const passwordRules=value=>[
 
 // Reused inside the same Paw ID sign-in / registration panel on
 // /account, /register (legacy link), and the signed-out /play gate.
-export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseChange}){
- const [username,setUsername]=useState("");
+export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseChange,initialUsername=""}){
+ const [username,setUsername]=useState(()=>String(initialUsername||"").trim());
  const [password,setPassword]=useState("");
  const [confirm,setConfirm]=useState("");
  const [contactEmail,setContactEmail]=useState("");

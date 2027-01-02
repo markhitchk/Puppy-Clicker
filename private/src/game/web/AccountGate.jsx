@@ -9,7 +9,9 @@ import PasswordField from "../../account/PasswordField.jsx";
 import GameIcon from "../src/components/GameIcon.jsx";
 import {beginPuppyDiscord,completePuppyDiscordCallback,hasPuppyDiscordCallback,
  clearPendingDiscord,clearPuppySessionVerification,getPendingDiscord,verifyPuppySession,signInPupUsername,puppyAuthMessage,puppyAuthHelp,requestPuppyAuth,applySessionChoice} from "./puppyOAuth.js";
-import {AuthStepBar,VerifyStep,StaySignedInScreen,SignedInDone,AuthErrorPopup,DiscordButton,PasskeyButton,AuthOrDivider,PawIdLogoLockup} from "../../account/AuthFlow.jsx";
+import {AuthStepBar,VerifyStep,StaySignedInScreen,SignedInDone,AuthErrorPopup,MissingUsernameModal,DiscordButton,PasskeyButton,AuthOrDivider,PawIdLogoLockup} from "../../account/AuthFlow.jsx";
+import {USERNAME_EXISTS_DEBOUNCE_MS,normalizeUsernameForCheck,usernameCheckKey,
+ isCheckableUsername,fetchUsernameExists,createMissingUsernameGate} from "../../lib/usernameExists.js";
 import DiscordDmVerify from "../../account/DiscordDmVerify.jsx";
 import {currentPasskeySupport,passkeySupportMessage,passkeyErrorMessage,signInWithPupPasskey} from "../../lib/passkeys.js";
 import {startSignupEmailVerification,emailVerificationCanResend} from "../../lib/emailVerification.js";
@@ -117,6 +119,64 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   setError("");setPassword("");setDmVerify({phase:"idle",message:""});
   if(panelRef.current)panelRef.current.scrollTop=0;
   setMode(next);
+ };
+ // Username-exists pop-up (Mark, 2027-01-01): typing a Paw ID username
+ // on the sign-in tab checks paw-id-auth (debounced, and on blur);
+ // a missing username pops up "No Paw ID account with that username"
+ // with Create account (switches tab, username prefilled) and Keep
+ // typing. Once per distinct username; dismissal remembered until
+ // the username changes. Any check failure is silent and sign-in is
+ // never blocked. See lib/usernameExists.js.
+ const [missingUsername,setMissingUsername]=useState(null);
+ const [registerPrefill,setRegisterPrefill]=useState("");
+ const missingGateRef=useRef(null);
+ if(!missingGateRef.current)missingGateRef.current=createMissingUsernameGate();
+ const usernameCheckRef=useRef({seq:0,cachedKey:"",cachedExists:null});
+ const loginRef=useRef(login);
+ loginRef.current=login;
+ const checkUsernameExists=async value=>{
+  const username=normalizeUsernameForCheck(value);
+  if(recovery||mode!=="signin"||busy||user||pupAccount||missingUsername||errorPopup)return;
+  if(!isCheckableUsername(username))return;
+  const key=usernameCheckKey(username);
+  const guard=usernameCheckRef.current;
+  if(guard.cachedKey===key&&guard.cachedExists!==null){
+   if(missingGateRef.current.consider(username,guard.cachedExists))
+    setMissingUsername(username);
+   return;
+  }
+  const seq=++guard.seq;
+  const exists=await fetchUsernameExists(username,requestPuppyAuth);
+  // Stale reply: the username changed (or a newer check started)
+  // while this one was in flight — never pop up for old text.
+  if(seq!==guard.seq||usernameCheckKey(loginRef.current)!==key)return;
+  if(exists!==null){guard.cachedKey=key;guard.cachedExists=exists;}
+  if(missingGateRef.current.consider(username,exists))
+   setMissingUsername(username);
+ };
+ useEffect(()=>{
+  missingGateRef.current.noteUsername(login);
+  usernameCheckRef.current.seq++;
+  if(recovery||mode!=="signin"||busy||user||pupAccount||missingUsername||errorPopup)return;
+  if(!isCheckableUsername(login))return;
+  const timer=setTimeout(()=>{void checkUsernameExists(login);},
+   USERNAME_EXISTS_DEBOUNCE_MS);
+  return ()=>clearTimeout(timer);
+  // checkUsernameExists reads current state through refs/closure at
+  // fire time; re-arming on every keystroke is the debounce.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[login,mode,recovery,busy,user,pupAccount,missingUsername,errorPopup]);
+ const dismissMissingUsername=()=>{
+  if(missingUsername)missingGateRef.current.dismiss(missingUsername);
+  setMissingUsername(null);
+  setTimeout(()=>globalThis.document?.getElementById?.("pup-login-username")?.focus?.(),0);
+ };
+ const createAccountForUsername=value=>{
+  const username=normalizeUsernameForCheck(value);
+  setMissingUsername(null);
+  setRegisterPrefill(username);
+  chooseMode("register");
+  setTimeout(()=>globalThis.document?.getElementById?.("reg-name")?.focus?.(),0);
  };
  const [callbackFailed,setCallbackFailed]=useState(false);
  const [callbackLinkFailed,setCallbackLinkFailed]=useState(false);
@@ -440,6 +500,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      <input id="pup-login-username" type="text" name="username" autoComplete="username"
       autoCapitalize="none" autoCorrect="off" spellCheck="false" required
       placeholder="Paw ID username" value={login} onChange={event=>{setLogin(event.target.value);if(loginFieldErrors.username)setLoginFieldErrors(old=>({...old,username:""}));}} onInput={event=>setLogin(event.currentTarget.value)}
+      onBlur={event=>{void checkUsernameExists(event.currentTarget.value);}}
       aria-invalid={loginFieldErrors.username?"true":undefined} aria-describedby={loginFieldErrors.username?"pup-login-username-error":undefined}
       disabled={busy||!client}/>
      {loginFieldErrors.username?<p id="pup-login-username-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {loginFieldErrors.username}</p>:null}
@@ -469,6 +530,8 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Paw ID. Verification codes are coming soon and are skipped for now — after recovering you'll choose how long to stay signed in.</p>:null}
     {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Paw IDs have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
+    {!!error&&!recovery&&<p className="pup-auth-small">No Paw ID account yet? <button type="button" className="pup-link-button" disabled={busy}
+      onClick={()=>createAccountForUsername(login)}>Create account</button> — it takes a minute, and the username you typed carries over.</p>}
     {!!error&&!!errorCode&&!!puppyAuthHelp(errorCode)&&<a className="pup-link-button" href={puppyAuthHelp(errorCode).href}>{puppyAuthHelp(errorCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a>}
     {!!error&&!!errorCode&&<Text style={{...text,fontSize:12,color:"#8fa3b0"}}>Support ref: {(getActivitySessionId()||"").slice(0,8)} — quote this if you contact support.</Text>}
     {recovery?<Text style={{...text,fontSize:12,color:"#bbccdc",lineHeight:20}}>
@@ -483,7 +546,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     </div>
     <Text style={{...text,fontSize:11,color:"#adc1ce"}}>Paw ID verification protects your identity and cloud progress on web and Android.</Text>
    </>:<>
-   <WebRegister onDmPhaseChange={(phase,message)=>setDmVerify({phase,message})} onAuthenticated={(newUser,account)=>{
+   <WebRegister initialUsername={registerPrefill} onDmPhaseChange={(phase,message)=>setDmVerify({phase,message})} onAuthenticated={(newUser,account)=>{
     setUser(newUser);setPupAccount(account);setError("");setPendingChoice(pendingSessionChoice());
     if(account?.signupEmailVerification?.message)
      setEmailNotice(account.signupEmailVerification);
@@ -495,6 +558,9 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      globalThis.history?.replaceState?.(globalThis.history.state,"","/account");
    }} onSignIn={()=>chooseMode("signin")}/></>}
   </section>
+  {missingUsername&&mode==="signin"&&!recovery?<MissingUsernameModal username={missingUsername}
+   onCreateAccount={()=>createAccountForUsername(missingUsername)}
+   onDismiss={dismissMissingUsername}/>:null}
   {authPopup}
  </div>;
  // Warning only after a silent refresh failed for this exact token.

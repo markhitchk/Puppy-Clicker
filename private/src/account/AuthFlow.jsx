@@ -1,4 +1,4 @@
-import React from "react";
+import React,{useEffect,useRef} from "react";
 import {SESSION_CHOICES,normalizeSessionChoice} from "../lib/sessionDuration.js";
 import {formatDmVerifiedDate} from "../lib/discordDmVerify.js";
 
@@ -140,6 +140,54 @@ export function AuthErrorPopup({title,message,help=null,supportRef="",primaryLab
     {secondaryLabel?(secondaryHref
      ?<a className="pup-auth-popup-secondary" href={secondaryHref}>{secondaryLabel}</a>
      :<button type="button" className="pup-auth-popup-secondary" onClick={onSecondary}>{secondaryLabel}</button>):null}
+   </div>
+  </section>
+ </div>;
+}
+
+// "No Paw ID account with that username" pop-up (Mark, 2027-01-01):
+// shown while typing on the sign-in tab when paw-id-auth's
+// username-exists check says the typed username has no account.
+// Create account switches to the Create Account tab with the
+// username prefilled; Keep typing (button, X, Escape, or backdrop)
+// dismisses it and the gate in lib/usernameExists.js remembers the
+// dismissal until the username changes. Accessible modal: labelled
+// dialog, focus starts on the primary action, Tab stays inside, and
+// the caller restores focus (username field on dismiss, the Create
+// Account username field on switch).
+export function MissingUsernameModal({username,onCreateAccount,onDismiss}){
+ const dialogRef=useRef(null);
+ const createRef=useRef(null);
+ useEffect(()=>{createRef.current?.focus?.();},[]);
+ const onKeyDown=event=>{
+  if(event.key==="Escape"){event.preventDefault();onDismiss?.();return;}
+  if(event.key!=="Tab")return;
+  const focusable=[...(dialogRef.current?.querySelectorAll("button")||[])]
+   .filter(el=>!el.disabled);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){
+   event.preventDefault();last.focus();
+  }else if(!event.shiftKey&&document.activeElement===last){
+   event.preventDefault();first.focus();
+  }
+ };
+ return <div className="pup-auth-popup-scrim" role="presentation"
+  onMouseDown={event=>{if(event.target===event.currentTarget)onDismiss?.();}}>
+  <section ref={dialogRef} className="pup-auth-popup pup-auth-popup-info"
+   role="dialog" aria-modal="true"
+   aria-labelledby="pup-missing-username-title"
+   aria-describedby="pup-missing-username-body"
+   onKeyDown={onKeyDown}>
+   <button type="button" className="pup-auth-popup-close" aria-label="Dismiss" onClick={onDismiss}>
+    <i className="fas fa-xmark" aria-hidden="true"/>
+   </button>
+   <div className="pup-auth-popup-icon" aria-hidden="true"><i className="fas fa-user-plus"/></div>
+   <h3 id="pup-missing-username-title">No Paw ID account with that username</h3>
+   <p id="pup-missing-username-body">There's no Paw ID account called <strong>@{username}</strong> yet. Create one with this username, or keep typing if you meant a different username.</p>
+   <div className="pup-auth-popup-actions">
+    <button ref={createRef} type="button" className="pup-signin-submit" onClick={onCreateAccount}>Create account</button>
+    <button type="button" className="pup-auth-popup-secondary" onClick={onDismiss}>Keep typing</button>
    </div>
   </section>
  </div>;

@@ -1965,6 +1965,12 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "support": "That username is already registered. If it is theirs, they should log in instead of signing up.",
   "user": "That Paw ID username is already registered."
  },
+ "USERNAME_EXISTS_RATE_LIMITED": {
+  "category": "user",
+  "plain": "Too many username checks",
+  "support": "The sign-in username-exists check exceeded its per-IP limit (30 in 10 minutes). The clients stay silent and sign-in is unaffected.",
+  "user": "Too many username checks. Wait a few minutes, then try again."
+ },
  "PUP_WEB_ACCOUNT_SETUP_FAILED": {
   "category": "server",
   "support": "Server failed while creating or finishing the account. Check the pup-web-auth logs at this time.",

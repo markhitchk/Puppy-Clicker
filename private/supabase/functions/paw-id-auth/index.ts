@@ -19,13 +19,13 @@
 //
 // Deploy: Supabase dashboard -> Edge Functions -> new function
 // "paw-id-auth", Verify JWT OFF (register/password-login/
-// discord-exchange/discord-dm-signup-*/
+// discord-exchange/discord-dm-signup-*/username-exists/
 // auth-options/auth-verify are unauthenticated by
 // design; signed-in actions validate the bearer in code, same as
 // both predecessor functions). Files: this index.ts, web.ts,
 // passkey.ts, crossPlay.ts, discordRegistration.ts,
 // discordSignup.ts, discordDm.ts, joinSource.ts,
-// legacyCasinoRecovery.ts, plus
+// legacyCasinoRecovery.ts, usernameExists.ts, plus
 // the ../_shared modules web.ts/passkey.ts import (auth-discord-
 // webhook, auth-errors, beta-economy, web-activity,
 // reserved-names, parental-settings, session-policy and their
@@ -70,6 +70,11 @@ export async function handlePawIdAuthRequest(req){
  const notifyRequest=req.clone();
  const auditContext={};
  const response=await handleWebAuthRequest(req,auditContext);
+ // username-exists (sign-in typing check) is not an auth event: it
+ // must never post to #auth-log or write an activity row, success
+ // or failure (the audit path would otherwise record its 429/503s
+ // as service_error activity).
+ if(action==="username-exists")return response;
  // One shared notify path for register/password/Discord; passkey
  // sign-ins notify inside passkey.ts via the same module. Scheduled
  // (waitUntil) before the response is returned, logged either way.
