@@ -19,7 +19,8 @@ test('site cursors are the puppy_pointer SVG pack from assets/cursors',()=>{
  assert.ok(!css.includes('data-puppy-cursor-theme'));
  assert.ok(!css.includes('paw_default'));
  assert.ok(!app.includes('paw_default'));
- assert.ok(app.includes("/assets/cursors/sizes/${file}_${cursorSize}.svg"));
+ assert.ok(app.includes("'/assets/cursors/sizes'"));
+ assert.ok(app.includes("/assets/cursors/packs/${cursorPack}/sizes"));
  assert.ok(app.includes("['--puppy-paw-exact','paw_exact','pointer']"));
  assert.ok(!app.includes('puppy_pointer_${cursorTheme}'));
 });
@@ -81,12 +82,14 @@ test('Puppy cursor uses the puppy_pointer SVG artwork with custom size CSS varia
  assert.ok(app.includes('root.dataset.puppyPointerHalo=prefs.puppyPointerClickHighlight&&!prefs.reducedMotion'));
 });
 
-test("cursor hotspots match the old PNG pack and fallback preserves artwork",()=>{
- assert.ok(app.includes("const hotspot=Math.floor(cursorSize/4)"));
- assert.ok(!app.includes("state==='precision'?Math.floor(cursorSize/2)"));
+test("cursor hotspots: Classic V1 keeps old PNG point, painted packs arrow tip or center",()=>{
+ assert.ok(app.includes("classic?[Math.floor(cursorSize/4),Math.floor(cursorSize/4)]"));
+ assert.ok(app.includes("Math.floor(cursorSize*0.1)"));
+ assert.ok(app.includes("Math.floor(cursorSize/2)"));
  assert.ok(app.includes("const fallbackSize=isAndroidPointerEnvironment()?cursorSize:Math.min(32,pointerSizeLimit())"));
  assert.ok(app.includes("if(signature!==cursorSignature)"));
- assert.ok(app.includes("const fallbackHotspot=Math.floor(fallbackSize/4)"));
+ assert.ok(app.includes("classic?[Math.floor(fallbackSize/4),Math.floor(fallbackSize/4)]"));
+ assert.ok(app.includes("Math.floor(fallbackSize*0.1)"));
  assert.ok(app.includes("cursorSize===fallbackSize?'':"));
  assert.ok(css.includes("(pointer: coarse)"));
 
@@ -114,4 +117,28 @@ test('all 13 cursors are wired to real states and shown in Settings preview',()=
  const click=css.indexOf("--puppy-current-cursor: var(--puppy-click);");
  const disabled=css.indexOf("--puppy-current-cursor: var(--puppy-not-allowed);");
  assert.ok(paw>=0 && click>paw && disabled>click);
+});
+
+test('four choosable pointer packs, Classic V1 default',()=>{
+ const settings=readFileSync(new URL('../src/pages/BrowserSettings.jsx',import.meta.url),'utf8');
+ for(const pack of ['classic-v1','puppy-paw-tag','puppy-head','tennis-ball-paw']){
+  assert.ok(prefs.includes(`'${pack}'`),pack);
+  assert.ok(settings.includes(`'${pack}'`),pack);
+ }
+ for(const pack of ['puppy-paw-tag','puppy-head','tennis-ball-paw']){
+  assert.ok(sync.includes(`'${pack}'`),pack);
+  assert.ok(css.includes(`data-puppy-pointer-pack='${pack}'`),pack);
+  for(const name of art){
+   const svg=readFileSync(new URL(`../../assets/cursors/packs/${pack}/${name}.svg`,import.meta.url),'utf8');
+   assert.ok(svg.includes('width="64"')&&svg.includes('data:image/png;base64,'),pack+' '+name);
+   assert.ok(css.includes(`/assets/cursors/packs/${pack}/${name}.svg`),pack+' '+name+' css');
+  }
+ }
+ assert.ok(prefs.includes("DEFAULT_POINTER_PACK='classic-v1'"));
+ assert.ok(prefs.includes('puppyPointerPack:DEFAULT_POINTER_PACK'));
+ assert.ok(app.includes('root.dataset.puppyPointerPack=cursorPack'));
+ assert.ok(settings.includes("change('puppyPointerPack',id)"));
+ assert.ok(settings.includes('Pointer pack'));
+ for(const title of ['Classic V1','Puppy Paw + Tag','Puppy Head','Tennis Ball Paw'])
+  assert.ok(settings.includes(title),title);
 });

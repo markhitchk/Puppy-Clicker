@@ -13,7 +13,7 @@ import WebLoading from "./components/WebLoading.jsx";
 import CrashBoundary from "./components/CrashBoundary.jsx";
 import WebErrorPage from "./pages/WebErrorPage.jsx";
 import WebAccountGate from "./game/web/AccountGate.jsx";
-import {loadWebPreferences,pointerThemeFor,effectivePointerSize,effectivePointerSizeKey,pointerSizeLimit,isAndroidPointerEnvironment,usesNativePointer,WEB_PREFERENCES_CHANGED} from "./game/web/preferences.js";
+import {loadWebPreferences,pointerThemeFor,pointerPackFor,effectivePointerSize,effectivePointerSizeKey,pointerSizeLimit,isAndroidPointerEnvironment,usesNativePointer,WEB_PREFERENCES_CHANGED} from "./game/web/preferences.js";
 import WebAppInstallBanner from "./components/WebAppInstallBanner.jsx";
 import AdViewer from "./ads/AdSlot.jsx";
 import {isPlayDemoRoute} from "./lib/playDemoRoute.js";
@@ -179,24 +179,38 @@ export default function App(){
    const cursorTheme=pointerThemeFor(prefs,systemTheme.matches);
    const cursorSize=effectivePointerSize(prefs);
    root.dataset.puppyCursorTheme=cursorTheme;
+   const cursorPack=pointerPackFor(prefs);
+   root.dataset.puppyPointerPack=cursorPack;
    root.dataset.puppyCursorSize=effectivePointerSizeKey(prefs);
    // Cursor URL dimensions cannot be changed with CSS width/height.
-   // Each slider step has a sized SVG generated from the
-   // puppy_pointer artwork in assets/cursors (one set, no theme).
+   // Each slider step has a sized SVG generated from the chosen
+   // pointer pack. Classic V1 (the default) keeps its original
+   // top-level assets/cursors paths and 16/64 hotspot exactly; the
+   // painted packs live in assets/cursors/packs/<pack>.
    const fallbackSize=isAndroidPointerEnvironment()?cursorSize:Math.min(32,pointerSizeLimit());
-   const signature=cursorSize+':'+fallbackSize;
+   const signature=cursorPack+':'+cursorSize+':'+fallbackSize;
    if(signature!==cursorSignature){
     cursorSignature=signature;
+    const classic=cursorPack==='classic-v1';
+    const packDir=classic?'/assets/cursors/sizes':`/assets/cursors/packs/${cursorPack}/sizes`;
     for(const [property,state,fallback] of puppyCursorVariants){
-     const hotspot=Math.floor(cursorSize/4); // puppy_pointer 16/64 hotspot, same as old PNG pack
-     const fallbackHotspot=Math.floor(fallbackSize/4);
+     // Classic V1 clicks at its original 16/64 point in every state.
+     // Painted packs: arrow states click at the arrow tip, centered
+     // states at center.
+     const arrowState=['default','hover','click','link','not_allowed','secondary'].includes(state);
+     const hotspot=classic?[Math.floor(cursorSize/4),Math.floor(cursorSize/4)]
+      :arrowState?[Math.floor(cursorSize*0.1),Math.floor(cursorSize*0.05)]
+      :[Math.floor(cursorSize/2),Math.floor(cursorSize/2)];
+     const fallbackHotspot=classic?[Math.floor(fallbackSize/4),Math.floor(fallbackSize/4)]
+      :arrowState?[Math.floor(fallbackSize*0.1),Math.floor(fallbackSize*0.05)]
+      :[Math.floor(fallbackSize/2),Math.floor(fallbackSize/2)];
      const file=state==='paw_exact'?'paw_exact':`puppy_pointer_${state}`;
-     const source=`/assets/cursors/sizes/${file}_${cursorSize}.svg`;
-     const fallbackSource=`/assets/cursors/sizes/${file}_${fallbackSize}.svg`;
-     // Warm every state once per size/theme change, not on each mouse movement.
+     const source=`${packDir}/${file}_${cursorSize}.svg`;
+     const fallbackSource=`${packDir}/${file}_${fallbackSize}.svg`;
+     // Warm every state once per pack/size change, not on each mouse movement.
      if(pointerSizeLimit()<96){const img=new Image();img.src=source;}
-     const fallbackImage=cursorSize===fallbackSize?'':`url('${fallbackSource}') ${fallbackHotspot} ${fallbackHotspot}, `;
-     root.style.setProperty(property,`url('${source}') ${hotspot} ${hotspot}, ${fallbackImage}${fallback}`);
+     const fallbackImage=cursorSize===fallbackSize?'':`url('${fallbackSource}') ${fallbackHotspot[0]} ${fallbackHotspot[1]}, `;
+     root.style.setProperty(property,`url('${source}') ${hotspot[0]} ${hotspot[1]}, ${fallbackImage}${fallback}`);
     }
    }
    root.dataset.puppyPointerHalo=prefs.puppyPointerClickHighlight&&!prefs.reducedMotion?'enabled':'disabled';
@@ -249,6 +263,7 @@ export default function App(){
    delete root.dataset.puppyPointerHalo;
    delete root.dataset.puppyCursor;
    delete root.dataset.puppyCursorTheme;
+   delete root.dataset.puppyPointerPack;
    delete root.dataset.puppyCursorInput;
    delete root.dataset.puppyTheme;
    delete root.dataset.puppyContrast;

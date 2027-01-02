@@ -159,6 +159,7 @@ export default class CrashBoundary extends React.Component{
    </div>;
   }
   return <WebError variant="crash"
+   image={<img src="/assets/errors/crash-puppy.svg" alt="A dizzy puppy tangled in a leash" width="128" height="128" style={{display:"block",width:"min(128px, 100%)",height:"auto",margin:"0 auto 8px"}}/>}
    title="Something went wrong"
    message="This page hit a snag and couldn't finish loading. Your puppies and progress are safe."
    recovery="Head back home and try again — if it keeps happening, quote the code below to support."

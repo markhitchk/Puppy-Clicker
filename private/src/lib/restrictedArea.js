@@ -211,7 +211,7 @@ const RESTRICTED_HTML = `<!doctype html>
       <p class="eyebrow"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 224c-72 0-144 72-144 144 0 48 32 80 80 80 24 0 40-8 64-8s40 8 64 8c48 0 80-32 80-80 0-72-72-144-144-144zM96 112C61 112 32 145 32 192c0 47 29 80 64 80s64-33 64-80-29-80-64-80zm320 0c-35 0-64 33-64 80s29 80 64 80 64-33 64-80-29-80-64-80zM184 48c-35 0-56 37-56 80s21 80 56 80 56-37 56-80-21-80-56-80zm144 0c-35 0-56 37-56 80s21 80 56 80 56-37 56-80-21-80-56-80z"/></svg> PUPPY CLICKER · ERROR</p>
       <p class="web-error-code" aria-label="Error 403">403</p>
       <div class="guard-puppy">
-        <img src="/assets/errors/lost-puppy.webp?v=2" alt="A puppy guarding a restricted area" width="104" height="104">
+        <img src="/assets/errors/guard-puppy.svg" alt="A puppy guarding a restricted area" width="104" height="104">
         <svg class="lock-badge" viewBox="0 0 100 100" role="img" aria-label="Locked — no entry">
           <circle cx="50" cy="50" r="44" fill="#122d3c" stroke="#ff2d55" stroke-width="9"/>
           <g fill="none" stroke="#b9f1ff" stroke-width="7" stroke-linecap="round">

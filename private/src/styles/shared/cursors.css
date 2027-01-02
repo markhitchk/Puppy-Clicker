@@ -1,8 +1,12 @@
-/* Puppy pointer cursors: SVG traces of the original PNG pointer pack
-   (assets/cursors/puppy_pointer_*.svg). One set — the old dark/light
-   PNGs were visually near-identical, so there is no cursor theme.
-   Sized variants live in sizes/ (sync-puppy-pointers). Hotspot 16 16
-   at 64px matches the old PNG pack. */
+/* Puppy pointer cursors: four choosable packs. Classic V1 (default)
+   is the original puppy_pointer SVG set at the top level of
+   assets/cursors — the values below, hotspot 16 16 at 64px matching
+   the old PNG pack. The painted packs (puppy-paw-tag, puppy-head,
+   tennis-ball-paw) live in assets/cursors/packs/<pack>; App.jsx
+   points these variables at the chosen pack's sized SVGs, and the
+   per-pack blocks below are the 64px CSS fallback (arrow states
+   click at the arrow tip, centered states at center). Sized
+   variants live in sizes/ (sync-puppy-pointers). */
 html {
   --puppy-default: url('/assets/cursors/puppy_pointer_default.svg') 16 16, auto;
   --puppy-hover: url('/assets/cursors/puppy_pointer_hover.svg') 16 16, pointer;
@@ -17,6 +21,51 @@ html {
   --puppy-alternate: url('/assets/cursors/puppy_pointer_alternate.svg') 16 16, auto;
   --puppy-secondary: url('/assets/cursors/puppy_pointer_secondary.svg') 16 16, auto;
   --puppy-paw-exact: url('/assets/cursors/paw_exact.svg') 16 16, pointer;
+}
+html[data-puppy-pointer-pack='puppy-paw-tag'] {
+  --puppy-default: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_default.svg') 6 3, auto;
+  --puppy-hover: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_hover.svg') 6 3, pointer;
+  --puppy-click: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_click.svg') 6 3, pointer;
+  --puppy-text-select: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_text_select.svg') 32 32, text;
+  --puppy-link: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_link.svg') 6 3, pointer;
+  --puppy-grab: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_grab.svg') 32 32, grab;
+  --puppy-grabbing: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_grabbing.svg') 32 32, grabbing;
+  --puppy-not-allowed: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_not_allowed.svg') 6 3, not-allowed;
+  --puppy-working: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_working.svg') 32 32, progress;
+  --puppy-precision: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_precision.svg') 32 32, crosshair;
+  --puppy-alternate: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_alternate.svg') 32 32, auto;
+  --puppy-secondary: url('/assets/cursors/packs/puppy-paw-tag/puppy_pointer_secondary.svg') 6 3, auto;
+  --puppy-paw-exact: url('/assets/cursors/packs/puppy-paw-tag/paw_exact.svg') 32 32, pointer;
+}
+html[data-puppy-pointer-pack='puppy-head'] {
+  --puppy-default: url('/assets/cursors/packs/puppy-head/puppy_pointer_default.svg') 6 3, auto;
+  --puppy-hover: url('/assets/cursors/packs/puppy-head/puppy_pointer_hover.svg') 6 3, pointer;
+  --puppy-click: url('/assets/cursors/packs/puppy-head/puppy_pointer_click.svg') 6 3, pointer;
+  --puppy-text-select: url('/assets/cursors/packs/puppy-head/puppy_pointer_text_select.svg') 32 32, text;
+  --puppy-link: url('/assets/cursors/packs/puppy-head/puppy_pointer_link.svg') 6 3, pointer;
+  --puppy-grab: url('/assets/cursors/packs/puppy-head/puppy_pointer_grab.svg') 32 32, grab;
+  --puppy-grabbing: url('/assets/cursors/packs/puppy-head/puppy_pointer_grabbing.svg') 32 32, grabbing;
+  --puppy-not-allowed: url('/assets/cursors/packs/puppy-head/puppy_pointer_not_allowed.svg') 6 3, not-allowed;
+  --puppy-working: url('/assets/cursors/packs/puppy-head/puppy_pointer_working.svg') 32 32, progress;
+  --puppy-precision: url('/assets/cursors/packs/puppy-head/puppy_pointer_precision.svg') 32 32, crosshair;
+  --puppy-alternate: url('/assets/cursors/packs/puppy-head/puppy_pointer_alternate.svg') 32 32, auto;
+  --puppy-secondary: url('/assets/cursors/packs/puppy-head/puppy_pointer_secondary.svg') 6 3, auto;
+  --puppy-paw-exact: url('/assets/cursors/packs/puppy-head/paw_exact.svg') 32 32, pointer;
+}
+html[data-puppy-pointer-pack='tennis-ball-paw'] {
+  --puppy-default: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_default.svg') 6 3, auto;
+  --puppy-hover: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_hover.svg') 6 3, pointer;
+  --puppy-click: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_click.svg') 6 3, pointer;
+  --puppy-text-select: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_text_select.svg') 32 32, text;
+  --puppy-link: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_link.svg') 6 3, pointer;
+  --puppy-grab: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_grab.svg') 32 32, grab;
+  --puppy-grabbing: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_grabbing.svg') 32 32, grabbing;
+  --puppy-not-allowed: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_not_allowed.svg') 6 3, not-allowed;
+  --puppy-working: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_working.svg') 32 32, progress;
+  --puppy-precision: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_precision.svg') 32 32, crosshair;
+  --puppy-alternate: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_alternate.svg') 32 32, auto;
+  --puppy-secondary: url('/assets/cursors/packs/tennis-ball-paw/puppy_pointer_secondary.svg') 6 3, auto;
+  --puppy-paw-exact: url('/assets/cursors/packs/tennis-ball-paw/paw_exact.svg') 32 32, pointer;
 }
 /* Settings preview tiles: hovering a tile applies that exact cursor. */
 .browser-pointer-preview-tile[data-cursor-state='default']{--puppy-current-cursor:var(--puppy-default)}

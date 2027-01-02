@@ -9,7 +9,7 @@ import {PUP_ACCOUNT_CHANGED} from '../account/SiteAccountMenu.jsx';
 import {ACCENT_PRESETS} from '../game/src/engine/settings.js';
 import {
  WEB_PREFERENCES_CHANGED,WEB_PREFERENCE_DEFAULTS,effectivePointerSize,pointerSizeLimit,systemLikePointerSize,usesNativePointer,
- loadWebPreferences,saveWebPreferences,updateWebPreference
+ loadWebPreferences,saveWebPreferences,updateWebPreference,pointerPackFor
 } from '../game/web/preferences.js';
 import {GRAPHICS_BACKENDS} from '../graphics/graphicsCapabilities.js';
 import {NOTIFICATION_CATEGORIES,QOL_KEYS,QOL_PRESETS,notificationPrefs,writeJson} from '../qol/qol.js';
@@ -18,9 +18,11 @@ import {playWebSound} from '../game/web/soundEffects.js';
 const qualityOptions=[['automatic','Automatic'],['quality','Quality'],['battery_saver','Battery saver']];
 const themeOptions=[['system','Follow device'],['dark','Dark'],['light','Light']];
 const POINTER_PREVIEW_STATES=[['default','Normal'],['hover','Hover'],['click','Click'],['link','Link'],['text_select','Text select'],['grab','Grab'],['grabbing','Grabbing'],['not_allowed','Not allowed'],['working','Working'],['precision','Precision'],['alternate','Alternate'],['secondary','Secondary'],['paw_exact','Paw exact']];
-function pointerPreviewSource(prefs,state){
+const POINTER_PACK_OPTIONS=[['classic-v1','Classic V1','The original puppy pointer'],['puppy-paw-tag','Puppy Paw + Tag','Paw, arrow and bone tag'],['puppy-head','Puppy Head','The puppy peeks out'],['tennis-ball-paw','Tennis Ball Paw','Paw plus tennis ball']];
+function pointerPreviewSource(prefs,state,pack=pointerPackFor(prefs)){
  const file=state==='paw_exact'?'paw_exact':`puppy_pointer_${state}`;
- return `/assets/cursors/sizes/${file}_${effectivePointerSize(prefs)}.svg`;
+ const dir=pack==='classic-v1'?'/assets/cursors/sizes':`/assets/cursors/packs/${pack}/sizes`;
+ return `${dir}/${file}_${effectivePointerSize(prefs)}.svg`;
 }
 function BrowserOption({label,ariaLabel,detail,checked,onChange,disabled=false}){
  return <label className="browser-settings-option">
@@ -181,7 +183,7 @@ export default function BrowserSettings(){
   'Puppy Clicker browser diagnostics',
   'User agent: '+navigator.userAgent,
   'Language: '+navigator.language,
-  'Pointer: '+(nativePointer?'Android system pointer':effectivePointerSize(prefs)+' px Puppy pointer'),
+  'Pointer: '+(nativePointer?'Android system pointer':effectivePointerSize(prefs)+' px Puppy pointer ('+pointerPackFor(prefs)+' pack)'),
   'Theme: '+prefs.themeMode+' / Winter theme: '+(prefs.winterSnow?'on':'off')+' / Accent: '+prefs.accentHex+' / Interface size: '+prefs.uiScale,
   'Graphics support: '+supports.join(', '),
   'Renderer: '+renderer+' / Effects quality: '+prefs.performancePreset,
@@ -230,7 +232,7 @@ export default function BrowserSettings(){
  ];
  const categoryKeywords=[
   'appearance accessibility theme winter snow christmas seasonal dark light device accent color cyan purple interface size compact large contrast reduced motion verbose loading steps percent progress',
-  'puppy pointer mouse cursor trackpad system theme light dark size custom highlight clicks preview',
+  'puppy pointer mouse cursor trackpad system theme light dark size custom highlight clicks preview pack classic paw tag head tennis ball',
   'graphics performance webgpu webgl canvas backend renderer effects quality battery saver automatic animation tap button compact numbers',
   'sound effects volume mute audio tap button reward casino quiet loud test',
   'notifications display permissions reminders daily rewards events fullscreen account signed in guest',
@@ -307,6 +309,13 @@ export default function BrowserSettings(){
     <BrowserChoices label="Mouse pointer" value={prefs.puppyPointerEnabled?'puppy':'system'} choices={[["system","System pointer"],["puppy","Original Puppy pointer"]]} onChange={value=>change('puppyPointerEnabled',value==='puppy')}/>
     <details className="browser-settings-help"><summary>How pointers work</summary><p>System pointer uses your operating system's cursor, including its exact size and color. Match system size keeps the Puppy pointer and detects the right size for your device — on Android it converts the native pointer size using your display density, so the Puppy pointer appears the same size as the system pointer. Touch input is unchanged.</p></details>
     {prefs.puppyPointerEnabled?<div className="browser-pointer-controls">
+     <fieldset className="browser-settings-choices browser-pointer-packs"><legend>Pointer pack</legend>
+      <div>{POINTER_PACK_OPTIONS.map(([id,title,detail])=><label key={id} className={pointerPackFor(prefs)===id?'is-selected':''}>
+       <input type="radio" name="browser-pointer-pack" checked={pointerPackFor(prefs)===id} onChange={()=>change('puppyPointerPack',id)}/>
+       <img src={pointerPreviewSource(prefs,'default',id)} alt="" width="64" height="64"/>
+       <span><strong>{title}</strong><small>{detail}</small></span>
+      </label>)}</div>
+     </fieldset>
      <BrowserChoices label="Pointer size" value={prefs.puppyPointerSizeMode} choices={[['system','Match system size'],['custom','Custom size']]} onChange={value=>change('puppyPointerSizeMode',value)}/>
      {prefs.puppyPointerSizeMode==='custom'?<div className="browser-pointer-size-control">
       <label htmlFor="puppy-pointer-size">Custom pointer size <output htmlFor="puppy-pointer-size">{effectivePointerSize(prefs)} px</output></label>
@@ -328,10 +337,10 @@ export default function BrowserSettings(){
          <span className="browser-pointer-preview-label">{title}</span>
         </div>)}
       </div>
-      <small>All 13 cursors from assets/cursors are used across the site — hover a tile to try that cursor. Preview and actual cursor use the same puppy_pointer SVG artwork. If the browser cannot render the selected cursor, Android uses its native system pointer instead of a smaller Puppy image. Other platforms may use a smaller sized fallback.</small>
+      <small>All 13 cursors from your chosen pointer pack are used across the site — hover a tile to try that cursor. Preview and actual cursor use the same pack artwork. If the browser cannot render the selected cursor, Android uses its native system pointer instead of a smaller Puppy image. Other platforms may use a smaller sized fallback.</small>
      </div>}
      <button className="browser-settings-action secondary" type="button" onClick={()=>{
-      const next={...prefs,puppyPointerTheme:WEB_PREFERENCE_DEFAULTS.puppyPointerTheme,puppyPointerClickHighlight:WEB_PREFERENCE_DEFAULTS.puppyPointerClickHighlight,puppyPointerSizeMode:WEB_PREFERENCE_DEFAULTS.puppyPointerSizeMode,puppyPointerCustomSize:WEB_PREFERENCE_DEFAULTS.puppyPointerCustomSize};
+      const next={...prefs,puppyPointerPack:WEB_PREFERENCE_DEFAULTS.puppyPointerPack,puppyPointerTheme:WEB_PREFERENCE_DEFAULTS.puppyPointerTheme,puppyPointerClickHighlight:WEB_PREFERENCE_DEFAULTS.puppyPointerClickHighlight,puppyPointerSizeMode:WEB_PREFERENCE_DEFAULTS.puppyPointerSizeMode,puppyPointerCustomSize:WEB_PREFERENCE_DEFAULTS.puppyPointerCustomSize};
       if(saveWebPreferences(next)){setUndoPrefs(prefs);setPrefs(next);setMessage('Puppy pointer defaults restored.');}
       else setMessage('Could not save pointer defaults. Check browser storage permissions.');
      }}>Reset pointer customization</button>

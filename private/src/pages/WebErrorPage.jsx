@@ -14,6 +14,19 @@ export const WEB_ERROR_CATALOG=Object.freeze({
  503:{title:"Temporarily unavailable",subtitle:"Puppy Clicker is having trouble connecting.",help:"Please try again shortly. We haven't modified your saved progress."},
  504:{title:"Connection timed out",subtitle:"The server took too long to respond.",help:"Please retry once your connection is stable."}
 });
+const ERROR_PUPPY=Object.freeze({
+ 400:["oops-puppy","A puppy shrugging beside a tipped water bowl"],
+ 401:["key-puppy","A puppy holding a golden sign-in key"],
+ 403:["guard-puppy","A puppy guarding a restricted area"],
+ 404:["lost-puppy","A lost puppy holding a map"],
+ 408:["waiting-puppy","A puppy waiting beside an hourglass"],
+ 409:["waiting-puppy","A puppy waiting beside an hourglass"],
+ 429:["waiting-puppy","A puppy waiting beside an hourglass"],
+ 500:["oops-puppy","A puppy shrugging beside a tipped water bowl"],
+ 502:["sleepy-puppy","A sleepy puppy curled up on a cushion"],
+ 503:["sleepy-puppy","A sleepy puppy curled up on a cushion"],
+ 504:["waiting-puppy","A puppy waiting beside an hourglass"]
+});
 export const getWebError=(code)=>WEB_ERROR_CATALOG[Number(code)]||WEB_ERROR_CATALOG[404];
 
 export default function WebErrorPage({code=404,title,description,help}){
@@ -22,6 +35,6 @@ export default function WebErrorPage({code=404,title,description,help}){
  return <WebError variant={status===404?"404":status===403?"403":status===503?"503":"http"}
   code={status} title={title||details.title} message={description||details.subtitle}
   recovery={help||details.help}
-  image={status===404?<img src="/assets/errors/lost-puppy.webp?v=2" alt="A lost puppy holding a map" width="96" height="96" style={{display:"block",width:"min(88px, 100%)",height:"auto",margin:"0 auto 8px"}}/>:null}
+  image={<img src={"/assets/errors/"+ERROR_PUPPY[status][0]+".svg"} alt={ERROR_PUPPY[status][1]} width="128" height="128" style={{display:"block",width:"min(128px, 100%)",height:"auto",margin:"0 auto 8px"}}/>}
   footnote={"Error "+status+" · No private account data is displayed"}/>;
 }

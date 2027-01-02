@@ -34,6 +34,7 @@ test('browser cursor defaults to system-like size and enabled click feedback',as
  assert.equal(defaults.puppyPointerClickHighlight,true);
  assert.equal(defaults.puppyPointerSizeMode,'system');
  assert.equal(defaults.puppyPointerCustomSize,48);
+ assert.equal(defaults.puppyPointerPack,'classic-v1');
  assert.equal(SYSTEM_LIKE_POINTER_SIZE,32);
  assert.deepEqual(POINTER_SIZE_STEPS,[24,32,40,48,56,64,72,80,88,96]);
  assert.equal(effectivePointerSize(defaults),32);
@@ -46,6 +47,7 @@ test('browser cursor defaults to system-like size and enabled click feedback',as
  prefs=updateWebPreference(prefs,'puppyPointerCustomSize',80);
  prefs=updateWebPreference(prefs,'puppyPointerTheme','light');
  prefs=updateWebPreference(prefs,'puppyPointerClickHighlight',false);
+ prefs=updateWebPreference(prefs,'puppyPointerPack','puppy-head');
  assert.equal(effectivePointerSize(prefs),80);
  assert.equal(effectivePointerSizeKey(prefs),'custom-80');
  assert.equal(saveWebPreferences(prefs,storage),true);
@@ -53,17 +55,20 @@ test('browser cursor defaults to system-like size and enabled click feedback',as
  assert.equal(loaded.puppyPointerCustomSize,80);
  assert.equal(loaded.puppyPointerSizeMode,'custom');
  assert.equal(loaded.puppyPointerClickHighlight,false);
+ assert.equal(loaded.puppyPointerPack,'puppy-head');
  assert.equal(pointerThemeFor(loaded,true),'light');
  assert.deepEqual(updateWebPreference(loaded,'puppyPointerSizeMode','none'),loaded);
  assert.deepEqual(updateWebPreference(loaded,'puppyPointerCustomSize',33),loaded);
  assert.deepEqual(updateWebPreference(loaded,'puppyPointerCustomSize',-8),loaded);
  assert.deepEqual(updateWebPreference(loaded,'puppyPointerClickHighlight','true'),loaded);
  assert.deepEqual(updateWebPreference(loaded,'puppyPointerSize','extra_large'),loaded);
+ assert.deepEqual(updateWebPreference(loaded,'puppyPointerPack','kitten-head'),loaded);
 
- const malformed={getItem:()=>JSON.stringify({...loaded,puppyPointerCustomSize:900,puppyPointerSizeMode:'unknown'})};
+ const malformed={getItem:()=>JSON.stringify({...loaded,puppyPointerCustomSize:900,puppyPointerSizeMode:'unknown',puppyPointerPack:'bogus'})};
  const normalized=loadWebPreferences(malformed);
  assert.equal(normalized.puppyPointerSizeMode,'system');
  assert.equal(normalized.puppyPointerCustomSize,48);
+ assert.equal(normalized.puppyPointerPack,'classic-v1');
  assert.equal(effectivePointerSize(normalized),32);
  assert.equal(JSON.parse(stored).cloudSave,undefined);
 });

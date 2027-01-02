@@ -45,7 +45,7 @@ const keepCopiedFile = async (src) => {
     return true;
   }
 };
-for (const folder of ["v1", "v2", "test", "discord_rewards", "logos", "cursors", "rewards", "girl"]) {
+for (const folder of ["v1", "v2", "test", "discord_rewards", "logos", "cursors", "rewards", "girl", "errors"]) {
   const from = path.join(srcAssets, folder);
   if (existsSync(from)) await cp(from, path.join(out, folder), { recursive: true, filter: keepCopiedFile });
 }

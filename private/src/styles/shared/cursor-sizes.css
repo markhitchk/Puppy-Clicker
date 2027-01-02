@@ -1,3 +1,7 @@
+/* Legacy size fallback for the Classic V1 pack (the default) at
+   compact/default/large. App.jsx sets the same variables inline per
+   chosen pack + exact slider size, which wins over these blocks;
+   cursors.css carries the per-pack 64px fallback. */
 html[data-puppy-cursor-size='compact'] {
  --puppy-default: url('/assets/cursors/sizes/puppy_pointer_default_48.svg') 12 12, url('/assets/cursors/puppy_pointer_default.svg') 16 16, auto;
  --puppy-hover: url('/assets/cursors/sizes/puppy_pointer_hover_48.svg') 12 12, url('/assets/cursors/puppy_pointer_hover.svg') 16 16, pointer;
