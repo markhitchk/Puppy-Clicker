@@ -1,5 +1,6 @@
 import {friendInviteUrl,readInviteCode} from "./friendInvite.js";
 import {isValidPupFriendCode} from "../game/src/components/pupFriendCode.js";
+import {SITE_OG_IMAGE_PATH,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "./puppyShareCard.js";
 const SITE="https://puppy-clicker.vercel.app";
 const usernamePattern=/^[A-Za-z0-9_-]{3,20}$/;
 export function invitePreview(search,username){
@@ -11,8 +12,8 @@ export function invitePreview(search,username){
  return {
   title:name?"🐾 @"+name+"’s Invite to Puppy Clicker":"🐾 You’re invited to Puppy Clicker!",
   description:name?"Join @"+name+" in Puppy Clicker! Collect adorable puppies, earn treats and grow your pack. Create your free Paw ID to get started.":"Collect adorable puppies, earn treats and grow your pack. Create your free Paw ID to get started.",
-  url:friendInviteUrl(code),image:SITE+"/assets/logos/puppy_clicker.png",
-  imageAlt:"Puppy Clicker game logo",card:"summary",imageWidth:null,imageHeight:null
+  url:friendInviteUrl(code),image:SITE+SITE_OG_IMAGE_PATH,
+  imageAlt:"Puppy Clicker game logo",card:"summary_large_image",imageWidth:SHARE_CARD_WIDTH,imageHeight:SHARE_CARD_HEIGHT,noindex:true
  };
 }
 // Inviter identity is looked up server-side. Never accept an unverified username in the URL.

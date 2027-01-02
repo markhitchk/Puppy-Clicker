@@ -3,10 +3,15 @@
 // do not run JS), using the same preview shape as puppySharePreview.js.
 // Puppy share previews (/pupdex?pup=...) and invite previews
 // (/account?invite=...) are more specific and take precedence over these.
+import {SITE_OG_IMAGE_PATH,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "./puppyShareCard.js";
 const SITE_URL="https://puppy-clicker.vercel.app";
-const LOGO=SITE_URL+"/assets/logos/puppy_clicker.png";
+const LOGO=SITE_URL+SITE_OG_IMAGE_PATH;
 
 const PAGES={
+ // Home carries the same title/description as index.html; serving it
+ // through the middleware too guarantees / gets the full metadata set
+ // (canonical, og:url, robots, image size) even if the static head drifts.
+ "/":{title:"Puppy Clicker 🐶 | Tap, Collect & Care for Puppies",description:"Play Puppy Clicker in your browser! Tap for Treats, collect and care for V1 and V2 puppies, design your own in Pup Creator Studio, and try the free demo."},
  "/creator":{title:"Pup Creator Studio 🎨 | Puppy Clicker",description:"Design your own puppy in Puppy Clicker’s Pup Creator Studio. Choose real V1 or V2 roster templates, paint with layers and creative tools, export your artwork, and submit designs for review."},
  "/creator/v1":{title:"Pup Creator Studio V1 🎨 | Puppy Clicker",description:"Design your own V1 puppy in Puppy Clicker’s Pup Creator Studio. Paint with layers and creative tools, export your artwork, and submit designs for review."},
  "/creator/v2":{title:"Pup Creator Studio V2 🎨 | Puppy Clicker",description:"Design your own V2 puppy in Puppy Clicker’s Pup Creator Studio. Paint with layers and creative tools, export your artwork, and submit designs for review."},
@@ -80,12 +85,11 @@ export function isMetadataPath(pathname){
  return true;
 }
 
-// Returns a puppySharePreview-shaped object, or null for the home page
-// (it keeps the site-wide default metadata). Unknown routes get a noindex
-// Page Not Found preview with HTTP 404.
+// Returns a puppySharePreview-shaped object for every page route,
+// home included. Unknown routes get a noindex Page Not Found preview
+// with HTTP 404.
 export function pagePreviewFor(pathname,search=""){
  const path=cleanPath(pathname);
- if(path==="/")return null;
  const notifications=path==="/play"?new URLSearchParams(String(search??"")).get("notifications"):null;
  let meta=null,canonical=path,status=200;
  if(/^\/u\/[^/]+$/.test(path)){
@@ -120,9 +124,9 @@ export function pagePreviewFor(pathname,search=""){
   image:LOGO,
   imageAlt:"Puppy Clicker game logo",
   url:SITE_URL+canonical+(meta===NOTIFICATIONS_META?"?notifications":""),
-  card:"summary",
-  imageWidth:null,
-  imageHeight:null,
+  card:"summary_large_image",
+  imageWidth:SHARE_CARD_WIDTH,
+  imageHeight:SHARE_CARD_HEIGHT,
   noindex:Boolean(meta.noindex),
   status
  };

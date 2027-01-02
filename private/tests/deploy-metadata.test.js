@@ -94,11 +94,16 @@ test("Discordbot and Twitterbot get Deployment Status metadata HTML", async () =
       assert.match(body, /<meta property="og:title" content="Deployment Status \| Puppy Clicker" \/>/);
       assert.match(body, /<meta property="og:description" content="Live build info for Puppy Clicker\. Check the current production deployment at a glance\." \/>/);
       assert.match(body, /<meta property="og:url" content="https:\/\/puppy-clicker\.vercel\.app\/deploy" \/>/);
-      assert.match(body, /<meta property="og:image" content="https:\/\/puppy-clicker\.vercel\.app\/assets\/logos\/puppy_clicker\.png" \/>/);
+      assert.match(body, /<meta property="og:image" content="https:\/\/puppy-clicker\.vercel\.app\/assets\/share\/site-v1\.png" \/>/);
+      assert.match(body, /<meta property="og:image:secure_url" content="https:\/\/puppy-clicker\.vercel\.app\/assets\/share\/site-v1\.png" \/>/);
+      assert.match(body, /<meta property="og:image:type" content="image\/png" \/>/);
+      assert.match(body, /<meta property="og:image:width" content="1200" \/>/);
+      assert.match(body, /<meta property="og:image:height" content="630" \/>/);
       assert.match(body, /<meta property="og:image:alt" content="Puppy Clicker logo" \/>/);
-      assert.match(body, /<meta name="twitter:card" content="summary" \/>/);
+      assert.match(body, /<meta name="twitter:card" content="summary_large_image" \/>/);
       assert.match(body, /<meta name="twitter:title" content="Deployment Status \| Puppy Clicker" \/>/);
-      assert.match(body, /<meta name="twitter:image" content="https:\/\/puppy-clicker\.vercel\.app\/assets\/logos\/puppy_clicker\.png" \/>/);
+      assert.match(body, /<meta name="twitter:image" content="https:\/\/puppy-clicker\.vercel\.app\/assets\/share\/site-v1\.png" \/>/);
+      assert.match(body, /<meta name="twitter:image:alt" content="Puppy Clicker logo" \/>/);
       // Same public payload as the JSON response, no deployment URL.
       assert.match(body, /&quot;deploymentId&quot;: &quot;dpl_7GiV7E6VWSg3Zxtp3EDud5gQ64sj&quot;/);
       assert.equal(body.includes("m8v2z9b5z"), false, "no deployment URL");

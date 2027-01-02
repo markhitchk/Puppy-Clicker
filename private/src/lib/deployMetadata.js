@@ -6,6 +6,7 @@
 // the crawler body carries the identical JSON payload, escaped.
 // No deployment-specific URL anywhere: canonical/og:url is always
 // the normal site /deploy.
+import {SITE_OG_IMAGE_PATH,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "./puppyShareCard.js";
 const SITE_URL = "https://puppy-clicker.vercel.app";
 
 export const DEPLOY_METADATA = Object.freeze({
@@ -13,8 +14,10 @@ export const DEPLOY_METADATA = Object.freeze({
   description: "See which Puppy Clicker build is live right now — production environment, branch, and current commit.",
   ogDescription: "Live build info for Puppy Clicker. Check the current production deployment at a glance.",
   url: SITE_URL + "/deploy",
-  // Same logo every other page references (index.html, pageMetadata.js).
-  image: SITE_URL + "/assets/logos/puppy_clicker.png",
+  // Same site OG card every other page references (index.html, pageMetadata.js).
+  image: SITE_URL + SITE_OG_IMAGE_PATH,
+  imageWidth: SHARE_CARD_WIDTH,
+  imageHeight: SHARE_CARD_HEIGHT,
   imageAlt: "Puppy Clicker logo",
   robots: "noindex, nofollow",
 });
@@ -22,7 +25,7 @@ export const DEPLOY_METADATA = Object.freeze({
 // Link-preview and search crawlers only. Human browsers, fetch/XHR
 // (the update checker polls /deploy) and uptime checks never match,
 // so they keep getting the exact same JSON as before.
-const CRAWLER_PATTERN = /Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|WhatsApp|TelegramBot|Googlebot|Bingbot|Applebot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|vkShare|Mastodon/i;
+const CRAWLER_PATTERN = /Discordbot|Twitterbot|facebookexternalhit|Facebot|meta-externalagent|Slackbot|Slack-ImgProxy|LinkedInBot|WhatsApp|TelegramBot|Googlebot|Google-InspectionTool|Bingbot|bingpreview|msnbot|DuckDuckBot|YandexBot|Baiduspider|Applebot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|vkShare|Mastodon/i;
 
 export function isLinkPreviewCrawler(userAgent) {
   return CRAWLER_PATTERN.test(String(userAgent ?? ""));
@@ -57,8 +60,10 @@ export function deployMetadataHtml(payload) {
     + "    <meta property=\"og:image\" content=\"" + escapeHtml(meta.image) + "\" />\n"
     + "    <meta property=\"og:image:secure_url\" content=\"" + escapeHtml(meta.image) + "\" />\n"
     + "    <meta property=\"og:image:type\" content=\"image/png\" />\n"
+    + "    <meta property=\"og:image:width\" content=\"" + meta.imageWidth + "\" />\n"
+    + "    <meta property=\"og:image:height\" content=\"" + meta.imageHeight + "\" />\n"
     + "    <meta property=\"og:image:alt\" content=\"" + escapeHtml(meta.imageAlt) + "\" />\n"
-    + "    <meta name=\"twitter:card\" content=\"summary\" />\n"
+    + "    <meta name=\"twitter:card\" content=\"summary_large_image\" />\n"
     + "    <meta name=\"twitter:title\" content=\"" + escapeHtml(meta.title) + "\" />\n"
     + "    <meta name=\"twitter:description\" content=\"" + escapeHtml(meta.ogDescription) + "\" />\n"
     + "    <meta name=\"twitter:image\" content=\"" + escapeHtml(meta.image) + "\" />\n"

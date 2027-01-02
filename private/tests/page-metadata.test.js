@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pageMetadataFor,pagePreviewFor,METADATA_PATHS,METADATA_ALIASES} from '../src/lib/pageMetadata.js';
 
-test('every content route has its own metadata, home page has none',()=>{
- assert.equal(pagePreviewFor('/'),null);
+test('every content route has its own metadata, home included',()=>{
+ assert.equal(pagePreviewFor('/').url,'https://puppy-clicker.vercel.app/');
+ assert.match(pagePreviewFor('/').title,/^Puppy Clicker/);
  assert.equal(pagePreviewFor('/does-not-exist').status,404); // unknown routes now get the noindex Page Not Found preview
  const titles=new Set();
  for(const path of METADATA_PATHS){
@@ -11,7 +12,7 @@ test('every content route has its own metadata, home page has none',()=>{
   assert.ok(preview,`missing metadata for ${path}`);
   assert.ok(preview.title.includes('Puppy Clicker'),path);
   assert.ok(preview.description.length>=30,path);
-  assert.equal(preview.url,'https://puppy-clicker.vercel.app'+(pageMetadataFor(path)===pageMetadataFor(METADATA_ALIASES[path])&&!path.startsWith('/account')?METADATA_ALIASES[path]:path));
+  assert.equal(preview.url,'https://puppy-clicker.vercel.app'+(METADATA_ALIASES[path]&&pageMetadataFor(path)===pageMetadataFor(METADATA_ALIASES[path])&&!path.startsWith('/account')?METADATA_ALIASES[path]:path));
   titles.add(preview.title);
  }
  // Routes may share a title only for true aliases (account/register, settings pair, admin/bansys, press/presskit, patch-notes).

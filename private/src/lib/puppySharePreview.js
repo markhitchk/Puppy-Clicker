@@ -62,6 +62,9 @@ export function applyPuppySharePreview(html,preview){
  let output=html.replace(/<title>[^<]*<\/title>/i,"<title>"+escapeHtml(preview.title)+"</title>");
  const tags=[
   ["name","description",preview.description],
+  ["name","robots",preview.noindex?"noindex, follow":"index, follow"],
+  ["property","og:type","website"],
+  ["property","og:site_name","Puppy Clicker"],
   ["property","og:title",preview.title],
   ["property","og:description",preview.description],
   ["property","og:url",preview.url],
@@ -78,6 +81,10 @@ export function applyPuppySharePreview(html,preview){
   ["name","twitter:image:alt",preview.imageAlt]
  ];
  for(const [kind,key,value] of tags)output=replaceMeta(output,kind,key,value);
+ // Replace the home canonical from index.html instead of appending a
+ // second one: crawlers may honor either, so exactly one must remain.
  const canonical='<link rel="canonical" href="'+escapeHtml(preview.url)+'" />';
- return output.replace("</head>","    "+canonical+"\n  </head>");
+ return /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i.test(output)
+  ?output.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,canonical)
+  :output.replace("</head>","    "+canonical+"\n  </head>");
 }

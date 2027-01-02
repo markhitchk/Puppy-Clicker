@@ -196,12 +196,27 @@ export default async function middleware(request){
     "Vary":"User-Agent"}});
  }
  const isApi=url.pathname.startsWith("/api/");
+ // Link-preview/search crawlers (Discordbot, Twitterbot,
+ // facebookexternalhit, Slackbot, TelegramBot, WhatsApp, LinkedInBot,
+ // Googlebot, Bingbot, ...) fetch from datacenter IPs that the VPN
+ // gate flags as detected, and the gate's serial Supabase cache +
+ // ProxyCheck lookups made embeds slow or 403 "VPN detected" with no
+ // OG tags. Crawlers only ever read public page HTML, so GET/HEAD
+ // page routes with a crawler UA skip the VPN gate entirely and get
+ // the metadata document fast. APIs, auth and every non-GET/HEAD
+ // request stay gated exactly as before; a spoofed crawler UA can
+ // only read the same public HTML a browser gets, nothing more.
+ const isCrawlerPage=(request.method==="GET"||request.method==="HEAD")
+  &&!isApi&&isMetadataPath(url.pathname)
+  &&isLinkPreviewCrawler(request.headers.get("user-agent"));
  const isNetworkCheck=url.pathname==="/api/network-check";
  // Ko-fi webhook: Ko-fi's servers carry no cookies and must not be
  // VPN-gated; the handler is token-gated against Supabase Vault instead.
  // Exact public path only — never exempt by ?svc= query.
  const isKofiWebhook=url.pathname==="/api/kofi-webhook";
- if(!isNetworkCheck&&!isKofiWebhook){
+ if(isCrawlerPage){
+  // fall through to metadata serving below, no gate, no cookie
+ }else if(!isNetworkCheck&&!isKofiWebhook){
   const gate=await vpnGate(request,isApi);
   if(gate.blocked){
    if(isApi)return new Response(JSON.stringify({ok:false,error:"VPN_BLOCKED"}),{
@@ -256,7 +271,8 @@ export default async function middleware(request){
  const resultHeaders=new Headers({
   "Content-Type":"text/html; charset=utf-8",
   "Cache-Control":"private, no-store",
-  "X-Content-Type-Options":"nosniff"
+  "X-Content-Type-Options":"nosniff",
+  "Vary":"User-Agent"
  });
  if(request.__pupNetOkCookie)resultHeaders.set("Set-Cookie",request.__pupNetOkCookie);
  if(((isAccount||inviteCode)&&preview)||pagePreview?.noindex)resultHeaders.set("X-Robots-Tag","noindex, follow");

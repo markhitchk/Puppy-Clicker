@@ -27,15 +27,27 @@ test("Open Graph and Twitter social previews match the search metadata",()=>{
  assert.equal(meta("property","og:type"),"website");
  assert.equal(meta("property","og:title"),title);
  assert.equal(meta("property","og:description"),description);
- assert.equal(meta("name","twitter:card"),"summary");
+ assert.equal(meta("name","twitter:card"),"summary_large_image");
  assert.equal(meta("name","twitter:title"),title);
  assert.equal(meta("name","twitter:description"),description);
- const image="https://puppy-clicker.vercel.app/assets/logos/puppy_clicker.png";
+ // Site OG card: build-generated transparent 1200x630 logo card,
+ // not the 1024x1024 / 920KB logo file itself.
+ const image="https://puppy-clicker.vercel.app/assets/share/site-v1.png";
  assert.equal(meta("property","og:image"),image);
+ assert.equal(meta("property","og:image:secure_url"),image);
+ assert.equal(meta("property","og:image:type"),"image/png");
+ assert.equal(meta("property","og:image:width"),"1200");
+ assert.equal(meta("property","og:image:height"),"630");
+ assert.equal(meta("property","og:image:alt"),"Puppy Clicker game logo");
+ assert.equal(meta("property","og:url"),"https://puppy-clicker.vercel.app/");
+ assert.equal(meta("name","robots"),"index, follow");
  assert.equal(meta("name","twitter:image"),image);
+ assert.equal(meta("name","twitter:image:alt"),"Puppy Clicker game logo");
  assert.ok(existsSync(new URL("../../public/assets/logos/puppy_clicker.png",import.meta.url)));
  assert.match(html,/rel="icon"/);
  assert.match(html,/rel="apple-touch-icon"/);
- // Don't canonicalize /play?demo=1, /play or /pupdex to the homepage.
- assert.doesNotMatch(html,/rel="canonical"/);
+ // Home canonical only: middleware replaces it per-route
+ // (applyPuppySharePreview), so /play etc. never canonicalize home.
+ assert.match(html,/rel="canonical" href="https:\/\/puppy-clicker\.vercel\.app\/" \/>/);
+ assert.equal((html.match(/rel="canonical"/g)||[]).length,1);
 });

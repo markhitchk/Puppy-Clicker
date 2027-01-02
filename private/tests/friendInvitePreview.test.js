@@ -18,8 +18,12 @@ test("invite metadata is personalized only with validated username; normal accou
  assert.doesNotMatch(invitePreview(search+"&username=imposter").title,/imposter/);
  const rendered=applyPuppySharePreview(html,p);
  assert.match(rendered,/og:title" content="🐾 @HarleyTG’s Invite to Puppy Clicker"/);
- assert.match(rendered,/twitter:card" content="summary"/);
- assert.doesNotMatch(rendered,/og:image:width/);
+ assert.match(rendered,/twitter:card" content="summary_large_image"/);
+ assert.match(rendered,/og:image:width" content="1200"/);
+ assert.match(rendered,/og:image:height" content="630"/);
+ assert.match(rendered,/og:image" content="https:\/\/puppy-clicker\.vercel\.app\/assets\/share\/site-v1\.png"/);
+ // Exactly one canonical (home one replaced, not duplicated).
+ assert.equal((rendered.match(/rel="canonical"/g)||[]).length,1);
  assert.match(rendered,/script type="module"/);
 });
 test("server lookup requests only active inviter and public username; invalid/unavailable falls back",async()=>{

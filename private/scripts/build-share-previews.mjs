@@ -6,7 +6,7 @@ import {fileURLToPath} from "node:url";
 import {join} from "node:path";
 import roster from "../src/data/roster.js";
 import {PUPPY_IMAGES} from "../src/game/src/assets/puppies.js";
-import {shareCardPath,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT} from "../src/lib/puppyShareCard.js";
+import {shareCardPath,SHARE_CARD_WIDTH,SHARE_CARD_HEIGHT,SITE_OG_IMAGE_PATH} from "../src/lib/puppyShareCard.js";
 
 const ROOT=fileURLToPath(new URL("../../",import.meta.url));
 const OUT=join(ROOT,"public/assets/share");
@@ -48,6 +48,20 @@ export async function logoPositionForPuppy(puppyLayer){
 
 export async function buildSharePreviews(){
  await mkdir(OUT,{recursive:true});
+ // Site-wide OG card (SITE_OG_IMAGE_PATH): exact website logo, resized
+ // to fit the 630px height and centered on a transparent 1200x630
+ // canvas. No background/matte, logo itself untouched.
+ const siteLogo=await sharp(await readFile(LOGO))
+  .resize(SHARE_CARD_HEIGHT,SHARE_CARD_HEIGHT,{fit:"contain",withoutEnlargement:true,
+   background:{r:0,g:0,b:0,alpha:0}})
+  .ensureAlpha().png().toBuffer();
+ await sharp({
+  create:{width:SHARE_CARD_WIDTH,height:SHARE_CARD_HEIGHT,channels:4,
+   background:{r:0,g:0,b:0,alpha:0}}
+ })
+  .composite([{input:siteLogo,left:Math.floor((SHARE_CARD_WIDTH-SHARE_CARD_HEIGHT)/2),top:0}])
+  .png({compressionLevel:9,palette:false})
+  .toFile(join(ROOT,"public",SITE_OG_IMAGE_PATH.slice(1)));
  // The exact logo already used by the website, not a recreated brand graphic.
  const logo=await sharp(await readFile(LOGO))
   .resize(LOGO_FRAME.size,LOGO_FRAME.size,{fit:"contain",withoutEnlargement:true,

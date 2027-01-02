@@ -47,7 +47,12 @@ Re-audited 2027-01-02: `vercel.json` adds the `/api/profile` rewrite
 (`/api/profile` → `/api/gifts?svc=profile`, absorbed into the existing
 gifts function; API stays at 4 functions) and an
 `X-Content-Type-Options: nosniff` header for `/api/profile`; no new
-network, env, process, write or delete behavior.
+network, env, process, write or delete behavior. Re-audited 2027-01-02
+(metadata embeds): `build-share-previews.mjs` also writes the site OG
+card `public/assets/share/site-v1.png` (real logo centered on a
+transparent 1200x630 canvas) via the same local sharp decode/encode;
+writes stay inside `public/assets/share/*.png`, no new network, env,
+process or delete behavior.
 
 ## Audited behavior (summary)
 
