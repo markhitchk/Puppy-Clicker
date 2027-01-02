@@ -436,6 +436,8 @@ function AccountDashboard(){
      <div className="account-profile-actions">
       <a href="/play" className="cta cta-primary"><i className="fas fa-paw" aria-hidden="true"/> Continue playing</a>
       <a href="/account/inventory" className="cta cta-secondary"><i className="fas fa-suitcase" aria-hidden="true"/> Open inventory</a>
+      <a href={"/u/"+encodeURIComponent(profile.username)} className="cta cta-secondary"><i className="fas fa-id-card" aria-hidden="true"/> Public profile</a>
+      <a href="/account/profile" className="cta cta-secondary"><i className="fas fa-pen" aria-hidden="true"/> Customize profile</a>
      </div>
     </section>
     <nav className="portal-card account-rail-nav" aria-label="Account sections">

@@ -43,6 +43,11 @@ gifts function; API stays at 4 functions) and the
 painted pointer packs under `public/assets/cursors/packs/*/sizes`;
 no new network, env, process or delete behavior. Re-audited 2026-12-31: `vercel.json` only adds a `Content-Type: application/json` header for `/.well-known/webauthn` (passkey related origins, f4b9cf3); no new network, env, process, write or delete behavior. `prepare-puppy-art.mjs` additionally clears a border-connected near-white matte (Midnight Rose) using the same local PNG decode/encode; still no network or child processes. `package.json` test script
 re-audited 2026-12-30: adds the Ko-fi in-process PGlite run only.
+Re-audited 2027-01-02: `vercel.json` adds the `/api/profile` rewrite
+(`/api/profile` → `/api/gifts?svc=profile`, absorbed into the existing
+gifts function; API stays at 4 functions) and an
+`X-Content-Type-Options: nosniff` header for `/api/profile`; no new
+network, env, process, write or delete behavior.
 
 ## Audited behavior (summary)
 

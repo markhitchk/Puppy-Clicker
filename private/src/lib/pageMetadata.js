@@ -26,6 +26,7 @@ const PAGES={
  "/register":{title:"Paw ID | Puppy Clicker",description:"Create your free Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap, with each game keeping its own progress."},
  "/account/inventory":{title:"My Inventory | Puppy Clicker",description:"View the puppies and items in your Puppy Clicker inventory.",noindex:true},
  "/account/privacy":{title:"Privacy Center | Puppy Clicker",description:"Manage your Puppy Clicker privacy choices and account data.",noindex:true},
+ "/account/profile":{title:"Profile Settings | Puppy Clicker",description:"Customize your public Puppy Clicker player profile.",noindex:true},
  "/privacy":{title:"Website Activity Notice | Puppy Clicker",description:"What website activity Puppy Clicker records, who can see it, and how to manage your privacy."},
  "/legal/privacy":{title:"Privacy Policy | Puppy Clicker",description:"How Puppy Clicker collects, uses, and protects your information."},
  "/legal/terms":{title:"Terms of Use | Puppy Clicker",description:"The terms that govern playing Puppy Clicker and using your Paw ID."},
@@ -62,6 +63,11 @@ export function pageMetadataFor(pathname){
  if(METADATA_ALIASES[path])return PAGES[METADATA_ALIASES[path]];
  if(path==="/account/admin"||path.startsWith("/account/admin/")||path==="/account/bansys/user")return ADMIN_META;
  if(path==="/account/support"||path.startsWith("/account/support/"))return SUPPORT_META;
+ // Public player profiles: generic metadata from the username alone, so
+ // private/unavailable profiles leak nothing through share previews.
+ const profile=/^\/u\/([A-Za-z0-9_.-]{1,40})$/.exec(path);
+ if(profile)return {title:"@"+profile[1]+" | Puppy Clicker",
+  description:"View @"+profile[1]+"'s Puppy Clicker player profile: stats, favorite puppies and achievements."};
  return null;
 }
 

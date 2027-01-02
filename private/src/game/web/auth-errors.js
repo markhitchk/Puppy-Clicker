@@ -948,6 +948,12 @@ export const AUTH_ERRORS={
   "support": "Announcement title/text length or link failed admin validation.",
   "user": "That announcement is not valid. Check the title, text and link."
  },
+ "INVALID_PROFILE_ACTION": {
+  "category": "user",
+  "plain": "Invalid profile action",
+  "support": "Unknown action sent to the profile API (client bug or tampering).",
+  "user": "That profile change is not valid."
+ },
  "INVALID_AVATAR_ACTION": {
   "category": "user",
   "plain": "Unknown avatar action",
@@ -1688,6 +1694,12 @@ export const AUTH_ERRORS={
   "plain": "Puppy not found",
   "support": "No puppy matches the reference.",
   "user": "That puppy could not be found."
+ },
+ "PROFILE_UNAVAILABLE": {
+  "category": "account",
+  "plain": "Profile unavailable",
+  "support": "Public profile is private, unavailable, or the profile service could not load it.",
+  "user": "This profile is unavailable."
  },
  "PUP_ACCOUNT_AUTH_LINK_CONFLICT": {
   "category": "account",

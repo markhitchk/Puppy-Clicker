@@ -9,6 +9,7 @@ import {isValidTimeZone,claimOpen,huntOpen} from "../private/supabase/functions/
 import {getClientIp,lookupIpLocation} from "./_lib/networkRisk.js";
 import {timezoneCountryMismatch} from "./_lib/newYearClaim.js";
 import {kofiWebhookHandler} from "./_lib/kofiWebhook.js";
+import {validUsername,escapeIlike,normalizeProfileRow,privacyOf,ownedPetIds,deriveAchievements,buildPublicProfile,validateProfileUpdate,ProfileError} from "./_lib/profileCore.js";
 
 // ===== avatar (merged) =====
 const BUCKET="pup-profile-avatars";
@@ -367,11 +368,133 @@ async function giftsHandler(req,res){
   return fail(res,error instanceof WebPupEyeError?new PupError(error.status,error.code):error);
  }
 }
+
+// ===== public player profiles (merged) =====
+// Per-site Paw ID profile: identity from pup_accounts, stats/collection
+// from the authoritative Puppy save, customization+privacy from
+// paw_id_site_profiles (site fixed server-side). Private sections are
+// omitted from the public response entirely, never just hidden in UI.
+const PROFILE_COLUMNS="bio,banner,theme,featured_pet_id,featured_achievements,privacy_profile,privacy_stats,privacy_collection,privacy_achievements,privacy_activity,privacy_online";
+async function profileContext(db,accountId){
+ const rowResult=await db.from("paw_id_site_profiles").select(PROFILE_COLUMNS)
+  .eq("account_uuid",accountId).eq("site","puppy").maybeSingle();
+ if(rowResult.error)throw new PupError(503,"PROFILE_UNAVAILABLE");
+ const save=ensure(await db.from("pup_account_saves")
+  .select("save_data").eq("account_uuid",accountId).maybeSingle());
+ const values=save?.save_data?.stores?.puppy_clicker_save?.values||{};
+ const catalog=ensure(await db.rpc("pup_rarity_public"))||[];
+ let boundIds=[];
+ try{
+  const bound=await db.rpc("pup_kofi_bound_state",{p_account:accountId});
+  if(!bound.error&&bound.data?.puppies)boundIds=Object.keys(bound.data.puppies);
+ }catch{/* bound copies are best-effort; save unlocks still count */}
+ return {row:rowResult.data,values,catalog,boundIds};
+}
+async function profileOnline(db,accountId){
+ try{
+  const {data,error}=await db.from("pup_web_sessions")
+   .select("last_seen_at,ended_at,site").eq("account_uuid",accountId)
+   .order("last_seen_at",{ascending:false}).limit(5);
+  if(error||!Array.isArray(data))return false;
+  return data.some(s=>!s.ended_at&&(s.site==null||s.site==="puppy")&&
+   Date.parse(s.last_seen_at)>Date.now()-5*60*1000);
+ }catch{return false;}
+}
+async function profileHandler(req,res){
+ res.setHeader("Content-Type","application/json; charset=utf-8");
+ res.setHeader("X-Content-Type-Options","nosniff");
+ try{
+  const db=dbClient();
+  if(req.method==="GET"&&req.query?.mine==="1"){
+   res.setHeader("Cache-Control","private, no-store, max-age=0");
+   const actor=await getPupIdentity(req,db);
+   const account=ensure(await db.from("pup_accounts")
+    .select("username,display_name,profile_avatar_url,profile_avatar_path,updated_at")
+    .eq("id",actor.account.id).maybeSingle());
+   if(!account)throw new PupError(403,"ACCOUNT_NOT_ACTIVE");
+   const ctx=await profileContext(db,actor.account.id);
+   const row=normalizeProfileRow(ctx.row);
+   const catalogIds=ctx.catalog.map(r=>r.puppy_id).filter(id=>typeof id==="string");
+   const owned=ownedPetIds(ctx.values.unlocked_puppies,ctx.boundIds,catalogIds);
+   const unlocked=deriveAchievements(ctx.values,owned.size);
+   return res.status(200).json({ok:true,profile:{
+    site:"puppy",username:account.username,
+    displayName:account.display_name||account.username,
+    avatarUrl:accountAvatar(db,account),
+    bio:row.bio,banner:row.banner,theme:row.theme,
+    featuredPetId:row.featured_pet_id,
+    featuredAchievements:row.featured_achievements,
+    privacy:privacyOf(row),
+    ownedPetIds:[...owned],
+    unlockedAchievements:unlocked.map(({id,title,emoji,description})=>({id,title,emoji,description})),
+    favorites:(Array.isArray(ctx.values.favorite_puppies)?ctx.values.favorite_puppies:[])
+     .filter(id=>owned.has(id)).slice(0,8)
+   }});
+  }
+  if(req.method==="GET"){
+   const username=req.query?.username;
+   const unavailable=()=>{
+    res.setHeader("Cache-Control","private, no-store, max-age=0");
+    return res.status(404).json({ok:false,error:"PROFILE_UNAVAILABLE"});
+   };
+   if(!validUsername(username))return unavailable();
+   const account=ensure(await db.from("pup_accounts")
+    .select("id,player_uuid,username,display_name,created_at,status,profile_avatar_url,profile_avatar_path,updated_at,parental_settings,is_protected")
+    .ilike("username",escapeIlike(username)).maybeSingle());
+   if(!account||account.status!=="active"||account.is_protected===true||
+      isLeaderboardExcludedByParental(account.parental_settings))return unavailable();
+   const reason=await ineligibilityReason(db,account);
+   if(reason==="banned"||reason==="account"||reason==="player")return unavailable();
+   const ctx=await profileContext(db,account.id);
+   const row=normalizeProfileRow(ctx.row);
+   if(!row.privacy_profile)return unavailable();
+   const online=row.privacy_online?await profileOnline(db,account.id):false;
+   const profile=buildPublicProfile({account,row:ctx.row,values:ctx.values,
+    catalog:ctx.catalog,boundIds:ctx.boundIds,
+    avatarUrl:accountAvatar(db,account),online});
+   if(!profile)return unavailable();
+   res.setHeader("Cache-Control","public, max-age=60, s-maxage=300, stale-while-revalidate=60");
+   return res.status(200).json({ok:true,profile});
+  }
+  if(req.method==="POST"){
+   validateRequest(req,res);
+   const actor=await getPupIdentity(req,db);
+   await checkWebPupEye(db,actor.account.id,'profile',req.headers,{vercel:process.env.VERCEL==='1'});
+   if(actor.account.is_protected===true)throw new PupError(403,"SYSTEM_ACCOUNT_PROTECTED");
+   if(req.body?.action!=="update")throw new PupError(400,"INVALID_PROFILE_ACTION");
+   const ctx=await profileContext(db,actor.account.id);
+   const catalogIds=ctx.catalog.map(r=>r.puppy_id).filter(id=>typeof id==="string");
+   const owned=ownedPetIds(ctx.values.unlocked_puppies,ctx.boundIds,catalogIds);
+   const unlockedIds=new Set(deriveAchievements(ctx.values,owned.size).map(a=>a.id));
+   let value;
+   try{value=validateProfileUpdate(req.body,{ownedIds:owned,unlockedIds});}
+   catch(error){
+    if(error instanceof ProfileError)throw new PupError(error.status,error.code);
+    throw error;
+   }
+   const record={account_uuid:actor.account.id,site:"puppy",...value,
+    updated_at:new Date().toISOString()};
+   const inserted=await db.from("paw_id_site_profiles").insert(record);
+   if(inserted.error){
+    if(inserted.error.code!=="23505")throw new PupError(503,"PROFILE_UNAVAILABLE");
+    const updated=await db.from("paw_id_site_profiles").update(record)
+     .eq("account_uuid",actor.account.id).eq("site","puppy");
+    if(updated.error)throw new PupError(503,"PROFILE_UNAVAILABLE");
+   }
+   return res.status(200).json({ok:true,updated:true});
+  }
+  res.setHeader("Allow","GET, POST");
+  throw new PupError(405,"METHOD_NOT_ALLOWED");
+ }catch(error){
+  return fail(res,error instanceof WebPupEyeError?new PupError(error.status,error.code):error);
+ }
+}
 // ===== merged dispatcher: /api/avatar and /api/leaderboard rewrite here =====
 export default async function handler(req,res){
  const svc=req.query?.svc;
  if(svc==="avatar")return avatarHandler(req,res);
  if(svc==="leaderboard")return leaderboardHandler(req,res);
  if(svc==="kofi")return kofiWebhookHandler(req,res);
+ if(svc==="profile")return profileHandler(req,res);
  return giftsHandler(req,res);
 }

@@ -1,0 +1,80 @@
+/* Paw ID public player profiles (Puppy Clicker). Site tokens: navy
+   #0A0C12, panels #12151F/#162535, border #315967, cyan #00E5FF. */
+.profile-page{width:100%;max-width:1050px;margin:0 auto;padding:clamp(17px,4vw,48px) 18px 80px;color:#eafaff;box-sizing:border-box}
+.profile-card{border-radius:24px;border:1px solid #315967;background:linear-gradient(125deg,#162535,#101a2a);margin-bottom:18px;overflow:hidden}
+.profile-banner{height:120px;position:relative;background:linear-gradient(120deg,#0e2a3d,#123a4d 55%,#0a0c12)}
+.profile-banner[data-banner="dex"]{background:linear-gradient(120deg,#123a4d,#1b4a5e 55%,#0e2a3d)}
+.profile-banner[data-banner="stars"]{background:radial-gradient(circle at 20% 30%,#315967 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,#00e5ff55 0 2px,transparent 3px),radial-gradient(circle at 85% 65%,#ffd16666 0 2px,transparent 3px),linear-gradient(120deg,#0a1220,#162535)}
+.profile-banner[data-banner="treats"]{background:radial-gradient(circle at 15% 60%,#ffd16633 0 26px,transparent 27px),radial-gradient(circle at 82% 35%,#ff5c9d2e 0 20px,transparent 21px),linear-gradient(120deg,#162535,#0e2a3d)}
+.profile-head{padding:0 clamp(18px,3vw,32px) clamp(18px,3vw,28px);margin-top:-44px;position:relative}
+.profile-avatar-ring{width:96px;height:96px;border-radius:50%;border:3px solid var(--profile-accent,#00e5ff);background:#12151f;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:38px;font-weight:800;color:#dff8ff}
+.profile-avatar-ring img{width:100%;height:100%;object-fit:cover}
+.profile-page[data-theme="pink"]{--profile-accent:#ff5c9d}
+.profile-page[data-theme="gold"]{--profile-accent:#ffd166}
+.profile-page[data-theme="purple"]{--profile-accent:#b388ff}
+.profile-page[data-theme="cyan"]{--profile-accent:#00e5ff}
+.profile-name-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
+.profile-head h1{font-size:clamp(28px,4vw,40px);margin:0}
+.profile-handle{color:#9cc2d3;margin:6px 0 0}
+.profile-handle .profile-online{color:#7dffb0;font-weight:700}
+.profile-bio{line-height:1.7;color:#d7ecf5;max-width:720px;margin:14px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-actions{display:flex;gap:10px;flex-wrap:wrap}
+.profile-section{padding:clamp(18px,3vw,32px)}
+.profile-section h2{margin:0 0 16px;font-size:22px}
+.profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.profile-stat{border:1px solid #315967;border-radius:18px;background:#12151f;padding:16px;min-width:0}
+.profile-stat small{display:block;color:#9cc2d3;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.profile-stat strong{display:block;font-size:clamp(20px,3vw,28px);margin-top:8px;overflow-wrap:anywhere}
+.profile-stat span{color:#bad7e2;font-size:13px}
+.profile-featured{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.profile-featured-art{width:170px;height:170px;border-radius:20px;border:1px solid #315967;background:#0a0c12;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.profile-featured-art img{max-width:92%;max-height:92%;object-fit:contain}
+.profile-favorites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.profile-pet-card{border:1px solid #315967;border-radius:20px;background:#12151f;padding:14px;position:relative;min-width:0}
+.profile-pet-card .profile-heart{position:absolute;top:10px;left:12px;color:#ff5c9d}
+.profile-pet-group{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;color:#cfe9f4;background:#1a2c3d;border:1px solid #315967;border-radius:999px;padding:3px 8px}
+.profile-pet-art{height:120px;display:flex;align-items:center;justify-content:center;margin-top:14px}
+.profile-pet-art img{max-width:92%;max-height:100%;object-fit:contain}
+.profile-pet-card h3{margin:10px 0 8px;font-size:16px;overflow-wrap:anywhere}
+.profile-rarity{display:inline-flex;gap:7px;align-items:center;font-size:12px;font-weight:800;border:1px solid #315967;border-radius:999px;padding:4px 10px;color:#dff8ff}
+.profile-rarity i{width:8px;height:8px;border-radius:50%;background:#c1cfe1}
+.profile-rarity[data-rarity="uncommon"] i{background:#65e095}
+.profile-rarity[data-rarity="rare"] i{background:#61afff}
+.profile-rarity[data-rarity="epic"] i{background:#ce7bff}
+.profile-rarity[data-rarity="legendary"] i{background:#ffc852}
+.profile-rarity[data-rarity="unobtainable"] i{background:#ff6985}
+.profile-achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-achievement{display:flex;gap:12px;border:1px solid #315967;border-radius:16px;background:#12151f;padding:14px;min-width:0}
+.profile-achievement .profile-ach-emoji{font-size:26px;line-height:1.2}
+.profile-achievement strong{display:block}
+.profile-achievement small{color:#bad7e2;line-height:1.5}
+.profile-achievement.is-featured{border-color:var(--profile-accent,#00e5ff)}
+.profile-activity{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.profile-activity li{border:1px solid #315967;border-radius:14px;background:#12151f;padding:12px 16px}
+.profile-activity small{display:block;color:#bad7e2;margin-top:3px}
+.profile-empty,.profile-feedback{color:#c4dbe5;line-height:1.7}
+.profile-feedback{border:1px solid #315967;border-radius:24px;background:linear-gradient(125deg,#162535,#101a2a);padding:clamp(22px,4vw,40px);text-align:center}
+.profile-skeleton{display:grid;gap:14px}
+.profile-skeleton div{border-radius:18px;background:linear-gradient(100deg,#12151f 40%,#1a2c3d 50%,#12151f 60%);background-size:200% 100%;animation:profile-shimmer 1.4s infinite}
+@keyframes profile-shimmer{to{background-position:-200% 0}}
+.profile-form{display:grid;gap:20px}
+.profile-form label{font-weight:800;display:block;margin-bottom:8px}
+.profile-form textarea,.profile-form select{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid #315967;background:#0a0c12;color:#eafaff;padding:12px 14px;font:inherit}
+.profile-form small{color:#9cc2d3}
+.profile-swatches{display:flex;gap:10px;flex-wrap:wrap}
+.profile-swatch{border:1px solid #315967;background:#12151f;color:#dff8ff;border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.profile-swatch[aria-pressed="true"]{border-color:var(--profile-accent,#00e5ff);box-shadow:0 0 0 1px var(--profile-accent,#00e5ff) inset}
+.profile-ach-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:340px;overflow:auto;padding-right:4px}
+.profile-ach-picker button{text-align:left;border:1px solid #315967;background:#12151f;color:#dff8ff;border-radius:14px;padding:11px 14px;cursor:pointer;font:inherit}
+.profile-ach-picker button[aria-pressed="true"]{border-color:#00e5ff;box-shadow:0 0 0 1px #00e5ff inset}
+.profile-toggles{display:grid;gap:12px}
+.profile-toggle{display:flex;justify-content:space-between;gap:16px;align-items:center;border:1px solid #315967;border-radius:16px;background:#12151f;padding:14px 16px}
+.profile-toggle small{display:block;color:#bad7e2;margin-top:3px;line-height:1.5}
+.profile-toggle button{min-width:74px;min-height:40px;border-radius:999px;border:1px solid #38667a;background:#172b3b;color:#dff8ff;font-weight:800;cursor:pointer}
+.profile-toggle button[aria-pressed="true"]{background:#00e5ff;border-color:#00e5ff;color:#071722}
+@media (width<760px){
+ .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-favorites{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-achievements,.profile-ach-picker{grid-template-columns:minmax(0,1fr)}
+ .profile-featured-art{width:140px;height:140px}
+}

@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {client} from '../lib/supabase.js';
 import {useLanguage} from '../components/LanguagePicker.jsx';
 import {privacyApi} from './privacyClient.js';
+import ProfilePrivacySection from '../pages/ProfilePrivacySection.jsx';
 import {
  COOKIE_CHOICE_CHANGED,readCookieChoice,saveCookieChoice,openCookiePreferences,
  globalPrivacyControlEnabled
@@ -413,6 +414,7 @@ export default function PrivacyCenter(){
    })}</ul>}
   </section>:null}
 
+  <ProfilePrivacySection/>
   <section className="portal-card privacy-card" aria-labelledby="privacy-links-title">
    <h2 id="privacy-links-title">{tr.notice}</h2>
    <p>{tr.onlyNecessary}</p>

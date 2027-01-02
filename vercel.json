@@ -136,9 +136,22 @@
           "value": "nosniff"
         }
       ]
+    },
+    {
+      "source": "/api/profile",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/profile",
+      "destination": "/api/gifts?svc=profile"
+    },
     {
       "source": "/api/kofi-webhook",
       "destination": "/api/gifts?svc=kofi"

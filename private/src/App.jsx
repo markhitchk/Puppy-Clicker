@@ -51,6 +51,8 @@ const AdminPortal=lazy(()=>import("./admin/AdminPortal.jsx"));
 const AdminPrivacy=lazy(()=>import("./admin/AdminPrivacy.jsx"));
 const LegalReader=lazy(()=>import("./pages/LegalReader.jsx"));
 const Leaderboard=lazy(()=>import("./pages/Leaderboard.jsx"));
+const PublicProfile=lazy(()=>import("./pages/PublicProfile.jsx"));
+const ProfileSettings=lazy(()=>import("./pages/ProfileSettings.jsx"));
 const CommunityChat=lazy(()=>import("./pages/CommunityChat.jsx"));
 const AdminChat=lazy(()=>import("./admin/AdminChat.jsx"));
 const SupportPortal=lazy(()=>import("./admin/SupportPortal.jsx"));
@@ -107,6 +109,8 @@ const ROUTES=[
  [p=>/^\/account\/admin(?:\/(?:users|audit|bans|gifts|activity|pupeye-web|events|alt-review|migrations|kofi|api|deploy))?\/?$/.test(p)||/^\/account\/bansys\/user=?\/?$/.test(p),"admin"],
  [/^\/account\/support(?:\/(?:users|bans|signin))?\/?$/,"support-panel"],
  ["/account/inventory","account-inventory"],
+ ["/account/profile","account-profile"],
+ [/^\/u\/[^/]+\/?$/,"public-profile"],
  [p=>p==="/account"||p==="/register","account"],
  ["/support","support"],
  ["/transparency","transparency"],
@@ -342,7 +346,7 @@ export default function App(){
  return <div className={"site-frame "+(page==="play"?"site-frame-game":"site-frame-page")}>
   <DeployUpdatePopup/>
   {!gameRoute&&<a className="skip-link" href="#main-content">Skip to content</a>}
-  {showHeader&&<Header christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn} eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"?"account":page==="demo"?"play":page}/>}
+  {showHeader&&<Header christmasDecor={christmasDecorOn} newYearDecor={newYearDecorOn} eventSettings={eventSettings} page={callback||page==="admin"||page==="admin-chat"||page==="admin-privacy"||page==="support-panel"||page==="privacy-center"||page==="account-inventory"||page==="account-profile"?"account":page==="demo"?"play":page}/>}
   <main id="main-content" className={page==="play"?"game-mount":"page-mount"}>
    <Suspense fallback={<WebLoading key={loadingScreenFor(page)} screen={loadingScreenFor(page)}/>}>
    <CrashBoundary variant="section" label={page+" page"} resetKey={path}>
@@ -375,6 +379,8 @@ export default function App(){
     "redeem":()=><RedeemPage/>,
     "rewards":()=><RewardsPage/>,
     "leaderboard":()=><Leaderboard/>,
+    "public-profile":()=><PublicProfile/>,
+    "account-profile":()=><ProfileSettings/>,
     "chat":()=><CommunityChat/>,
     "admin-rarity":()=><WebAccountGate loadingStage="admin"><RarityAdmin/></WebAccountGate>,
     "admin-chat":()=><AdminChat/>,
