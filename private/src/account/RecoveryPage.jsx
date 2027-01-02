@@ -8,7 +8,7 @@ import {pendingSessionChoice,clearPendingSessionChoice,rememberedSessionChoice,s
 import {completeRecoveryCallback,emailLinkMessage} from "../game/web/recoveryCallback.js";
 
 const ISSUES=[
- ["lost_password","Forgot my Paw ID password"],
+ ["lost_password","Forgot my Paw ID Password"],
  ["lost_discord","Lost access to Discord"],
  ["lost_both","Cannot access either login"],
  ["device_change","New phone or lost Android device"],
@@ -338,7 +338,7 @@ export default function RecoveryPage(){
       <p>Save this number to check your request. This is not a login code and does not grant account access.</p>
      </div>:null}
     <form className="profile-form" onSubmit={submitRequest}>
-     <label htmlFor="recoverUsername">Paw ID username</label>
+     <label htmlFor="recoverUsername">Paw ID Username</label>
      <input id="recoverUsername" value={username} onChange={e=>setUsername(e.target.value)}
       required maxLength={20} autoCapitalize="none" autoComplete="username" placeholder="Your previous or current username"/>
      <label htmlFor="recoverContactEmail">Contact email for a manual staff response</label>

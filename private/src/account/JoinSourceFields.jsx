@@ -7,7 +7,7 @@ const SOURCE_GROUPS=[
  ["Other",[["other","Other"]]]
 ];
 const detailCopy={
- friend:["Who invited you?","Paw ID username or name"],
+ friend:["Who invited you?","Paw ID Username or name"],
  discord:["Which Discord server or creator?","Server or creator name"],
  reddit:["Which community?","Subreddit or community name"],
  youtube:["Which channel or creator?","Channel or creator name"],

@@ -209,8 +209,8 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
      <Text style={styles.cardTitle}>{linkNative?'Add username/password sign-in':mode==='signup'?'Create a Paw ID':'Sign in to your Paw ID'}</Text>
      {linkNative?<Text style={styles.body}>Link sign-in to your existing Discord Paw ID @{state.username}. Your puppies, Treats, and XP stay on the same account.</Text>:null}
      {mode==='signup'?<>
-      <Text style={styles.label}>USERNAME</Text>
-      <TextInput accessibilityLabel="Paw ID username" autoCapitalize="none" autoCorrect={false}
+      <Text style={styles.label}>PAW ID USERNAME</Text>
+      <TextInput accessibilityLabel="Paw ID Username" autoCapitalize="none" autoCorrect={false}
        placeholder="3–20 letters, numbers, _ or -" placeholderTextColor="#8AA1AF"
        maxLength={20} editable={!linkNative} value={username} onChangeText={setUsername} style={styles.input}/>
       <Text style={styles.label}>SUPPORT CONTACT EMAIL (OPTIONAL)</Text>
@@ -219,12 +219,12 @@ export default function BetaAccountEntry({visible=true,onVerified,onClose,onboar
        placeholderTextColor="#8AA1AF" value={email} onChangeText={setEmail} style={styles.input}/>
      </>:<>
       <Text style={styles.label}>PAW ID USERNAME</Text>
-      <TextInput accessibilityLabel="Paw ID username" autoCapitalize="none" autoCorrect={false}
-       placeholder="Paw ID username" placeholderTextColor="#8AA1AF"
+      <TextInput accessibilityLabel="Paw ID Username" autoCapitalize="none" autoCorrect={false}
+       placeholder="Paw ID Username" placeholderTextColor="#8AA1AF"
        value={login} onChangeText={setLogin} style={styles.input}/>
      </>}
-     <Text style={styles.label}>PASSWORD</Text>
-     <TextInput accessibilityLabel="Paw ID password" secureTextEntry autoCapitalize="none"
+     <Text style={styles.label}>PAW ID PASSWORD</Text>
+     <TextInput accessibilityLabel="Paw ID Password" secureTextEntry autoCapitalize="none"
       autoCorrect={false} autoComplete={mode==='signup'?'new-password':'current-password'}
       placeholder={mode==='signup'?'At least 8 characters':'Password'} placeholderTextColor="#8AA1AF"
       value={password} onChangeText={setPassword} style={styles.input}/>

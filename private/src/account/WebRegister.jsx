@@ -206,7 +206,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
   <p className="account-auth-description">Create a new Paw ID to play on the web. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress. Already play on Android? Use <strong>Sign In</strong> to keep your existing account and cloud progress. Both legal policies require acceptance.</p>
   {discordSignup?<DiscordSignupForm signup={discordSignup} onAuthenticated={onAuthenticated} onSignIn={onSignIn}/>:<>
   <form ref={formRef} className="profile-form" onSubmit={register} aria-label="Create Paw ID" autoComplete="on" noValidate>
-   <label htmlFor="reg-name">Paw ID username</label>
+   <label htmlFor="reg-name">Paw ID Username</label>
    <input id="reg-name" type="text" name="username" autoComplete="username" required minLength={3} maxLength={20}
     pattern="[A-Za-z0-9_-]{3,20}" value={username} onChange={e=>{setUsername(e.target.value);clearFieldError("username");}}
     aria-invalid={fieldErrors.username?"true":undefined}
@@ -216,7 +216,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
    {fieldErrors.username?<p id="reg-name-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {fieldErrors.username}</p>:null}
    <button className="account-auth-text-button" type="button" disabled={busy||registered}
     onClick={()=>{try{setUsername(suggestUsername(username));clearFieldError("username");setMessage("");setMessageCode("");}catch{failPlain("Secure name suggestions are not available in this browser.");}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
-   <label htmlFor="reg-pass">Password</label>
+   <label htmlFor="reg-pass">Paw ID Password</label>
    <PasswordField id="reg-pass" visibilityLabel="registration password" name="new-password" autoComplete="new-password" required minLength={8}
     maxLength={128} value={password} onChange={e=>{setPassword(e.target.value);clearFieldError("password");}} onInput={e=>{setPassword(e.currentTarget.value);clearFieldError("password");}} disabled={busy||registered}
     aria-invalid={fieldErrors.password?"true":undefined} aria-describedby={fieldErrors.password?"reg-pass-error":undefined}/>
@@ -230,7 +230,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
      {rule.passed?<i className="fas fa-check" aria-hidden="true"/>:<i className="fas fa-circle" aria-hidden="true" style={{opacity:.45}}/>} {rule.label}
     </span>)}
    </div>
-   <label htmlFor="reg-confirm">Confirm password</label>
+   <label htmlFor="reg-confirm">Confirm Paw ID Password</label>
    <PasswordField id="reg-confirm" visibilityLabel="registration confirmation password" name="confirm-password" autoComplete="new-password" required minLength={8}
     maxLength={128} value={confirm} onChange={e=>{setConfirm(e.target.value);clearFieldError("confirm");}} onInput={e=>{setConfirm(e.currentTarget.value);clearFieldError("confirm");}} disabled={busy||registered}
     aria-invalid={fieldErrors.confirm||(confirm&&password&&confirm!==password)?"true":undefined} aria-describedby="reg-confirm-status"/>

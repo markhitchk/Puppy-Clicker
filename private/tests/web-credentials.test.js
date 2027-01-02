@@ -10,7 +10,7 @@ test("password setup uses the authenticated Supabase Auth client",()=>{
  assert.match(ui,/credential-check/);
  assert.match(ui,/credential-link/);
  assert.match(ui,/autoComplete="new-password"/);
- assert.match(ui,/Confirm password/);
+ assert.match(ui,/Confirm Paw ID Password/);
  assert.doesNotMatch(ui,/service_role|SUPABASE_SERVICE_ROLE_KEY/);
 });
 

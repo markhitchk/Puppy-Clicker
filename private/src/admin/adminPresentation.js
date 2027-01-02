@@ -68,7 +68,7 @@ export function presentAuditEvent(event){
 }
 export function presentActivityEvent(event){
  const parts=[];
- if(event.provider)parts.push(event.provider==='discord'?'Discord':'Paw ID username');
+ if(event.provider)parts.push(event.provider==='discord'?'Discord':'Paw ID Username');
  if(event.error_code)parts.push(friendlyError(event.error_code));
  if(event.path)parts.push(event.path);
  return {title:titles[event.event_code]||humanize(event.event_code),

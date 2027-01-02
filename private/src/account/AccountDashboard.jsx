@@ -559,21 +559,21 @@ function AccountDashboard(){
      {...sectionState("account-security")}>
      <p>{profile.passwordLoginEnabled===true?"Password login is enabled for your Paw ID. You can change your password here.":"Add a username and password to the Paw ID you're already signed into with Discord. Your cloud progress, Friend Code, and game ownership are preserved."}</p>
      <form className="profile-form account-credentials" onSubmit={saveCredentials} autoComplete="on">
-      <label htmlFor="pupCredentialUsername">Paw ID username</label>
+      <label htmlFor="pupCredentialUsername">Paw ID Username</label>
       <input id="pupCredentialUsername" type="text" minLength={3} maxLength={20}
        spellCheck="false" autoCapitalize="none" autoCorrect="off" required
        value={credentialUsername} onChange={e=>setCredentialUsername(e.target.value)}
        name="username" autoComplete="username"/>
       <button className="account-auth-text-button" type="button" disabled={credentialBusy}
        onClick={()=>{try{setCredentialUsername(suggestUsername(credentialUsername));setCredentialMessage('');}catch{setCredentialMessage('Secure username suggestions are unavailable in this browser.');}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
-      <label htmlFor="pupCredentialPassword">{profile.passwordLoginEnabled?"New password":"Password"}</label>
+      <label htmlFor="pupCredentialPassword">{profile.passwordLoginEnabled?"New Paw ID Password":"Paw ID Password"}</label>
       <PasswordField id="pupCredentialPassword" visibilityLabel="account password" name="new-password" minLength={8} maxLength={128}
        required value={credentialPassword} onChange={e=>setCredentialPassword(e.target.value)} onInput={e=>setCredentialPassword(e.currentTarget.value)}
        autoComplete="new-password"/>
       <p className="account-security-note">Use your browser or password manager's suggested strong password, or generate one below. Save it in your password manager before submitting.</p>
       <button type="button" className="account-auth-text-button" disabled={credentialBusy}
        onClick={()=>{try{const strong=generateStrongPassword();setCredentialPassword(strong);setCredentialConfirmation(strong);setCredentialMessage('Strong password generated. Save it to your password manager before updating.');}catch{setCredentialMessage('Secure password generation is unavailable in this browser.');}}}><i className="fas fa-lock" aria-hidden="true"/> Generate strong password</button>
-      <label htmlFor="pupCredentialConfirm">Confirm password</label>
+      <label htmlFor="pupCredentialConfirm">Confirm Paw ID Password</label>
       <PasswordField id="pupCredentialConfirm" visibilityLabel="account confirmation password" name="confirm-password" minLength={8} maxLength={128}
        required value={credentialConfirmation} onChange={e=>setCredentialConfirmation(e.target.value)} onInput={e=>setCredentialConfirmation(e.currentTarget.value)}
        autoComplete="new-password"/>

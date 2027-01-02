@@ -531,17 +531,17 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      ?"Use the Discord account already linked to your Paw ID. Ownership is verified before recovery."
      :"Sign in using the same Paw ID (formerly Pup Account) you use on Android. Your linked progress is preserved."}</Text>
     {!recovery?<form className="pup-signin-form" autoComplete="on" noValidate onSubmit={event=>{event.preventDefault();void loginPup(new FormData(event.currentTarget));}}>
-     <label htmlFor="pup-login-username">Paw ID username</label>
+     <label htmlFor="pup-login-username">Paw ID Username</label>
      <input id="pup-login-username" type="text" name="username" autoComplete="username"
       autoCapitalize="none" autoCorrect="off" spellCheck="false" required
-      placeholder="Paw ID username" value={login} onChange={event=>{setLogin(event.target.value);if(loginFieldErrors.username)setLoginFieldErrors(old=>({...old,username:""}));}} onInput={event=>setLogin(event.currentTarget.value)}
+      placeholder="Paw ID Username" value={login} onChange={event=>{setLogin(event.target.value);if(loginFieldErrors.username)setLoginFieldErrors(old=>({...old,username:""}));}} onInput={event=>setLogin(event.currentTarget.value)}
       onBlur={event=>{void checkUsernameExists(event.currentTarget.value,true);}}
       aria-invalid={loginFieldErrors.username?"true":undefined} aria-describedby={loginFieldErrors.username?"pup-login-username-error":undefined}
       disabled={busy||!client}/>
      {loginFieldErrors.username?<p id="pup-login-username-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {loginFieldErrors.username}</p>:null}
-     <label htmlFor="pup-login-password">Password</label>
-     <PasswordField id="pup-login-password" visibilityLabel="login password" name="password" autoComplete="current-password"
-      required placeholder="Password" value={password} onChange={event=>{setPassword(event.target.value);if(loginFieldErrors.password)setLoginFieldErrors(old=>({...old,password:""}));}} onInput={event=>setPassword(event.currentTarget.value)}
+     <label htmlFor="pup-login-password">Paw ID Password</label>
+     <PasswordField id="pup-login-password" visibilityLabel="Paw ID Password" name="password" autoComplete="current-password"
+      required placeholder="Paw ID Password" value={password} onChange={event=>{setPassword(event.target.value);if(loginFieldErrors.password)setLoginFieldErrors(old=>({...old,password:""}));}} onInput={event=>setPassword(event.currentTarget.value)}
       aria-invalid={loginFieldErrors.password?"true":undefined} aria-describedby={loginFieldErrors.password?"pup-login-password-error":undefined}
       disabled={busy||!client}/>
      {loginFieldErrors.password?<p id="pup-login-password-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {loginFieldErrors.password}</p>:null}
