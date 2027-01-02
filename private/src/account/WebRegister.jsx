@@ -10,7 +10,6 @@ import JoinSourceFields from "./JoinSourceFields.jsx";
 import PasswordField from "./PasswordField.jsx";
 import {readInviteCode} from "../lib/friendInvite.js";
 import {lookupInviteUsername} from "../lib/friendInvitePreview.js";
-import {puppyService} from "../lib/supabaseConfig.js";
 import {setPublicSessionMode,isPublicSessionMode,markPendingSessionChoice,clearPendingSessionChoice} from "../lib/sessionDuration.js";
 import {AuthErrorPopup,DiscordButton,AuthOrDivider} from "./AuthFlow.jsx";
 import {startSignupEmailVerification} from "../lib/emailVerification.js";
@@ -80,8 +79,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
   (async()=>{
    let username=null;
    try{
-    username=await lookupInviteUsername("?mode=register&invite="+encodeURIComponent(inviteCode),
-     {url:puppyService.url,key:puppyService.key});
+    username=await lookupInviteUsername("?mode=register&invite="+encodeURIComponent(inviteCode));
    }catch{username=null;}
    if(!live)return;
    if(username){setInviterName(username);setInviteCheck("valid");}

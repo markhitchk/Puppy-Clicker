@@ -39,6 +39,10 @@ gifts function; API stays at 4 functions) and the
 `/policies` → `/legal` permanent redirect.
  Re-audited 2026-12-31: `vercel.json` only adds a `Content-Type: application/json` header for `/.well-known/webauthn` (passkey related origins, f4b9cf3); no new network, env, process, write or delete behavior. `prepare-puppy-art.mjs` additionally clears a border-connected near-white matte (Midnight Rose) using the same local PNG decode/encode; still no network or child processes. `package.json` test script
 re-audited 2026-12-30: adds the Ko-fi in-process PGlite run only.
+ Re-audited 2027-01-02: `vercel.json` adds `/api/invite-lookup` →
+ `/api/gifts?svc=invite` (absorbed into the existing gifts function;
+ API stays at 4 functions) plus no-store JSON headers for that path.
+ No new install/build network, env, process, write or delete behavior.
 
 ## Audited behavior (summary)
 

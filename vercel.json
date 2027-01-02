@@ -77,6 +77,19 @@
       ]
     },
     {
+      "source": "/api/invite-lookup",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
       "source": "/pupeye/status",
       "headers": [
         {
@@ -190,6 +203,10 @@
     {
       "source": "/api/network-check",
       "destination": "/api/creator?svc=network"
+    },
+    {
+      "source": "/api/invite-lookup",
+      "destination": "/api/gifts?svc=invite"
     },
     {
       "source": "/creator",

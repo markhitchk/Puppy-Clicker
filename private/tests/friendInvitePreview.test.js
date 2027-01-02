@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {invitePreview,lookupInviteUsername} from "../src/lib/friendInvitePreview.js";
+import {lookupInviteFromDatabase} from "../../api/_lib/inviteLookup.js";
 import {applyPuppySharePreview} from "../src/lib/puppySharePreview.js";
 import middleware from "../../middleware.js";
 const html=readFileSync(new URL("../../index.html",import.meta.url),"utf8");
@@ -29,14 +30,26 @@ test("server lookup requests only active inviter and public username; invalid/un
   return Response.json(calls.length===1?[{id:"12345678-1234-1234-1234-123456789012"}]:[{username:"HarleyTG"}]);
  };
  const options={url:"https://example.supabase.co",key:"sb_secret_test",fetcher};
- assert.equal(await lookupInviteUsername(search,options),"HarleyTG");
+ assert.equal(await lookupInviteFromDatabase("PUP-HARLEYTG-DEV",options),"HarleyTG");
  assert.equal(calls[0].url.searchParams.get("friend_code"),"eq.PUP-HARLEYTG-DEV");
  assert.equal(calls[0].url.searchParams.get("status"),"eq.active");
  assert.equal(calls[1].url.searchParams.get("status"),"eq.active");
  assert.equal(calls[1].url.searchParams.get("select"),"username");
  assert.equal(calls[0].options.headers.apikey,"sb_secret_test");
- assert.equal(await lookupInviteUsername(search,{...options,fetcher:async()=>Response.json([])}),null);
- assert.equal(await lookupInviteUsername(search,{...options,fetcher:async()=>{throw Error("offline")}}),null);
+ assert.equal(await lookupInviteFromDatabase("PUP-HARLEYTG-DEV",{...options,fetcher:async()=>Response.json([])}),null);
+ assert.equal(await lookupInviteFromDatabase("PUP-HARLEYTG-DEV",{...options,fetcher:async()=>{throw Error("offline")}}),null);
+ assert.equal(await lookupInviteUsername(search,{
+  origin:"https://puppy-clicker.vercel.app",
+  fetcher:async()=>Response.json({ok:true,exists:true,username:"HarleyTG"})
+ }),"HarleyTG");
+ assert.equal(await lookupInviteUsername(search,{
+  origin:"https://puppy-clicker.vercel.app",
+  fetcher:async()=>Response.json({ok:true,exists:false,username:null})
+ }),null);
+ assert.equal(await lookupInviteUsername(search,{
+  origin:"https://puppy-clicker.vercel.app",
+  fetcher:async()=>{throw Error("offline")}
+ }),null);
 });
 test("server lookup resolves the System vanity code to the system account",async()=>{
  let calls=[];
@@ -45,7 +58,7 @@ test("server lookup resolves the System vanity code to the system account",async
   return Response.json(calls.length===1?[{id:"8dca2010-ed39-40e0-8f02-063d8be318bf"}]:[{username:"system"}]);
  };
  const options={url:"https://example.supabase.co",key:"sb_secret_test",fetcher};
- assert.equal(await lookupInviteUsername("?mode=register&invite=PUP-SYSTEM",options),"system");
+ assert.equal(await lookupInviteFromDatabase("PUP-SYSTEM",options),"system");
  assert.equal(calls[0].url.searchParams.get("friend_code"),"eq.PUP-SYSTEM");
  assert.equal(calls[0].url.searchParams.get("status"),"eq.active");
  assert.equal(invitePreview("?mode=register&invite=PUP-SYSTEM","system").title,"🐾 @system’s Invite to Puppy Clicker");

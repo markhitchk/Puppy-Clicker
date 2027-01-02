@@ -9,6 +9,7 @@ import {isValidTimeZone,claimOpen,huntOpen} from "../private/supabase/functions/
 import {getClientIp,lookupIpLocation} from "./_lib/networkRisk.js";
 import {timezoneCountryMismatch} from "./_lib/newYearClaim.js";
 import {kofiWebhookHandler} from "./_lib/kofiWebhook.js";
+import {inviteLookupHandler} from "./_lib/inviteLookupHandler.js";
 
 // ===== avatar (merged) =====
 const BUCKET="pup-profile-avatars";
@@ -367,11 +368,12 @@ async function giftsHandler(req,res){
   return fail(res,error instanceof WebPupEyeError?new PupError(error.status,error.code):error);
  }
 }
-// ===== merged dispatcher: /api/avatar and /api/leaderboard rewrite here =====
+// ===== merged dispatcher: /api/avatar, /api/leaderboard, /api/invite-lookup rewrite here =====
 export default async function handler(req,res){
  const svc=req.query?.svc;
  if(svc==="avatar")return avatarHandler(req,res);
  if(svc==="leaderboard")return leaderboardHandler(req,res);
  if(svc==="kofi")return kofiWebhookHandler(req,res);
+ if(svc==="invite")return inviteLookupHandler(req,res);
  return giftsHandler(req,res);
 }

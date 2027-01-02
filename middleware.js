@@ -4,7 +4,8 @@
 // Return the normal Vite document with its scripts intact for humans.
 import {applyPuppySharePreview,getPuppySharePreview} from "./private/src/lib/puppySharePreview.js";
 
-import {invitePreview,invitePathPreview,inviteCodeFromPath,lookupInviteUsername} from "./private/src/lib/friendInvitePreview.js";
+import {invitePreview,invitePathPreview,inviteCodeFromPath} from "./private/src/lib/friendInvitePreview.js";
+import {lookupInviteFromDatabase,inviteLookupBackend} from "./api/_lib/inviteLookup.js";
 import {pagePreviewFor,isMetadataPath} from "./private/src/lib/pageMetadata.js";
 import {puppyService} from "./private/src/lib/supabaseConfig.js";
 import {isRestrictedPath,restrictedResponse} from "./private/src/lib/restrictedArea.js";
@@ -231,7 +232,8 @@ export default async function middleware(request){
   :getPuppySharePreview(url.search);
  if((isAccount||inviteCode)&&preview){
   const search=inviteCode?"?mode=register&invite="+encodeURIComponent(inviteCode):url.search;
-  const username=await lookupInviteUsername(search,{url:process.env.SUPABASE_URL||puppyService.url,key:process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY});
+  const backend=inviteLookupBackend()||{url:process.env.SUPABASE_URL||puppyService.url,key:process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY};
+  const username=await lookupInviteFromDatabase(inviteCode||new URLSearchParams(search).get("invite"),backend);
   preview=inviteCode?invitePathPreview(inviteCode,username):invitePreview(url.search,username);
  }else if(preview){
   try{

@@ -1,5 +1,4 @@
 import {friendInviteUrl,readInviteCode} from "./friendInvite.js";
-import {isValidPupFriendCode} from "../game/src/components/pupFriendCode.js";
 const SITE="https://puppy-clicker.vercel.app";
 const usernamePattern=/^[A-Za-z0-9_-]{3,20}$/;
 export function invitePreview(search,username){
@@ -15,30 +14,22 @@ export function invitePreview(search,username){
   imageAlt:"Puppy Clicker game logo",card:"summary",imageWidth:null,imageHeight:null
  };
 }
-// Inviter identity is looked up server-side. Never accept an unverified username in the URL.
-// Return only the public Paw ID username; no private account data or service key is returned.
-export async function lookupInviteUsername(search,{url,key,fetcher=fetch}={}){
+// Inviter identity is looked up by the website API. The browser never
+// reads locked account views, and never receives private columns.
+export async function lookupInviteUsername(search,{fetcher=fetch,origin}={}){
  const code=readInviteCode(search);
- if(!code||new URLSearchParams(search).get("mode")!=="register"||!url||!key)return null;
- const headers={apikey:key,accept:"application/json"};
- if(!key.startsWith("sb_secret_"))headers.Authorization="Bearer "+key;
- const query=async(table,filters)=>{
-  const endpoint=new URL("/rest/v1/"+table,url);
-  for(const [k,v] of Object.entries({...filters,limit:"2"}))endpoint.searchParams.set(k,v);
-  const response=await fetcher(endpoint,{headers,cache:"no-store",signal:AbortSignal.timeout(1500)});
-  if(!response.ok)return null;
-  const rows=await response.json();
-  return Array.isArray(rows)&&rows.length===1?rows[0]:null;
- };
+ if(!code||new URLSearchParams(search).get("mode")!=="register")return null;
  try{
-  if(!isValidPupFriendCode(code)&&usernamePattern.test(code)){
-   const byName=await query("pup_accounts",{select:"username",username:"ilike."+code.replace(/[%_\\]/g,"\\$&"),status:"eq.active"});
-   if(byName?.username)return byName.username;
-  }
-  const player=await query("pupeye_players",{select:"id",friend_code:"eq."+code,status:"eq.active"});
-  if(!player?.id||!/^[0-9a-f-]{36}$/i.test(player.id))return null;
-  const account=await query("pup_accounts",{select:"username",player_uuid:"eq."+player.id,status:"eq.active"});
-  return typeof account?.username==="string"&&usernamePattern.test(account.username)?account.username:null;
+  const base=origin||globalThis.location?.origin||SITE;
+  const endpoint=new URL("/api/invite-lookup",base);
+  endpoint.searchParams.set("invite",code);
+  const response=await fetcher(endpoint,{
+   cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(2500)
+  });
+  if(!response.ok)return null;
+  const body=await response.json();
+  const username=typeof body?.username==="string"?body.username:null;
+  return body?.exists===true&&username&&usernamePattern.test(username)?username:null;
  }catch{return null;}
 }
 
