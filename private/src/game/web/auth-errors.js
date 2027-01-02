@@ -182,6 +182,169 @@ export const AUTH_ERRORS={
   "support": "Puppy care action unavailable (cooldown or state).",
   "user": "That care action is not available right now."
  },
+ "CATEYE_COOLDOWN": {
+  "category": "account",
+  "support": "PupEye fair-play cooldown is active for this account.",
+  "user": "Fair-play check is cooling down. Wait a bit and try again."
+ },
+ "CATEYE_FAIRPLAY_HOLD": {
+  "category": "account",
+  "support": "Account has an active PupEye fair-play hold. Check enforcement status.",
+  "user": "Your account is on a fair-play hold. Open PupEye status for details."
+ },
+ "CATEYE_FAIRPLAY_UNAVAILABLE": {
+  "category": "server",
+  "support": "PupEye fair-play service is unavailable on the server side. Check PupEye/paw-id-auth logs.",
+  "user": "Fair-play verification is temporarily unavailable. Try again shortly."
+ },
+ "CATEYE_SIGNAL_INVALID": {
+  "category": "account",
+  "support": "Invalid PupEye fair-play signal received (app bug, tampering, or version mismatch).",
+  "user": "Fair-play verification failed. Restart the app and try again."
+ },
+ "CATEYE_WEB_ENFORCEMENT_UNAVAILABLE": {
+  "category": "server",
+  "support": "The web PupEye gate RPC failed, so the action was refused to be safe. Check cateye_web_gate and the logs.",
+  "user": "Security check is temporarily unavailable. Try again shortly."
+ },
+ "CATEYE_WEB_RATE_LIMIT": {
+  "category": "account",
+  "plain": "Too many attempts in a short time",
+  "support": "Web PupEye rate limit hit for this account/action.",
+  "user": "Too many actions right now. Slow down and try again in a bit."
+ },
+ "CAT_ACTION_INVALID": {
+  "category": "user",
+  "support": "The request was malformed. Likely an app bug or tampering, not a user mistake.",
+  "user": "That action was not valid. Refresh the page and try again."
+ },
+ "CAT_CASINO_ANDROID_ROUND_PENDING": {
+  "category": "account",
+  "support": "A previous Android casino round is still pending settlement.",
+  "user": "A casino round is still finishing. Wait a moment and try again."
+ },
+ "CAT_CATALOG_UNAVAILABLE": {
+  "category": "server",
+  "support": "The game catalog could not be loaded from the server.",
+  "user": "Game data could not be loaded. Try again shortly."
+ },
+ "CAT_CLOUD_SEED_UNAVAILABLE": {
+  "category": "server",
+  "support": "First-visit Kitty Tap cloud save seeding failed on the server. Check paw-id-auth logs and the paw_id_saves table.",
+  "user": "Your Kitty Tap cloud save could not be set up. Please try again in a moment."
+ },
+ "CAT_CLOUD_UNAVAILABLE": {
+  "category": "server",
+  "support": "Generic cloud fallback error on the client. Check which call failed in the logs.",
+  "user": "Kitty Tap cloud is temporarily unavailable. Try again shortly."
+ },
+ "CAT_CLOUD_WRITE_UNAVAILABLE": {
+  "category": "server",
+  "support": "Cloud save write failed on the server. Check the paw-id-auth logs.",
+  "user": "Cloud progress could not be saved right now. Try again shortly."
+ },
+ "CAT_DISPLAY_NAME_INVALID": {
+  "category": "user",
+  "plain": "The display name did not pass validation",
+  "support": "The display name did not pass validation.",
+  "user": "Display name must be 1–30 characters: letters, numbers, spaces, . _ ’ or -."
+ },
+ "CAT_ENFORCEMENT_UNAVAILABLE": {
+  "category": "server",
+  "support": "The ban/enforcement check could not run, so the login was refused to be safe. Check the enforcement side and paw-id-auth logs.",
+  "user": "Sign-in could not be verified. Try again shortly."
+ },
+ "CAT_GAMEPLAY_ACTION_INVALID": {
+  "category": "user",
+  "support": "Invalid gameplay action sent by the client (app bug or tampering).",
+  "user": "That gameplay action is not valid."
+ },
+ "CAT_GAMEPLAY_REJECTED": {
+  "category": "account",
+  "support": "Gameplay action rejected by server rules (fair play or state).",
+  "user": "That gameplay action was not accepted. Refresh and try again."
+ },
+ "CAT_NEEDS_REST": {
+  "category": "account",
+  "support": "Gameplay energy rule: the kitty must rest.",
+  "user": "This kitty needs rest before playing again."
+ },
+ "CAT_NOTIFICATIONS_UNAVAILABLE": {
+  "category": "server",
+  "support": "Notifications service failed on the server. Check the paw-id-auth logs.",
+  "user": "Notifications are temporarily unavailable."
+ },
+ "CAT_NOTIFICATION_ACTION_INVALID": {
+  "category": "user",
+  "support": "Malformed notification request (app bug or tampering).",
+  "user": "That notification action is not valid."
+ },
+ "CAT_NOTIFICATION_ID_INVALID": {
+  "category": "user",
+  "support": "Malformed notification request (app bug or tampering).",
+  "user": "That notification is not valid."
+ },
+ "CAT_OPERATION_ID_INVALID": {
+  "category": "user",
+  "support": "Gameplay operation id failed validation (app bug or tampering).",
+  "user": "That action could not be recorded. Restart the app and try again."
+ },
+ "CAT_OPERATION_ID_REUSED": {
+  "category": "account",
+  "support": "Duplicate gameplay operation id; the action was already applied.",
+  "user": "That action was already recorded. Refresh to see your latest progress."
+ },
+ "CAT_OPERATION_LEDGER_UNAVAILABLE": {
+  "category": "server",
+  "support": "The gameplay ledger is unavailable on the server. Check the paw-id-auth logs.",
+  "user": "Progress could not be saved right now. Try again shortly."
+ },
+ "CAT_OWNER_DEVICE_UNAVAILABLE": {
+  "category": "account",
+  "support": "The registered Android owner installation is unavailable. Direct them to the Android app or recovery.",
+  "user": "Your Android PupEye owner installation is unavailable. Open the registered Android app or use account recovery."
+ },
+ "CAT_PREFERENCES_INVALID": {
+  "category": "user",
+  "support": "Synced preference payload failed the allowlist validation. Likely an app bug or tampering.",
+  "user": "Those preferences could not be synced. Your settings on this device were not changed."
+ },
+ "CAT_PREFERENCES_UNAVAILABLE": {
+  "category": "server",
+  "support": "Account preference sync storage is unavailable. Check the player_preferences migration and paw-id-auth logs.",
+  "user": "Preference sync is temporarily unavailable. Your settings on this device still work."
+ },
+ "CAT_RECOVERY_EMAIL_SYNC_UNAVAILABLE": {
+  "category": "server",
+  "support": "The recovery email could not be saved on the server. Check the paw-id-auth logs.",
+  "user": "Account recovery is temporarily unavailable. Try again shortly."
+ },
+ "CAT_REFERRALS_UNAVAILABLE": {
+  "category": "server",
+  "support": "Referrals service failed on the server. Check the paw-id-auth logs.",
+  "user": "Referrals are temporarily unavailable."
+ },
+ "CAT_REWARD_UNAVAILABLE": {
+  "category": "server",
+  "support": "Reward claim failed on the server or the reward is not active.",
+  "user": "That reward is not available right now."
+ },
+ "CAT_TAP_RATE_LIMIT": {
+  "category": "account",
+  "plain": "Too many attempts in a short time",
+  "support": "Too many attempts in a short time. Ask them to wait a bit and retry.",
+  "user": "Too many attempts right now. Wait a bit and try again."
+ },
+ "CAT_WEB_AUTH_UNAVAILABLE": {
+  "category": "server",
+  "support": "The auth function itself failed (this is the catch-all code, so the real exception is only in the server logs). Open Supabase, Edge Functions, paw-id-auth, Logs, and look at this exact time.",
+  "user": "Paw ID sign-in is temporarily unavailable. Try again shortly."
+ },
+ "CAT_WEB_SAVE_UNAVAILABLE": {
+  "category": "server",
+  "support": "Web cloud save is unavailable on the server. Check the paw-id-auth logs.",
+  "user": "Cloud progress could not be saved right now. Try again shortly."
+ },
  "CHANNEL_UNAVAILABLE": {
   "category": "user",
   "plain": "Channel unavailable",
@@ -884,6 +1047,11 @@ export const AUTH_ERRORS={
   "support": "The IP ban payload failed address validation.",
   "user": "That IP address is not valid."
  },
+ "INVALID_KITTY_STYLE": {
+  "category": "user",
+  "support": "Kitty style value failed validation.",
+  "user": "That kitty style is not valid."
+ },
  "INVALID_KOTLIN_SAVE": {
   "category": "account",
   "support": "Android (Kotlin) save failed validation on the server.",
@@ -1302,6 +1470,16 @@ export const AUTH_ERRORS={
   "plain": "Discord DM verification unavailable",
   "support": "paw-id-auth could not reach the Paw ID bot or read or write the Discord DM verification records. Check the paw-id-auth logs and the bot.",
   "user": "Discord DM verification is temporarily unavailable. Please try again shortly."
+ },
+ "PAW_ID_DETAILS_UNAVAILABLE": {
+  "category": "server",
+  "support": "Account details could not be loaded from the server. Check the paw-id-auth logs.",
+  "user": "Your account details are temporarily unavailable. Try again shortly."
+ },
+ "PAW_ID_UPDATE_FAILED": {
+  "category": "server",
+  "support": "Saving the account changes failed on the server. Check the paw-id-auth logs.",
+  "user": "Your changes could not be saved. Try again."
  },
  "PLAYER_IDENTITY_CONFLICT": {
   "category": "account",

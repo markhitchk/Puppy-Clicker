@@ -7,11 +7,20 @@
 // (cloud-save-read, gameplay, account-update,
 // parental-settings-update, preferences-*), plus username-exists
 // (2027-01-01, sign-in existence check; see usernameExists.ts).
+// Kitty Tap origin (exact https://kittytap.vercel.app) routes the
+// game-scoped actions (crossPlay group, notifications-*,
+// referral-*, fairplay-*, status save/player reads) to Kitty
+// tables/RPCs via kittyCrossPlay.ts + KITTY_GAME below, so a Kitty
+// session never reads or writes the Puppy save. Identity actions
+// (register/login/Discord/passkey/sessions/credentials) stay shared
+// Paw ID on both origins.
 // Helper modules are
 // copies of pup-web-auth's, kept beside this file so the dashboard
 // bundle is self-contained apart from ../_shared imports.
 import {createClient} from "npm:@supabase/supabase-js@2.117.1";
 import {crossPlay,CrossPlayError} from "./crossPlay.ts";
+import {kittyCrossPlay,CrossPlayError as KittyCrossPlayError}
+ from "./kittyCrossPlay.ts";
 import {newBetaKotlinSave} from "../_shared/beta-economy.ts";
 import {createHash} from "node:crypto";
 import {offerDiscordRegistration,registerDiscordWebAccount} from "./discordRegistration.ts";
@@ -60,6 +69,49 @@ const friendCodeForOrigin=(value,origin)=>{
  const code=value.trim().toUpperCase();
  return code.startsWith("PUP-")?"KITTY-"+code.slice(4):value;
 };
+// Game-scoped backend selection, derived ONLY from the exact Origin
+// allowlist above (never the body). Puppy values are the original
+// pup-*/pupeye_* names verbatim; Kitty values are the cat-*/cateye_*
+// names from Kitty Tap's cat-web-auth, which is not deployed.
+const PUPPY_GAME={
+ gateRpc:"pupeye_web_gate",gateUnavailable:"PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE",
+ gateRateLimit:"PUPEYE_WEB_RATE_LIMIT",
+ referralClaimRpc:"pup_referral_claim",referralStatusRpc:"pup_referral_status",
+ strictScanRpc:"pupeye_web_strict_scan",referralsUnavailable:"PUP_REFERRALS_UNAVAILABLE",
+ notificationsTable:"pup_system_notifications",
+ notificationsUnavailable:"PUP_NOTIFICATIONS_UNAVAILABLE",
+ notificationActionInvalid:"PUP_NOTIFICATION_ACTION_INVALID",
+ notificationIdInvalid:"PUP_NOTIFICATION_ID_INVALID",
+ giftSyncRpc:"pup_player_gift_inbox_sync",rewardInboxRpc:"pup_reward_inbox",
+ rewardInboxReadRpc:"pup_reward_inbox_read",
+ fairplayStatusRpc:"pupeye_web_fairplay_status",
+ fairplayRecordRpc:"pupeye_web_fairplay_record",
+ fairplayUnavailable:"PUPEYE_FAIRPLAY_UNAVAILABLE",signalInvalid:"PUPEYE_SIGNAL_INVALID",
+ playersTable:"pupeye_players",installationsTable:"pupeye_installations",
+ savesTable:"pup_account_saves",credentialLinksTable:"pup_credential_links",
+ detailsUnavailable:"PUP_ACCOUNT_DETAILS_UNAVAILABLE",
+ recoveryEmailSyncUnavailable:"PUP_RECOVERY_EMAIL_SYNC_UNAVAILABLE",
+ syntheticEmailSuffix:"@accounts.puppyclicker.invalid"};
+const KITTY_GAME={
+ gateRpc:"cateye_web_gate",gateUnavailable:"CATEYE_WEB_ENFORCEMENT_UNAVAILABLE",
+ gateRateLimit:"CATEYE_WEB_RATE_LIMIT",
+ referralClaimRpc:"cat_referral_claim",referralStatusRpc:"cat_referral_status",
+ strictScanRpc:"cateye_web_strict_scan",referralsUnavailable:"CAT_REFERRALS_UNAVAILABLE",
+ notificationsTable:"cat_system_notifications",
+ notificationsUnavailable:"CAT_NOTIFICATIONS_UNAVAILABLE",
+ notificationActionInvalid:"CAT_NOTIFICATION_ACTION_INVALID",
+ notificationIdInvalid:"CAT_NOTIFICATION_ID_INVALID",
+ giftSyncRpc:"cat_player_gift_inbox_sync",rewardInboxRpc:"cat_reward_inbox",
+ rewardInboxReadRpc:"cat_reward_inbox_read",
+ fairplayStatusRpc:"cateye_web_fairplay_status",
+ fairplayRecordRpc:"cateye_web_fairplay_record",
+ fairplayUnavailable:"CATEYE_FAIRPLAY_UNAVAILABLE",signalInvalid:"CATEYE_SIGNAL_INVALID",
+ playersTable:"cateye_players",installationsTable:"cateye_installations",
+ savesTable:"paw_id_saves",credentialLinksTable:"cat_credential_links",
+ detailsUnavailable:"PAW_ID_DETAILS_UNAVAILABLE",
+ recoveryEmailSyncUnavailable:"CAT_RECOVERY_EMAIL_SYNC_UNAVAILABLE",
+ syntheticEmailSuffix:"@accounts.kittyclicker.invalid"};
+const gameForOrigin=origin=>origin===KITTY_ORIGIN?KITTY_GAME:PUPPY_GAME;
 const json=(status,body,origin)=>new Response(JSON.stringify(body),{
  status,headers:{"content-type":"application/json","cache-control":"no-store",
   ...(SAFE_ORIGINS.has(origin)?{"access-control-allow-origin":origin}:{}),
@@ -221,12 +273,12 @@ async function linkedAuthUser(account){
 }
 // PupEye Web: verified-account rate limiting for server-authoritative actions.
 // Browser telemetry is never treated as Android Keystore/device attestation.
-async function enforceWebPupEye(account,action){
- const {data,error}=await admin.rpc('pupeye_web_gate',{
+async function enforceWebPupEye(account,action,game=PUPPY_GAME){
+ const {data,error}=await admin.rpc(game.gateRpc,{
   p_account_uuid:account.id,p_action:action
  });
- if(error)throw new PublicError(503,'PUPEYE_WEB_ENFORCEMENT_UNAVAILABLE');
- if(data!==true)throw new PublicError(429,'PUPEYE_WEB_RATE_LIMIT');
+ if(error)throw new PublicError(503,game.gateUnavailable);
+ if(data!==true)throw new PublicError(429,game.gateRateLimit);
 }
 // IP bans stop a banned player minting a fresh account, signing in to an
 // existing alt, or playing from the banned address. Uses the same clientIp
@@ -754,60 +806,63 @@ export async function handleWebAuthRequest(req,auditContext){
     assertIpAllowed
    });
    if(body.action==="referral-status"||body.action==="referral-claim"){
+    const game=gameForOrigin(origin);
     const {account}=await currentSession(req);
-    await enforceWebPupEye(account,'profile');
+    await enforceWebPupEye(account,'profile',game);
     // Refresh also queues the next verified referral, never deposits currency.
-    const queued=await admin.rpc("pup_referral_claim",{p_inviter:account.id});
-    if(queued.data?.queued>0){const scan=await admin.rpc("pupeye_web_strict_scan",{p_account:account.id,p_kind:"reward"});if(scan.error)console.error("PupEye referral review unavailable");}
-    if(queued.error)throw new PublicError(503,"PUP_REFERRALS_UNAVAILABLE");
-    const {data,error}=await admin.rpc("pup_referral_status",{p_inviter:account.id});
-    if(error)throw new PublicError(503,"PUP_REFERRALS_UNAVAILABLE");
+    const queued=await admin.rpc(game.referralClaimRpc,{p_inviter:account.id});
+    if(queued.data?.queued>0){const scan=await admin.rpc(game.strictScanRpc,{p_account:account.id,p_kind:"reward"});if(scan.error)console.error("PupEye referral review unavailable");}
+    if(queued.error)throw new PublicError(503,game.referralsUnavailable);
+    const {data,error}=await admin.rpc(game.referralStatusRpc,{p_inviter:account.id});
+    if(error)throw new PublicError(503,game.referralsUnavailable);
     return json(200,{referrals:data},origin);
    }
    if(body.action==="notifications-read"){
     // Derive recipient exclusively from the verified Supabase Auth session.
     // A browser cannot select another player's inbox by supplying an ID.
+    const game=gameForOrigin(origin);
     const {account}=await currentSession(req);
-    await enforceWebPupEye(account,'notifications');
-    const {data,error}=await admin.from("pup_system_notifications")
+    await enforceWebPupEye(account,'notifications',game);
+    const {data,error}=await admin.from(game.notificationsTable)
      .select("id,kind,title,body,created_at,read_at")
      .eq("player_uuid",account.player_uuid)
      .is("dismissed_at",null)
      .order("created_at",{ascending:false}).limit(100);
-    if(error)throw new PublicError(503,"PUP_NOTIFICATIONS_UNAVAILABLE");
-    const queued=await admin.rpc("pup_referral_claim",{p_inviter:account.id});
-    if(queued.data?.queued>0){const scan=await admin.rpc("pupeye_web_strict_scan",{p_account:account.id,p_kind:"reward"});if(scan.error)console.error("PupEye referral review unavailable");}
+    if(error)throw new PublicError(503,game.notificationsUnavailable);
+    const queued=await admin.rpc(game.referralClaimRpc,{p_inviter:account.id});
+    if(queued.data?.queued>0){const scan=await admin.rpc(game.strictScanRpc,{p_account:account.id,p_kind:"reward"});if(scan.error)console.error("PupEye referral review unavailable");}
     if(queued.error)console.error("Could not queue referral reward");
-    const playerGifts=await admin.rpc("pup_player_gift_inbox_sync",{p_account:account.id});
-    if(playerGifts.error)throw new PublicError(503,"PUP_NOTIFICATIONS_UNAVAILABLE");
-    const rewards=await admin.rpc("pup_reward_inbox",{p_account:account.id});
-    if(rewards.error||!Array.isArray(rewards.data))throw new PublicError(503,"PUP_NOTIFICATIONS_UNAVAILABLE");
+    const playerGifts=await admin.rpc(game.giftSyncRpc,{p_account:account.id});
+    if(playerGifts.error)throw new PublicError(503,game.notificationsUnavailable);
+    const rewards=await admin.rpc(game.rewardInboxRpc,{p_account:account.id});
+    if(rewards.error||!Array.isArray(rewards.data))throw new PublicError(503,game.notificationsUnavailable);
     return json(200,{notifications:[...rewards.data,...(data||[]).map(row=>({
      id:row.id,kind:row.kind,title:row.title,body:row.body,
      createdAt:row.created_at,read:row.read_at!==null
     }))].slice(0,100)},origin);
    }
    if(body.action==="notifications-mark"){
+    const game=gameForOrigin(origin);
     const {account}=await currentSession(req);
-    await enforceWebPupEye(account,'notifications');
+    await enforceWebPupEye(account,'notifications',game);
     const mode=body.mode;
     if(!["read-one","read-all","clear-read"].includes(mode))
-     throw new PublicError(400,"PUP_NOTIFICATION_ACTION_INVALID");
+     throw new PublicError(400,game.notificationActionInvalid);
     const now=new Date().toISOString();
-    let update=admin.from("pup_system_notifications")
+    let update=admin.from(game.notificationsTable)
      .update(mode==="clear-read"?{dismissed_at:now}:{read_at:now})
      .eq("player_uuid",account.player_uuid).is("dismissed_at",null);
     if(mode==="read-one"){
      if(typeof body.id!=="string"||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(body.id))
-      throw new PublicError(400,"PUP_NOTIFICATION_ID_INVALID");
+      throw new PublicError(400,game.notificationIdInvalid);
      update=update.eq("id",body.id).is("read_at",null);
     }else if(mode==="read-all")update=update.is("read_at",null);
     else update=update.not("read_at","is",null);
     const {error}=await update;
-    if(error)throw new PublicError(503,"PUP_NOTIFICATIONS_UNAVAILABLE");
+    if(error)throw new PublicError(503,game.notificationsUnavailable);
     if(mode!=="clear-read"){
-     const rewardRead=await admin.rpc("pup_reward_inbox_read",{p_account:account.id,p_id:mode==="read-one"?body.id:null});
-     if(rewardRead.error)throw new PublicError(503,"PUP_NOTIFICATIONS_UNAVAILABLE");
+     const rewardRead=await admin.rpc(game.rewardInboxReadRpc,{p_account:account.id,p_id:mode==="read-one"?body.id:null});
+     if(rewardRead.error)throw new PublicError(503,game.notificationsUnavailable);
     }
     return json(200,{updated:true},origin);
    }
@@ -857,34 +912,37 @@ export async function handleWebAuthRequest(req,auditContext){
     }},origin);
    // These public-facing details are read only from the authenticated owner's
    // authoritative player and save records, never from browser-supplied IDs.
+   const game=gameForOrigin(origin);
    const [{data:player,error:pe},{data:installation,error:ie},
     {data:save,error:se},{data:credentials,error:ce}]=await Promise.all([
-    admin.from("pupeye_players").select("friend_code,guild_role,discord_username,discord_global_name,discord_avatar_hash,discord_email")
+    admin.from(game.playersTable).select("friend_code,guild_role,discord_username,discord_global_name,discord_avatar_hash,discord_email")
      .eq("id",account.player_uuid).maybeSingle(),
     account.active_installation_uuid
-     ? admin.from("pupeye_installations").select("player_uuid,active,revoked_at")
+     ? admin.from(game.installationsTable).select("player_uuid,active,revoked_at")
        .eq("id",account.active_installation_uuid).maybeSingle()
      : Promise.resolve({data:null,error:null}),
-    admin.from("pup_account_saves").select("account_uuid,origin_platform,installation_uuid")
+    admin.from(game.savesTable).select("account_uuid,origin_platform,installation_uuid")
      .eq("player_uuid",account.player_uuid).maybeSingle(),
-    admin.from("pup_credential_links").select("auth_user_id,email")
+    admin.from(game.credentialLinksTable).select("auth_user_id,email")
      .eq("account_uuid",account.id).maybeSingle()
    ]);
-   if(pe||ie||se||ce)throw new PublicError(503,"PUP_ACCOUNT_DETAILS_UNAVAILABLE");
+   if(pe||ie||se||ce)throw new PublicError(503,game.detailsUnavailable);
    // A support contact is NOT a recovery email. Only the email verified
    // directly by Supabase Auth can receive a real password reset link.
    const confirmedEmail=typeof user.email==="string"&&user.email_confirmed_at
+    &&!user.email.toLowerCase().endsWith(game.syntheticEmailSuffix)
     &&!user.email.toLowerCase().endsWith("@accounts.puppyclicker.invalid")
+    &&!user.email.toLowerCase().endsWith("@accounts.kittyclicker.invalid")
     ?user.email.toLowerCase():null;
    // A confirmed Auth email change must also update the native/web username
    // credential mapping. Otherwise Android password sign-in would still try
    // the previous synthetic email and stop working after email verification.
    if(confirmedEmail&&credentials?.auth_user_id===user.id
       &&credentials.email?.toLowerCase()!==confirmedEmail){
-    const {error:syncError}=await admin.from("pup_credential_links")
+    const {error:syncError}=await admin.from(game.credentialLinksTable)
      .update({email:confirmedEmail}).eq("account_uuid",account.id)
      .eq("auth_user_id",user.id);
-    if(syncError)throw new PublicError(503,"PUP_RECOVERY_EMAIL_SYNC_UNAVAILABLE");
+    if(syncError)throw new PublicError(503,game.recoveryEmailSyncUnavailable);
    }
    const owned=!!installation&&installation.player_uuid===account.player_uuid
     &&installation.active===true&&!installation.revoked_at;
@@ -909,6 +967,7 @@ export async function handleWebAuthRequest(req,auditContext){
     guildRole:player?.guild_role||null,
     status:"VERIFIED",
     pupeyeWeb:{mode:"server-verified",deviceAttestation:false},
+    ...(origin===KITTY_ORIGIN?{cateyeWeb:{mode:"server-verified",deviceAttestation:false}}:{}),
     linkedFromPlay:webOnly?null:connected,
     webOnly,
     gameplayWritable:webOnly||connected,
@@ -1088,11 +1147,12 @@ export async function handleWebAuthRequest(req,auditContext){
   }
   if(body.action==="fairplay-status"||body.action==="fairplay-signal"){
    // Logged-in, own-account only. Client timing is advisory, never authoritative.
+   const game=gameForOrigin(origin);
    const {account}=await currentSession(req);
-   await enforceWebPupEye(account,"profile");
+   await enforceWebPupEye(account,"profile",game);
    if(body.action==="fairplay-status"){
-    const {data,error}=await admin.rpc("pupeye_web_fairplay_status",{p_account_uuid:account.id});
-    if(error||!data)throw new PublicError(503,"PUPEYE_FAIRPLAY_UNAVAILABLE");
+    const {data,error}=await admin.rpc(game.fairplayStatusRpc,{p_account_uuid:account.id});
+    if(error||!data)throw new PublicError(503,game.fairplayUnavailable);
     return json(200,{fairplay:data},origin);
    }
    const sampleCount=Number(body.sampleCount),windowMs=Number(body.windowMs),
@@ -1100,18 +1160,23 @@ export async function handleWebAuthRequest(req,auditContext){
    if(!Number.isInteger(sampleCount)||sampleCount<80||sampleCount>2000||
       !Number.isInteger(windowMs)||windowMs<15000||windowMs>120000||
       !Number.isFinite(coefficientVariation)||coefficientVariation<0||coefficientVariation>10)
-    throw new PublicError(400,"PUPEYE_SIGNAL_INVALID");
-   const {data,error}=await admin.rpc("pupeye_web_fairplay_record",{
+    throw new PublicError(400,game.signalInvalid);
+   const {data,error}=await admin.rpc(game.fairplayRecordRpc,{
     p_account_uuid:account.id,p_signal:"client_regular_timing",
     p_observation:{sampleCount,windowMs,coefficientVariation}
    });
-   if(error||!data)throw new PublicError(503,"PUPEYE_FAIRPLAY_UNAVAILABLE");
+   if(error||!data)throw new PublicError(503,game.fairplayUnavailable);
    return json(200,{accepted:true,fairplay:data},origin);
   }
   if(["cloud-save-read","gameplay","account-update","parental-settings-update","preferences-read","preferences-update"].includes(body.action)){
    const {account,token,sessionPolicy}=await currentSession(req);
-   await enforceWebPupEye(account,body.action==='gameplay'?'gameplay':'profile');
-   const outcome=await crossPlay(admin,account,body,sessionPolicy);
+   await enforceWebPupEye(account,body.action==='gameplay'?'gameplay':'profile',
+    gameForOrigin(origin));
+   // Exact-origin routing: Kitty Tap sessions only ever touch Kitty
+   // save/preference tables; Puppy sessions only Puppy tables.
+   const outcome=origin===KITTY_ORIGIN
+    ?await kittyCrossPlay(admin,account,body,sessionPolicy)
+    :await crossPlay(admin,account,body,sessionPolicy);
    // A profile change clears every other session for the account.
    if(body.action==="account-update"&&outcome?.updated)
     await clearSessionsOnChange(req,account,token);
@@ -1232,8 +1297,11 @@ export async function handleWebAuthRequest(req,auditContext){
   if(!(e instanceof PublicError)){
    console.error("Pup web auth request failed (details withheld from client)");
   }
-  return json(e instanceof PublicError||e instanceof CrossPlayError?e.status:503,{
-   error:e instanceof PublicError||e instanceof CrossPlayError?e.code:"PUP_WEB_AUTH_UNAVAILABLE"
+  const known=e instanceof PublicError||e instanceof CrossPlayError||
+   e instanceof KittyCrossPlayError;
+  return json(known?e.status:503,{
+   error:known?e.code:origin===KITTY_ORIGIN?"CAT_WEB_AUTH_UNAVAILABLE"
+    :"PUP_WEB_AUTH_UNAVAILABLE"
   },origin);
  }
 }

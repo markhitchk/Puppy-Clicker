@@ -23,13 +23,14 @@
 // auth-options/auth-verify are unauthenticated by
 // design; signed-in actions validate the bearer in code, same as
 // both predecessor functions). Files: this index.ts, web.ts,
-// passkey.ts, crossPlay.ts, discordRegistration.ts,
+// passkey.ts, crossPlay.ts, kittyCrossPlay.ts (Kitty-origin
+// cloud-save/gameplay, Kitty tables only), discordRegistration.ts,
 // discordSignup.ts, discordDm.ts, joinSource.ts,
 // legacyCasinoRecovery.ts, usernameExists.ts, plus
 // the ../_shared modules web.ts/passkey.ts import (auth-discord-
 // webhook, auth-errors, beta-economy, web-activity,
-// reserved-names, parental-settings, session-policy and their
-// transitive _shared deps). Old pup-web-auth and paw-id-passkey
+// reserved-names, parental-settings, session-policy, the
+// _shared/kitty/* economy variants and their transitive deps). Old pup-web-auth and paw-id-passkey
 // stay deployed as rollback until both clients are verified here.
 import {handleWebAuthRequest,admin,SAFE_ORIGINS} from "./web.ts";
 import {handlePasskeyRequest} from "./passkey.ts";
