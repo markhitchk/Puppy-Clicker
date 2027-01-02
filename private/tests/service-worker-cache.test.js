@@ -8,8 +8,8 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 // The v2 bump must evict every older cache on activate, not just rename.
 test('service worker cache bump evicts stale shells',()=>{
  const sw=read('../public/sw.js');
- assert.match(sw,/const CACHE="puppy-clicker-shell-v22";/);
- assert.doesNotMatch(sw,/puppy-clicker-shell-v(?:[23456789]|1[0-9]|2[01])\b/);
+ assert.match(sw,/const CACHE="puppy-clicker-shell-v23";/);
+ assert.doesNotMatch(sw,/puppy-clicker-shell-v(?:[23456789]|1[0-9]|2[0-2])\b/);
  // Activate deletes every cache that is not the current version, then
  // takes control of open pages immediately (with skipWaiting on install).
  assert.match(sw,/caches\.keys\(\)\.then\(keys=>Promise\.all\(keys\.filter\(k=>k!==CACHE\)\.map\(k=>caches\.delete\(k\)\)\)\)/);

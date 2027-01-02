@@ -56,10 +56,14 @@ test("stepped flow: Sign in -> Verify -> Session, Verify routed in gate",()=>{
   "Verify screen renders before the Session screen");
  assert.match(gate,/verifyPassedKey!==pendingKey/);
  assert.match(gate,/setVerifyPassedKey\(pendingKey\)/);
- // Never blocking: Skip for now and Continue both advance.
- assert.match(flow,/Skip for now/);
+ // Discord DM never blocks, but a verified email is required
+ // (option C): Continue and Skip-Discord are disabled while the
+ // email gate is up, and Skip skips Discord DM only.
+ assert.match(flow,/Skip Discord DM for now/);
  assert.match(flow,/>Continue<\/button>/);
- assert.match(flow,/never blocks sign-in/);
+ assert.match(flow,/disabled=\{emailRequired\}/);
+ assert.match(flow,/Discord DM never blocks sign-in/);
+ assert.match(flow,/REQUIRED for every Paw ID/);
  assert.match(flow,/verification only — it never signs you in/);
  // Already DM-verified (Mark 2027-01-01: verify regardless of
  // account-settings verification, skip allowed): badge AND the
@@ -67,8 +71,8 @@ test("stepped flow: Sign in -> Verify -> Session, Verify routed in gate",()=>{
  // !verified.
  assert.match(flow,/Verified via Discord DM/);
  assert.match(flow,/Verify again with a Discord DM/);
- assert.doesNotMatch(flow,/\{!verified\?<button[^>]*>Skip for now/);
- assert.match(flow,/<button type="button" className="pup-auth-popup-secondary" onClick=\{onContinue\}>Skip for now<\/button>/);
+ assert.doesNotMatch(flow,/\{!verified\?<button[^>]*>Skip/);
+ assert.match(flow,/<button type="button" className="pup-auth-popup-secondary" disabled=\{emailRequired\} onClick=\{onContinue\}>Skip Discord DM for now<\/button>/);
  const verifyStep=flow.slice(flow.indexOf("export function VerifyStep"),
   flow.indexOf("const SESSION_CONSEQUENCES"));
  assert.ok(verifyStep.includes("{children}"),
@@ -85,7 +89,7 @@ test("stepped flow: Sign in -> Verify -> Session, Verify routed in gate",()=>{
   "../src/account/DiscordSignupForm.jsx"]){
   const source=read(file);
   assert.doesNotMatch(source,/goes straight to/,file);
-  assert.match(source,/optional <strong>Verify<\/strong>/,file);
+  assert.match(source,/verified email required; Discord DM optional/,file);
  }
  assert.match(flow,/<AuthStepBar step=\{3\}\/>/);
  // Dedicated screen blocks the app while the marker is armed.
@@ -144,7 +148,7 @@ test("Discord button is blurple with the real logo; register fields kept",()=>{
  assert.match(css,/\.pup-discord-blurple\{[^}]*background:#5865f2/);
  const register=read("../src/account/WebRegister.jsx");
  for(const expected of [/Generate username/,/Generate strong password/,
-  /Confirm password/,/Support contact &amp; recovery email/,/JoinSourceFields/,
+  /Confirm password/,/Email address \(required\)/,/JoinSourceFields/,
   /Terms of Use/,/Privacy Policy/,/Register with Discord/,
   /Discord DM verification codes/])
   assert.match(register,expected);

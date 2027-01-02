@@ -5,7 +5,8 @@ import {formatDmVerifiedDate} from "../lib/discordDmVerify.js";
 // Shared stepped sign-in flow pieces (web only): step bar
 // (1 Sign in -> 2 Verify -> 3 Session; the Verify step was
 // restored 2027-01-01 at Mark's request — Discord DM is
-// verification-only, never sign-in), the optional Verify step
+// verification-only, never sign-in), the Verify step (required email,
+// optional Discord DM)
 // routed between credentials and the dedicated post-auth
 // "Stay signed in for" screen, the signed-in summary, the
 // shared auth error pop-up and the blurple Discord button.
@@ -34,29 +35,36 @@ export function AuthStepBar({step=1,labels=["1 · Sign in","2 · Verify","3 · S
 
 // Step 2 · Verify: routed in the gate after credentials succeed
 // (password, Discord OAuth, passkey, create account) and before
-// 3 · Session. Optional and never blocking — Skip for now and
-// Continue both go to the Session screen. Discord DM is
-// verification-only, never sign-in: the panel (children, the
-// DiscordDmVerify component) only proves the linked Discord
-// account matches this Paw ID. Shown on every sign-in/create
-// account, even for an already DM-verified account (Mark
-// 2027-01-01: verify regardless of account-settings verification,
-// skip still allowed) — the panel then shows the verified badge
-// + Re-verify. Email, authenticator and SMS codes are coming soon.
-export function VerifyStep({discordLinked=false,contactEmail=null,verifiedAt=null,onContinue,children=null}){
+// 3 · Session. A verified email is REQUIRED for every Paw ID
+// (Mark, option C — new and existing, no skip): while unverified
+// the required-email card (emailGate) sits above the Discord DM
+// card and Continue/Skip cannot proceed to Session. Discord DM
+// stays optional and verification-only, never sign-in: Skip skips
+// Discord DM only, and only once the email is verified. Shown on
+// every sign-in/create account, even for an already DM-verified
+// account (badge + Re-verify). Authenticator and SMS codes are
+// coming soon.
+export function VerifyStep({discordLinked=false,verifiedAt=null,
+ emailRequired=false,verifiedEmail=null,emailGate=null,
+ onContinue,children=null}){
  const verified=!!verifiedAt;
  return <div className="pup-auth-verify">
   <h3>Verify it's you</h3>
   <AuthStepBar step={2}/>
+  {verifiedEmail?<p className="pup-auth-verified-badge" role="status"><i className="fas fa-check" aria-hidden="true"/> Verified email · {verifiedEmail}</p>:null}
   {verified?<p className="pup-auth-verified-badge" role="status"><i className="fas fa-check" aria-hidden="true"/> Verified via Discord DM{formatDmVerifiedDate(verifiedAt)?" · "+formatDmVerifiedDate(verifiedAt):""}</p>:null}
-  <p className="pup-auth-intro-text">{verified
-   ?"Verify again with a Discord DM from the Paw ID bot, or continue — this step never blocks sign-in."
-   :"Optional: prove this Paw ID is yours with a Discord DM from the Paw ID bot. This step never blocks sign-in — skip it and verify later in Account → Security."}</p>
+  <p className="pup-auth-intro-text">{emailRequired
+   ?"First, verify your email — it is required for every Paw ID. Discord DM verification below stays optional."
+   :verified
+   ?"Verify again with a Discord DM from the Paw ID bot, or continue — Discord DM never blocks sign-in."
+   :"Optional: prove this Paw ID is yours with a Discord DM from the Paw ID bot. Discord DM never blocks sign-in — skip it and verify later in Account → Security."}</p>
+  {emailRequired?emailGate:null}
   {children}
   {!discordLinked?<p className="pup-auth-small">Discord DM verification needs Discord linked to your Paw ID. Create your account with Discord, or add Discord auth in Account → Security, to use this.</p>:null}
-  <p className="pup-auth-small">Email{contactEmail?" codes to your contact email":""}, authenticator app and text message (SMS) codes are coming soon.</p>
-  <button type="button" className="pup-signin-submit" onClick={onContinue}>Continue</button>
-  <button type="button" className="pup-auth-popup-secondary" onClick={onContinue}>Skip for now</button>
+  <p className="pup-auth-small">Authenticator app and text message (SMS) codes are coming soon.</p>
+  <button type="button" className="pup-signin-submit" disabled={emailRequired} onClick={onContinue}>Continue</button>
+  <button type="button" className="pup-auth-popup-secondary" disabled={emailRequired} onClick={onContinue}>Skip Discord DM for now</button>
+  {emailRequired?<p className="pup-auth-small" role="status">Verify your email above to continue — Continue unlocks once your email is confirmed.</p>:null}
   <p className="pup-auth-small">Discord DM is verification only — it never signs you in, and the bot will never ask for your password.</p>
  </div>;
 }

@@ -17,9 +17,12 @@
 // on, confirmation is also sent to the synthetic internal address,
 // which can never be completed.
 //
-// Verification is best-effort by design: it must never fail or block
-// sign-up, playing, or the Stay-signed-in screen. Every entry point
-// here resolves with a result object instead of throwing.
+// A verified email is required for every Paw ID (new and existing,
+// no skip): the AccountGate email gate holds signed-in users on the
+// verification card until recoveryEmail is confirmed. Sending is
+// still best-effort — a failed send must never fail sign-up itself;
+// the gate catches the account afterwards and offers resend. Every
+// entry point here resolves with a result object instead of throwing.
 export const EMAIL_VERIFICATION_REDIRECT=
  "https://puppy-clicker.vercel.app/recovery";
 
@@ -74,19 +77,19 @@ export function emailVerificationErrorMessage(error,email){
  const address=email?" "+email:" that address";
  if(kind==="already-in-use")
   return "Your Paw ID is ready, but"+address+" is already used by "
-   +"another account, so it cannot be verified for password reset here. "
-   +"You can verify a different address any time from Account recovery.";
+   +"another account, so it cannot be verified here. A verified email "
+   +"is required for every Paw ID — verify a different address to continue.";
  if(kind==="rate-limited")
   return "Your Paw ID is ready. Verification emails are limited "
-   +"right now, so wait a little while, then resend from Account "
-   +"recovery to enable password reset.";
+   +"right now, so wait a little while, then resend. A verified email "
+   +"is required for every Paw ID before you can continue.";
  if(kind==="invalid-email")
   return "Your Paw ID is ready, but"+address+" does not look like "
-   +"a valid email address, so no verification email was sent. You can "
-   +"verify an address any time from Account recovery.";
+   +"a valid email address, so no verification email was sent. A verified "
+   +"email is required for every Paw ID — enter a valid address to continue.";
  return "Your Paw ID is ready, but the verification email could "
-  +"not be sent. You can resend it any time from Account recovery — "
-  +"verifying your email is what enables password reset.";
+  +"not be sent. Resend it from the verification step — a verified "
+  +"email is required for every Paw ID before you can continue.";
 }
 
 // Start (or resend) verification. Never throws. Result status is
@@ -106,7 +109,9 @@ export async function startSignupEmailVerification(client,email,options={}){
   if(error)throw error;
   return {status:"sent",reason:"sent",email:plan.email,
    message:"Check your inbox: we sent a verification link to "
-    +plan.email+". Confirm it to enable password reset for your Paw ID. You can keep playing either way."};
+    +plan.email+". Confirm it to finish setting up your Paw ID — a "
+    +"verified email is required for every Paw ID, and it is where "
+    +"password-reset links and security notices go."};
  }catch(error){
   const kind=emailVerificationErrorKind(error);
   return {status:"failed",reason:kind,email:plan.email,
@@ -120,4 +125,51 @@ export function emailVerificationCanResend(result){
  return !!result?.email&&(result.status==="sent"
   ||(result.status==="failed"&&result.reason!=="already-in-use"
    &&result.reason!=="invalid-email"));
+}
+
+// Gate-card send helper (RequiredEmailGate): same updateUser
+// mechanism and redirect, but messages written for a signed-in
+// user held at the required-email gate — no sign-up wording, no
+// "keep playing" / optional framing. Never throws; result status
+// is "sent" | "failed" with a player-readable message. The
+// already-in-use wording stays generic (no account enumeration
+// beyond what updateUser itself reveals).
+export function requiredEmailErrorMessage(error,email){
+ const kind=typeof error==="string"?error:emailVerificationErrorKind(error);
+ const address=email?" "+email:" that address";
+ if(kind==="already-in-use")
+  return "That email cannot be verified for this Paw ID. "
+   +"Try a different address — a verified email is required "
+   +"for every Paw ID.";
+ if(kind==="rate-limited")
+  return "Verification emails are limited right now. Wait a "
+   +"little while, then resend the verification link.";
+ if(kind==="invalid-email")
+  return "That does not look like a valid email address. "
+   +"Check it and try again.";
+ return "The verification email could not be sent. Check your "
+  +"connection and try again, or use account recovery for help.";
+}
+export async function sendRequiredEmailVerification(client,email){
+ const normalized=normalizeContactEmail(email);
+ if(!normalized)
+  return {status:"failed",reason:"invalid-email",email:null,
+   message:requiredEmailErrorMessage("invalid-email")};
+ if(!client?.auth?.updateUser)
+  return {status:"failed",reason:"unavailable",email:normalized,
+   message:requiredEmailErrorMessage("unavailable",normalized)};
+ try{
+  const {error}=await client.auth.updateUser({email:normalized},{
+   emailRedirectTo:EMAIL_VERIFICATION_REDIRECT
+  });
+  if(error)throw error;
+  return {status:"sent",reason:"sent",email:normalized,
+   message:"Check your inbox: we sent a verification link to "
+    +normalized+". Open it to verify this email, then come back "
+    +"here and choose \u201cI verified \u2014 check again.\u201d"};
+ }catch(error){
+  const kind=emailVerificationErrorKind(error);
+  return {status:"failed",reason:kind,email:normalized,
+   message:requiredEmailErrorMessage(kind,normalized)};
+ }
 }

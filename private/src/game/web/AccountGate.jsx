@@ -13,6 +13,8 @@ import {AuthStepBar,VerifyStep,StaySignedInScreen,SignedInDone,AuthErrorPopup,Mi
 import {USERNAME_EXISTS_DEBOUNCE_MS,normalizeUsernameForCheck,usernameCheckKey,
  isCheckableUsername,fetchUsernameExists,createMissingUsernameGate} from "../../lib/usernameExists.js";
 import DiscordDmVerify from "../../account/DiscordDmVerify.jsx";
+import RequiredEmailGate from "../../account/RequiredEmailGate.jsx";
+import {needsVerifiedEmail,verifiedRecoveryEmail} from "../../lib/emailGate.js";
 import {currentPasskeySupport,passkeySupportMessage,passkeyErrorMessage,signInWithPupPasskey} from "../../lib/passkeys.js";
 import {startSignupEmailVerification,emailVerificationCanResend} from "../../lib/emailVerification.js";
 import {getActivitySessionId} from "../../lib/webActivity.js";
@@ -76,20 +78,25 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const [pendingChoice,setPendingChoice]=useState(()=>pendingSessionChoice());
  const [doneInfo,setDoneInfo]=useState(null);
  // Step 2 · Verify sits between credentials and 3 · Session for
- // every fresh-auth context except recovery (recovery keeps its
- // existing flow: linked Discord / email link already prove
- // ownership, then straight to the Session choice). Keyed by the
- // pending marker's context+timestamp so the standing re-verify
- // (which re-reads the marker) never bounces the user back to
- // Verify after they pass it; a fresh sign-in re-marks the marker
- // and shows Verify again. Optional, never blocking.
+ // every fresh-auth context except recovery. A verified email is
+ // REQUIRED for every Paw ID (Mark, option C): while unverified,
+ // Verify shows the required-email card above the optional
+ // Discord DM card and Continue/Skip cannot reach Session — even
+ // on the recovery context, so Stay-signed-in/SignedInDone stay
+ // unreachable until verified (/recovery itself is never gated).
+ // Keyed by the pending marker's context+timestamp so the
+ // standing re-verify (which re-reads the marker) never bounces
+ // the user back to Verify after they pass it; a fresh sign-in
+ // re-marks the marker and shows Verify again.
  const [verifyPassedKey,setVerifyPassedKey]=useState(null);
  const pendingKey=pendingChoice?pendingChoice.context+":"+(pendingChoice.at||""):"";
  const showVerifyStep=!!pendingChoice&&!doneInfo&&!recovery
   &&pendingChoice.context!=="recovery"&&verifyPassedKey!==pendingKey;
- // Post-sign-up email verification notice (register only): shown on
- // the Stay-signed-in / done screens, never blocking either. Kept in
- // gate state because confirmSessionChoice refreshes pupAccount.
+ // Post-sign-up email verification notice (register only). While
+ // the required-email gate is up the card itself carries the
+ // sent-link state, so the notice only shows once verified.
+ // Kept in gate state because confirmSessionChoice refreshes
+ // pupAccount.
  const [emailNotice,setEmailNotice]=useState(null);
  // Set when sign-up created the Paw ID but could not link the
  // Discord account verified by DM (register returned discordLinked:false).
@@ -388,8 +395,28 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
    onSignOut={()=>client.auth.signOut()}/>;
  // Public seasonal pages may show a read-only guest preview after verification.
  if((!user||!pupAccount)&&guestFallback!==null)return guestFallback;
+ // Required verified email (option C): a signed-in account in good
+ // standing without a verified recovery email is held at the
+ // email gate — fresh flow inside 2 · Verify, restored sessions
+ // instead of children. Banned/review screens above keep
+ // precedence; guests/demo never reach here; /recovery is not
+ // wrapped by this gate and stays the escape hatch.
+ const emailGateRequired=!!user&&!!pupAccount&&!recovery
+  &&needsVerifiedEmail(pupAccount);
+ const recheckEmailGate=async()=>{
+  const account=await verifyPuppySession(client,{force:true});
+  setPupAccount(account);
+  return account;
+ };
+ const gateSignOut=()=>{
+  clearPendingSessionChoice();setPendingChoice(null);setDoneInfo(null);
+  setPublicSessionMode(false);void client.auth.signOut();
+ };
+ const requiredEmailCard=<RequiredEmailGate account={pupAccount}
+  client={client} onRecheck={recheckEmailGate} onSignOut={gateSignOut}
+  initialSentEmail={emailNotice?.status==="sent"?emailNotice.email:null}/>;
  const confirmSessionChoice=async()=>{
-  if(stayBusy)return;
+  if(stayBusy||emailGateRequired)return;
   setStayBusy(true);setStayError("");
   try{
    const session=await applySessionChoice(client,sessionChoice);
@@ -408,7 +435,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   onClose={()=>{setErrorPopup(null);setCallbackFailed(false);}}/>:null;
  // Dedicated post-auth screens block the app until the choice is made:
  // the token is provisional tab-only until confirm applies it.
- if(user&&pupAccount&&(pendingChoice||doneInfo)&&pupAccount.status!=="BANNED"&&pupAccount.status!=="REVIEW")
+ if(user&&pupAccount&&(pendingChoice||doneInfo||emailGateRequired)&&pupAccount.status!=="BANNED"&&pupAccount.status!=="REVIEW")
   return <div className="pup-auth-page" data-testid="pup-auth-page">
   <aside className="pup-auth-intro" aria-label="Welcome to Paw ID">
    <a className="pup-auth-home pup-link-button" href="/"><i className="fas fa-arrow-left" aria-hidden="true"/> Back to Puppy Clicker Home</a>
@@ -423,15 +450,19 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   </aside>
   <section ref={panelRef} className="pup-auth-form" aria-label="Paw ID authentication" data-testid="pup-auth-form">
    <PawIdLogoLockup/>
-   {doneInfo
+   {emailGateRequired&&!pendingChoice&&!doneInfo
+    ?<><AuthStepBar step={2}/>{requiredEmailCard}</>
+    :doneInfo&&!emailGateRequired
     ?<SignedInDone username={pupAccount.username} choice={doneInfo.choice} expiresAt={doneInfo.expiresAt}
       startLabel={doneInfo.context==="recovery"?"Continue":"Start playing"}
       onStart={()=>setDoneInfo(null)}/>
-    :showVerifyStep
+    :(showVerifyStep||emailGateRequired)
     ?<VerifyStep discordLinked={!!pupAccount.discordUserId}
-      contactEmail={pupAccount.contactEmail||null}
       verifiedAt={pupAccount.discordDmVerifiedAt||null}
-      onContinue={()=>setVerifyPassedKey(pendingKey)}>
+      emailRequired={emailGateRequired}
+      verifiedEmail={verifiedRecoveryEmail(pupAccount)}
+      emailGate={requiredEmailCard}
+      onContinue={()=>{if(!emailGateRequired)setVerifyPassedKey(pendingKey);}}>
       <DiscordDmVerify client={client} requestAuth={requestPuppyAuth}
        linked={!!pupAccount.discordUserId}
        verifiedAt={pupAccount.discordDmVerifiedAt||null} siteName="Puppy Clicker"/>
@@ -450,7 +481,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <p className="pup-auth-small"><i className="fas fa-triangle-exclamation" aria-hidden="true"/> Your Paw ID was created, but the Discord account you verified by DM could not be linked.</p>
     <a className="pup-link-button" href="/account#discord-account">Link Discord from your account</a>
    </div>:null}
-   {emailNotice?.message?<div className="pup-auth-email-notice" role="status">
+   {emailNotice?.message&&!emailGateRequired?<div className="pup-auth-email-notice" role="status">
     <p className="pup-auth-small"><i className="fas fa-envelope-open-text" aria-hidden="true"/> {emailNotice.message}</p>
     {emailVerificationCanResend(emailNotice)?<button type="button" className="pup-link-button"
      disabled={emailResendBusy} onClick={()=>void resendEmailVerification()}>
@@ -513,7 +544,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      <button className="pup-signin-submit" type="submit" disabled={busy||!client} aria-busy={busy?"true":undefined}>
       {busy?<><i className="fas fa-spinner fa-spin" aria-hidden="true"/> Signing in…</>:"Sign In"}
      </button>
-     <p className="pup-auth-small">After Sign In: optional <strong>Verify</strong> (Discord DM, skippable), then <strong>Stay signed in</strong>.</p>
+     <p className="pup-auth-small">After Sign In: <strong>Verify</strong> (verified email required; Discord DM optional), then <strong>Stay signed in</strong>.</p>
     </form>:null}
     {!recovery?<AuthOrDivider/>:null}
     {!recovery?<>
@@ -527,7 +558,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
     <DiscordButton disabled={busy||!client} onClick={()=>void loginDiscord()}>
      {busy?"Opening Discord…":recovery?"Recover with linked Discord":"Sign in with Discord"}
     </DiscordButton>
-    {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Paw ID. Verification codes are coming soon and are skipped for now — after recovering you'll choose how long to stay signed in.</p>:null}
+    {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Paw ID. After recovering, a verified email is required for every Paw ID before you continue.</p>:null}
     {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Paw IDs have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
     {!!error&&!recovery&&<p className="pup-auth-small">No Paw ID account yet? <button type="button" className="pup-link-button" disabled={busy}

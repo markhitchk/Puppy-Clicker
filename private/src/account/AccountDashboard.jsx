@@ -473,8 +473,8 @@ function AccountDashboard(){
        {profile.discordProfile.email?detail("Discord email",profile.discordProfile.email,
         "Returned through Discord OAuth. Not automatically a verified Supabase recovery email."):null}
       </>:null}
-      {profile.recoveryEmail?detail("Verified recovery email",profile.recoveryEmail,"Confirmed by Supabase Auth. Used for password-reset links."):detail("Verified recovery email","Not configured","Visit /recovery to link and verify an email address.")}
-      {profile.contactEmail?detail("Support contact email",profile.contactEmail,profile.recoveryEmail?"Visible only to your signed-in account.":"Not verified yet — verify it at /recovery so it can receive password-reset links."):null}
+      {profile.recoveryEmail?detail("Verified recovery email",profile.recoveryEmail,"Confirmed by Supabase Auth. Used for password-reset links."):detail("Verified recovery email","Not configured — required","A verified email is required for every Paw ID. Verify one at /recovery.")}
+      {profile.contactEmail?detail("Support contact email",profile.contactEmail,profile.recoveryEmail?"Visible only to your signed-in account.":"Not verified yet — a verified email is required for every Paw ID. Verify it at /recovery so it can receive password-reset links."):null}
      </dl>
      <p className="pup-admin-note">For account security, the website records recent signed-in visits, IP address (when available), browser information and page path for authorized staff review. These are website sessions, not Android installations. One session per account: signing in somewhere else ends your other sessions, and changing your display name, username or password, or linking Discord clears your other sessions too — you can view and remove your sessions in the Sessions card on this page.</p>
     </AccountSection>
@@ -603,7 +603,7 @@ function AccountDashboard(){
      {passkeyMessage?<p className="portal-message" role="status">{passkeyMessage}</p>:null}
     </AccountSection>
     <AccountSection id="account-verification" icon="fa-shield-halved" title="Security — verification codes" headingId="account-verification-heading"
-     subtitle={(profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.contactEmail||profile.recoveryEmail?"email ready":"email/SMS not set up")}
+     subtitle={(profile.discordUserId?"Discord DM ready":"Discord DM not linked")+" · "+(profile.recoveryEmail?"verified email ready":"verified email required")}
      tag={profile.discordUserId?"Discord DM ready":null} tagWarn={!profile.discordUserId}
      {...sectionState("account-verification")}>
      <h3>2 · Verify</h3>
@@ -616,10 +616,10 @@ function AccountDashboard(){
        <span className={"pup-session-tag"+(profile.discordUserId?"":" warn")}>{profile.discordUserId?"Ready":"Not linked"}</span></div>
       <DiscordDmVerify client={client} requestAuth={requestPuppyAuth} linked={!!profile.discordUserId} verifiedAt={profile.discordDmVerifiedAt||null} siteName="Puppy Clicker"/>
       <div className="pup-security-method"><div><strong>Email</strong>
-       <p>{profile.contactEmail||profile.recoveryEmail
-        ?"An email is on your account — email codes will use it when verification arrives."
-        :"No contact email yet. Add one during registration or ask support to update it."}</p></div>
-       <span className={"pup-session-tag"+(profile.contactEmail||profile.recoveryEmail?"":" warn")}>{profile.contactEmail||profile.recoveryEmail?"Ready":"Not set up"}</span></div>
+       <p>{profile.recoveryEmail
+        ?"Your verified email receives password-reset links and security notices."
+        :"A verified email is required for every Paw ID. Verify yours at /recovery — a support contact email alone does not count."}</p></div>
+       <span className={"pup-session-tag"+(profile.recoveryEmail?"":" warn")}>{profile.recoveryEmail?"Ready":"Required"}</span></div>
       <div className="pup-security-method"><div><strong>Authenticator app</strong>
        <p>Google Authenticator, Authy or similar. One-time setup arrives with verification codes.</p></div>
        <span className="pup-session-tag warn">Coming soon</span></div>
@@ -631,8 +631,8 @@ function AccountDashboard(){
     <a className="portal-card account-link-row" href="/recovery">
      <span className="account-section-icon"><i className="fas fa-envelope" aria-hidden="true"/></span>
      <span className="account-section-text"><strong>Recovery email</strong>
-     <small>{profile.recoveryEmail?profile.recoveryEmail:"Not configured — set up in /recovery"}</small></span>
-     <span className={"pup-session-tag"+(profile.recoveryEmail?"":" warn")}>{profile.recoveryEmail?"Ready":"Set up"}</span>
+     <small>{profile.recoveryEmail?profile.recoveryEmail:"Required — verify your email in /recovery"}</small></span>
+     <span className={"pup-session-tag"+(profile.recoveryEmail?"":" warn")}>{profile.recoveryEmail?"Ready":"Required"}</span>
      <i className="fas fa-chevron-right account-row-chevron" aria-hidden="true"/>
     </a>
     <AccountSection id="account-sessions" icon="fa-mobile-screen-button" title="Sessions" headingId="account-sessions-heading"

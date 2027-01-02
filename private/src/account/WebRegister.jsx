@@ -13,7 +13,7 @@ import {lookupInviteUsername} from "../lib/friendInvitePreview.js";
 import {puppyService} from "../lib/supabaseConfig.js";
 import {setPublicSessionMode,isPublicSessionMode,markPendingSessionChoice,clearPendingSessionChoice} from "../lib/sessionDuration.js";
 import {AuthErrorPopup,DiscordButton,AuthOrDivider} from "./AuthFlow.jsx";
-import {startSignupEmailVerification} from "../lib/emailVerification.js";
+import {startSignupEmailVerification,normalizeContactEmail} from "../lib/emailVerification.js";
 
 // Mirror the Supabase Auth password policy before submitting a new account.
 export const DISCORD_LINK_FAILED_MESSAGE=
@@ -112,6 +112,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
   const name=String(fields.get("username")??username).trim();
   const enteredPassword=String(fields.get("new-password")??password);
   const enteredConfirm=String(fields.get("confirm-password")??confirm);
+  const enteredEmail=String(fields.get("email")??contactEmail).trim();
   const errors={};
   if(!name)errors.username="Choose a username for your Paw ID.";
   else if(!/^[A-Za-z0-9_-]{3,20}$/.test(name))
@@ -122,7 +123,12 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
   if(!enteredConfirm)errors.confirm="Type your password again to confirm it.";
   else if(enteredPassword!==enteredConfirm)
    errors.confirm="Passwords do not match. Re-type the confirmation so both passwords are the same.";
-  if(contactEmail.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim()))
+  // A verified email is required for every Paw ID (option C): the
+  // address is collected here, the verification link is sent after
+  // sign-up, and the email gate holds the account until confirmed.
+  if(!enteredEmail)
+   errors.email="Enter your email address — a verified email is required for every Paw ID.";
+  else if(!normalizeContactEmail(enteredEmail))
    errors.email=puppyAuthMessage("PUP_CONTACT_EMAIL_INVALID");
   if(!terms||!privacy)
    errors.terms=puppyAuthMessage("PUP_LEGAL_ACCEPTANCE_REQUIRED");
@@ -140,7 +146,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
   markPendingSessionChoice("register");
   try{
    const result=await requestPuppyAuth("register",{
-    username:name,password:enteredPassword,contactEmail:contactEmail.trim()||null,
+    username:name,password:enteredPassword,contactEmail:normalizeContactEmail(enteredEmail),
     termsAccepted:terms,privacyAccepted:privacy,
     joinSource:joinSource||null,joinDetails:joinSource?joinDetails.trim()||null:null,inviteCode,
     discordDmToken:discordDmToken||null
@@ -156,8 +162,8 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
    setPassword("");setConfirm("");
    setMessage("Paw ID created. You can now sign in with this username and password. Paw IDs have one session at a time — signing in on another device or browser ends the session here."
     +(discordLinkFailed?" "+DISCORD_LINK_FAILED_MESSAGE:"")
-    +(contactEmail.trim()&&!(result.access_token&&result.refresh_token)
-     ?" After signing in, verify your email from Account recovery so it can receive password-reset links.":""));
+    +(!(result.access_token&&result.refresh_token)
+     ?" After signing in, verify your email to finish setting up your Paw ID — a verified email is required for every Paw ID.":""));
    if(result.access_token&&result.refresh_token){
     const {error:sessionError}=await client.auth.setSession({
      access_token:result.access_token,refresh_token:result.refresh_token
@@ -167,12 +173,12 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
       const account=await verifyPuppySession(client);
       const {data}=await client.auth.getUser();
       if(data?.user){
-       // Best-effort: email the verification link for the address
+       // Email the verification link for the required address
        // given at sign-up so it can become the recovery email.
-       // Failure never fails sign-up; the notice rides along to the
-       // Stay-signed-in screen via the account object.
+       // A failed send never fails sign-up itself; the required-
+       // email gate catches the account in 2 · Verify either way.
        const signupEmailVerification=await startSignupEmailVerification(
-        client,contactEmail,{currentEmail:data.user.email,
+        client,enteredEmail,{currentEmail:data.user.email,
          recoveryEmail:account.recoveryEmail});
        if(onAuthenticated)onAuthenticated(data.user,
         {...account,signupEmailVerification,
@@ -233,12 +239,12 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
     :confirm&&password?(confirm===password
      ?<span className="pawid-field-ok"><i className="fas fa-check" aria-hidden="true"/> Passwords match.</span>
      :<span className="pawid-field-error"><i className="fas fa-circle-exclamation" aria-hidden="true"/> Passwords do not match yet.</span>):null}</p>
-   <label htmlFor="reg-email">Support contact &amp; recovery email (optional)</label>
-   <input id="reg-email" type="email" name="email" autoComplete="email" maxLength={254}
-    value={contactEmail} onChange={e=>{setContactEmail(e.target.value);clearFieldError("email");}} disabled={busy||registered}
-    aria-invalid={fieldErrors.email?"true":undefined} aria-describedby={fieldErrors.email?"reg-email-error":undefined}/>
+   <label htmlFor="reg-email">Email address (required)</label>
+   <input id="reg-email" type="email" name="email" autoComplete="email" maxLength={254} required
+    value={contactEmail} onChange={e=>{setContactEmail(e.target.value);clearFieldError("email");}} onInput={e=>{setContactEmail(e.currentTarget.value);clearFieldError("email");}} disabled={busy||registered}
+    aria-invalid={fieldErrors.email?"true":undefined} aria-describedby={"reg-email-hint"+(fieldErrors.email?" reg-email-error":"")}/>
    {fieldErrors.email?<p id="reg-email-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {fieldErrors.email}</p>:null}
-   <p className="account-security-note">We will email this address a verification link after sign-up. Once verified, it can receive password-reset links; until then it is only a support contact.</p>
+   <p id="reg-email-hint" className="account-security-note">A verified email is required for every Paw ID. We will email this address a verification link after sign-up; confirm it to finish setting up your account. It is where password-reset links and security notices go, and we never sell it.</p>
    {inviteCode&&<p className="account-security-note" role={inviteCheck==="invalid"?"alert":undefined}>{inviteCheck==="valid"?(inviterName.toLowerCase()==="system"?<><i className="fas fa-champagne-glasses" aria-hidden="true"/> You were invited by <strong>@system</strong>, the official Puppy Clicker account. This invite earns no referral rewards, and @system cannot see your account.</>:<><i className="fas fa-champagne-glasses" aria-hidden="true"/> You were invited by <strong>@{inviterName}</strong>. They can see your public username, signup date and referral reward status and may earn a gift when you qualify.</>):inviteCheck==="invalid"?<><i className="fas fa-triangle-exclamation" aria-hidden="true"/> This invite link does not match an active Puppy Clicker player, so no invite reward can be linked to it. You can still create your account.</>:"Invite link detected — checking it now…"}</p>}
     <JoinSourceFields idPrefix="pup-register" inviteCode={inviteCode} source={joinSource} onSourceChange={setJoinSource}
     details={joinDetails} onDetailsChange={setJoinDetails} disabled={busy||registered}/>
@@ -256,7 +262,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
    <button className="pup-signin-submit" type="submit" disabled={busy||registered||!client} aria-busy={busy?"true":undefined}>
     {busy?<><i className="fas fa-spinner fa-spin" aria-hidden="true"/> Creating account…</>:registered?<><i className="fas fa-check" aria-hidden="true"/> Account created</>:"Continue"}
    </button>
-   <p className="pup-auth-small">After Continue: optional <strong>Verify</strong> (Discord DM, skippable), then <strong>Stay signed in</strong>.</p>
+   <p className="pup-auth-small">After Continue: <strong>Verify</strong> (verified email required; Discord DM optional), then <strong>Stay signed in</strong>.</p>
   </form>
   <DiscordDmSignup requestAuth={requestPuppyAuth} onVerified={setDiscordDmToken} onPhaseChange={onDmPhaseChange}/>
   <AuthOrDivider/>

@@ -454,6 +454,16 @@ html[data-puppy-theme="light"] .site-frame button.account-auth-text-button{backg
 .pup-auth-email-notice{margin-top:14px;padding:12px 14px;border:1px solid #2c4252;border-radius:13px;background:#0d1e29;text-align:center}
 .pup-auth-email-notice .fa-envelope-open-text{color:#00e5ff}
 .pup-auth-email-notice .pup-link-button{margin-top:8px}
+/* Required verified email gate card (no skip): inside 2 · Verify
+   above the optional Discord DM card, and standalone for restored
+   sessions. Reuses the auth panel look. */
+.pawid-email-gate{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid rgba(0,229,255,.4);border-radius:16px;background:#0d1e29;text-align:left}
+.pawid-email-gate h2,.pawid-email-gate h3{font-size:21px;font-weight:900;color:#fff;text-align:center;margin:0}
+.pawid-email-gate-form{display:flex;flex-direction:column;gap:9px}
+.pawid-email-gate-form label{color:#bcd1df;font-weight:800;font-size:13.5px}
+.pawid-email-gate .pup-auth-popup-secondary{width:100%;box-sizing:border-box;text-align:center}
+.pawid-email-gate-links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;color:#8fa3b0;font-size:13px}
+.pawid-email-gate-links .pup-link-button{border:0;background:transparent;box-shadow:none;padding:6px 2px;min-height:0;color:#00cfff;font-weight:800;cursor:pointer;font:inherit}
 .pup-auth-stay,.pup-auth-done,.pup-auth-verify{display:flex;flex-direction:column;gap:13px;min-width:0}
 .pup-auth-stay h3,.pup-auth-done h3,.pup-auth-verify h3{font-size:25px;font-weight:900;color:#fff;text-align:center;margin:0}
 .pup-auth-verified-badge{align-self:center;margin:0;padding:7px 14px;border:1px solid rgba(0,229,255,.5);border-radius:99px;color:#67e8f9;background:rgba(0,229,255,.08);font-size:13px;font-weight:850;text-align:center}

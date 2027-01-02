@@ -8,7 +8,7 @@ import JoinSourceFields from "./JoinSourceFields.jsx";
 import {readInviteCode} from "../lib/friendInvite.js";
 import {setPublicSessionMode,isPublicSessionMode,markPendingSessionChoice,clearPendingSessionChoice} from "../lib/sessionDuration.js";
 import {AuthErrorPopup} from "./AuthFlow.jsx";
-import {startSignupEmailVerification} from "../lib/emailVerification.js";
+import {startSignupEmailVerification,normalizeContactEmail} from "../lib/emailVerification.js";
 
 const TERMS="/legal/terms";
 const PRIVACY="/legal/privacy";
@@ -18,7 +18,9 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
  const inviteCode=signup.inviteCode||readInviteCode();
  const proposed=(profile.username||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,20);
  const [username,setUsername]=useState(proposed.length>=3?proposed:"");
- const [useDiscordEmail,setUseDiscordEmail]=useState(false);
+ const discordEmail=normalizeContactEmail(profile.email);
+ const [typedEmail,setTypedEmail]=useState("");
+ const [emailError,setEmailError]=useState("");
  const [joinSource,setJoinSource]=useState("");
  const [joinDetails,setJoinDetails]=useState("");
  const [terms,setTerms]=useState(false);
@@ -34,6 +36,17 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
   if(!/^[A-Za-z0-9_-]{3,20}$/.test(enteredName)){
    setMessage(puppyAuthMessage("PUP_USERNAME_INVALID"));setMessageCode("PUP_USERNAME_INVALID");return;
   }
+  // A verified email is required for every Paw ID (option C):
+  // the Discord email is used when Discord returned one;
+  // otherwise a typed address is required here.
+  const enteredEmail=discordEmail
+   ||normalizeContactEmail(String(new FormData(event.currentTarget).get('email')??typedEmail));
+  if(!enteredEmail){
+   setEmailError("Enter your email address — a verified email is required for every Paw ID.");
+   globalThis.document?.getElementById?.("discord-signup-email")?.focus?.();
+   return;
+  }
+  setEmailError("");
   if(!terms||!privacy){setMessage(puppyAuthMessage("PUP_LEGAL_ACCEPTANCE_REQUIRED"));setMessageCode("PUP_LEGAL_ACCEPTANCE_REQUIRED");return;}
   setBusy(true);setMessage("");setMessageCode("");
   // Provisional-public until the dedicated "Stay signed in for" screen.
@@ -43,7 +56,12 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
   try{
    const result=await requestPuppyAuth("discord-register",{
     ticket,username:enteredName,termsAccepted:terms,privacyAccepted:privacy,
-    useDiscordEmail,joinSource:joinSource||null,
+    // Discord email: backend stores it as the contact email.
+    // Typed email: sent as contactEmail too (current backend
+    // ignores it — verification below is what enrolls it, and
+    // the required-email gate prefills from it either way).
+    useDiscordEmail:!!discordEmail,contactEmail:enteredEmail,
+    joinSource:joinSource||null,
     joinDetails:joinSource?joinDetails.trim()||null:null,inviteCode
    });
    if(result.registered!==true)throw Error("PUP_SIGNUP_UNAVAILABLE");
@@ -55,14 +73,16 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     const account=await verifyPuppySession(client);
     const {data}=await client.auth.getUser();
     if(!data?.user)throw Error("PUP_WEB_SESSION_INVALID");
-    // Only when the player opted in above: email the verification
-    // link so their Discord address can become the recovery email.
-    // Best-effort — failure never fails sign-up.
-    const signupEmailVerification=useDiscordEmail
-     ?await startSignupEmailVerification(client,profile.email,
-       {currentEmail:data.user.email,recoveryEmail:account.recoveryEmail})
-     :null;
-    onAuthenticated?.(data.user,{...account,signupEmailVerification});
+    // Email the verification link for the required address so it
+    // can become the recovery email. A failed send never fails
+    // sign-up itself; the required-email gate catches the
+    // account in 2 · Verify either way.
+    const signupEmailVerification=await startSignupEmailVerification(
+     client,enteredEmail,
+     {currentEmail:data.user.email,recoveryEmail:account.recoveryEmail});
+    onAuthenticated?.(data.user,{...account,
+     contactEmail:account.contactEmail||enteredEmail,
+     signupEmailVerification});
     return;
    }
    clearPendingSessionChoice();setPublicSessionMode(wasPublic);
@@ -103,16 +123,22 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     onClick={()=>{try{setUsername(suggestUsername(username));setMessage('');setMessageCode('');}catch{setMessage('Secure name suggestions are not available in this browser.');setMessageCode('');}}}><i className="fas fa-dice" aria-hidden="true"/> Generate username</button>
    <p className="account-security-note">Discord sign-in does not require a password. You can add a Paw ID password later under Account Management.</p>
    <div className="discord-signup-email">
-    <strong>Discord email</strong>
-    {profile.email?<>
-     <p>{profile.email} <span>· Discord-verified</span></p>
-     <label className="account-auth-consent">
-      <input type="checkbox" checked={useDiscordEmail} disabled={busy||registered}
-       onChange={e=>setUseDiscordEmail(e.target.checked)}/>
-      <span>Use this address as my support contact email, and email me a verification link so it can receive password-reset links.</span>
-     </label>
-    </>:<p>No verified email was returned by Discord. Email remains optional.</p>}
-    <small>Discord email only receives password-reset links after you confirm the verification link we send.</small>
+    <strong>Email address (required)</strong>
+    {discordEmail?<>
+     <p>{discordEmail} <span>· from Discord</span></p>
+     <p>A verified email is required for every Paw ID, so we will use this Discord address and email it a verification link after sign-up. Confirm the link to finish setting up your account — it is where password-reset links and security notices go, and we never sell it. Need a different address? You can change it at the Verify step.</p>
+    </>:<>
+     <p>Discord did not return an email address. A verified email is required for every Paw ID — enter yours and we will email it a verification link after sign-up. It is where password-reset links and security notices go, and we never sell it.</p>
+     <label htmlFor="discord-signup-email">Email address</label>
+     <input id="discord-signup-email" type="email" name="email" autoComplete="email"
+      maxLength={254} required value={typedEmail} disabled={busy||registered}
+      onChange={e=>{setTypedEmail(e.target.value);setEmailError("");}}
+      onInput={e=>{setTypedEmail(e.currentTarget.value);setEmailError("");}}
+      aria-invalid={emailError?"true":undefined}
+      aria-describedby={emailError?"discord-signup-email-error":undefined}/>
+     {emailError?<p id="discord-signup-email-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {emailError}</p>:null}
+    </>}
+    <small>The address only counts once you confirm the verification link we send.</small>
    </div>
    {inviteCode&&<p className="account-security-note">Invite link detected. If verified, the inviter can see your public username, signup date and referral reward status and may earn a gift when you qualify.</p>}
    <JoinSourceFields idPrefix="discord-register" inviteCode={inviteCode} source={joinSource} onSourceChange={setJoinSource}
@@ -129,7 +155,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
    </label>
    <button className="pup-signin-submit" type="submit"
     disabled={busy||registered||!client}>{busy?"Creating Paw ID…":registered?"Account created":"Continue"}</button>
-   <p className="pup-auth-small">After Continue: optional <strong>Verify</strong> (Discord DM, skippable), then <strong>Stay signed in</strong>. Registering with Discord also turns on Discord DM verification for your Paw ID.</p>
+   <p className="pup-auth-small">After Continue: <strong>Verify</strong> (verified email required; Discord DM optional), then <strong>Stay signed in</strong>. Registering with Discord also turns on Discord DM verification for your Paw ID.</p>
   </form>
   {message?<p role={messageCode?"alert":"status"} className="portal-message">{message}</p>:null}
   {message&&messageCode&&puppyAuthHelp(messageCode)?<p><a className="pup-link-button" href={puppyAuthHelp(messageCode).href}>{puppyAuthHelp(messageCode).label} <i className="fas fa-arrow-right" aria-hidden="true"/></a></p>:null}

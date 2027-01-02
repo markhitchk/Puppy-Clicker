@@ -50,7 +50,9 @@ test("auto-send uses the recovery enrollment mechanism and redirect",async()=>{
  assert.equal(result.status,"sent");
  assert.equal(result.email,"pup@example.com");
  assert.match(result.message,/Check your inbox/);
- assert.match(result.message,/enable password reset/);
+ assert.match(result.message,/required for every Paw ID/);
+ assert.match(result.message,/password-reset links/);
+ assert.doesNotMatch(result.message,/keep playing/);
  assert.deepEqual(client.calls,[[{email:"pup@example.com"},
   {emailRedirectTo:EMAIL_VERIFICATION_REDIRECT}]]);
  assert.equal(EMAIL_VERIFICATION_REDIRECT,
@@ -127,18 +129,22 @@ test("sign-up flows auto-send best-effort and surface the notice",()=>{
  const gate=read("../src/game/web/AccountGate.jsx");
  // Password sign-up: after session + server verification, before
  // onAuthenticated hands over to the Stay-signed-in screen.
- assert.match(register,/startSignupEmailVerification\(\s*client,contactEmail/);
+ assert.match(register,/startSignupEmailVerification\(\s*client,enteredEmail/);
  assert.match(register,/signupEmailVerification/);
  assert.ok(register.indexOf("startSignupEmailVerification")
   <register.indexOf("onAuthenticated(data.user,"));
  // Copy no longer claims the address cannot be used for recovery.
  assert.doesNotMatch(register,/not automatic password recovery/);
  assert.match(register,/verification link after sign-up/);
- // Discord sign-up: only with the player's opt-in checkbox.
- assert.match(discord,/useDiscordEmail\s*\n?\s*\?await startSignupEmailVerification/);
+ // Discord sign-up: required email, no opt-in checkbox gate —
+ // Discord address when returned, typed address otherwise, and
+ // the verification send always runs after creation.
+ assert.doesNotMatch(discord,/type="checkbox" checked=\{useDiscordEmail\}/);
+ assert.match(discord,/useDiscordEmail:!!discordEmail/);
+ assert.match(discord,/await startSignupEmailVerification\(\s*client,enteredEmail/);
  assert.doesNotMatch(discord,/not automatically used for Supabase password recovery/);
- // Gate shows the notice on the post-auth screens with a resend
- // button, without blocking the Stay-signed-in choice.
+ // Gate carries the notice into the required-email card while
+ // unverified, and shows it with a resend button once verified.
  assert.match(gate,/setEmailNotice\(account\.signupEmailVerification\)/);
  assert.match(gate,/Resend verification email/);
  assert.match(gate,/emailVerificationCanResend\(emailNotice\)/);

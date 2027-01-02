@@ -267,7 +267,7 @@ export default function RecoveryPage(){
        <h3><i className="fas fa-envelope-open-text" aria-hidden="true"/> Verified recovery email</h3>
        <p>{account.recoveryEmail
         ?"Verified recovery email: "+account.recoveryEmail
-        :"No verified recovery email is connected. A support contact email alone cannot receive a password reset."}</p>
+        :"No verified recovery email is connected yet. A verified email is required for every Paw ID — a support contact email alone cannot receive a password reset."}</p>
        <form className="profile-form" onSubmit={enrollEmail}>
         <label htmlFor="pupRecoveryEmail">Recovery email to verify (for password-reset links)</label>
         <p className="recovery-footnote">This address must be verified before it can receive password-reset links. It is not the same as a support contact email.</p>

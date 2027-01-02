@@ -10,7 +10,7 @@ This policy describes personal information handled when you use the **Puppy Clic
 
 ## 1. Information we process
 
-- **Paw ID:** username, display name, account identifiers, optional support/recovery email, authentication provider links (including Discord), avatar and account standing.
+- **Paw ID:** username, display name, account identifiers, required verified recovery email (and any support contact email you provide), authentication provider links (including Discord), avatar and account standing.
 - **Game data:** linked cloud progress, rewards, roster, inventory, trade/gift actions, daily challenges and authoritative gameplay transaction records.
 - **PupEye security:** installation and session identifiers, signing-key *public* fingerprints, save generations, integrity events, moderation records, account restrictions and network risk checks where enabled. Device private signing keys are not intentionally uploaded.
 - **Website activity:** a short-lived browser session identifier, server-observed IP address, browser user agent, safe page category, timestamps, sign-in or registration outcomes, and error codes. We do not intentionally put passwords, tokens, page query strings or raw error traces into website activity records.

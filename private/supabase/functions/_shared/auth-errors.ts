@@ -1824,13 +1824,13 @@ export const AUTH_ERRORS:Record<string,AuthErrorInfo>={
   "category": "user",
   "plain": "The contact email address is not valid",
   "support": "The contact email address is not valid.",
-  "user": "Enter a valid optional support contact email."
+  "user": "Enter a valid email address — a verified email is required for every Paw ID."
  },
  "PUP_CONTACT_INVALID": {
   "category": "user",
   "plain": "The contact email address is not valid",
   "support": "The contact email address is not valid.",
-  "user": "Enter a valid optional support contact email."
+  "user": "Enter a valid email address — a verified email is required for every Paw ID."
  },
  "PUP_CREDENTIAL_ALREADY_LINKED": {
   "category": "account",
