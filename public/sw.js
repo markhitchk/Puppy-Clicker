@@ -2,7 +2,7 @@
 // Network-first for navigations; never cache API, auth, or account data.
 // Bump the cache version to evict stale shells/assets from older builds:
 // activate deletes every cache that is not the current version.
-const CACHE="puppy-clicker-shell-v24";
+const CACHE="puppy-clicker-shell-v25";
 const SHELL=["/","/manifest.webmanifest","/assets/logos/puppy_clicker.png"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));

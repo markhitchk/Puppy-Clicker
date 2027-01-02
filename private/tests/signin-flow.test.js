@@ -98,7 +98,7 @@ test("stepped flow: Sign in -> Verify -> Session, Verify routed in gate",()=>{
  assert.match(gate,/SignedInDone/);
  assert.match(flow,/Continue · /);
  assert.match(flow,/Public mode is on/);
- assert.match(flow,/one session at a time/);
+ assert.match(flow,/[Oo]ne session per site/);
 });
 
 test("fresh auth starts provisional-public; confirm applies the choice",()=>{

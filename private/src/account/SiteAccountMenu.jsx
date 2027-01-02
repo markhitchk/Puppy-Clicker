@@ -115,7 +115,7 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
   if(!client||signingOut)return;
   setSigningOut(true);setSignOutError("");
   try{
-   const {error}=await client.auth.signOut();
+   const {error}=await client.auth.signOut({scope:"local"});
    if(error)throw error;
    window.location.assign("/");
   }catch{

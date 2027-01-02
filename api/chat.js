@@ -82,7 +82,8 @@ async function presenceHandler(req,res){
       return respond(res,401,{ok:false,error:"SIGN_IN_REQUIRED"});
     // A later request without an IP or User-Agent must not erase previously
     // observed connection details for the same verified web session.
-    const update={path,last_seen_at:seen,ended_at:null};
+    // One session per site: stamp the presence row with this site.
+    const update={path,last_seen_at:seen,ended_at:null,site:"puppy"};
     if(ip)update.ip_address=ip;
     if(userAgent)update.user_agent=userAgent;
     let error;

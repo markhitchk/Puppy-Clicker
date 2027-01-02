@@ -67,7 +67,7 @@ test('account dashboard is the compact B/C layout with every section preserved',
   "Security — verification codes","Sessions","Parental Controls","Account management","Check my PupEye status",
   "About PupEye","Puppy rarities","Open Admin Panel","Copy Friend Code","Share invite",
   "Generate username","Generate strong password","Suggest display name",
-  "Remove all other sessions","Update session length","Account recovery","Refresh account details"])
+  "Remove other sessions on this site","Update session length","Account recovery","Refresh account details"])
   assert.ok(dashboard.includes(text),text);
  assert.match(dashboard,/<ProfileAvatarEditor /);
  assert.match(dashboard,/<ReferralRewards key=\{profile\.id\} client=\{client\} accountId=\{profile\.id\}\/>/);

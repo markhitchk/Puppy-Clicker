@@ -28,6 +28,11 @@ test("only valid-length usernames are checked",()=>{
  assert.equal(isCheckableUsername("abc"),true);
  assert.equal(isCheckableUsername("a".repeat(20)),true);
  assert.equal(isCheckableUsername("a".repeat(21)),false);
+ // Values that cannot be a Paw ID username are never checked, so they
+ // can never trigger the create-account pop-up.
+ assert.equal(isCheckableUsername("has space"),false);
+ assert.equal(isCheckableUsername("dot.name"),false);
+ assert.equal(isCheckableUsername("under_score-1"),true);
 });
 
 test("mocked exists / not-exists use the paw-id-auth username-exists contract",async()=>{
@@ -86,7 +91,11 @@ test("sign-in gate wires debounce + blur, modal, tab switch with prefill",()=>{
  const gate=read("../src/game/web/AccountGate.jsx");
  assert.match(gate,/fetchUsernameExists\(username,requestPuppyAuth\)/);
  assert.match(gate,/USERNAME_EXISTS_DEBOUNCE_MS/);
- assert.match(gate,/onBlur=\{event=>\{void checkUsernameExists\(event\.currentTarget\.value\);\}\}/);
+ assert.match(gate,/onBlur=\{event=>\{void checkUsernameExists\(event\.currentTarget\.value,true\);\}\}/);
+ // Typing only caches the answer; the pop-up waits for blur so pausing
+ // mid-username never asks an existing player to create an account.
+ assert.match(gate,/const checkUsernameExists=async \(value,show=false\)=>/);
+ assert.match(gate,/if\(show&&missingGateRef\.current\.consider/);
  assert.match(gate,/<MissingUsernameModal username=\{missingUsername\}/);
  assert.match(gate,/onCreateAccount=\{\(\)=>createAccountForUsername\(missingUsername\)\}/);
  assert.match(gate,/onDismiss=\{dismissMissingUsername\}/);

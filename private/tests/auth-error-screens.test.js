@@ -26,7 +26,7 @@ test("sign-in error dialog shows the real error, not a generic replacement",()=>
 
 test("a session ended by the one-session rule explains itself on the sign-in form",()=>{
  const gate=read("src/game/web/AccountGate.jsx");
- assert.match(gate,/You were signed out\. Paw IDs have one session at a time/);
+ assert.match(gate,/You were signed out\. Paw IDs allow one session per site/);
  assert.match(gate,/removing this session from your account page/);
  assert.match(gate,/setSessionEnded\(true\)/);
  // The notice is only for the auth-required rejection of a stored session,
@@ -41,7 +41,7 @@ test("registration errors use the catalog and carry help + support ref",()=>{
   assert.match(register,new RegExp(code));
  assert.match(register,/puppyAuthHelp\(messageCode\)/);
  assert.match(register,/Support ref: \{\(getActivitySessionId\(\)\|\|""\)\.slice\(0,8\)\}/);
- assert.match(register,/one session at a time/);
+ assert.match(register,/one session per site/);
  // The old hardcoded validation strings that drifted from the catalog are gone.
  assert.doesNotMatch(register,/Username must be 3–20 letters, numbers, underscores or hyphens\./);
  assert.doesNotMatch(register,/Enter a valid optional support email\./);
@@ -53,5 +53,5 @@ test("Discord registration errors use the catalog and carry help + support ref",
  assert.match(form,/puppyAuthMessage\("PUP_LEGAL_ACCEPTANCE_REQUIRED"\)/);
  assert.match(form,/puppyAuthHelp\(messageCode\)/);
  assert.match(form,/Support ref:/);
- assert.match(form,/one session at a time/);
+ assert.match(form,/one session per site/);
 });

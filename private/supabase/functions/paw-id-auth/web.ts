@@ -39,6 +39,7 @@ import {exchangeDiscordCode,fetchDiscordProfile}
  from "../_shared/discord-exchange.ts";
 import {normalizeParentalSettings} from "../_shared/parental-settings.ts";
 import {parseSessionChoice,persistSessionPolicy,markPublicSessionClosing,
+ pawIdSiteForOrigin,authSessionIdFromToken,
  PUBLIC_CLOSE_GRACE_MS,SessionPolicyUnavailableError}
  from "../_shared/session-policy.ts";
 
@@ -312,10 +313,16 @@ async function currentSession(req,allowSanctioned=false){
  // still see their standing notice; every other signed-in action is
  // blocked from an IP-banned address.
  if(!allowSanctioned)await assertIpAllowed(req);
+ // One session per site: claim this auth session for the site in the
+ // Origin (covers Discord/passkey/email-link sign-ins, whose sessions
+ // the browser creates, plus legacy sessions on their first call).
+ // Best-effort bookkeeping; never fails the request.
+ const site=pawIdSiteForOrigin(req.headers.get("origin")||"");
+ await claimSiteSession(req,account.id,data.user.id,token);
  // User-chosen session duration: an expired chosen window (or a public
  // session whose tab closed past the reload grace) ends the sign-in,
  // even though the underlying Auth refresh token would still work.
- const policy=await currentSessionPolicy(account.id);
+ const policy=await currentSessionPolicy(account.id,browserSessionId(req),site);
  if(policy){
   const sid=browserSessionId(req);
   const now=Date.now();
@@ -334,7 +341,8 @@ async function currentSession(req,allowSanctioned=false){
    const {error:endError}=await admin.from("pup_web_sessions")
     .update({ended_at:new Date().toISOString()}).eq("id",policy.id);
    if(endError)console.error("Pup expired session end unavailable");
-   await revokeAuthSessions(token,"global");
+   // Expiry ends THIS site's session only, never the other site's.
+   await revokeAuthSessionIds(data.user.id,{authSessionId:authSessionIdFromToken(token)});
    throw new PublicError(401,"PUP_AUTH_REQUIRED");
   }
  }
@@ -345,13 +353,44 @@ async function currentSession(req,allowSanctioned=false){
  }:null};
 }
 
-// --- One session per account ---------------------------------------------
-// A Paw ID has exactly one sign-in at a time. The database trigger
-// pup_one_session_per_user (migration 20261203160000) enforces this for
-// Supabase Auth sessions on every login path; the helpers below handle the
-// website presence rows (pup_web_sessions) and best-effort Auth revocation
-// for the flows that run through this function. Revocation is bookkeeping:
-// a failure here must never fail the login or change that triggered it.
+// --- One session per site per account -----------------------------------
+// A Paw ID may stay signed in on Puppy Clicker and Kitty Tap at the same
+// time; each site keeps exactly one session. Migration
+// 20270102010000 dropped the old account-wide auth.sessions trigger and
+// added paw_id_claim_site_session: claiming a session for a site (from
+// the exact Origin, never the body) revokes only that site's older
+// classified sessions. Unclassified sessions (legacy web, Android /
+// Pup Clinker) are never revoked by a web sign-in. The helpers below
+// handle claiming, website presence rows (pup_web_sessions) and
+// best-effort Auth revocation. Revocation is bookkeeping: a failure
+// here must never fail the login or change that triggered it.
+async function claimSiteSession(req,accountId,authUserId,token){
+ const site=pawIdSiteForOrigin(req.headers.get("origin")||"");
+ const authSessionId=authSessionIdFromToken(token);
+ if(!site||!authSessionId||!authUserId)return false;
+ try{
+  const {error}=await admin.rpc("paw_id_claim_site_session",{
+   p_account_uuid:accountId||null,p_auth_user_id:authUserId,
+   p_auth_session_id:authSessionId,p_site:site,
+   p_browser_session_id:browserSessionId(req)});
+  if(error){console.error("Paw ID site session claim unavailable");return false;}
+  return true;
+ }catch{console.error("Paw ID site session claim unavailable");return false;}
+}
+// Targeted revocation via paw_id_revoke_auth_sessions: exact session,
+// one site (keeping one), or all (keeping one). Site mode never
+// touches the other site or unclassified sessions.
+async function revokeAuthSessionIds(authUserId,{site=null,keepAuthSessionId=null,authSessionId=null}={}){
+ if(!authUserId)return false;
+ try{
+  const {error}=await admin.rpc("paw_id_revoke_auth_sessions",{
+   p_auth_user_id:authUserId,p_site:site,
+   p_keep_auth_session_id:keepAuthSessionId,
+   p_auth_session_id:authSessionId});
+  if(error){console.error("Paw ID auth session revocation unavailable");return false;}
+  return true;
+ }catch{console.error("Paw ID auth session revocation unavailable");return false;}
+}
 function browserSessionId(req){
  const sid=req.headers.get("x-pup-session-id")||"";
  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sid)?sid:null;
@@ -371,7 +410,7 @@ function browserSessionId(req){
 // failure must not fail the sign-in itself, and the dedicated confirm
 // call (sessions-duration, required=true) right after sign-in surfaces
 // it honestly with retry/continue/sign-out instead of updated:true.
-async function applySessionPolicy(req,accountId,authUserId,choice,required=false){
+async function applySessionPolicy(req,accountId,authUserId,choice,required=false,token=null){
  const sid=browserSessionId(req);
  if(!sid||!choice){
   if(required)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
@@ -383,7 +422,9 @@ async function applySessionPolicy(req,accountId,authUserId,choice,required=false
    userAgent:req.headers.get("user-agent")||"",
    ipAddress:clientIp(req),
    path:req.headers.get("x-pup-path")||"/account",
-   choice
+   choice,
+   site:pawIdSiteForOrigin(req.headers.get("origin")||""),
+   authSessionId:authSessionIdFromToken(token)
   });
  }catch(e){
   console.error("Pup session policy unavailable");
@@ -391,20 +432,30 @@ async function applySessionPolicy(req,accountId,authUserId,choice,required=false
   return null;
  }
 }
-async function currentSessionPolicy(accountId){
- const {data,error}=await admin.from("pup_web_sessions")
-  .select("id,browser_session_id,session_public,session_duration_days,session_expires_at,session_close_pending_at")
+async function currentSessionPolicy(accountId,browserSid=null,site=null){
+ // This browser's policy row for THIS site; a legacy row (site null)
+ // for the same browser still counts so pre-migration choices keep
+ // being enforced. Another site's or browser's policy never applies.
+ let query=admin.from("pup_web_sessions")
+  .select("id,browser_session_id,site,session_public,session_duration_days,session_expires_at,session_close_pending_at")
   .eq("account_uuid",accountId).is("ended_at",null)
-  .not("session_expires_at","is",null)
+  .not("session_expires_at","is",null);
+ if(browserSid)query=query.eq("browser_session_id",browserSid);
+ if(site)query=query.or("site.eq."+site+",site.is.null");
+ const {data,error}=await query
   .order("last_seen_at",{ascending:false}).limit(1).maybeSingle();
  if(error)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
  return data||null;
 }
-async function endOtherWebSessions(accountId,keepSid){
+async function endOtherWebSessions(accountId,keepSid,site=null){
  try{
   let query=admin.from("pup_web_sessions")
    .update({ended_at:new Date().toISOString()})
    .eq("account_uuid",accountId).is("ended_at",null);
+  // Site-scoped when given: signing in on one site ends only that
+  // site's older presence/policy rows. Legacy rows (site null) are
+  // left alone; null site here means every site (revoke-all paths).
+  if(site)query=query.eq("site",site);
   if(keepSid)query=query.neq("browser_session_id",keepSid);
   const {error}=await query;
   if(error){console.error("Pup web session cleanup unavailable");return false;}
@@ -419,9 +470,21 @@ async function revokeAuthSessions(token,scope){
   return true;
  }catch{console.error("Pup auth session revocation unavailable");return false;}
 }
-// When account details change, every other session is cleared: the session
-// making the change stays signed in, all others must sign in again.
-async function clearSessionsOnChange(req,account,token){
+// When account details change, other sessions are cleared: the session
+// making the change stays signed in. Credential/password/Discord-link
+// changes clear BOTH sites (security); a profile update clears only
+// this site's other session, so editing a display name on Puppy does
+// not sign the player out of Kitty Tap.
+async function clearSessionsOnChange(req,account,token,scope="all"){
+ const site=pawIdSiteForOrigin(req.headers.get("origin")||"");
+ if(scope==="site"&&site){
+  await endOtherWebSessions(account.id,browserSessionId(req),site);
+  const {data:link}=await admin.from("pup_web_auth_links")
+   .select("auth_user_id").eq("account_uuid",account.id).maybeSingle();
+  if(link?.auth_user_id)await revokeAuthSessionIds(link.auth_user_id,
+   {site,keepAuthSessionId:authSessionIdFromToken(token)});
+  return;
+ }
  await endOtherWebSessions(account.id,browserSessionId(req));
  await revokeAuthSessions(token,"others");
 }
@@ -776,8 +839,11 @@ async function registerWebAccount(req,body,origin){
    ...discordLinkField},origin);
  const {data:regAccount}=await admin.from("pup_accounts").select("id")
   .ilike("username",username).maybeSingle();
+ if(regAccount)await claimSiteSession(req,regAccount.id,created.user.id,
+  signed.session.access_token);
  const session=regAccount?await applySessionPolicy(req,regAccount.id,created.user.id,
-  parseSessionChoice(body.sessionChoice)||{public:false,days:30}):null;
+  parseSessionChoice(body.sessionChoice)||{public:false,days:30},false,
+  signed.session.access_token):null;
  return json(201,{registered:true,...discordLinkField,
   access_token:signed.session.access_token,
   refresh_token:signed.session.refresh_token,session},origin);
@@ -992,7 +1058,7 @@ export async function handleWebAuthRequest(req,auditContext){
   }
 
   if(body.action==="sessions-duration"||body.action==="session-close-beacon"){
-   const {account}=await currentSession(req);
+   const {account,token}=await currentSession(req);
    if(body.action==="session-close-beacon"){
     // Public-computer tab closing: mark the row; currentSession revokes
     // after the reload grace unless the same tab returns first.
@@ -1000,7 +1066,8 @@ export async function handleWebAuthRequest(req,auditContext){
     if(!sid)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
     try{
      await markPublicSessionClosing(admin,
-      {accountId:account.id,browserSessionId:sid});
+      {accountId:account.id,browserSessionId:sid,
+       site:pawIdSiteForOrigin(origin)});
     }catch(e){
      if(e instanceof SessionPolicyUnavailableError)
       throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
@@ -1013,7 +1080,7 @@ export async function handleWebAuthRequest(req,auditContext){
    if(!choice)throw new PublicError(400,"PUP_REQUEST_INVALID");
    const {data:link}=await admin.from("pup_web_auth_links")
     .select("auth_user_id").eq("account_uuid",account.id).maybeSingle();
-   const session=await applySessionPolicy(req,account.id,link?.auth_user_id||null,choice,true);
+   const session=await applySessionPolicy(req,account.id,link?.auth_user_id||null,choice,true,token);
    if(!session)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
    return json(200,{updated:true,session},origin);
   }
@@ -1021,12 +1088,13 @@ export async function handleWebAuthRequest(req,auditContext){
    // Own account only: the account is resolved from the verified session,
    // never from an ID sent by the browser, so a player can only ever see or
    // remove their own sessions.
-   const {account,token}=await currentSession(req);
+   const {account,token,user}=await currentSession(req);
    await enforceWebPupEye(account,'profile');
    const keepSid=browserSessionId(req);
+   const site=pawIdSiteForOrigin(origin);
    if(body.action==="sessions-list"){
     const {data,error}=await admin.from("pup_web_sessions")
-     .select("id,browser_session_id,identity_key,ip_address,user_agent,path,started_at,last_seen_at,ended_at,session_public,session_duration_days,session_expires_at")
+     .select("id,browser_session_id,identity_key,ip_address,user_agent,path,started_at,last_seen_at,ended_at,session_public,session_duration_days,session_expires_at,site,auth_session_id")
      .eq("account_uuid",account.id)
      .order("last_seen_at",{ascending:false}).limit(60);
     if(error)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
@@ -1035,8 +1103,9 @@ export async function handleWebAuthRequest(req,auditContext){
     // (Mark, 2026-12-28: duplicate "This device · Current" rows).
     const byBrowserSession=new Map();
     for(const s of data||[]){
-     const prev=byBrowserSession.get(s.browser_session_id);
-     if(!prev){byBrowserSession.set(s.browser_session_id,{...s});continue;}
+     const key=s.browser_session_id+"|"+(s.site||"");
+     const prev=byBrowserSession.get(key);
+     if(!prev){byBrowserSession.set(key,{...s});continue;}
      const policy=String(s.identity_key||"").startsWith("pup_account:")?s:prev;
      const merged={...prev,...s};
      merged.id=policy.id;
@@ -1045,7 +1114,9 @@ export async function handleWebAuthRequest(req,auditContext){
      merged.session_expires_at=prev.session_expires_at??s.session_expires_at;
      merged.last_seen_at=[prev.last_seen_at,s.last_seen_at].filter(Boolean).sort().at(-1)||null;
      merged.ended_at=prev.ended_at&&s.ended_at?[prev.ended_at,s.ended_at].sort().at(-1):null;
-     byBrowserSession.set(s.browser_session_id,merged);
+     merged.site=prev.site||s.site||null;
+     merged.auth_session_id=prev.auth_session_id||s.auth_session_id||null;
+     byBrowserSession.set(key,merged);
     }
     const deduped=[...byBrowserSession.values()].sort((a,b)=>
      String(b.last_seen_at||"").localeCompare(String(a.last_seen_at||""))).slice(0,20);
@@ -1054,16 +1125,27 @@ export async function handleWebAuthRequest(req,auditContext){
      ip:s.ip_address||null,userAgent:s.user_agent||"",path:s.path,
      startedAt:s.started_at,lastSeenAt:s.last_seen_at,endedAt:s.ended_at,
      sessionPublic:s.session_public===true,sessionDays:s.session_duration_days,
-     sessionExpiresAt:s.session_expires_at,
-     current:keepSid!==null&&keepSid===s.browser_session_id
+     sessionExpiresAt:s.session_expires_at,site:s.site||null,
+     current:keepSid!==null&&keepSid===s.browser_session_id&&
+      (!s.site||s.site===site)
     }))},origin);
    }
    if(body.scope==="others"){
-    if(!await endOtherWebSessions(account.id,keepSid))
+    // Other sessions on THIS site only; the other site stays signed in.
+    if(!await endOtherWebSessions(account.id,keepSid,site))
      throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
-    if(!await revokeAuthSessions(token,"others"))
+    if(!await revokeAuthSessionIds(user.id,
+      {site,keepAuthSessionId:authSessionIdFromToken(token)}))
      throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
     return json(200,{revoked:true,scope:"others"},origin);
+   }
+   if(body.scope==="site"){
+    // Sign out of this site only (public-computer token removal).
+    if(!await endOtherWebSessions(account.id,null,site))
+     throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
+    if(!await revokeAuthSessionIds(user.id,{site}))
+     throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
+    return json(200,{revoked:true,scope:"site",current:true},origin);
    }
    if(body.scope==="all"){
     if(!await endOtherWebSessions(account.id,null))
@@ -1074,20 +1156,23 @@ export async function handleWebAuthRequest(req,auditContext){
    }
    const rowId=required(body.sessionId,/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i,"PUP_SESSION_ID_INVALID");
    const {data:row,error:rowError}=await admin.from("pup_web_sessions")
-    .select("id,browser_session_id,ended_at")
+    .select("id,browser_session_id,ended_at,site,auth_session_id")
     .eq("id",rowId).eq("account_uuid",account.id).maybeSingle();
    if(rowError)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
    if(!row)throw new PublicError(404,"PUP_SESSION_NOT_FOUND");
-   const isCurrent=keepSid!==null&&keepSid===row.browser_session_id;
+   const isCurrent=keepSid!==null&&keepSid===row.browser_session_id&&
+    (!row.site||row.site===site);
    if(!row.ended_at){
     const {error:endError}=await admin.from("pup_web_sessions")
      .update({ended_at:new Date().toISOString()}).eq("id",row.id);
     if(endError)throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
    }
-   // Presence rows and Auth sessions do not map 1:1, and the account rule
-   // is one session anyway: removing the current session revokes every
-   // sign-in, removing any other session revokes the other sign-ins.
-   if(!await revokeAuthSessions(token,isCurrent?"global":"others"))
+   // Revoke exactly that session's auth session when it is classified.
+   // A legacy row without an auth_session_id is inactive presence only
+   // (any live web session claims itself on its next call), so ending
+   // the row is enough and nothing else is touched.
+   if(row.auth_session_id&&!await revokeAuthSessionIds(user.id,
+     {authSessionId:row.auth_session_id}))
     throw new PublicError(503,"PUP_SESSIONS_UNAVAILABLE");
    return json(200,{revoked:true,current:isCurrent},origin);
   }
@@ -1177,9 +1262,10 @@ export async function handleWebAuthRequest(req,auditContext){
    const outcome=origin===KITTY_ORIGIN
     ?await kittyCrossPlay(admin,account,body,sessionPolicy)
     :await crossPlay(admin,account,body,sessionPolicy);
-   // A profile change clears every other session for the account.
+   // A profile change clears this site's other session; the other
+   // site stays signed in (credential changes still clear both).
    if(body.action==="account-update"&&outcome?.updated)
-    await clearSessionsOnChange(req,account,token);
+    await clearSessionsOnChange(req,account,token,"site");
    return json(200,outcome,origin);
   }
   if(body.action==="password-login"){
@@ -1199,12 +1285,16 @@ export async function handleWebAuthRequest(req,auditContext){
     {auditContext.signinDetail="wrong_password";throw new PublicError(401,"PUP_SIGNIN_INVALID");}
    const uid=await linkedAuthUser(account);
    if(uid!==signed.user.id)throw new PublicError(403,"PUP_ACCOUNT_AUTH_LINK_CONFLICT");
-   // One session per account: this new sign-in ends the older website
-   // sessions (the Auth trigger already removed the older Auth sessions
-   // when this session was created).
-   await endOtherWebSessions(account.id,browserSessionId(req));
+   // One session per site: claim this session for the Origin's site
+   // (revokes that site's older session only) and end that site's
+   // older presence rows. The other site stays signed in.
+   await claimSiteSession(req,account.id,signed.user.id,
+    signed.session.access_token);
+   await endOtherWebSessions(account.id,browserSessionId(req),
+    pawIdSiteForOrigin(origin));
    const session=await applySessionPolicy(req,account.id,signed.user.id,
-    parseSessionChoice(body.sessionChoice)||{public:false,days:30});
+    parseSessionChoice(body.sessionChoice)||{public:false,days:30},false,
+    signed.session.access_token);
    auditContext.accountUuid=account.id;auditContext.authUserId=signed.user.id;
    return json(200,{access_token:signed.session.access_token,
     refresh_token:signed.session.refresh_token,session},origin);
@@ -1285,10 +1375,12 @@ export async function handleWebAuthRequest(req,auditContext){
   const hashed=link?.properties?.hashed_token;
   if(ge||typeof hashed!=="string"||!hashed)
    throw new PublicError(503,"PUP_WEB_SESSION_UNAVAILABLE");
-  // One session per account: this Discord sign-in ends the older website
-  // sessions; the Auth session created when the browser verifies the link
-  // removes the older Auth sessions via the database trigger.
-  await endOtherWebSessions(account.id,browserSessionId(req));
+  // One session per site: end this site's older presence rows now;
+  // the auth session the browser creates by verifying the link is
+  // claimed for this site on its first authenticated call (status),
+  // which revokes this site's older auth session only.
+  await endOtherWebSessions(account.id,browserSessionId(req),
+   pawIdSiteForOrigin(origin));
   const session=await applySessionPolicy(req,account.id,authId,
    parseSessionChoice(body.sessionChoice)||{public:false,days:30});
   auditContext.accountUuid=account.id;auditContext.authUserId=authId;

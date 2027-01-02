@@ -26,7 +26,9 @@ export function usernameCheckKey(value){
 }
 export function isCheckableUsername(value){
  const username=normalizeUsernameForCheck(value);
- return username.length>=3&&username.length<=20;
+ // Same pattern the server requires: a value that cannot be a Paw ID
+ // username must never trigger the create-account pop-up.
+ return /^[A-Za-z0-9_-]{3,20}$/.test(username);
 }
 
 // request is requestPuppyAuth from game/web/puppyOAuth.js, injected so

@@ -31,6 +31,8 @@
 import {createClient} from "npm:@supabase/supabase-js@2.117.1";
 import {clientIp,notifyAuthEvent,pupAvatarUrl,siteForOrigin,
  summarizeUserAgent} from "../_shared/auth-discord-webhook.ts";
+import {pawIdSiteForOrigin,authSessionIdFromToken}
+ from "../_shared/session-policy.ts";
 import {generateRegistrationOptions,verifyRegistrationResponse,
  generateAuthenticationOptions,verifyAuthenticationResponse}
  from "jsr:@simplewebauthn/server@13";
@@ -153,6 +155,19 @@ async function currentSession(req){
  ).eq("id",link.account_uuid).maybeSingle();
  if(ae)throw new PublicError(503,"PASSKEY_UNAVAILABLE");
  await accountGate(account,false);
+ // One session per site: claim this auth session for the Origin's
+ // site (best-effort; revokes that site's older session only).
+ const site=pawIdSiteForOrigin(req.headers.get("origin")||"");
+ const authSessionId=authSessionIdFromToken(token);
+ if(site&&authSessionId){
+  try{
+   const {error:claimError}=await admin.rpc("paw_id_claim_site_session",{
+    p_account_uuid:account.id,p_auth_user_id:data.user.id,
+    p_auth_session_id:authSessionId,p_site:site,
+    p_browser_session_id:browserSessionId(req)});
+   if(claimError)console.error("Paw ID site session claim unavailable");
+  }catch{console.error("Paw ID site session claim unavailable");}
+ }
  return {account,user:data.user,token};
 }
 function browserSessionId(req){
@@ -309,12 +324,15 @@ export async function handlePasskeyRequest(req){
      reason:"server_error",accountUuid:account.id,
      username:account.username});
     throw new PublicError(503,"PASSKEY_UNAVAILABLE");}
-   // One session per Paw ID: end older website presence rows; the
-   // Auth trigger removes older Auth sessions on verifyOtp.
+   // One session per site: end this site's older website presence
+   // rows; the auth session created on verifyOtp is claimed for this
+   // site on its first authenticated call, revoking this site's older
+   // auth session only. The other site stays signed in.
    const sid=browserSessionId(req);
    let end=admin.from("pup_web_sessions")
     .update({ended_at:new Date().toISOString()})
-    .eq("account_uuid",account.id).is("ended_at",null);
+    .eq("account_uuid",account.id).is("ended_at",null)
+    .eq("site",site.source);
    if(sid)end=end.neq("browser_session_id",sid);
    await end;
    schedulePasskeyAuthNotify({site,req,status:"success",

@@ -2,7 +2,7 @@ import React,{useMemo,useState} from "react";
 import {copyText,normalizeText} from "../qol/qol.js";
 
 export const HELP_TOPICS=[
- {id:"sign-in",title:"Sign-in help",platform:"Web Edition",body:"Use your Paw ID username and password, or Discord if it is linked. Wrong sign-in always reads “Wrong username or password.” One session per account: signing in elsewhere ends other sessions.",href:"/account",action:"Open Paw ID"},
+ {id:"sign-in",title:"Sign-in help",platform:"Web Edition",body:"Use your Paw ID username and password, or Discord if it is linked. Wrong sign-in always reads “Wrong username or password.” One session per site: you can stay signed in on Puppy Clicker and Kitty Tap at the same time; signing in elsewhere on this site ends its other session.",href:"/account",action:"Open Paw ID"},
  {id:"recovery",title:"Forgot password / recovery",platform:"Web Edition",body:"Use Account Recovery. There is no self-serve PIN reset for Parental Controls; a parent creates the PIN on first open.",href:"/recovery",action:"Open recovery"},
  {id:"save",title:"Save, offline and queued taps",platform:"Web Edition",body:"The game shows Saved, Saving, Offline — progress queued, or Save needs attention. Queued taps are stored on this device and retry automatically; do not clear site data while sync is pending.",href:"/play",action:"Open Play"},
  {id:"rewards",title:"Rewards and Puppy Codes",platform:"Web Edition",body:"Redeem codes land in your Reward Inbox. Rewards HQ shows pending claims and history; claim in the game to add rewards to your save.",href:"/rewards",action:"Open Rewards HQ"},

@@ -106,7 +106,7 @@ export function StaySignedInScreen({choice,onChoice,onContinue,busy=false,error=
   <button type="button" className="pup-signin-submit" disabled={busy} onClick={onContinue}>
    {busy?"Saving…":"Continue · "+sessionChoiceShortLabel(selected)}
   </button>
-  <p className="pup-auth-small">Paw IDs have one session at a time — signing in somewhere else ends this session.</p>
+  <p className="pup-auth-small">One session per site — you can stay signed in on Puppy Clicker and Kitty Tap at the same time; signing in on another device or browser ends your session on this site.</p>
  </div>;
 }
 

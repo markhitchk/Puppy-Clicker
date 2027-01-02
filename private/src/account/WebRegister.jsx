@@ -160,7 +160,7 @@ export default function WebRegister({onAuthenticated,onSignIn,onError,onDmPhaseC
    setRegistered(true);
    const discordLinkFailed=discordDmToken!==null&&result.discordLinked===false;
    setPassword("");setConfirm("");
-   setMessage("Paw ID created. You can now sign in with this username and password. Paw IDs have one session at a time — signing in on another device or browser ends the session here."
+   setMessage("Paw ID created. You can now sign in with this username and password. Paw IDs allow one session per site — you can stay signed in on Puppy Clicker and Kitty Tap at the same time, but signing in on another device or browser ends the session here."
     +(discordLinkFailed?" "+DISCORD_LINK_FAILED_MESSAGE:"")
     +(!(result.access_token&&result.refresh_token)
      ?" After signing in, verify your email to finish setting up your Paw ID — a verified email is required for every Paw ID.":""));

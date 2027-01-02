@@ -37,6 +37,7 @@ function dedupeSessions(list){
   if(!prev){byRef.set(key,{...s});continue;}
   const merged={...prev,...s};
   merged.current=prev.current||s.current;
+  merged.site=prev.site||s.site;
   merged.sessionPublic=prev.sessionPublic||s.sessionPublic;
   merged.sessionDays=prev.sessionDays??s.sessionDays;
   merged.sessionExpiresAt=prev.sessionExpiresAt??s.sessionExpiresAt;
@@ -49,6 +50,7 @@ function dedupeSessions(list){
   String(b.lastSeenAt||"").localeCompare(String(a.lastSeenAt||"")));
 }
 
+function sessionSiteLabel(site){return site==="kitty"?"Kitty Tap":site==="puppy"?"Puppy Clicker":"Paw ID";}
 function AccountSessions({client,onSignOut}){
  const [sessions,setSessions]=useState(null);
  const [busy,setBusy]=useState("");
@@ -72,12 +74,12 @@ function AccountSessions({client,onSignOut}){
    if(error||!token)throw Error("PUP_ACCOUNT_SESSION_REQUIRED");
    const result=await requestPuppyAuth("sessions-revoke",session?{sessionId:session.id}:{scope:"others"},token);
    if(result.current){await onSignOut();return;}
-   setMessage(session?"Session removed. That device must sign in again.":"Other sessions removed. Those devices must sign in again.");
+   setMessage(session?"Session removed. That device must sign in again.":"Other sessions on this site removed. Those devices must sign in again.");
    await load();
   }catch{setMessage("Could not remove that session. Please refresh and try again.");}
   finally{setBusy("");}
  };
- const others=(sessions||[]).filter(s=>!s.current&&!s.endedAt);
+ const others=(sessions||[]).filter(s=>!s.current&&!s.endedAt&&(!s.site||s.site==="puppy"));
  const current=(sessions||[]).find(s=>s.current&&!s.endedAt)||null;
  const currentChoice=current?.sessionPublic?"public":current?.sessionDays?String(current.sessionDays):"30";
  const [choice,setChoice]=useState(null);
@@ -105,17 +107,17 @@ function AccountSessions({client,onSignOut}){
   try{
    const {data}=await client.auth.getSession();
    const token=data?.session?.access_token;
-   if(token)await requestPuppyAuth("sessions-revoke",{scope:"all"},token).catch(()=>{});
+   if(token)await requestPuppyAuth("sessions-revoke",{scope:"site"},token).catch(()=>{});
   }catch{}
   setPublicSessionMode(false);
   await onSignOut();
  };
  return <>
-  <p className="account-security-note"><strong>One session per account.</strong> Signing in on another device or browser ends your other sessions. If you change your display name, username or password, or link Discord, your other sessions are cleared too and those devices must sign in again. You can remove a session here at any time.</p>
+  <p className="account-security-note"><strong>One session per site.</strong> You can stay signed in on Puppy Clicker and Kitty Tap at the same time; signing in on another device or browser ends your other session on this site. Changing your display name clears your other sessions on this site, and changing your username or password, or linking Discord, clears your other sessions on both sites — those devices must sign in again. You can remove a session here at any time.</p>
   {sessions===null?<p role="status">Loading your sessions…</p>:sessions.length===0?<p>No website sessions recorded for your account yet.</p>:<>
    <div className="account-sessions-list">{sessions.filter(s=>!s.endedAt).map(s=>{const device=describeDevice(s.userAgent);const online=sessionIsOnline(s);return <div className="profile-row" key={s.id}>
     <span><small>{device.device} · {device.browser}{s.ip?" · "+s.ip:""}</small>
-    <strong>{s.current?"This device":online?"Active now":"Session"} · Ref {s.ref}</strong>
+    <strong>{s.current?"This device":online?"Active now":"Session"} · {sessionSiteLabel(s.site)} · Ref {s.ref}</strong>
     <small>{"Last seen "+formatTime(s.lastSeenAt)}</small></span>
     {s.current?<span className="verified">Current</span>:
      <button className="small-action" type="button" disabled={!!busy} onClick={()=>void revoke(s)}>{busy===s.id?"Removing…":"Remove"}</button>}
@@ -124,7 +126,7 @@ function AccountSessions({client,onSignOut}){
     <summary>Ended sessions ({sessions.filter(s=>s.endedAt).length})</summary>
     <div className="account-sessions-list">{sessions.filter(s=>s.endedAt).map(s=>{const device=describeDevice(s.userAgent);return <div className="profile-row" key={s.id}>
      <span><small>{device.device} · {device.browser}{s.ip?" · "+s.ip:""}</small>
-     <strong>Session · Ref {s.ref}</strong>
+     <strong>Session · {sessionSiteLabel(s.site)} · Ref {s.ref}</strong>
      <small>{"Ended "+formatTime(s.endedAt)}</small></span>
      <span>Ended</span>
     </div>;})}</div>
@@ -146,7 +148,7 @@ function AccountSessions({client,onSignOut}){
    onClick={()=>void changeDuration()}>{busy==="duration"?"Updating…":"Update session length"}</button>
   {current?.sessionPublic?<button type="button" className="cta stretch" disabled={!!busy}
    onClick={()=>void signOutRemoveToken()}><i className="fas fa-right-from-bracket" aria-hidden="true"/> {busy==="remove-token"?"Removing token…":"Sign out & remove token now"}</button>:null}
-  {others.length>0?<button type="button" className="cta cta-secondary stretch" disabled={!!busy} onClick={()=>void revoke(null)}>{busy==="others"?"Removing…":"Remove all other sessions"}</button>:null}
+  {others.length>0?<button type="button" className="cta cta-secondary stretch" disabled={!!busy} onClick={()=>void revoke(null)}>{busy==="others"?"Removing…":"Remove other sessions on this site"}</button>:null}
   {message?<p className="portal-message" role="status">{message}</p>:null}
  </>;
 }
@@ -476,7 +478,7 @@ function AccountDashboard(){
       {profile.recoveryEmail?detail("Verified recovery email",profile.recoveryEmail,"Confirmed by Supabase Auth. Used for password-reset links."):detail("Verified recovery email","Not configured — required","A verified email is required for every Paw ID. Verify one at /recovery.")}
       {profile.contactEmail?detail("Support contact email",profile.contactEmail,profile.recoveryEmail?"Visible only to your signed-in account.":"Not verified yet — a verified email is required for every Paw ID. Verify it at /recovery so it can receive password-reset links."):null}
      </dl>
-     <p className="pup-admin-note">For account security, the website records recent signed-in visits, IP address (when available), browser information and page path for authorized staff review. These are website sessions, not Android installations. One session per account: signing in somewhere else ends your other sessions, and changing your display name, username or password, or linking Discord clears your other sessions too — you can view and remove your sessions in the Sessions card on this page.</p>
+     <p className="pup-admin-note">For account security, the website records recent signed-in visits, IP address (when available), browser information and page path for authorized staff review. These are website sessions, not Android installations. One session per site: you can stay signed in on Puppy Clicker and Kitty Tap at the same time, signing in somewhere else ends your other session on this site, and changing your username or password, or linking Discord clears your other sessions on both sites — you can view and remove your sessions in the Sessions card on this page.</p>
     </AccountSection>
     <AccountSection id="profile-settings" icon="fa-pen" title="Profile settings"
      subtitle={"Picture URL · display name "+(profile.displayName||profile.username)}
@@ -636,7 +638,7 @@ function AccountDashboard(){
      <i className="fas fa-chevron-right account-row-chevron" aria-hidden="true"/>
     </a>
     <AccountSection id="account-sessions" icon="fa-mobile-screen-button" title="Sessions" headingId="account-sessions-heading"
-     subtitle="One session per account · this device and stay-signed-in length"
+     subtitle="One session per site · this device and stay-signed-in length"
      {...sectionState("account-sessions")}>
      <AccountSessions client={client} onSignOut={async()=>{try{await signOut();}catch{} window.location.assign("/");}}/>
     </AccountSection>

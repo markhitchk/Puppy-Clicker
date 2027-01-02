@@ -242,7 +242,7 @@ export default function RecoveryPage(){
      {stayError?<p><button type="button" className="pup-link-button" disabled={stayBusy}
       onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setStayError("");}}>Continue for now</button></p>:null}
      {switchedAccount?<p><button type="button" className="pup-link-button" disabled={stayBusy}
-      onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setSwitchedAccount(false);setPublicSessionMode(false);setAccount(null);setAuthMessage("Signed out. Sign in with your own Paw ID when you are ready.");void client.auth.signOut();}}>This is not my account — sign out instead</button></p>:null}
+      onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setSwitchedAccount(false);setPublicSessionMode(false);setAccount(null);setAuthMessage("Signed out. Sign in with your own Paw ID when you are ready.");void client.auth.signOut({scope:"local"});}}>This is not my account — sign out instead</button></p>:null}
     </>}
   </section>:null}
   <section className="portal-card" aria-label="What do you need?" style={{marginBottom:20}}>

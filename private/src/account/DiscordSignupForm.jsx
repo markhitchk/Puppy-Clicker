@@ -86,7 +86,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
     return;
    }
    clearPendingSessionChoice();setPublicSessionMode(wasPublic);
-   setMessage("Paw ID created. Select Sign in with Discord to finish connecting. Paw IDs have one session at a time — signing in on another device or browser ends the session here.");
+   setMessage("Paw ID created. Select Sign in with Discord to finish connecting. Paw IDs allow one session per site — you can stay signed in on Puppy Clicker and Kitty Tap at the same time, but signing in on another device or browser ends the session here.");
   }catch(e){
    clearPendingSessionChoice();setPublicSessionMode(wasPublic);
    const code=typeof e?.message==="string"?e.message:"";
@@ -113,6 +113,7 @@ export default function DiscordSignupForm({signup,onAuthenticated,onSignIn}){
    </div>
   </div>
   <p>Complete your Paw ID registration. One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap — each game keeps its own progress. Your Discord identity will be securely linked to this new account. Existing accounts are never replaced.</p>
+  <p className="account-security-note"><strong>Already have a Paw ID</strong> (for example from Kitty Tap)? Do not create a new account — Paw ID is one account across both sites. <button type="button" className="account-auth-text-button" disabled={busy||registered} onClick={cancel}>Sign in with your existing Paw ID</button> and link Discord under Account → Security.</p>
   <form className="profile-form" onSubmit={register}>
    <label htmlFor="discord-signup-username">Paw ID username</label>
    <input id="discord-signup-username" type="text" name="username" autoComplete="username" value={username}

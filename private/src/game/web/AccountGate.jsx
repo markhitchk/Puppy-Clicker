@@ -141,14 +141,18 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  const usernameCheckRef=useRef({seq:0,cachedKey:"",cachedExists:null});
  const loginRef=useRef(login);
  loginRef.current=login;
- const checkUsernameExists=async value=>{
+ // show=false while typing: the debounced check only caches the
+ // answer. The pop-up itself waits for blur, so pausing mid-username
+ // (e.g. typing a longer Puppy Clicker Paw ID on Kitty Tap) never
+ // pops "No Paw ID account" for the partial text.
+ const checkUsernameExists=async (value,show=false)=>{
   const username=normalizeUsernameForCheck(value);
   if(recovery||mode!=="signin"||busy||user||pupAccount||missingUsername||errorPopup)return;
   if(!isCheckableUsername(username))return;
   const key=usernameCheckKey(username);
   const guard=usernameCheckRef.current;
   if(guard.cachedKey===key&&guard.cachedExists!==null){
-   if(missingGateRef.current.consider(username,guard.cachedExists))
+   if(show&&missingGateRef.current.consider(username,guard.cachedExists))
     setMissingUsername(username);
    return;
   }
@@ -158,7 +162,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
   // while this one was in flight — never pop up for old text.
   if(seq!==guard.seq||usernameCheckKey(loginRef.current)!==key)return;
   if(exists!==null){guard.cachedKey=key;guard.cachedExists=exists;}
-  if(missingGateRef.current.consider(username,exists))
+  if(show&&missingGateRef.current.consider(username,exists))
    setMissingUsername(username);
  };
  useEffect(()=>{
@@ -389,10 +393,10 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  // remain server-denied.
  if(user&&pupAccount?.status==="BANNED"&&!/^\/pupeye\/status\/?$/.test(globalThis.location?.pathname||""))
   return <PupAccountBanned account={pupAccount} onRefresh={()=>setStandingRefresh(n=>n+1)}
-   onSignOut={()=>client.auth.signOut()}/>;
+   onSignOut={()=>client.auth.signOut({scope:"local"})}/>;
  if(user&&pupAccount?.status==="REVIEW"&&!/^\/pupeye\/status\/?$/.test(globalThis.location?.pathname||""))
   return <PupAccountReview account={pupAccount} onRefresh={()=>setStandingRefresh(n=>n+1)}
-   onSignOut={()=>client.auth.signOut()}/>;
+   onSignOut={()=>client.auth.signOut({scope:"local"})}/>;
  // Public seasonal pages may show a read-only guest preview after verification.
  if((!user||!pupAccount)&&guestFallback!==null)return guestFallback;
  // Required verified email (option C): a signed-in account in good
@@ -410,7 +414,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  };
  const gateSignOut=()=>{
   clearPendingSessionChoice();setPendingChoice(null);setDoneInfo(null);
-  setPublicSessionMode(false);void client.auth.signOut();
+  setPublicSessionMode(false);void client.auth.signOut({scope:"local"});
  };
  const requiredEmailCard=<RequiredEmailGate account={pupAccount}
   client={client} onRecheck={recheckEmailGate} onSignOut={gateSignOut}
@@ -474,7 +478,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
       <button type="button" className="pup-link-button" disabled={stayBusy}
        onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setStayError("");}}>Continue for now</button>
       <button type="button" className="pup-link-button" disabled={stayBusy}
-       onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setPublicSessionMode(false);void client.auth.signOut();}}>Sign out</button>
+       onClick={()=>{clearPendingSessionChoice();setPendingChoice(null);setPublicSessionMode(false);void client.auth.signOut({scope:"local"});}}>Sign out</button>
      </div>:null}
     </>}
    {discordLinkFailed?<div className="pup-auth-email-notice pawid-discord-link-failed" role="alert">
@@ -531,7 +535,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      <input id="pup-login-username" type="text" name="username" autoComplete="username"
       autoCapitalize="none" autoCorrect="off" spellCheck="false" required
       placeholder="Paw ID username" value={login} onChange={event=>{setLogin(event.target.value);if(loginFieldErrors.username)setLoginFieldErrors(old=>({...old,username:""}));}} onInput={event=>setLogin(event.currentTarget.value)}
-      onBlur={event=>{void checkUsernameExists(event.currentTarget.value);}}
+      onBlur={event=>{void checkUsernameExists(event.currentTarget.value,true);}}
       aria-invalid={loginFieldErrors.username?"true":undefined} aria-describedby={loginFieldErrors.username?"pup-login-username-error":undefined}
       disabled={busy||!client}/>
      {loginFieldErrors.username?<p id="pup-login-username-error" className="pawid-field-error" role="alert"><i className="fas fa-circle-exclamation" aria-hidden="true"/> {loginFieldErrors.username}</p>:null}
@@ -559,7 +563,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
      {busy?"Opening Discord…":recovery?"Recover with linked Discord":"Sign in with Discord"}
     </DiscordButton>
     {recovery?<p className="pup-auth-small">Works if you created your account with Discord or added Discord auth to your Paw ID. After recovering, a verified email is required for every Paw ID before you continue.</p>:null}
-    {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Paw IDs have one session at a time: signing in on another device or browser, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
+    {sessionEnded&&!error&&<Text accessibilityRole="alert" style={{color:"#ffd9a8",lineHeight:20}}>You were signed out. Paw IDs allow one session per site: signing in on another device or browser on this site, removing this session from your account page, or changing your account details ends this session. Sign in again to continue.</Text>}
     {!!error&&<Text accessibilityRole="alert" style={{color:"#ffb4ad"}}>{error}</Text>}
     {!!error&&!recovery&&<p className="pup-auth-small">No Paw ID account yet? <button type="button" className="pup-link-button" disabled={busy}
       onClick={()=>createAccountForUsername(login)}>Create account</button> — it takes a minute, and the username you typed carries over.</p>}
@@ -599,7 +603,7 @@ export default function WebAccountGate({children,guestFallback=null,compact=fals
  // Warn near the real user-chosen expiry (not the hourly token refresh).
  const chosenExpiryAt=pupAccount?.session?.expiresAt?Date.parse(pupAccount.session.expiresAt):0;
  const chosenExpirySoon=chosenExpiryAt>0&&chosenExpiryAt-nowTick<60*60*1000&&chosenExpiryAt-nowTick>0&&expiryDismissed!==chosenExpiryAt;
- return <C.Provider value={{user,client,pupAccount,signOut:()=>{clearPendingSessionChoice();setPendingChoice(null);setDoneInfo(null);setPublicSessionMode(false);return client.auth.signOut();}}}>{children}
+ return <C.Provider value={{user,client,pupAccount,signOut:()=>{clearPendingSessionChoice();setPendingChoice(null);setDoneInfo(null);setPublicSessionMode(false);return client.auth.signOut({scope:"local"});}}}>{children}
   {chosenExpirySoon&&!expirySoon?<div role="alert" style={{position:"fixed",left:12,right:12,bottom:(globalThis.location?.pathname==='/play'||globalThis.location?.pathname==='/demo')?'calc(84px + env(safe-area-inset-bottom, 0px))':12,zIndex:99998,maxWidth:520,margin:"0 auto",background:"#111827",border:"1px solid #245568",borderRadius:16,padding:"12px 14px",display:"flex",gap:10,alignItems:"center",color:"#f5fcff",boxShadow:"0 18px 50px rgba(0,0,0,.5)"}}>
    <span style={{flex:1,fontSize:14}}><i className="fas fa-clock" aria-hidden="true"/> {pupAccount.session.public?"Public session":"Your session"} ends {new Date(chosenExpiryAt).toLocaleString()}. Sign in again or change it in Account, Sessions.</span>
    <button type="button" aria-label="Dismiss session expiry warning" style={{padding:"10px 12px",border:"1px solid #426173",borderRadius:10,background:"transparent",color:"#eaf7ff",cursor:"pointer"}}
