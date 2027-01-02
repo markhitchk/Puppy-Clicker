@@ -380,7 +380,7 @@ export default function App(){
     "rewards":()=><RewardsPage/>,
     "leaderboard":()=><Leaderboard/>,
     "public-profile":()=><PublicProfile/>,
-    "account-profile":()=><ProfileSettings/>,
+    "account-profile":()=><WebAccountGate><ProfileSettings/></WebAccountGate>,
     "chat":()=><CommunityChat/>,
     "admin-rarity":()=><WebAccountGate loadingStage="admin"><RarityAdmin/></WebAccountGate>,
     "admin-chat":()=><AdminChat/>,

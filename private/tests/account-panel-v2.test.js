@@ -8,11 +8,11 @@ const mobile=read('src/styles/mobile/navigation.css');
 
 test('account panel v2 keeps every link, href and order, grouped',()=>{
  const hrefs=[...menu.matchAll(/\{href:"([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(hrefs,["/account","/account#profile-settings","/account#puppy-requests",
+ assert.deepEqual(hrefs,["/account","/u/","/account/profile","/account#profile-settings","/account#puppy-requests",
   "/account#account-security","/account/privacy","/pupeye/status",
   "/account#account-management","/account/support","/account/admin"]);
  const labels=[...menu.matchAll(/label:"([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(labels,["Profile","View full profile","Edit name & avatar","Request a puppy",
+ assert.deepEqual(labels,["Profile","View full profile","Public profile","Customize profile","Edit name & avatar","Request a puppy",
   "Security & privacy","Login & security","Privacy & Data","My PupEye status",
   "Manage","Account settings","Support Panel","Administration"]);
  assert.match(menu,/site-account-group-label/);

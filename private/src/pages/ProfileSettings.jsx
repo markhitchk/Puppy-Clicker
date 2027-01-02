@@ -1,104 +1,138 @@
 import React,{useEffect,useState} from "react";
-import WebAccountGate from "../game/web/AccountGate.jsx";
-import ProfileAvatarEditor from "../account/ProfileAvatarEditor.jsx";
-import {fetchMyProfile,saveMyProfile,profileErrorMessage} from "../lib/profileClient.js";
 import {profilePet} from "../lib/profilePets.js";
+import ProfileAvatarEditor from "../account/ProfileAvatarEditor.jsx";
+import {useMyProfile,profileErrorText} from "../lib/profileClient.js";
 
-// /account/profile — customize this site's public profile. Privacy
-// toggles live in the Privacy Center (/account/privacy).
+// Customize your Puppy Clicker public profile (/account/profile). Every Paw
+// ID already has a profile; saving here just stores customization (the
+// row is created lazily on first edit). Privacy toggles live in the
+// Privacy Center (/account/privacy).
+const puppyName=id=>profilePet(id).name;
 const BANNERS=[["classic","Classic"],["dex","PupDex"],["stars","Stars"],["treats","Treats"]];
-const THEMES=[["cyan","Cyan"],["pink","Pink"],["gold","Gold"],["purple","Purple"]];
-function SettingsBody(){
- const [profile,setProfile]=useState(null);
- const [status,setStatus]=useState("loading");
- const [message,setMessage]=useState("");
+const THEMES=[["cyan","Cyan","#00E5FF"],["pink","Pink","#FF5C9D"],
+ ["gold","Gold","#FFD166"],["purple","Purple","#7B5CFF"]];
+
+export default function ProfileSettings(){
+ const {profile,setProfile,loading,error,load,save}=useMyProfile();
+ const [bio,setBio]=useState("");
+ const [banner,setBanner]=useState("classic");
+ const [theme,setTheme]=useState("cyan");
+ const [featuredPetId,setFeaturedPetId]=useState("");
+ const [featuredAchievements,setFeaturedAchievements]=useState([]);
  const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState("");
+ const [saveError,setSaveError]=useState("");
  useEffect(()=>{
-  let live=true;
-  fetchMyProfile()
-   .then(p=>{if(live){setProfile(p);setStatus("ready");}})
-   .catch(()=>{if(live)setStatus("error");});
-  return ()=>{live=false;};
- },[]);
- if(status==="loading")return <div className="profile-page">
-  <p role="status" className="profile-empty">Loading your profile…</p></div>;
- if(status!=="ready"||!profile)return <div className="profile-page">
-  <section className="profile-feedback">
-   <h1>Profile settings unavailable</h1>
-   <p>We could not load your profile settings. Please try again.</p>
-  </section></div>;
- const set=(key,value)=>{setProfile(p=>({...p,[key]:value}));setMessage("");};
+  if(!profile)return;
+  setBio(profile.bio||"");setBanner(profile.banner||"classic");
+  setTheme(profile.theme||"cyan");
+  setFeaturedPetId((profile.ownedPetIds||[]).includes(profile.featuredPetId)
+   ?profile.featuredPetId:"");
+  const unlockedIds=new Set((profile.unlockedAchievements||[]).map(a=>a.id));
+  setFeaturedAchievements((profile.featuredAchievements||[])
+   .filter(id=>unlockedIds.has(id)));
+ },[profile]);
+
+ if(loading)return <div className="profile-page">
+  <section className="profile-card" role="status"><p>Loading your profile…</p></section>
+ </div>;
+ if(error||!profile)return <div className="profile-page">
+  <section className="profile-card">
+   <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PAW ID · PROFILE</p>
+   <h1>Customize profile</h1>
+   <p role="alert">{error||profileErrorText()}</p>
+   <button type="button" className="cta cta-primary" onClick={()=>void load()}>Retry</button>
+  </section>
+ </div>;
+
  const toggleAchievement=id=>{
-  const current=profile.featuredAchievements||[];
-  const next=current.includes(id)?current.filter(x=>x!==id)
-   :current.length>=3?current:[...current,id];
-  set("featuredAchievements",next);
+  setMessage("");setSaveError("");
+  setFeaturedAchievements(current=>current.includes(id)
+   ?current.filter(x=>x!==id)
+   :current.length>=3?current:[...current,id]);
  };
- const save=async event=>{
+ const submit=async event=>{
   event.preventDefault();
   if(busy)return;
-  setBusy(true);setMessage("");
+  setBusy(true);setMessage("");setSaveError("");
   try{
-   await saveMyProfile(profile);
+   await save({bio,banner,theme,
+    featuredPetId:featuredPetId||null,featuredAchievements,
+    privacy:profile.privacy});
    setMessage("Your Puppy Clicker profile has been saved.");
-  }catch(error){setMessage(profileErrorMessage(error?.code));}
+  }catch(e){setSaveError(e?.message||profileErrorText());}
   finally{setBusy(false);}
  };
- return <div className="profile-page" data-theme={profile.theme}>
-  <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PUPPY CLICKER · PLAYER PROFILE</p>
-  <section className="profile-card profile-section">
-   <h1>Customize your profile</h1>
-   <p className="profile-empty">Every Paw ID account has a public Puppy Clicker
-    profile at <a href={"/u/"+encodeURIComponent(profile.username)}>
-    /u/{profile.username}</a>. These choices apply to Puppy Clicker only.
-    Choose what is public in the <a href="/account/privacy">Privacy Center</a>.</p>
-   <ProfileAvatarEditor account={{avatarUrl:profile.avatarUrl,username:profile.username,
-     displayName:profile.displayName}}
-    onChanged={url=>set("avatarUrl",url)}/>
-   <form className="profile-form" onSubmit={save}>
-    <div>
-     <label htmlFor="profile-bio">Bio</label>
-     <textarea id="profile-bio" rows={3} maxLength={280} value={profile.bio}
-      onChange={e=>set("bio",e.target.value)}
-      placeholder="Tell other players about you and your pack…"/>
-     <small>{profile.bio.length}/280 · plain text, no links</small>
-    </div>
-    <div>
-     <label>Banner</label>
-     <div className="profile-swatches">
+
+ return <div className="profile-page" data-profile-theme={theme}>
+  <section className="profile-card">
+   <p className="eyebrow"><i className="fas fa-paw" aria-hidden="true"/> PAW ID · PROFILE</p>
+   <h1>Customize profile</h1>
+   <p>Your public Puppy Clicker profile is live at{" "}
+    <a href={"/u/"+encodeURIComponent(profile.username)}>
+     puppy-clicker.vercel.app/u/{profile.username}</a>.
+    Everyone with a Paw ID has one — these choices just make it yours.
+    Choose what shows in the{" "}
+    <a href="/account/privacy">Privacy Center</a>.</p>
+   <ProfileAvatarEditor
+    account={{username:profile.username,displayName:profile.displayName,
+     avatarUrl:profile.avatarUrl}}
+    onChanged={avatarUrl=>setProfile(old=>old?{...old,avatarUrl}:old)}/>
+   <form className="profile-settings-form" onSubmit={submit}>
+    <label htmlFor="profile-bio">Bio</label>
+    <textarea id="profile-bio" rows={3} maxLength={280} value={bio}
+     onChange={event=>{setBio(event.target.value);setMessage("");}}
+     placeholder="Tell other players about you and your puppies…"/>
+    <small className="profile-counter">{bio.length}/280 · plain text, no links</small>
+
+    <fieldset className="profile-picker">
+     <legend>Banner</legend>
+     <div className="profile-swatch-row">
       {BANNERS.map(([id,label])=><button key={id} type="button"
-        className="profile-swatch" aria-pressed={profile.banner===id}
-        onClick={()=>set("banner",id)}>{label}</button>)}
+       className={"profile-banner-swatch profile-banner-"+id}
+       aria-pressed={banner===id} onClick={()=>setBanner(id)}>{label}</button>)}
      </div>
-    </div>
-    <div>
-     <label>Theme accent</label>
-     <div className="profile-swatches">
-      {THEMES.map(([id,label])=><button key={id} type="button"
-        className="profile-swatch" aria-pressed={profile.theme===id}
-        onClick={()=>set("theme",id)}>{label}</button>)}
+    </fieldset>
+
+    <fieldset className="profile-picker">
+     <legend>Theme accent</legend>
+     <div className="profile-swatch-row">
+      {THEMES.map(([id,label,color])=><button key={id} type="button"
+       className="profile-theme-swatch" aria-pressed={theme===id}
+       onClick={()=>setTheme(id)}>
+       <span className="profile-theme-dot" style={{background:color}} aria-hidden="true"/>
+       {label}</button>)}
      </div>
-    </div>
-    <div>
-     <label htmlFor="profile-featured-pet">Featured puppy</label>
-     <select id="profile-featured-pet" value={profile.featuredPetId||""}
-      onChange={e=>set("featuredPetId",e.target.value||null)}>
-      <option value="">My active puppy (automatic)</option>
-      {profile.ownedPetIds.map(id=><option key={id} value={id}>
-       {profilePet(id).name}</option>)}
-     </select>
-     <small>Only puppies you own can be featured.</small>
-    </div>
-    <div>
-     <label>Featured achievements (up to 3)</label>
-     {profile.unlockedAchievements.length?<div className="profile-ach-picker">
-      {profile.unlockedAchievements.map(a=><button key={a.id} type="button"
-        aria-pressed={(profile.featuredAchievements||[]).includes(a.id)}
-        onClick={()=>toggleAchievement(a.id)}>
-        {a.emoji} {a.title}</button>)}
-     </div>:<p className="profile-empty">Unlock achievements in game to feature them here.</p>}
-    </div>
-    {message?<p role="status" className="portal-message">{message}</p>:null}
+    </fieldset>
+
+    <label htmlFor="profile-featured-puppy">Featured puppy</label>
+    <select id="profile-featured-puppy" value={featuredPetId}
+     onChange={event=>setFeaturedPetId(event.target.value)}>
+     <option value="">Automatic (your active puppy)</option>
+     {(profile.ownedPetIds||[]).map(id=>
+      <option key={id} value={id}>{puppyName(id)}</option>)}
+    </select>
+    {!(profile.ownedPetIds||[]).length
+     ?<small>Play Puppy Clicker to collect puppies you can feature.</small>:null}
+
+    <fieldset className="profile-picker">
+     <legend>Featured achievements (up to 3)</legend>
+     {(profile.unlockedAchievements||[]).length
+      ?<div className="profile-achievement-picker">
+        {profile.unlockedAchievements.map(achievement=>{
+         const selected=featuredAchievements.includes(achievement.id);
+         return <button key={achievement.id} type="button" aria-pressed={selected}
+          disabled={!selected&&featuredAchievements.length>=3}
+          onClick={()=>toggleAchievement(achievement.id)}>
+          <span aria-hidden="true">{achievement.emoji}</span> {achievement.title}
+         </button>;
+        })}
+       </div>
+      :<p className="profile-empty">No achievements unlocked yet — play to earn some.</p>}
+    </fieldset>
+
+    {message?<p role="status" className="profile-success">{message}</p>:null}
+    {saveError?<p role="alert" className="profile-alert">{saveError}</p>:null}
     <div className="profile-actions">
      <button type="submit" className="cta cta-primary" disabled={busy}>
       {busy?"Saving…":"Save profile"}</button>
@@ -109,7 +143,4 @@ function SettingsBody(){
    </form>
   </section>
  </div>;
-}
-export default function ProfileSettings(){
- return <WebAccountGate><SettingsBody/></WebAccountGate>;
 }

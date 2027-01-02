@@ -26,7 +26,7 @@ const PAGES={
  "/register":{title:"Paw ID | Puppy Clicker",description:"Create your free Paw ID (formerly Pup Account). One Paw ID works across Pup Clinker, Puppy Clicker and Kitty Tap, with each game keeping its own progress."},
  "/account/inventory":{title:"My Inventory | Puppy Clicker",description:"View the puppies and items in your Puppy Clicker inventory.",noindex:true},
  "/account/privacy":{title:"Privacy Center | Puppy Clicker",description:"Manage your Puppy Clicker privacy choices and account data.",noindex:true},
- "/account/profile":{title:"Profile Settings | Puppy Clicker",description:"Customize your public Puppy Clicker player profile.",noindex:true},
+ "/account/profile":{title:"Customize Profile | Puppy Clicker",description:"Customize your public Puppy Clicker Paw ID profile: bio, banner, theme, featured puppy and achievements.",noindex:true},
  "/privacy":{title:"Website Activity Notice | Puppy Clicker",description:"What website activity Puppy Clicker records, who can see it, and how to manage your privacy."},
  "/legal/privacy":{title:"Privacy Policy | Puppy Clicker",description:"How Puppy Clicker collects, uses, and protects your information."},
  "/legal/terms":{title:"Terms of Use | Puppy Clicker",description:"The terms that govern playing Puppy Clicker and using your Paw ID."},
@@ -63,11 +63,6 @@ export function pageMetadataFor(pathname){
  if(METADATA_ALIASES[path])return PAGES[METADATA_ALIASES[path]];
  if(path==="/account/admin"||path.startsWith("/account/admin/")||path==="/account/bansys/user")return ADMIN_META;
  if(path==="/account/support"||path.startsWith("/account/support/"))return SUPPORT_META;
- // Public player profiles: generic metadata from the username alone, so
- // private/unavailable profiles leak nothing through share previews.
- const profile=/^\/u\/([A-Za-z0-9_.-]{1,40})$/.exec(path);
- if(profile)return {title:"@"+profile[1]+" | Puppy Clicker",
-  description:"View @"+profile[1]+"'s Puppy Clicker player profile: stats, favorite puppies and achievements."};
  return null;
 }
 
@@ -77,6 +72,9 @@ export function pageMetadataFor(pathname){
 export function isMetadataPath(pathname){
  const path=cleanPath(pathname);
  if(path.startsWith("/api/")||path.startsWith("/.well-known/"))return false;
+ // Public profiles: usernames may contain dots, so /u/<name> is a page
+ // even when the last segment looks like a filename.
+ if(/^\/u\/[^/]+$/.test(path))return true;
  const last=path.split("/").pop()||"";
  if(last.includes("."))return false;
  return true;
@@ -89,8 +87,29 @@ export function pagePreviewFor(pathname,search=""){
  const path=cleanPath(pathname);
  if(path==="/")return null;
  const notifications=path==="/play"?new URLSearchParams(String(search??"")).get("notifications"):null;
- let meta=notifications===""||notifications==="1"?NOTIFICATIONS_META:pageMetadataFor(pathname);
- let canonical=meta===NOTIFICATIONS_META||PAGES[path]?path:METADATA_ALIASES[path]||path,status=200;
+ let meta=null,canonical=path,status=200;
+ if(/^\/u\/[^/]+$/.test(path)){
+  // Public Paw ID profile. Metadata stays generic (no account lookup),
+  // so private or missing profiles leak nothing; the page itself shows
+  // the unavailable state. Valid usernames are indexable; anything else
+  // still serves 200 with noindex instead of a middleware 404.
+  let username=path.slice(3);
+  try{username=decodeURIComponent(username);}catch{/* keep raw */}
+  if(/^[A-Za-z0-9_.-]{1,40}$/.test(username)){
+   meta={title:"@"+username+" | Puppy Clicker",
+    description:"See @"+username+"'s Puppy Clicker Paw ID profile: puppies, stats and achievements."};
+   canonical="/u/"+encodeURIComponent(username);
+  }else{
+   meta={title:"Player Profile | Puppy Clicker",
+    description:"Puppy Clicker Paw ID player profiles: puppies, stats and achievements.",
+    noindex:true};
+   canonical=path;
+  }
+ }
+ if(!meta){
+  meta=notifications===""||notifications==="1"?NOTIFICATIONS_META:pageMetadataFor(pathname);
+  canonical=meta===NOTIFICATIONS_META||PAGES[path]?path:METADATA_ALIASES[path]||path;
+ }
  if(!meta){
   meta=ERROR_META;canonical=path;
   status=/^\/(?:error\/)?(400|401|403|404|408|409|429|500|502|503|504)$/.test(path)?Number(path.split("/").pop()):404;

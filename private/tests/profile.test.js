@@ -5,7 +5,9 @@ import {
  ownedPetIds,extractStats,deriveAchievements,buildPublicProfile,
  validateProfileUpdate,ProfileError
 } from "../../api/_lib/profileCore.js";
-import {pagePreviewFor} from "../src/lib/pageMetadata.js";
+import {pagePreviewFor,isMetadataPath} from "../src/lib/pageMetadata.js";
+import {readFileSync} from "node:fs";
+const readSource=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 
 const catalog=Array.from({length:103},(_,i)=>({
  puppy_id:"pet_"+i,rarity:i===102?"unobtainable":"common"}));
@@ -146,9 +148,45 @@ test("profile metadata routes",()=>{
  const preview=pagePreviewFor("/u/harleytg");
  assert.equal(preview.status,200);
  assert.equal(preview.noindex,false);
- assert.match(preview.title,/@harleytg/);
+ assert.equal(preview.title,"@harleytg | Puppy Clicker");
+ assert.match(preview.description,/Puppy Clicker Paw ID profile: puppies, stats and achievements/);
+ assert.equal(pagePreviewFor("/account/profile").title,"Customize Profile | Puppy Clicker");
  assert.equal(pagePreviewFor("/account/profile").noindex,true);
- assert.equal(pagePreviewFor("/u/bad name!").status,404);
+ // Kitty parity: bad names still serve 200 with noindex, dotted names are pages.
+ const bad=pagePreviewFor("/u/bad name!");
+ assert.equal(bad.status,200);
+ assert.equal(bad.noindex,true);
+ assert.equal(isMetadataPath("/u/a.b"),true);
+});
+
+test("profile UI matches the Kitty Tap template (Puppy wording)",()=>{
+ const pub=readSource("src/pages/PublicProfile.jsx");
+ for(const marker of ["profile-hero","profile-banner-","profile-identity",
+   "profile-avatar-ring","profile-online-dot","profile-bio-empty",
+   "Puppy Clicker stats","Puppy collection","Featured puppy",
+   "Favorite puppies","profile-favorite-grid","profile-achievement-list",
+   "profile-featured-tag","profile-milestone-list","WebEmptyState",
+   "Meet the puppies","Play Puppy Clicker","PuppyCollectionCard"])
+  assert.ok(pub.includes(marker),"PublicProfile missing "+marker);
+ const settings=readSource("src/pages/ProfileSettings.jsx");
+ for(const marker of ["PAW ID · PROFILE","Customize profile",
+   "puppy-clicker.vercel.app/u/","profile-settings-form","profile-picker",
+   "profile-banner-swatch","profile-theme-swatch","profile-theme-dot",
+   "Automatic (your active puppy)","profile-achievement-picker",
+   "profile-success","profile-alert","useMyProfile"])
+  assert.ok(settings.includes(marker),"ProfileSettings missing "+marker);
+ const privacy=readSource("src/pages/ProfilePrivacySection.jsx");
+ for(const marker of ["privacy-consent-row","privacy-switch",
+   "Shown on your profile","Customize profile","View public profile",
+   "PROFILE_PRIVACY_TOGGLES"])
+  assert.ok(privacy.includes(marker),"ProfilePrivacySection missing "+marker);
+ const css=readSource("src/styles/shared/profile.css");
+ for(const marker of ["data-profile-theme","profile-banner-classic",
+   "profile-stat-grid","profile-skeleton-banner","leaderboard-profile-link",
+   'data-puppy-theme="light"'])
+  assert.ok(css.includes(marker),"profile.css missing "+marker);
+ for(const source of [pub,settings,privacy,css])
+  assert.doesNotMatch(source,/kitty|catdex/i);
 });
 
 test("normalizeProfileRow defaults",()=>{

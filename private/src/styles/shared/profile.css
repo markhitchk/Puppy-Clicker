@@ -1,80 +1,99 @@
-/* Paw ID public player profiles (Puppy Clicker). Site tokens: navy
-   #0A0C12, panels #12151F/#162535, border #315967, cyan #00E5FF. */
-.profile-page{width:100%;max-width:1050px;margin:0 auto;padding:clamp(17px,4vw,48px) 18px 80px;color:#eafaff;box-sizing:border-box}
-.profile-card{border-radius:24px;border:1px solid #315967;background:linear-gradient(125deg,#162535,#101a2a);margin-bottom:18px;overflow:hidden}
-.profile-banner{height:120px;position:relative;background:linear-gradient(120deg,#0e2a3d,#123a4d 55%,#0a0c12)}
-.profile-banner[data-banner="dex"]{background:linear-gradient(120deg,#123a4d,#1b4a5e 55%,#0e2a3d)}
-.profile-banner[data-banner="stars"]{background:radial-gradient(circle at 20% 30%,#315967 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,#00e5ff55 0 2px,transparent 3px),radial-gradient(circle at 85% 65%,#ffd16666 0 2px,transparent 3px),linear-gradient(120deg,#0a1220,#162535)}
-.profile-banner[data-banner="treats"]{background:radial-gradient(circle at 15% 60%,#ffd16633 0 26px,transparent 27px),radial-gradient(circle at 82% 35%,#ff5c9d2e 0 20px,transparent 21px),linear-gradient(120deg,#162535,#0e2a3d)}
-.profile-head{padding:0 clamp(18px,3vw,32px) clamp(18px,3vw,28px);margin-top:-44px;position:relative}
-.profile-avatar-ring{width:96px;height:96px;border-radius:50%;border:3px solid var(--profile-accent,#00e5ff);background:#12151f;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:38px;font-weight:800;color:#dff8ff}
-.profile-avatar-ring img{width:100%;height:100%;object-fit:cover}
-.profile-page[data-theme="pink"]{--profile-accent:#ff5c9d}
-.profile-page[data-theme="gold"]{--profile-accent:#ffd166}
-.profile-page[data-theme="purple"]{--profile-accent:#b388ff}
-.profile-page[data-theme="cyan"]{--profile-accent:#00e5ff}
-.profile-name-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
-.profile-head h1{font-size:clamp(28px,4vw,40px);margin:0}
-.profile-handle{color:#9cc2d3;margin:6px 0 0}
-.profile-handle .profile-online{color:#7dffb0;font-weight:700}
-.profile-bio{line-height:1.7;color:#d7ecf5;max-width:720px;margin:14px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.profile-actions{display:flex;gap:10px;flex-wrap:wrap}
-.profile-section{padding:clamp(18px,3vw,32px)}
-.profile-section h2{margin:0 0 16px;font-size:22px}
-.profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.profile-stat{border:1px solid #315967;border-radius:18px;background:#12151f;padding:16px;min-width:0}
-.profile-stat small{display:block;color:#9cc2d3;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.profile-stat strong{display:block;font-size:clamp(20px,3vw,28px);margin-top:8px;overflow-wrap:anywhere}
-.profile-stat span{color:#bad7e2;font-size:13px}
-.profile-featured{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.profile-featured-art{width:170px;height:170px;border-radius:20px;border:1px solid #315967;background:#0a0c12;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.profile-featured-art img{max-width:92%;max-height:92%;object-fit:contain}
-.profile-favorites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.profile-pet-card{border:1px solid #315967;border-radius:20px;background:#12151f;padding:14px;position:relative;min-width:0}
-.profile-pet-card .profile-heart{position:absolute;top:10px;left:12px;color:#ff5c9d}
-.profile-pet-group{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;color:#cfe9f4;background:#1a2c3d;border:1px solid #315967;border-radius:999px;padding:3px 8px}
-.profile-pet-art{height:120px;display:flex;align-items:center;justify-content:center;margin-top:14px}
-.profile-pet-art img{max-width:92%;max-height:100%;object-fit:contain}
-.profile-pet-card h3{margin:10px 0 8px;font-size:16px;overflow-wrap:anywhere}
-.profile-rarity{display:inline-flex;gap:7px;align-items:center;font-size:12px;font-weight:800;border:1px solid #315967;border-radius:999px;padding:4px 10px;color:#dff8ff}
-.profile-rarity i{width:8px;height:8px;border-radius:50%;background:#c1cfe1}
-.profile-rarity[data-rarity="uncommon"] i{background:#65e095}
-.profile-rarity[data-rarity="rare"] i{background:#61afff}
-.profile-rarity[data-rarity="epic"] i{background:#ce7bff}
-.profile-rarity[data-rarity="legendary"] i{background:#ffc852}
-.profile-rarity[data-rarity="unobtainable"] i{background:#ff6985}
-.profile-achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.profile-achievement{display:flex;gap:12px;border:1px solid #315967;border-radius:16px;background:#12151f;padding:14px;min-width:0}
-.profile-achievement .profile-ach-emoji{font-size:26px;line-height:1.2}
-.profile-achievement strong{display:block}
-.profile-achievement small{color:#bad7e2;line-height:1.5}
-.profile-achievement.is-featured{border-color:var(--profile-accent,#00e5ff)}
-.profile-activity{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.profile-activity li{border:1px solid #315967;border-radius:14px;background:#12151f;padding:12px 16px}
-.profile-activity small{display:block;color:#bad7e2;margin-top:3px}
-.profile-empty,.profile-feedback{color:#c4dbe5;line-height:1.7}
-.profile-feedback{border:1px solid #315967;border-radius:24px;background:linear-gradient(125deg,#162535,#101a2a);padding:clamp(22px,4vw,40px);text-align:center}
-.profile-skeleton{display:grid;gap:14px}
-.profile-skeleton div{border-radius:18px;background:linear-gradient(100deg,#12151f 40%,#1a2c3d 50%,#12151f 60%);background-size:200% 100%;animation:profile-shimmer 1.4s infinite}
-@keyframes profile-shimmer{to{background-position:-200% 0}}
-.profile-form{display:grid;gap:20px}
-.profile-form label{font-weight:800;display:block;margin-bottom:8px}
-.profile-form textarea,.profile-form select{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid #315967;background:#0a0c12;color:#eafaff;padding:12px 14px;font:inherit}
-.profile-form small{color:#9cc2d3}
-.profile-swatches{display:flex;gap:10px;flex-wrap:wrap}
-.profile-swatch{border:1px solid #315967;background:#12151f;color:#dff8ff;border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer;min-height:44px}
-.profile-swatch[aria-pressed="true"]{border-color:var(--profile-accent,#00e5ff);box-shadow:0 0 0 1px var(--profile-accent,#00e5ff) inset}
-.profile-ach-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:340px;overflow:auto;padding-right:4px}
-.profile-ach-picker button{text-align:left;border:1px solid #315967;background:#12151f;color:#dff8ff;border-radius:14px;padding:11px 14px;cursor:pointer;font:inherit}
-.profile-ach-picker button[aria-pressed="true"]{border-color:#00e5ff;box-shadow:0 0 0 1px #00e5ff inset}
-.profile-toggles{display:grid;gap:12px}
-.profile-toggle{display:flex;justify-content:space-between;gap:16px;align-items:center;border:1px solid #315967;border-radius:16px;background:#12151f;padding:14px 16px}
-.profile-toggle small{display:block;color:#bad7e2;margin-top:3px;line-height:1.5}
-.profile-toggle button{min-width:74px;min-height:40px;border-radius:999px;border:1px solid #38667a;background:#172b3b;color:#dff8ff;font-weight:800;cursor:pointer}
-.profile-toggle button[aria-pressed="true"]{background:#00e5ff;border-color:#00e5ff;color:#071722}
-@media (width<760px){
- .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- .profile-favorites{grid-template-columns:repeat(2,minmax(0,1fr))}
- .profile-achievements,.profile-ach-picker{grid-template-columns:minmax(0,1fr)}
- .profile-featured-art{width:140px;height:140px}
+/* Paw ID public profile + profile settings (Puppy Clicker).
+   Same navy + cyan design system as the leaderboard/account pages:
+   24px cards, 1px translucent border, cyan eyebrow. The player's theme
+   preset only recolors the accent ring/glow, never the whole page. */
+.profile-page{width:100%;max-width:1050px;margin:0 auto;padding:clamp(17px,4vw,48px) 18px 80px;box-sizing:border-box;color:#eafaff;--profile-accent:#00E5FF}
+.profile-page[data-profile-theme="pink"]{--profile-accent:#FF5C9D}
+.profile-page[data-profile-theme="gold"]{--profile-accent:#FFD166}
+.profile-page[data-profile-theme="purple"]{--profile-accent:#7B5CFF}
+.profile-card{padding:clamp(18px,3vw,32px);border-radius:24px;border:1px solid #315967;background:linear-gradient(125deg,#162535,#101a2a);margin-bottom:18px}
+.profile-card h1{font-size:clamp(28px,4vw,40px);margin:8px 0}
+.profile-card h2{font-size:22px;margin:0 0 10px}
+.profile-card h3{font-size:16px;margin:20px 0 10px}
+.profile-card p{line-height:1.65;color:#bad7e2}
+.profile-card a{color:#8fe8ff}
+.profile-section-note{margin:0 0 6px;color:#9cc2d3}
+.profile-empty{color:#9cc2d3}
+
+/* Banner preset strip: CSS gradient + the featured/favorite puppy art. */
+.profile-banner{height:120px;border-radius:16px;margin-bottom:18px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.08)}
+.profile-banner img{position:absolute;right:18px;bottom:-14px;height:132px;width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.profile-banner-classic{background:linear-gradient(120deg,#123243,#0d5a73 55%,#00a8c8)}
+.profile-banner-dex{background:linear-gradient(120deg,#162535,#1d4a63 50%,#2b7ea6)}
+.profile-banner-stars{background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.85) 0 1.5px,transparent 2.5px),radial-gradient(circle at 42% 70%,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 24%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px),radial-gradient(circle at 86% 62%,rgba(255,255,255,.6) 0 1.5px,transparent 2.5px),linear-gradient(120deg,#0a1428,#173a5e 60%,#24507e)}
+.profile-banner-treats{background:radial-gradient(circle at 14% 78%,rgba(255,209,102,.5) 0 14px,transparent 15px),radial-gradient(circle at 34% 26%,rgba(255,92,157,.4) 0 11px,transparent 12px),radial-gradient(circle at 58% 72%,rgba(0,229,255,.4) 0 13px,transparent 14px),radial-gradient(circle at 80% 30%,rgba(255,209,102,.45) 0 10px,transparent 11px),linear-gradient(120deg,#1a2438,#27334f)}
+
+.profile-identity{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.profile-avatar-ring{position:relative;flex:none;width:104px;height:104px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--profile-accent),rgba(255,255,255,.15),var(--profile-accent));box-shadow:0 0 24px color-mix(in srgb,var(--profile-accent) 45%,transparent)}
+.profile-avatar-ring img,.profile-avatar-initial{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#12151F;font-size:40px;font-weight:800;color:#eafaff}
+.profile-online-dot{position:absolute;right:6px;bottom:6px;width:20px;height:20px;border-radius:50%;background:#34D399;border:3px solid #101a2a}
+.profile-identity-text h1{margin:0}
+.profile-handle{margin:4px 0 0;font-weight:700;color:#dff8ff}
+.profile-online-text{color:#34D399}
+.profile-since{margin:2px 0 0;color:#9cc2d3}
+.profile-bio{max-width:760px;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-bio-empty{color:#9cc2d3;font-style:italic}
+.profile-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.profile-actions .cta{min-height:46px}
+
+.profile-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:14px}
+.profile-stat{border:1px solid #2d4e5f;border-radius:16px;padding:16px;background:rgba(10,12,18,.35);display:flex;flex-direction:column;gap:4px}
+.profile-stat span{font-size:13px;font-weight:750;color:#9fcddd}
+.profile-stat strong{font-size:28px;font-variant-numeric:tabular-nums;color:#fff}
+.profile-stat small{color:var(--profile-accent);font-weight:750}
+
+.profile-featured{max-width:280px}
+.profile-favorite-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.profile-achievement-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.profile-achievement-list li{display:flex;gap:14px;align-items:flex-start;border:1px solid #2d4e5f;border-radius:16px;padding:14px 16px;background:rgba(10,12,18,.35)}
+.profile-achievement-list li.is-featured{border-color:var(--profile-accent);box-shadow:0 0 0 1px var(--profile-accent),0 0 18px color-mix(in srgb,var(--profile-accent) 30%,transparent)}
+.profile-achievement-emoji{font-size:28px;line-height:1.2}
+.profile-achievement-list strong{display:block;color:#fff}
+.profile-achievement-list small{display:block;color:#9cc2d3;margin-top:2px}
+.profile-achievement-list .profile-featured-tag{display:inline-block;color:var(--profile-accent);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.profile-milestone-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.profile-milestone-list li{display:flex;flex-wrap:wrap;gap:6px 14px;border-bottom:1px solid #2d4e5f;padding-bottom:10px}
+.profile-milestone-list strong{color:#fff}
+.profile-milestone-list span{color:#bad7e2}
+
+.profile-skeleton-banner{height:120px;border-radius:16px;background:linear-gradient(100deg,#162535,#1d3a4f,#162535);margin-bottom:18px}
+.profile-skeleton-line{height:18px;border-radius:9px;background:#1d3a4f;margin:12px 0;max-width:420px}
+.profile-skeleton-line.is-wide{height:34px;max-width:560px}
+
+/* Settings form */
+.profile-settings-form{display:grid;gap:10px;margin-top:22px}
+.profile-settings-form label{font-weight:750;color:#dff8ff}
+.profile-settings-form textarea,.profile-settings-form select{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #38667a;background:#0f1c2b;color:#eafaff;padding:12px 14px;font:inherit}
+.profile-counter{color:#9cc2d3}
+.profile-picker{border:1px solid #2d4e5f;border-radius:16px;padding:16px;margin:8px 0}
+.profile-picker legend{font-weight:750;color:#dff8ff;padding:0 6px}
+.profile-swatch-row{display:flex;flex-wrap:wrap;gap:10px}
+.profile-banner-swatch{min-width:118px;min-height:64px;border-radius:12px;border:2px solid transparent;color:#fff;font-weight:800;cursor:pointer;padding:10px}
+.profile-theme-swatch{display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:999px;border:1px solid #38667a;background:#172b3b;color:#dff8ff;font-weight:700;cursor:pointer;padding:10px 16px}
+.profile-theme-dot{width:18px;height:18px;border-radius:50%;flex:none}
+.profile-banner-swatch[aria-pressed="true"],.profile-theme-swatch[aria-pressed="true"]{border-color:var(--profile-accent);box-shadow:0 0 0 1px var(--profile-accent)}
+.profile-achievement-picker{display:flex;flex-wrap:wrap;gap:10px}
+.profile-achievement-picker button{min-height:44px;border-radius:999px;border:1px solid #38667a;background:#172b3b;color:#dff8ff;font-weight:700;cursor:pointer;padding:9px 15px}
+.profile-achievement-picker button[aria-pressed="true"]{background:var(--profile-accent);border-color:var(--profile-accent);color:#071722}
+.profile-achievement-picker button:disabled{opacity:.45;cursor:not-allowed}
+.profile-success{color:#34D399;font-weight:700}
+.profile-alert{color:#ff9dbd;font-weight:700}
+
+.leaderboard-profile-link{color:inherit;text-decoration:none}
+.leaderboard-profile-link:hover strong,.leaderboard-profile-link:focus-visible strong{color:#8fe8ff;text-decoration:underline}
+
+@media (max-width:720px){
+ .profile-favorite-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-banner{height:96px}
+ .profile-banner img{height:104px;right:8px}
+ .profile-avatar-ring{width:84px;height:84px}
+ .profile-actions .cta{flex:1 1 100%;justify-content:center}
 }
+html[data-puppy-theme="light"] .profile-page{color:var(--site-text)}
+html[data-puppy-theme="light"] .profile-card{background:#fff;border-color:var(--site-border)}
+html[data-puppy-theme="light"] .profile-card p,html[data-puppy-theme="light"] .profile-section-note,html[data-puppy-theme="light"] .profile-empty,html[data-puppy-theme="light"] .profile-since,html[data-puppy-theme="light"] .profile-counter{color:var(--site-muted)}
+html[data-puppy-theme="light"] .profile-card a{color:#145d76}
+html[data-puppy-theme="light"] .profile-handle,html[data-puppy-theme="light"] .profile-stat strong,html[data-puppy-theme="light"] .profile-achievement-list strong,html[data-puppy-theme="light"] .profile-milestone-list strong,html[data-puppy-theme="light"] .profile-settings-form label,html[data-puppy-theme="light"] .profile-picker legend{color:var(--site-text)}
+html[data-puppy-theme="light"] .profile-stat,html[data-puppy-theme="light"] .profile-achievement-list li{background:#f4f8fc;border-color:var(--site-border)}
+html[data-puppy-theme="light"] .profile-settings-form textarea,html[data-puppy-theme="light"] .profile-settings-form select{background:#fff;color:var(--site-text);border-color:var(--site-border)}
+html[data-puppy-theme="light"] .profile-theme-swatch,html[data-puppy-theme="light"] .profile-achievement-picker button{background:#edf5fa;color:#234457;border-color:#9abacb}

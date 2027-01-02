@@ -355,6 +355,8 @@ export default function PrivacyCenter(){
     </div>
     {boardBusy?<p role="status" className="privacy-small">{tr.saving}</p>:null}
    </section>
+
+   <ProfilePrivacySection/>
   </>}
 
   <section className="portal-card privacy-card" aria-labelledby="privacy-rights-title">
@@ -414,7 +416,6 @@ export default function PrivacyCenter(){
    })}</ul>}
   </section>:null}
 
-  <ProfilePrivacySection/>
   <section className="portal-card privacy-card" aria-labelledby="privacy-links-title">
    <h2 id="privacy-links-title">{tr.notice}</h2>
    <p>{tr.onlyNecessary}</p>

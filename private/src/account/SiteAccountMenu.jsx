@@ -141,6 +141,8 @@ export default function SiteAccountMenu({active=false,placement="down",compact=f
  const groups=[
   {label:"Profile",links:[
    {href:"/account",icon:"fa-user",label:"View full profile",current:true},
+   ...(account.username?[{href:"/u/"+encodeURIComponent(account.username),icon:"fa-id-card",label:"Public profile"}]:[]),
+   {href:"/account/profile",icon:"fa-pen",label:"Customize profile"},
    {href:"/account#profile-settings",icon:"fa-user-pen",label:"Edit name & avatar"},
    {href:"/account#puppy-requests",icon:"fa-gift",label:"Request a puppy"}]},
   {label:"Security & privacy",links:[
